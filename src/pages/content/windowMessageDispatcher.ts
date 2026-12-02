@@ -7,10 +7,16 @@
  * this module does not import index.ts.
  */
 
+import type { ZodMiniType } from "zod/v4-mini";
+
 import browser from "webextension-polyfill";
 
 import type EnUS from "@/public/locales/en-US.json.d";
-import type { FeatureKeysWithState, FeatureState } from "@/src/features/_registry/types";
+import type {
+	FeatureKeys,
+	FeatureKeysWithState,
+	FeatureState
+} from "@/src/features/_registry/types";
 import type {
 	configuration,
 	ContentSendOnlyMessages,
@@ -19,10 +25,12 @@ import type {
 	Nullable
 } from "@/src/types";
 
+import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import { featureLightStateFeatureIds } from "@/src/features/_registry/generatedFeatureLightManifest";
 import { videoHistoryEntrySchema } from "@/src/features/videoHistory/index.metadata";
 import { getDefaultConfiguration } from "@/src/utils/config/defaults";
 import { DEV_MODE } from "@/src/utils/config/env";
+import { getConfigurationImportSchema } from "@/src/utils/config/importSchema";
 import { deepMerge, parseStoredValue } from "@/src/utils/config/utils";
 import { READY_ATTR, waitForReady } from "@/src/utils/embedded/instanceLiveness";
 import { MESSAGE_ORIGIN, sendExtensionMessage } from "@/src/utils/messaging";
@@ -55,6 +63,18 @@ const MAX_HISTORY_BYTES = 1_000_000;
  */
 const isValidVideoHistoryEntry = (value: unknown): boolean =>
 	videoHistoryEntrySchema.safeParse(value).success;
+/**
+ * Write-boundary check for page-originated state: the feature's own stateSchema (the same accessor
+ * hydration applies inside the page-world registry), so a page-planted invalid entry can neither be
+ * stored nor survive to fail every hydration. A stateful id whose metadata carries no
+ * `stateSchemaInput` resolves to no schema and is rejected — writes without a schema are refused,
+ * not trusted.
+ */
+const isValidFeatureState = (id: string, state: unknown): boolean => {
+	const schema = metadataRegistry.getStateSchema(id as FeatureKeys);
+	if (!schema) return false;
+	return schema.safeParse(state).success;
+};
 
 const getStoredSettings = async (): Promise<configuration> => {
 	const settings = await storage.local.get(defaultConfigKeys);
@@ -336,6 +356,9 @@ export const onWindowMessage = (event: MessageEvent) => {
 						if (!(featureLightStateFeatureIds as readonly string[]).includes(id)) break;
 						const serialized = JSON.stringify(state ?? null);
 						if (serialized.length > MAX_STATE_JSON_BYTES) break;
+						// The state's shape is checked against the feature's own stateSchema for every
+						// stateful feature except videoHistory, whose merge path validates per entry.
+						if (id !== "videoHistory" && !isValidFeatureState(id, state)) break;
 						if (id === "videoHistory") {
 							await mergeVideoHistoryUpdate(state);
 							break;
@@ -361,8 +384,15 @@ export const onWindowMessage = (event: MessageEvent) => {
 						const { volumeBoost: existingVolumeBoost } = (await storage.local.get(
 							"volumeBoost"
 						)) as configuration;
+						const candidate = { ...existingVolumeBoost, amount };
+						// The whole candidate — existing fields plus the new amount — must satisfy the
+						// shared volumeBoost settings shape (the schema the devtools bridge and managed
+						// policy validate against) before anything is stored, so a page cannot leave a
+						// partially-formed setting behind in extension storage.
+						const schemaShape = getConfigurationImportSchema().shape as Record<string, ZodMiniType>;
+						if (!schemaShape.volumeBoost?.safeParse(candidate).success) break;
 						void storage.local.set({
-							volumeBoost: { ...existingVolumeBoost, amount }
+							volumeBoost: candidate
 						});
 						break;
 					}

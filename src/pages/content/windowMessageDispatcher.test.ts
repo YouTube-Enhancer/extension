@@ -72,6 +72,8 @@ const dispatch = (data: unknown, source: unknown = testWindow): void => {
 };
 
 const origin = "yte-messaging";
+/** Shared full configuration; the volumeBoost write cases need a schema-valid stored setting. */
+const defaults = getDefaultConfiguration();
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -175,5 +177,59 @@ describe("window message dispatcher", () => {
 		await flush();
 		expect(mocks.enableForwarding).toHaveBeenCalledTimes(1);
 		expect(mocks.setAttribute).toHaveBeenCalledWith("yte-ready", "");
+	});
+
+	test("writes a schema-valid state for a registered stateful feature", async () => {
+		dispatch({
+			action: "send_data",
+			data: { id: "playerSpeed", state: { playbackSpeed: 1.75 } },
+			origin,
+			type: "featureStateUpdate"
+		});
+		await flush();
+		expect(mocks.storageSet).toHaveBeenCalledWith({
+			"state:playerSpeed": { playbackSpeed: 1.75 }
+		});
+	});
+
+	test("drops a featureStateUpdate whose state fails the feature's stateSchema", async () => {
+		dispatch({
+			action: "send_data",
+			data: { id: "playerSpeed", state: { playbackSpeed: "fast" } },
+			origin,
+			type: "featureStateUpdate"
+		});
+		await flush();
+		expect(mocks.storageSet).not.toHaveBeenCalled();
+	});
+
+	test("writes an in-bounds volumeBoost amount over a schema-valid stored setting", async () => {
+		mocks.storageGet.mockResolvedValue({ volumeBoost: defaults.volumeBoost });
+		dispatch({ action: "send_data", data: 12, origin, type: "setVolumeBoostAmount" });
+		await flush();
+		expect(mocks.storageSet).toHaveBeenCalledWith({
+			volumeBoost: { ...defaults.volumeBoost, amount: 12 }
+		});
+	});
+
+	test("drops a volumeBoost amount whose stored setting fails the settings schema", async () => {
+		mocks.storageGet.mockResolvedValue({
+			volumeBoost: { ...defaults.volumeBoost, mode: "not_a_volume_boost_mode" }
+		});
+		dispatch({ action: "send_data", data: 12, origin, type: "setVolumeBoostAmount" });
+		await flush();
+		expect(mocks.storageSet).not.toHaveBeenCalled();
+	});
+
+	test("drops a non-finite volumeBoost amount before any schema or storage work", async () => {
+		mocks.storageGet.mockResolvedValue({ volumeBoost: defaults.volumeBoost });
+		dispatch({
+			action: "send_data",
+			data: Number.POSITIVE_INFINITY,
+			origin,
+			type: "setVolumeBoostAmount"
+		});
+		await flush();
+		expect(mocks.storageSet).not.toHaveBeenCalled();
 	});
 });
