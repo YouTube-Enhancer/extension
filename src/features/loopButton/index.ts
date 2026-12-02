@@ -60,22 +60,19 @@ export default createFeature({
 			add: async ({ button: { fullscreenPlacement, placement } }) => {
 				const videoElement = document.querySelector<HTMLVideoElement>("video.html5-main-video");
 				if (!videoElement) return;
-				await addFeatureButton(
-					"loopButton",
-					placement,
-					placement === "feature_menu"
-						? window.i18nextInstance.t(
-								(translations) => translations.pages.content.features.loopButton.button.label
-							)
-						: window.i18nextInstance.t(
-								(translations) => translations.pages.content.features.loopButton.button.toggle.off
-							),
-					getFeatureIcon("loopButton", placement),
-					loopButtonClickListener,
-					true,
-					false,
+				await addFeatureButton({
+					buttonName: "loopButton",
 					fullscreenPlacement,
-					() => {
+					isToggle: true,
+					label:
+						placement === "feature_menu"
+							? window.i18nextInstance.t(
+									(translations) => translations.pages.content.features.loopButton.button.label
+								)
+							: window.i18nextInstance.t(
+									(translations) => translations.pages.content.features.loopButton.button.toggle.off
+								),
+					labelResolver: () => {
 						const looping =
 							document.querySelector<HTMLVideoElement>("video.html5-main-video")?.loop ?? false;
 						return placement === "feature_menu"
@@ -88,8 +85,10 @@ export default createFeature({
 											looping ? "on" : "off"
 										]
 								);
-					}
-				);
+					},
+					listener: loopButtonClickListener,
+					placement
+				});
 				setupLoopObserver(placement);
 			},
 			name: "loopButton"

@@ -9,7 +9,6 @@ import {
 	removeFeatureButton,
 	updateFeatureButtonTitle
 } from "@/src/features/buttonController";
-import { getFeatureIcon } from "@/src/icons";
 import { whenReady } from "@/src/utils/dom/readiness";
 
 import { metadata } from "./index.metadata";
@@ -33,30 +32,27 @@ export default createFeature({
 				if (!playerContainer) return;
 				const playerVideoData = await playerContainer.getVideoData();
 				if (playerVideoData.isLive) return;
-				await addFeatureButton(
-					"rewindButton",
-					placement,
-					window.i18nextInstance.t(
+				await addFeatureButton({
+					buttonName: "rewindButton",
+					fullscreenPlacement,
+					label: window.i18nextInstance.t(
 						(translations) =>
 							translations.pages.content.features.forwardRewindButtons.buttons.rewindButton.label,
 						{
 							TIME: Measure.of(time, seconds).toString()
 						}
 					),
-					getFeatureIcon("rewindButton", placement),
-					() => void speedButtonListener("backward"),
-					false,
-					false,
-					fullscreenPlacement,
-					() =>
+					labelResolver: () =>
 						window.i18nextInstance.t(
 							(translations) =>
 								translations.pages.content.features.forwardRewindButtons.buttons.rewindButton.label,
 							{
 								TIME: Measure.of(time, seconds).toString()
 							}
-						)
-				);
+						),
+					listener: () => void speedButtonListener("backward"),
+					placement
+				});
 			},
 			name: "rewindButton",
 			remove: (placement) => {
@@ -78,22 +74,17 @@ export default createFeature({
 				const playerVideoData = await playerContainer.getVideoData();
 				// If the video is live return
 				if (playerVideoData.isLive) return;
-				await addFeatureButton(
-					"forwardButton",
-					placement,
-					window.i18nextInstance.t(
+				await addFeatureButton({
+					buttonName: "forwardButton",
+					fullscreenPlacement,
+					label: window.i18nextInstance.t(
 						(translations) =>
 							translations.pages.content.features.forwardRewindButtons.buttons.forwardButton.label,
 						{
 							TIME: Measure.of(time, seconds).toString()
 						}
 					),
-					getFeatureIcon("forwardButton", placement),
-					() => void speedButtonListener("forward"),
-					false,
-					false,
-					fullscreenPlacement,
-					() =>
+					labelResolver: () =>
 						window.i18nextInstance.t(
 							(translations) =>
 								translations.pages.content.features.forwardRewindButtons.buttons.forwardButton
@@ -101,8 +92,10 @@ export default createFeature({
 							{
 								TIME: Measure.of(time, seconds).toString()
 							}
-						)
-				);
+						),
+					listener: () => void speedButtonListener("forward"),
+					placement
+				});
 			},
 			name: "forwardButton",
 			remove: (placement) => {

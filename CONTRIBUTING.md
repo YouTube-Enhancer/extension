@@ -352,7 +352,7 @@ Do not implement custom messaging systems.
 Buttons are defined in the `buttons` array passed to `createFeature()`. Each button object must include:
 
 - `name`: A unique string identifier for the button.
-- `add`: An async function that receives the feature's configuration. It should call `addFeatureButton(id, placement, label, icon, onClick, isToggle?)` to add the button and set up any necessary event listeners.
+- `add`: An async function that receives the feature's configuration. It should call `addFeatureButton({ buttonName, placement, listener, ... })` to add the button and set up any necessary event listeners. `label`, `icon`, `isToggle` and `initialChecked` are optional and default from the button name (the `pages.content.features.<buttonName>.button.label` i18n key and `getFeatureIcon`), so a call site only passes what it actually overrides.
 - `remove`: An async function that receives the button's placement. It should call `removeFeatureButton(id, placement)` to remove the button and clean up listeners.
 - `shouldRender` (optional): A function that receives the feature's configuration and returns a boolean indicating whether the button should be rendered.
 - **Critical:** Always clean up event listeners and remove buttons in the `remove` function to prevent memory leaks.
@@ -363,16 +363,15 @@ buttons: [
 	{
 		name: "myFeatureButton",
 		add: async (config) => {
-			await addFeatureButton(
-				"myFeatureButton", // Button ID
-				config.button.placement, // Placement from config
-				window.i18nextInstance.t((t) => t.pages.content.features.myFeatureButton.button.label), // Initial label
-				getFeatureIcon("myFeatureButton", config.button.placement), // Icon function
-				(checked) => {
+			await addFeatureButton({
+				buttonName: "myFeatureButton",
+				fullscreenPlacement: config.button.fullscreenPlacement,
+				isToggle: true, // Optional: set to true for toggle buttons
+				listener: (checked) => {
 					// Handle click/toggle
 				},
-				true // Optional: set to true for toggle buttons
-			);
+				placement: config.button.placement
+			});
 			// Add event listeners here if needed
 		},
 		remove: async (placement) => {

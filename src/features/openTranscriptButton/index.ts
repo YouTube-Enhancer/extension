@@ -4,7 +4,6 @@ import {
 	getFeatureButton,
 	removeFeatureButton
 } from "@/src/features/buttonController";
-import { getFeatureIcon } from "@/src/icons";
 import { waitForElement } from "@/src/utils/dom/wait";
 
 import { metadata } from "./index.metadata";
@@ -34,23 +33,12 @@ export default createFeature({
 				// If the transcript button isn't found return
 				if (!transcriptButton) return;
 				// If the transcript button is found and the "openTranscriptButton" menu item does not exist, add the transcript button menu item
-				await addFeatureButton(
-					"openTranscriptButton",
-					placement,
-					window.i18nextInstance.t(
-						(translations) => translations.pages.content.features.openTranscriptButton.button.label
-					),
-					getFeatureIcon("openTranscriptButton", placement),
-					transcriptButtonClickerListener,
-					false,
-					false,
+				await addFeatureButton({
+					buttonName: "openTranscriptButton",
 					fullscreenPlacement,
-					() =>
-						window.i18nextInstance.t(
-							(translations) =>
-								translations.pages.content.features.openTranscriptButton.button.label
-						)
-				);
+					listener: transcriptButtonClickerListener,
+					placement
+				});
 			},
 			name: "openTranscriptButton",
 			shouldRender: async () => {

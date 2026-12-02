@@ -50,28 +50,24 @@ export default createFeature({
 			add: async ({ button: { fullscreenPlacement, placement } }) => {
 				currentPlacement = placement;
 				const miniPlayerActive = isMiniPlayerActive();
-				await addFeatureButton(
-					"miniPlayerButton",
-					placement,
-					placement === "feature_menu"
-						? window.i18nextInstance.t(
-								(translations) => translations.pages.content.features.miniPlayerButton.button.label
-							)
-						: window.i18nextInstance.t(
-								(translations) =>
-									translations.pages.content.features.miniPlayerButton.button.toggle[
-										miniPlayerActive ? "on" : "off"
-									]
-							),
-					getFeatureIcon("miniPlayerButton", placement),
-					(checked) => {
-						if (typeof checked === "boolean") void setMiniPlayerManual(checked);
-						else void toggleMiniPlayerManual();
-					},
-					true,
-					miniPlayerActive,
+				await addFeatureButton({
+					buttonName: "miniPlayerButton",
 					fullscreenPlacement,
-					() => {
+					initialChecked: miniPlayerActive,
+					isToggle: true,
+					label:
+						placement === "feature_menu"
+							? window.i18nextInstance.t(
+									(translations) =>
+										translations.pages.content.features.miniPlayerButton.button.label
+								)
+							: window.i18nextInstance.t(
+									(translations) =>
+										translations.pages.content.features.miniPlayerButton.button.toggle[
+											miniPlayerActive ? "on" : "off"
+										]
+								),
+					labelResolver: () => {
 						const active = isMiniPlayerActive();
 						return placement === "feature_menu"
 							? window.i18nextInstance.t(
@@ -84,8 +80,13 @@ export default createFeature({
 											active ? "on" : "off"
 										]
 								);
-					}
-				);
+					},
+					listener: (checked) => {
+						if (typeof checked === "boolean") void setMiniPlayerManual(checked);
+						else void toggleMiniPlayerManual();
+					},
+					placement
+				});
 				document.addEventListener("yte-mini-player-state", yteMiniPlayerStateHandler);
 			},
 			name: "miniPlayerButton",

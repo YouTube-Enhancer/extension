@@ -3,7 +3,6 @@ import type { Nullable } from "@/src/types";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { addFeatureButton, getFeatureButton } from "@/src/features/buttonController";
-import { getFeatureIcon } from "@/src/icons";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 import {
 	defaultScreenshotFilenameTemplate,
@@ -124,22 +123,12 @@ export default createFeature({
 						}
 					})();
 				}
-				await addFeatureButton(
-					"screenshotButton",
-					placement,
-					window.i18nextInstance.t(
-						(translations) => translations.pages.content.features.screenshotButton.button.label
-					),
-					getFeatureIcon("screenshotButton", placement),
-					screenshotButtonClickListener,
-					false,
-					false,
+				await addFeatureButton({
+					buttonName: "screenshotButton",
 					fullscreenPlacement,
-					() =>
-						window.i18nextInstance.t(
-							(translations) => translations.pages.content.features.screenshotButton.button.label
-						)
-				);
+					listener: screenshotButtonClickListener,
+					placement
+				});
 			},
 			name: "screenshotButton"
 		}

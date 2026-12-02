@@ -2,7 +2,6 @@ import type { ButtonPlacement } from "@/src/types";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { addFeatureButton, getFeatureButton } from "@/src/features/buttonController";
-import { getFeatureIcon } from "@/src/icons";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 import { getCurrentVideoId } from "@/src/utils/url";
 
@@ -43,24 +42,12 @@ export default createFeature({
 			add: async ({ button: { fullscreenPlacement, placement } }) => {
 				const copyTimestampUrlButtonClickListener =
 					getCopyTimestampUrlButtonClickListener(placement);
-				await addFeatureButton(
-					"copyTimestampUrlButton",
-					placement,
-					window.i18nextInstance.t(
-						(translations) =>
-							translations.pages.content.features.copyTimestampUrlButton.button.label
-					),
-					getFeatureIcon("copyTimestampUrlButton", placement),
-					copyTimestampUrlButtonClickListener,
-					false,
-					false,
+				await addFeatureButton({
+					buttonName: "copyTimestampUrlButton",
 					fullscreenPlacement,
-					() =>
-						window.i18nextInstance.t(
-							(translations) =>
-								translations.pages.content.features.copyTimestampUrlButton.button.label
-						)
-				);
+					listener: copyTimestampUrlButtonClickListener,
+					placement
+				});
 			},
 			name: "copyTimestampUrlButton"
 		}

@@ -1,7 +1,6 @@
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { addFeatureButton } from "@/src/features/buttonController";
 import { flipVideoVertical } from "@/src/features/flipVideoButtons/utils";
-import { getFeatureIcon } from "@/src/icons";
 
 import { metadata } from "./index.metadata";
 import { flipVideoHorizontal } from "./utils";
@@ -15,24 +14,12 @@ export default createFeature({
 					flipVideoHorizontalButton: { fullscreenPlacement, placement }
 				}
 			}) => {
-				await addFeatureButton(
-					"flipVideoHorizontalButton",
-					placement,
-					window.i18nextInstance.t(
-						(translations) =>
-							translations.pages.content.features.flipVideoHorizontalButton.button.label
-					),
-					getFeatureIcon("flipVideoHorizontalButton", placement),
-					() => flipVideoHorizontal(),
-					false,
-					false,
+				await addFeatureButton({
+					buttonName: "flipVideoHorizontalButton",
 					fullscreenPlacement,
-					() =>
-						window.i18nextInstance.t(
-							(translations) =>
-								translations.pages.content.features.flipVideoHorizontalButton.button.label
-						)
-				);
+					listener: () => flipVideoHorizontal(),
+					placement
+				});
 			},
 			name: "flipVideoHorizontalButton"
 		},
@@ -42,24 +29,12 @@ export default createFeature({
 					flipVideoVerticalButton: { fullscreenPlacement, placement }
 				}
 			}) => {
-				await addFeatureButton(
-					"flipVideoVerticalButton",
-					placement,
-					window.i18nextInstance.t(
-						(translations) =>
-							translations.pages.content.features.flipVideoVerticalButton.button.label
-					),
-					getFeatureIcon("flipVideoVerticalButton", placement),
-					() => flipVideoVertical(),
-					false,
-					false,
+				await addFeatureButton({
+					buttonName: "flipVideoVerticalButton",
 					fullscreenPlacement,
-					() =>
-						window.i18nextInstance.t(
-							(translations) =>
-								translations.pages.content.features.flipVideoVerticalButton.button.label
-						)
-				);
+					listener: () => flipVideoVertical(),
+					placement
+				});
 			},
 			name: "flipVideoVerticalButton"
 		}

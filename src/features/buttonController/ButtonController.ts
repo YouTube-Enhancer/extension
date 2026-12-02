@@ -78,22 +78,52 @@ const pendingPlacement = new Map<AllButtonNames, UnsubscribeFromDomMutations>();
 
 // ─── Exported functions ───────────────────────────────────────────
 
+/**
+ * What `addButton` accepts. `buttonName`, `placement`, `listener` and `fullscreenPlacement` are
+ * required: the first three identify and wire the button, and `fullscreenPlacement` has no
+ * name-derived default - it comes from the resolved button config the caller was handed by the
+ * orchestrator, so re-deriving it here would read a different source than the placement pass.
+ *
+ * The rest default from the button name: `icon` from `getFeatureIcon`, `label` from the
+ * `pages.content.features.<buttonName>.button.label` i18n convention, `isToggle` and
+ * `initialChecked` to `false`, and `labelResolver` to re-deriving that default label so a locale
+ * change still refreshes it.
+ */
+export type AddButtonOptions<
+	Name extends AllButtonNames,
+	Placement extends ButtonPlacement,
+	Toggle extends boolean
+> = {
+	buttonName: Name;
+	fullscreenPlacement: FullscreenPlacement;
+	icon?: GetIconType<Name, Placement>;
+	initialChecked?: boolean;
+	isToggle?: boolean;
+	label?: string;
+	labelResolver?: () => string;
+	listener: ListenerType<Toggle>;
+	placement: Placement;
+};
+
 export async function addButton<
 	Name extends AllButtonNames,
 	Placement extends ButtonPlacement,
-	Label extends string,
 	Toggle extends boolean
->(
-	buttonName: Name,
-	placement: Placement,
-	label: Label,
-	icon: GetIconType<Name, Placement>,
-	listener: ListenerType<Toggle>,
-	isToggle: boolean,
-	initialChecked: boolean = false,
-	fullscreenPlacement: FullscreenPlacement,
-	labelResolver?: () => string
-) {
+>(options: AddButtonOptions<Name, Placement, Toggle>) {
+	const {
+		buttonName,
+		fullscreenPlacement,
+		icon,
+		initialChecked = false,
+		isToggle = false,
+		label,
+		labelResolver,
+		listener,
+		placement
+	} = options;
+	const effectiveLabel = label ?? defaultButtonLabel(buttonName);
+	const effectiveIcon = icon ?? getFeatureIcon(buttonName, placement);
+	const effectiveLabelResolver = labelResolver ?? (() => label ?? defaultButtonLabel(buttonName));
 	const effectivePlacement = getEffectivePlacement(placement, fullscreenPlacement);
 	const selector = getPlacementSelector(effectivePlacement);
 	// No menu gate here: menu readiness is owned by buttonPlacement.ensureReadiness(),
@@ -136,17 +166,7 @@ export async function addButton<
 							// The lifecycle that armed this deferral may have moved on - feature
 							// disabled, button switched off - before the target rendered.
 							if (!isButtonStillWanted(buttonName)) return;
-							void addButton(
-								buttonName,
-								placement,
-								label,
-								icon,
-								listener,
-								isToggle,
-								initialChecked,
-								fullscreenPlacement,
-								labelResolver
-							);
+							void addButton(options);
 						},
 						{ deep: true, once: true }
 					)
@@ -164,8 +184,8 @@ export async function addButton<
 			const button = makeFeatureButton(
 				buttonName,
 				effectivePlacement,
-				label,
-				icon as GetIconType<Name, Exclude<ButtonPlacement, "feature_menu">>,
+				effectiveLabel,
+				effectiveIcon as GetIconType<Name, Exclude<ButtonPlacement, "feature_menu">>,
 				listener,
 				isToggle,
 				initialChecked
@@ -176,8 +196,15 @@ export async function addButton<
 		case "feature_menu": {
 			const featureMenuItem = getFeatureMenuItem(buttonName);
 			if (featureMenuItem) removeFeatureItemFromMenu(buttonName);
-			if (icon instanceof SVGSVGElement)
-				await addFeatureItemToMenu(buttonName, label, icon, listener, isToggle, initialChecked);
+			if (effectiveIcon instanceof SVGSVGElement)
+				await addFeatureItemToMenu(
+					buttonName,
+					effectiveLabel,
+					effectiveIcon,
+					listener,
+					isToggle,
+					initialChecked
+				);
 			break;
 		}
 	}
@@ -185,12 +212,12 @@ export async function addButton<
 		buttonName,
 		placement,
 		fullscreenPlacement,
-		label,
-		icon,
+		effectiveLabel,
+		effectiveIcon,
 		listener,
 		isToggle,
 		initialChecked,
-		labelResolver
+		effectiveLabelResolver
 	);
 }
 
@@ -399,6 +426,24 @@ function cancelPendingPlacement(buttonName: AllButtonNames): void {
 	if (!unsubscribe) return;
 	pendingPlacement.delete(buttonName);
 	unsubscribe();
+}
+
+/**
+ * The label `addButton` falls back to: `pages.content.features.<buttonName>.button.label`, the
+ * key every single-button feature ships. Multi-button features key their labels under their
+ * feature's `buttons.<buttonName>` subtree and interpolate, so those call sites keep an explicit
+ * `label` (and `labelResolver`) instead of this default.
+ */
+function defaultButtonLabel(buttonName: AllButtonNames): string {
+	return window.i18nextInstance.t((translations) => {
+		// The features tree is keyed per feature and only single-button features carry
+		// `button.label` under their own name, so the dynamic read is narrowed to that shape.
+		const features = translations.pages.content.features as unknown as Record<
+			string,
+			undefined | { button?: { label?: string } }
+		>;
+		return features[buttonName]?.button?.label ?? buttonName;
+	});
 }
 
 function getChecked(button: HTMLButtonElement) {

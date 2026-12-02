@@ -8,7 +8,6 @@ import {
 	updateFeatureMenuItemLabel
 } from "@/src/features/buttonController";
 import { getTrackedButtonChecked } from "@/src/features/buttonController/buttonPlacementState";
-import { getFeatureIcon } from "@/src/icons";
 import { getAudioEngine } from "@/src/utils/audioEngine";
 import { whenReady } from "@/src/utils/dom/readiness";
 import { sendContentOnlyMessage } from "@/src/utils/messaging";
@@ -69,19 +68,40 @@ export default createFeature({
 	buttons: [
 		{
 			add: async ({ amount, button: { fullscreenPlacement, placement } }) => {
-				await addFeatureButton(
-					"volumeBoostButton",
-					placement,
-					placement === "feature_menu"
-						? window.i18nextInstance.t(
-								(t) => t.pages.content.features.volumeBoostButton.button.label,
-								{ value: amount }
-							)
-						: window.i18nextInstance.t(
-								(t) => t.pages.content.features.volumeBoostButton.button.toggle.off
-							),
-					getFeatureIcon("volumeBoostButton", placement),
-					(checked) => {
+				await addFeatureButton({
+					buttonName: "volumeBoostButton",
+					fullscreenPlacement,
+					isToggle: true,
+					label:
+						placement === "feature_menu"
+							? window.i18nextInstance.t(
+									(t) => t.pages.content.features.volumeBoostButton.button.label,
+									{ value: amount }
+								)
+							: window.i18nextInstance.t(
+									(t) => t.pages.content.features.volumeBoostButton.button.toggle.off
+								),
+					labelResolver: () => {
+						const { amount: currentAmount } = featureConfigManager.getLastOr(
+							"volumeBoost",
+							metadata.defaults
+						);
+						return placement === "feature_menu"
+							? window.i18nextInstance.t(
+									(t) => t.pages.content.features.volumeBoostButton.button.label,
+									{ value: currentAmount }
+								)
+							: window.i18nextInstance.t(
+									(t) =>
+										t.pages.content.features.volumeBoostButton.button.toggle[
+											isVolumeBoostEnabled ? "on" : "off"
+										],
+									{
+										value: currentAmount
+									}
+								);
+					},
+					listener: (checked) => {
 						isVolumeBoostEnabled = !!checked;
 						if (checked) {
 							const { amount } = featureConfigManager.getLastOr("volumeBoost", metadata.defaults);
@@ -108,30 +128,8 @@ export default createFeature({
 							);
 						}
 					},
-					true,
-					false,
-					fullscreenPlacement,
-					() => {
-						const { amount: currentAmount } = featureConfigManager.getLastOr(
-							"volumeBoost",
-							metadata.defaults
-						);
-						return placement === "feature_menu"
-							? window.i18nextInstance.t(
-									(t) => t.pages.content.features.volumeBoostButton.button.label,
-									{ value: currentAmount }
-								)
-							: window.i18nextInstance.t(
-									(t) =>
-										t.pages.content.features.volumeBoostButton.button.toggle[
-											isVolumeBoostEnabled ? "on" : "off"
-										],
-									{
-										value: currentAmount
-									}
-								);
-					}
-				);
+					placement
+				});
 				const volumeBoostButton = getFeatureButton("volumeBoostButton");
 				if (!volumeBoostButton) return;
 				eventManager.addEventListener(

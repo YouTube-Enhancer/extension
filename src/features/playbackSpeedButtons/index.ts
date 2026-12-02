@@ -10,7 +10,6 @@ import {
 	removeFeatureButton
 } from "@/src/features/buttonController";
 import { setPlayerSpeed } from "@/src/features/playerSpeed";
-import { getFeatureIcon } from "@/src/icons";
 import { whenReady } from "@/src/utils/dom/readiness";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 import { getOSDConfig, showOSD } from "@/src/utils/osd";
@@ -81,21 +80,16 @@ async function addPlaybackSpeedButton(
 		eventManager.removeEventListeners("playbackSpeedButtons");
 	}
 	if (playerVideoData.isLive) return;
-	await addFeatureButton(
+	await addFeatureButton({
 		buttonName,
-		placement,
-		getPlaybackButtonTitle(
+		fullscreenPlacement,
+		label: getPlaybackButtonTitle(
 			buttonName,
 			currentPlaybackSpeed,
 			minSpeed,
 			calculateAdjustedSpeed(currentPlaybackSpeed, speed, direction)
 		),
-		getFeatureIcon(buttonName, placement),
-		playbackSpeedButtonClickListener(speed, direction),
-		false,
-		false,
-		fullscreenPlacement,
-		() => {
+		labelResolver: () => {
 			const video = document.querySelector<HTMLVideoElement>("video");
 			const curSpeed = video?.playbackRate ?? 1;
 			const min = getMinSpeed(speed);
@@ -105,8 +99,10 @@ async function addPlaybackSpeedButton(
 				min,
 				calculateAdjustedSpeed(curSpeed, speed, direction)
 			);
-		}
-	);
+		},
+		listener: playbackSpeedButtonClickListener(speed, direction),
+		placement
+	});
 }
 
 function getPlaybackButtonTitle(
