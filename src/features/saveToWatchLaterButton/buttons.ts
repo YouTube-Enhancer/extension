@@ -12,7 +12,7 @@ import {
 	type YtButtonViewModelElement
 } from "@/src/utils/dom/nativeComponents";
 import { browserColorLog } from "@/src/utils/logging";
-import { getCurrentVideoId } from "@/src/utils/url";
+import { getCurrentVideoId, getVideoIdFromHref } from "@/src/utils/url";
 import { isVideoInPlaylist } from "@/src/utils/youtube";
 
 import {
@@ -216,7 +216,7 @@ export function readSearchRowVideoId(row: Element) {
 	const href = row
 		.querySelector<HTMLAnchorElement>(SEARCH_ROW_THUMBNAIL_SELECTOR)
 		?.getAttribute("href");
-	return new URLSearchParams(href?.split("?")[1] ?? "").get("v");
+	return getVideoIdFromHref(href ?? null);
 }
 
 export function resetRowState() {

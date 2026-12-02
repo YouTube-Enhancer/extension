@@ -20,7 +20,7 @@ import { settingsPanelMenuSelector } from "@/src/utils/dom/selectors";
 import { waitForElement } from "@/src/utils/dom/wait";
 import { getCurrentChannelId } from "@/src/utils/getChannelId";
 import { browserColorLog } from "@/src/utils/logging";
-import { isShortsPage, isWatchPage } from "@/src/utils/url";
+import { getCurrentVideoId, isShortsPage, isWatchPage } from "@/src/utils/url";
 
 import { metadata } from "./index.metadata";
 import {
@@ -68,7 +68,7 @@ function getPlaybackSpeedPerClick() {
  * Returns the video id of the video that the current URL points to, or null when not on watch/shorts.
  */
 function getUrlVideoId(): Nullable<string> {
-	if (isWatchPage()) return new URLSearchParams(window.location.search).get("v");
+	if (isWatchPage()) return getCurrentVideoId();
 	if (isShortsPage()) return window.location.pathname.match(/\/shorts\/([\w-]+)/)?.[1] ?? null;
 	return null;
 }

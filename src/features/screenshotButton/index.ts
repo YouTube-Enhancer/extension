@@ -10,6 +10,7 @@ import {
 	formatScreenshotDate,
 	resolveFilenameTemplate
 } from "@/src/utils/format/filenameTemplate";
+import { getCurrentVideoId } from "@/src/utils/url";
 
 import { metadata } from "./index.metadata";
 import { buildScreenshotFilenameContext } from "./utils";
@@ -70,8 +71,7 @@ async function takeScreenshot(videoElement: HTMLVideoElement) {
 		const mimeType = `image/${format}`;
 		const blob = await new Promise<Nullable<Blob>>((resolve) => canvas.toBlob(resolve, mimeType));
 		if (!blob) throw new Error("canvas.toBlob produced no image data");
-		const urlParams = new URLSearchParams(window.location.search);
-		const videoId = urlParams.get("v") ?? "";
+		const videoId = getCurrentVideoId() ?? "";
 		const context = await buildScreenshotFilenameContext(
 			videoElement,
 			{

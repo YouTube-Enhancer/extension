@@ -16,7 +16,7 @@ import { createTooltip } from "@/src/utils/dom/tooltip";
 import { formatVideoTimestamp } from "@/src/utils/format/time";
 import { browserColorLog } from "@/src/utils/logging";
 import { round } from "@/src/utils/math";
-import { isWatchPage } from "@/src/utils/url";
+import { getCurrentVideoId, isWatchPage } from "@/src/utils/url";
 
 import { OFFICIAL_ARTIST_BADGE_SELECTOR } from "./constants";
 import { metadata } from "./index.metadata";
@@ -421,7 +421,7 @@ async function waitForPlayerVideoData(playerContainer: YouTubePlayerDiv, timeout
 	const start = Date.now();
 	for (;;) {
 		const data = await playerContainer.getVideoData();
-		const urlVideoId = isWatchPage() ? new URLSearchParams(window.location.search).get("v") : null;
+		const urlVideoId = isWatchPage() ? getCurrentVideoId() : null;
 		const holdsPageVideo = !!data.video_id && (!urlVideoId || data.video_id === urlVideoId);
 		if (
 			(holdsPageVideo && !playerContainer.classList.contains("ad-showing")) ||

@@ -3,6 +3,7 @@ import type { Nullable } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { waitForElement } from "@/src/utils/dom/wait";
+import { getPlaylistId } from "@/src/utils/playlist/getPlaylistId";
 import { isWatchPage } from "@/src/utils/url";
 
 import { ensureButton, ensureReversalSticks, injectButton, pollForDataReady } from "./button";
@@ -98,7 +99,7 @@ async function setupOnPlaylistPage(stateAPI: StateAPI) {
 async function setupOnWatchPage(stateAPI: StateAPI) {
 	const generation = nextSetupGeneration();
 	// A watch page without a list in its address plays no playlist, whatever panel a previous page left behind.
-	if (!new URLSearchParams(window.location.search).has("list")) return;
+	if (getPlaylistId() === null) return;
 	setupReversalMaintenance(stateAPI, generation);
 
 	// Page chrome (the sidebar playlist panel), not player-owned: stays a generic wait.

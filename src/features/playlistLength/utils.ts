@@ -17,7 +17,12 @@ import { waitForAllElements } from "@/src/utils/dom/wait";
 import { formatVideoTimestamp, timeStringToSeconds } from "@/src/utils/format/time";
 import { getPlaylistId } from "@/src/utils/playlist/getPlaylistId";
 import { conditionalStyles } from "@/src/utils/style";
-import { isNewYouTubeVideoLayout, isWatchPage } from "@/src/utils/url";
+import {
+	getCurrentVideoId,
+	getVideoIdFromHref,
+	isNewYouTubeVideoLayout,
+	isWatchPage
+} from "@/src/utils/url";
 import { getWatchedPercentage } from "@/src/utils/video";
 import { getInnertubeClient } from "@/src/utils/youtube";
 
@@ -237,10 +242,6 @@ export function getPlaylistItemsVideoDetails(playlistItems: HTMLElement[]): Vide
 	return playlistItems.map(getVideoDetails);
 }
 
-function getCurrentVideoId(): Nullable<string> {
-	return new URLSearchParams(window.location.search).get("v");
-}
-
 function getCurrentVideoTime(): number {
 	return getVideoElement()?.currentTime ?? 0;
 }
@@ -276,8 +277,7 @@ function getVideoId(videoElement: Element): Nullable<string> {
 		videoIdElement = videoElement.querySelector<HTMLAnchorElement>(newSelector);
 	}
 	if (!videoIdElement) return null;
-	const url = new URL(`https://youtube.com${videoIdElement.href}`);
-	return url.searchParams.get("v");
+	return getVideoIdFromHref(videoIdElement.href);
 }
 
 function getVideoProgress(videoElement: Element): number {

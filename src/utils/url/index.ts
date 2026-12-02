@@ -33,6 +33,20 @@ export function getLayoutType(): "legacy" | "modern" {
 	return isModernYouTubeVideoLayout() ? "modern" : "legacy";
 }
 
+/**
+ * The `v` param of a href — an absolute URL or a path with a query — resolved against a YouTube
+ * base so relative hrefs parse like the page's own URLs. Null for a missing, query-free or
+ * malformed href. Pure: reads nothing from the page.
+ */
+export function getVideoIdFromHref(href: Nullable<string>): Nullable<string> {
+	if (!href) return null;
+	try {
+		return new URL(href, "https://www.youtube.com").searchParams.get("v");
+	} catch {
+		return null;
+	}
+}
+
 export function invalidatePageTypeCache() {
 	cachedPageType = null;
 }

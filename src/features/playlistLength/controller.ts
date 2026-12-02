@@ -211,7 +211,7 @@ export class PlaylistLengthController {
 	}
 	private hasPlaylist(): boolean {
 		if (this.config.pageType === "playlist") return true;
-		return new URLSearchParams(window.location.search).has("list");
+		return getPlaylistId() !== null;
 	}
 
 	private async initializeWithMethod(methodConfig: PlaylistLengthParameters): Promise<void> {

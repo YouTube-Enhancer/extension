@@ -7,6 +7,7 @@ import { createStyledElement } from "@/src/utils/dom/elements";
 import { subscribeToDomMutations } from "@/src/utils/dom/observers/domMutationBus";
 import { timestampElementSelector } from "@/src/utils/dom/selectors";
 import { clamp } from "@/src/utils/math";
+import { getCurrentVideoId } from "@/src/utils/url";
 
 const timestampsWithListeners = new Set<HTMLElement>();
 const CLICK_GRACE_MS = 450;
@@ -54,10 +55,7 @@ export function getTimestampFromString(href: string) {
 }
 
 export function getVideoHref() {
-	const {
-		location: { search }
-	} = window;
-	const v = new URLSearchParams(search).get("v");
+	const v = getCurrentVideoId();
 	return v ? `/watch?v=${v}` : null;
 }
 

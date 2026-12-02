@@ -4,6 +4,7 @@ import { createFeature } from "@/src/features/_registry/createFeature";
 import { addFeatureButton, getFeatureButton } from "@/src/features/buttonController";
 import { getFeatureIcon } from "@/src/icons";
 import { createTooltip } from "@/src/utils/dom/tooltip";
+import { getCurrentVideoId } from "@/src/utils/url";
 
 import { metadata } from "./index.metadata";
 
@@ -11,7 +12,7 @@ const getCopyTimestampUrlButtonClickListener = (placement: ButtonPlacement) => {
 	return () => {
 		const videoElement = document.querySelector<HTMLVideoElement>("video");
 		if (!videoElement) return;
-		const videoId = new URLSearchParams(window.location.search).get("v");
+		const videoId = getCurrentVideoId();
 		const timestampUrl = `https://youtu.be/${videoId}?t=${videoElement.currentTime.toFixed()}`;
 		void navigator.clipboard.writeText(timestampUrl);
 		const button = getFeatureButton("copyTimestampUrlButton");
