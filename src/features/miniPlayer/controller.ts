@@ -391,6 +391,14 @@ export class MiniPlayerController {
 						fallbackContainer.appendChild(detachedPlayer);
 					}
 				}
+				if (this.overlayElement?.contains(detachedPlayer)) {
+					// No reattach target: park the player at page level so destroy() can never take it with the overlay.
+					document.body.appendChild(detachedPlayer);
+					console.error("[miniPlayer] restore had no container; parked the player on <body>");
+					detachedPlayer.style.width = "";
+					detachedPlayer.style.height = "";
+					detachedPlayer.style.position = "";
+				}
 				if (!detachedPlayer.isConnected)
 					console.error("[miniPlayer] Player could not be reattached to the page after restore");
 				detachedPlayer.style.width = "";
