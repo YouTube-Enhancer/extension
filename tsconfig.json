@@ -31,6 +31,7 @@
 	"include": [
 		"src",
 		"vite.config.ts",
+		"vitest.config.ts",
 		"public/locales",
 		"playwright.config.ts",
 		"tailwind.config.ts",
