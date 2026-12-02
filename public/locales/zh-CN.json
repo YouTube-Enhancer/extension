@@ -313,7 +313,8 @@
 						"featureMenu": "配置至少一个按钮放置在功能菜单中以配置此选项。",
 						"globalVolume": "禁用“记住最后一个音量”来配置此选项",
 						"rememberVolume": "禁用“全局音量”来配置此选项",
-						"screenshotButtonFileFormat": "将屏幕截图保存类型设置为“文件”或“全部”以配置此选项"
+						"screenshotButtonFileFormat": "将屏幕截图保存类型设置为“文件”或“全部”以配置此选项",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "在结束屏幕上自动显示更多视频",
 							"title": "加载视频时自动在结束屏幕上显示更多视频"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

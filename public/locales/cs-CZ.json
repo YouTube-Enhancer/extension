@@ -313,7 +313,8 @@
 						"featureMenu": "Nakonfigurujte alespoň jedno tlačítko, které bude umístěno v nabídce funkcí pro konfiguraci této možnosti.",
 						"globalVolume": "Zakažte 'Zapamatovat si poslední hlasitost' pro nastavení této volby",
 						"rememberVolume": "Zakažte 'Globální hlasitost' pro nastavení této volby",
-						"screenshotButtonFileFormat": "Pro nastavení této volby nastavte typ uložení snímku obrazovky na 'Soubor' nebo 'Both'"
+						"screenshotButtonFileFormat": "Pro nastavení této volby nastavte typ uložení snímku obrazovky na 'Soubor' nebo 'Both'",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "Automaticky zobrazit více videí na konci obrazovky",
 							"title": "Automaticky zobrazit více videí na konečné obrazovce při načtení videa"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

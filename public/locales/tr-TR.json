@@ -313,7 +313,8 @@
 						"featureMenu": "Bu seçeneği yapılandırmak için özellik menüsüne yerleştirilecek en az bir düğmeyi yapılandırın.",
 						"globalVolume": "Bu seçeneği yapılandırmak için 'Son ses seviyesini hatırla' seçeneğini devre dışı bırakın",
 						"rememberVolume": "Bu seçeneği yapılandırmak için 'Evrensel sesi' devre dışı bırakın",
-						"screenshotButtonFileFormat": "Bu seçeneği yapılandırabilmek için ekran görüntüsü kaydetme türünü ‘Dosya’ veya ‘Her İkisi’ olarak ayarlayın"
+						"screenshotButtonFileFormat": "Bu seçeneği yapılandırabilmek için ekran görüntüsü kaydetme türünü ‘Dosya’ veya ‘Her İkisi’ olarak ayarlayın",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "Bitiş ekranında otomatik olarak daha fazla video göster",
 							"title": "Video yüklediğinizde bitiş ekranında otomatik olarak daha fazla video gösterilir"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

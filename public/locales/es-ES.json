@@ -313,7 +313,8 @@
 						"featureMenu": "Configure al menos un botón para colocarse en el menú de funciones para configurar esta opción.",
 						"globalVolume": "Desactivar 'Recordar último volumen' para configurar esta opción",
 						"rememberVolume": "Desactivar 'Volumen global' para configurar esta opción",
-						"screenshotButtonFileFormat": "Establecer el tipo de guardado de captura de pantalla a 'Archivo' o 'Ambos' para configurar esta opción"
+						"screenshotButtonFileFormat": "Establecer el tipo de guardado de captura de pantalla a 'Archivo' o 'Ambos' para configurar esta opción",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "Automáticamente mostrar más videos",
 							"title": "Automáticamente mostrar más videos en la pantalla final, al terminar un video"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

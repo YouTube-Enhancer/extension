@@ -313,7 +313,8 @@
 						"featureMenu": "Configureer ten minste één knop om in het menu van de functie te worden geplaatst om deze optie in te stellen.",
 						"globalVolume": "Schakel 'Onthoud laatste volume' uit om deze optie te configureren",
 						"rememberVolume": "Schakel 'Globaal volume' uit om deze optie te configureren",
-						"screenshotButtonFileFormat": "Stel schermafbeelding in op 'Bestand' of 'Gedeel' om deze optie te configureren"
+						"screenshotButtonFileFormat": "Stel schermafbeelding in op 'Bestand' of 'Gedeel' om deze optie te configureren",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "Toon automatisch meer video's op het eindscherm",
 							"title": "Toont automatisch meer video's op het eindscherm wanneer je een video laadt"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

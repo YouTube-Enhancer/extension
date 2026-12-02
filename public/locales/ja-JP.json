@@ -313,7 +313,8 @@
 						"featureMenu": "このオプションを設定するには、少なくとも1つのボタンをフィーチャーメニューに配置するように設定します。",
 						"globalVolume": "このオプションを設定するには「最後のボリュームを記憶する」を無効にします",
 						"rememberVolume": "このオプションを設定するには「グローバルボリューム」を無効にしてください",
-						"screenshotButtonFileFormat": "このオプションを設定するには、スクリーンショットの保存タイプを「ファイル」または「両方」に設定します"
+						"screenshotButtonFileFormat": "このオプションを設定するには、スクリーンショットの保存タイプを「ファイル」または「両方」に設定します",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "自動的に終了画面に動画を表示する",
 							"title": "ビデオを読み込んだ時に、自動的にさらに多くのビデオをエンドスクリーンに表示する"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {
