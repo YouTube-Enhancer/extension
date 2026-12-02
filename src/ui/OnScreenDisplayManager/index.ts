@@ -271,13 +271,20 @@ export default class OnScreenDisplayManager<V extends ValueType> {
 		// Calculate font size based on canvas dimensions.
 		this.fontSize = clamp(Math.min(width, height) / 10, 48, 72);
 		/**
-		 * Find elements for positioning the canvas. On shorts the reel that holds the player is the active one (the
-		 * current layout marks it with nothing else); its control bar (play, mute, captions, menu, fullscreen) lies
-		 * over the top of the video, and its title block lies over the bottom of the video whenever the window is
-		 * too short to place the block beside the video. The older selectors stay as fallbacks.
+		 * Find elements for positioning the canvas. On shorts the reel that holds the player is the active one; its
+		 * sequence item is the anchor that survives YouTube's renderer tag A/B (the player's renderer is tagged
+		 * ytd-reel-video-renderer-cow now), and the older tags stay as fallbacks. The layout serves no persistent top
+		 * control bar at rest - the html5 chrome that hosts the controls is hidden until the player is touched and
+		 * .player-controls is absent - so paddingTop stays 0 and the top-control hops below only matter for layouts
+		 * still serving the old bar. The metapanel carries the title block over the bottom of the video whenever the
+		 * window is too short to place the block beside the video, and the display has to clear it.
 		 */
 		const activeReel = isShortsPage()
-			? (document.querySelector("#shorts-player")?.closest("ytd-reel-video-renderer") ?? null)
+			? (document.querySelector("#shorts-player")?.closest(".reel-video-in-sequence-new") ??
+				document
+					.querySelector("#shorts-player")
+					?.closest("ytd-reel-video-renderer, ytd-reel-video-renderer-cow") ??
+				null)
 			: null;
 		const bottomElement: Nullable<HTMLDivElement> =
 			activeReel?.querySelector<HTMLDivElement>(

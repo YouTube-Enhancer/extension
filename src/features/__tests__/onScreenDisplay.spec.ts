@@ -237,27 +237,33 @@ test.describe("onScreenDisplay", () => {
 	}) => {
 		await setupVolumeControl(page, shorts);
 		await setOption(page, "onScreenDisplay.hideTime", LONG_HIDE_TIME);
-		// Play, mute, captions, menu and fullscreen sit in a bar over the top of the video, in the reel that holds the
-		// player. The bar is part of the layout YouTube serves, so it has to be there; a missing bar is a failure.
-		// The reel mounts its controls once the player settles, which under profiling load can land after the first
-		// sample would have read null, so the measurement is polled: absent stays a failure, late stops being one.
+		// The contract: clear the display below the shorts control bar when the layout serves one, and sit flush at
+		// the top when it doesn't - the current layout, which has no persistent bar at rest (the html5 chrome that
+		// now hosts play, mute, captions and fullscreen stays hidden and .player-controls is absent), so a null read
+		// is the settled layout rather than a late mount and flush is the correct placement. YouTube tags the
+		// renderer ytd-reel-video-renderer-cow under an A/B rollout (the logged-in state serves the cow tag now,
+		// logged-out the plain one) and mounts both branches inside the sequence item, so the query is scoped from
+		// the player up to that sequence item. The overlay's action container is a right rail, not a top bar, so the
+		// reader asks for .player-controls - the element the contract is about - and nothing else.
 		const readBarHeight = () =>
 			page.evaluate(() => {
-				const bar = document
-					.querySelector("#shorts-player")
-					?.closest("ytd-reel-video-renderer")
-					?.querySelector<HTMLElement>(".player-controls");
+				const player = document.querySelector("#shorts-player");
+				const reel =
+					player?.closest(".reel-video-in-sequence-new") ??
+					player?.closest("ytd-reel-video-renderer, ytd-reel-video-renderer-cow");
+				const bar = reel?.querySelector<HTMLElement>(".player-controls");
 				if (!bar) return null;
 				const style = getComputedStyle(bar);
 				return bar.offsetHeight + parseInt(style.marginTop, 10) + parseInt(style.marginBottom, 10);
 			});
-		await expect.poll(readBarHeight, { timeout: 45_000 }).toBeGreaterThan(0);
+		// A bar the layout does serve is part of the settled layout, so one read replaces a poll for absence.
 		const barHeight = await readBarHeight();
 		await dispatchWheelNotches(page, shorts, "up");
 		await expect(page.locator(OSD_SELECTOR)).toBeAttached({ timeout: 10000 });
 		await expect
 			.poll(async () => readDisplayPosition(page), { timeout: 5000 })
-			.toMatchObject({ left: "0px", top: `${barHeight}px` });
+			// With no bar in the way, flush at the top is what the manager should have computed.
+			.toMatchObject({ left: "0px", top: barHeight === null ? "0px" : `${barHeight}px` });
 	});
 	test("keeps a bottom display clear of the title block when it lies over the video on shorts", async ({
 		page
@@ -268,12 +274,18 @@ test.describe("onScreenDisplay", () => {
 		// The title block (channel, title, tags) sits beside the video when the window has the room, and over the
 		// bottom of the video when it has not. Beside, it takes nothing from the display's room; over the video the
 		// display has to clear it, by the manager's own rule: the block's box without its padding plus a 10 px gap.
+		// The metapanel sits in the overlay branch of the sequence item, which can be a sibling of the player's own
+		// renderer (tagged ytd-reel-video-renderer-cow when logged in), so the query is scoped from the player up to
+		// the sequence item holding both branches rather than to the player's renderer tag.
 		const readTitleBlock = () =>
 			page.evaluate(() => {
 				const player = document.querySelector<HTMLElement>("#shorts-player");
-				const block = player
-					?.closest("ytd-reel-video-renderer")
-					?.querySelector<HTMLElement>(".ytReelPlayerOverlayViewModelMetadataContainerMetapanel");
+				const reel =
+					player?.closest(".reel-video-in-sequence-new") ??
+					player?.closest("ytd-reel-video-renderer, ytd-reel-video-renderer-cow");
+				const block = reel?.querySelector<HTMLElement>(
+					".ytReelPlayerOverlayViewModelMetadataContainerMetapanel"
+				);
 				if (!player || !block) return null;
 				const blockRect = block.getBoundingClientRect();
 				const videoRect = player.getBoundingClientRect();
