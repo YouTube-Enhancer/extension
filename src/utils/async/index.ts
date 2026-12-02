@@ -1,4 +1,4 @@
-import type { AnyFunction, Nullable } from "@/src/types";
+import type { Nullable } from "@/src/types";
 
 /**
  * Coalesces a burst of triggers into one trailing run: `schedule()` starts `delayMs` on the first
@@ -24,7 +24,7 @@ export function createTrailingThrottle(fn: () => void, delayMs: number) {
 	};
 }
 
-export function debounce(func: AnyFunction, delay: number) {
+export function debounce(func: (...args: unknown[]) => void, delay: number) {
 	let timeoutId: ReturnType<typeof setTimeout>;
 	return (...args: unknown[]) => {
 		clearTimeout(timeoutId);

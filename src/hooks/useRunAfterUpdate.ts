@@ -1,14 +1,12 @@
 import { useLayoutEffect, useRef } from "react";
 
-import type { AnyFunction } from "@/src/types";
-
 const useRunAfterUpdate = () => {
-	const handlersRef = useRef<AnyFunction[]>([]);
+	const handlersRef = useRef<(() => void)[]>([]);
 	useLayoutEffect(() => {
 		handlersRef.current.forEach((handler) => handler());
 		handlersRef.current = [];
 	});
-	return (handler: AnyFunction) => {
+	return (handler: () => void) => {
 		handlersRef.current.push(handler);
 	};
 };

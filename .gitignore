@@ -391,6 +391,9 @@ public/manifest.json
 # generated locale typings
 public/locales/en-US.json.d.ts
 
+# generated SVG attribute types
+src/utils/SVGElementAttributes.generated.d.ts
+
 releases/
 yarn.lock
 package-lock.json
