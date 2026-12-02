@@ -21,3 +21,18 @@ export function formatError(error: unknown): string {
 		return String(error);
 	}
 }
+
+/**
+ * Renders zod validation issues as a human-readable multi-line string: one `path: message` line
+ * per issue, falling back to the bare message when the issue carries no path.
+ */
+export function formatZodIssues(
+	issues: readonly { message: string; path?: PropertyKey[] }[]
+): string {
+	return issues
+		.map((issue) => {
+			const path = issue.path ?? [];
+			return path.length > 0 ? `${path.map(String).join(".")}: ${issue.message}` : issue.message;
+		})
+		.join("\n");
+}

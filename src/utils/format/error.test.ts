@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { formatError } from "@/src/utils/format/error";
+import { formatError, formatZodIssues } from "@/src/utils/format/error";
 
 describe("formatError", () => {
 	describe("values with message and stack", () => {
@@ -80,5 +80,30 @@ describe("formatError", () => {
 		test("falls back to String() for a BigInt, which JSON cannot represent", () => {
 			expect(formatError(10n)).toBe(String(10n));
 		});
+	});
+});
+
+describe("formatZodIssues", () => {
+	test("falls back to the bare message when the path is empty", () => {
+		expect(formatZodIssues([{ message: "invalid input", path: [] }])).toBe("invalid input");
+	});
+
+	test("falls back to the bare message when the path is omitted", () => {
+		expect(formatZodIssues([{ message: "required" }])).toBe("required");
+	});
+
+	test("joins a multi-segment path with dots", () => {
+		expect(formatZodIssues([{ message: "expected number", path: ["player", 3, "volume"] }])).toBe(
+			"player.3.volume: expected number"
+		);
+	});
+
+	test("renders multiple issues as one line each", () => {
+		expect(
+			formatZodIssues([
+				{ message: "expected number", path: ["speed"] },
+				{ message: "invalid input", path: [] }
+			])
+		).toBe("speed: expected number\ninvalid input");
 	});
 });

@@ -1,10 +1,9 @@
 import { readFileSync } from "fs";
 import { z } from "zod";
-import { generateErrorMessage } from "zod-error";
 
 import type { CrowdinLanguageProgressResponse, TypeToZodSchema } from "@/src/types";
 
-import { formatError } from "@/src/utils/format/error";
+import { formatError, formatZodIssues } from "@/src/utils/format/error";
 import { i18nDir } from "@/src/utils/plugins/utils";
 import { writeFormattedFile } from "@/src/utils/plugins/writeFormattedFile";
 
@@ -99,7 +98,7 @@ async function getLocalePercentagesFromCrowdin() {
 		} else if (!crowdinLanguageProgressResponseParsed.success) {
 			const { error } = crowdinLanguageProgressResponseParsed;
 			throw new Error(
-				`Failed to get locale percentages from Crowdin\n\n${generateErrorMessage(error.issues)}`
+				`Failed to get locale percentages from Crowdin\n\n${formatZodIssues(error.issues)}`
 			);
 		}
 	} catch (error) {
