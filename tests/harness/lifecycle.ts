@@ -9,6 +9,7 @@ import {
 	navigateToPageType,
 	reloadPage
 } from "@/src/utils/_tests/navigation";
+import { getValueFromYouTubePlayer } from "@/src/utils/_tests/player";
 import { loginRequiredPages } from "@/src/utils/_tests/utils";
 import { expect, test } from "@/tests/harness";
 
@@ -71,6 +72,11 @@ export async function enterPage(
  * The one reload idiom: a raw reload then a full re-settle through navigateToPageType (which
  * self-heals a redirect back onto the fixture), except on live, where renavigating would hunt a
  * different stream and discard the reloaded document - reloadPage keeps the same stream.
+ * The non-live path also lets the player position hold still before returning: logged-in YouTube
+ * resumes and syncs currentTime after the navigation (server-side resume sync and buffering behind
+ * the higher-quality load), and a measurement taken before it stops moving reads a position that was
+ * never the video's settled one - observed as sub-second false drift. The wait is bounded (~10 s),
+ * never fails a test on its own, and on expiry the reload proceeds exactly as it always did.
  */
 export async function reloadAndSettle(
 	page: Page,
@@ -85,6 +91,16 @@ export async function reloadAndSettle(
 	// The requirements ride the renavigate too: without them the fixture table picks its first
 	// entry, which is not necessarily the page the spec loaded before the reload.
 	await navigateToPageType(page, pageType, requirements ?? []);
+	// Settled is two reads a second apart agreeing. A player that reports no time yet (absent
+	// early after navigation is normal) counts as unsettled and keeps consuming the same budget.
+	let previous: null | number = null;
+	for (let attempt = 0; attempt < 10; attempt++) {
+		const current = await getValueFromYouTubePlayer(page, "getCurrentTime", pageType);
+		const readable = typeof current === "number" ? current : null;
+		if (readable !== null && readable === previous) break;
+		previous = readable;
+		await page.waitForTimeout(1000);
+	}
 }
 
 /** Loads the page and checks the feature's off-state observable. */
