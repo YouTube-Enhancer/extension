@@ -11,6 +11,7 @@ import type {
 } from "@/src/types";
 
 import { getDefaultConfiguration } from "@/src/utils/config/defaults";
+import { DEV_MODE } from "@/src/utils/config/env";
 import { getConfigurationImportSchema } from "@/src/utils/config/importSchema";
 
 /** Known configuration keys; window-message storage writes are filtered to this set. */
@@ -280,6 +281,10 @@ function setupMessageListener() {
 		if (!rawData) return;
 
 		if (rawData.action === "request_storage_update" && rawData.source === "injected") {
+			// Test-only entrypoint: compiled out of release builds, where DEV_MODE is
+			// statically false; the guard is kept in code so exclusion does not depend
+			// on tree-shaking.
+			if (!DEV_MODE) return;
 			void (async () => {
 				try {
 					/**
