@@ -1,5 +1,3 @@
-import { FaTrashAlt, FaUndoAlt } from "react-icons/fa";
-
 import type { configuration, Nullable, YtActionEvent } from "@/src/types";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
@@ -16,6 +14,7 @@ import {
 	removeFromHistory,
 	removeFromPlaylist
 } from "@/src/features/playlistManagementButtons/utils";
+import { playlistTrashIcon, playlistUndoIcon } from "@/src/icons";
 import {
 	subscribeToDomMutations,
 	type UnsubscribeFromDomMutations
@@ -127,7 +126,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 					const removeButton = createActionButton({
 						className: `${REMOVE_BUTTON_CLASS} yte-action-button-large`,
 						featureName: "playlistManagementButtons",
-						icon: FaTrashAlt,
+						icon: playlistTrashIcon,
 						iconColor: IsDarkMode() ? "white" : "black",
 						onClick: async () => {
 							// No playlist context in the URL — nothing to remove.
@@ -157,7 +156,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 					const resetButton = createActionButton({
 						className: `${RESET_BUTTON_CLASS} yte-action-button-large`,
 						featureName: "playlistManagementButtons",
-						icon: FaUndoAlt,
+						icon: playlistUndoIcon,
 						iconColor: IsDarkMode() ? "white" : "black",
 						onClick: async () => {
 							const { playlistVideoId: videoId } = item as YTDPlaylistVideoRenderer;
@@ -235,7 +234,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 				{ count: watchedCount }
 			);
 			if (isStale()) return;
-			const trashIcon = createIconSvg(FaTrashAlt, {
+			const trashIcon = createIconSvg(playlistTrashIcon, {
 				size: 12,
 				style: { marginRight: "12px", verticalAlign: "middle" }
 			});
@@ -389,7 +388,7 @@ export default createFeature({
 				);
 				if (removeAllButton) {
 					removeAllButton.replaceChildren(
-						createIconSvg(FaTrashAlt, {
+						createIconSvg(playlistTrashIcon, {
 							size: 12,
 							style: { marginRight: "12px", verticalAlign: "middle" }
 						}),

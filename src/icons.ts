@@ -453,6 +453,59 @@ export const monoToStereoOffSVG = () =>
 			"stroke-width": 2
 		})
 	);
+
+/** Static icon data: the root `<svg>` attributes plus the shape tree rendered inside it. */
+export type IconData = {
+	attr: Record<string, number | string>;
+	shapes: IconShape[];
+};
+
+/** One node of static icon shape data: an SVG tag, its attributes and nested children. */
+export type IconShape = {
+	attr?: Record<string, number | string>;
+	children?: IconShape[];
+	tag: string;
+};
+
+/**
+ * Font Awesome Free glyphs (CC BY 4.0), copied verbatim from react-icons' `fa` pack so the
+ * playlist buttons keep pixel-identical icons without importing react or react-icons.
+ */
+export const playlistSpinnerIcon: IconData = {
+	attr: { viewBox: "0 0 512 512" },
+	shapes: [
+		{
+			attr: {
+				d: "M304 48c0 26.51-21.49 48-48 48s-48-21.49-48-48 21.49-48 48-48 48 21.49 48 48zm-48 368c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zm208-208c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48zM96 256c0-26.51-21.49-48-48-48S0 229.49 0 256s21.49 48 48 48 48-21.49 48-48zm12.922 99.078c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48c0-26.509-21.491-48-48-48zm294.156 0c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48c0-26.509-21.49-48-48-48zM108.922 60.922c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.491-48-48-48z"
+			},
+			tag: "path"
+		}
+	]
+};
+
+export const playlistTrashIcon: IconData = {
+	attr: { viewBox: "0 0 448 512" },
+	shapes: [
+		{
+			attr: {
+				d: "M32 464a48 48 0 0 0 48 48h288a48 48 0 0 0 48-48V128H32zm272-256a16 16 0 0 1 32 0v224a16 16 0 0 1-32 0zm-96 0a16 16 0 0 1 32 0v224a16 16 0 0 1-32 0zm-96 0a16 16 0 0 1 32 0v224a16 16 0 0 1-32 0zM432 32H312l-9.4-18.7A24 24 0 0 0 281.1 0H166.8a23.72 23.72 0 0 0-21.4 13.3L136 32H16A16 16 0 0 0 0 48v32a16 16 0 0 0 16 16h416a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16z"
+			},
+			tag: "path"
+		}
+	]
+};
+
+export const playlistUndoIcon: IconData = {
+	attr: { viewBox: "0 0 512 512" },
+	shapes: [
+		{
+			attr: {
+				d: "M255.545 8c-66.269.119-126.438 26.233-170.86 68.685L48.971 40.971C33.851 25.851 8 36.559 8 57.941V192c0 13.255 10.745 24 24 24h134.059c21.382 0 32.09-25.851 16.971-40.971l-41.75-41.75c30.864-28.899 70.801-44.907 113.23-45.273 92.398-.798 170.283 73.977 169.484 169.442C423.236 348.009 349.816 424 256 424c-41.127 0-79.997-14.678-110.63-41.556-4.743-4.161-11.906-3.908-16.368.553L89.34 422.659c-4.872 4.872-4.631 12.815.482 17.433C133.798 479.813 192.074 504 256 504c136.966 0 247.999-111.033 248-247.998C504.001 119.193 392.354 7.755 255.545 8z"
+			},
+			tag: "path"
+		}
+	]
+};
 export const featureIcons = {
 	copyTimestampUrlButton: {
 		feature_menu: copyURLWithTimestampSVG,

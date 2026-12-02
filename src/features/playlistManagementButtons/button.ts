@@ -1,21 +1,17 @@
-import type { IconType } from "react-icons";
-
-import React from "react";
-import { FaSpinner } from "react-icons/fa";
-
 import type { FeatureName } from "@/src/events/EventManager";
 
 import "./button.css";
 
 import type { TSelectorFunc } from "@/src/types";
 
+import { type IconData, type IconShape, playlistSpinnerIcon } from "@/src/icons";
 import { createSVGElement } from "@/src/utils/dom/elements";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 
 interface ActionButtonConfig {
 	className: string;
 	featureName: FeatureName;
-	icon: IconType;
+	icon: IconData;
 	iconColor?: string;
 	iconSize?: number;
 	onClick: () => Promise<void>;
@@ -27,12 +23,7 @@ interface ActionButtonConfig {
 interface IconRenderOptions {
 	color?: string;
 	size?: number | string;
-	style?: React.CSSProperties;
-}
-
-interface IconSvgData extends IconRenderOptions {
-	attr?: Record<string, number | string>;
-	children?: React.ReactNode;
+	style?: Record<string, string>;
 }
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -59,7 +50,7 @@ export function createActionButton({
 		const originalChildren = [...button.childNodes];
 		button.disabled = true;
 		button.title = window.i18nextInstance.t(translationProcessing);
-		button.replaceChildren(createIconSvg(FaSpinner, { size: iconSize }));
+		button.replaceChildren(createIconSvg(playlistSpinnerIcon, { size: iconSize }));
 		button.classList.add("yte-spinning");
 
 		try {
@@ -84,18 +75,15 @@ export function createActionButton({
 }
 
 /**
- * Builds the `<svg>` a react-icons icon renders to, mirroring react-icons' `IconBase` output
- * (the icon data's attributes, the fixed stroke/fill defaults, size and color) through DOM APIs
- * instead of an HTML string, so no Trusted Types policy is required to insert it.
+ * Builds the `<svg>` for static icon data (its shape tree, the fixed stroke/fill defaults, size
+ * and color) through DOM APIs instead of an HTML string, so no Trusted Types policy is required
+ * to insert it.
  */
-export function createIconSvg(icon: IconType, options: IconRenderOptions): SVGSVGElement {
-	const iconElement = icon(options) as React.ReactElement<IconSvgData>;
-	const { props } = iconElement;
-	const { attr, children, color, size, style, ...rest } = props;
+export function createIconSvg(icon: IconData, options: IconRenderOptions): SVGSVGElement {
+	const { color, size, style } = options;
 	const colorAttribute = color === undefined ? {} : { color };
 	const svg = createSVGElement("svg", {
-		...attr,
-		...rest,
+		...icon.attr,
 		...colorAttribute,
 		fill: "currentColor",
 		height: size || "1em",
@@ -105,31 +93,24 @@ export function createIconSvg(icon: IconType, options: IconRenderOptions): SVGSV
 	});
 	svg.setAttribute("xmlns", SVG_NAMESPACE);
 	Object.assign(svg.style, { ...colorAttribute, ...style });
-	appendIconShapes(svg, children);
+	appendIconShapes(svg, icon.shapes);
 	return svg;
 }
 
 /**
- * Appends react-icons' icon tree (its static shape data) as real DOM nodes. Markup strings are
- * never parsed: `innerHTML`, `<template>.innerHTML` and `DOMParser.parseFromString` are all
- * Trusted Types sinks on pages that enforce `require-trusted-types-for 'script'`.
+ * Appends an icon's static shape tree as real DOM nodes. Markup strings are never parsed:
+ * `innerHTML`, `<template>.innerHTML` and `DOMParser.parseFromString` are all Trusted Types
+ * sinks on pages that enforce `require-trusted-types-for 'script'`.
  */
-function appendIconShapes(parent: Element, shapes: React.ReactNode): void {
-	for (const node of React.Children.toArray(shapes)) {
-		if (typeof node === "string" || typeof node === "number") {
-			parent.appendChild(document.createTextNode(String(node)));
-			continue;
+function appendIconShapes(parent: Element, shapes: readonly IconShape[]): void {
+	for (const { attr, children, tag } of shapes) {
+		const shape = document.createElementNS(SVG_NAMESPACE, tag);
+		if (attr) {
+			for (const name of Object.keys(attr)) {
+				shape.setAttribute(name, String(attr[name]));
+			}
 		}
-		if (!React.isValidElement(node)) continue;
-		const { props, type } = node as React.ReactElement<{ children?: React.ReactNode }>;
-		if (typeof type !== "string") continue;
-		const shape = document.createElementNS(SVG_NAMESPACE, type);
-		for (const [name, value] of Object.entries(props)) {
-			if (name === "children" || name === "key" || name === "ref") continue;
-			if (typeof value !== "string" && typeof value !== "number") continue;
-			shape.setAttribute(name, String(value));
-		}
-		appendIconShapes(shape, props.children);
+		if (children) appendIconShapes(shape, children);
 		parent.appendChild(shape);
 	}
 }
