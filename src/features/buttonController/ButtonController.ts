@@ -1,9 +1,4 @@
-import type {
-	AllButtonNames,
-	ButtonPlacement,
-	FullscreenPlacement,
-	SingleButtonFeatureNames
-} from "@/src/types";
+import type { AllButtonNames, ButtonPlacement, FullscreenPlacement } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
@@ -254,7 +249,7 @@ export function removeButton<Name extends AllButtonNames>(
 			);
 			if (buttons.length === 0) return;
 			buttons.forEach((button) => button.remove());
-			removeTooltip(`yte-feature-${featureName as SingleButtonFeatureNames}-tooltip`);
+			removeTooltip(`yte-feature-${buttonName}-tooltip`);
 			break;
 		}
 		case "feature_menu": {

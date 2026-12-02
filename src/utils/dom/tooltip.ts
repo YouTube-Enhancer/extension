@@ -77,7 +77,7 @@ export function createTooltip({
  * @param {id} the id of the tooltip element to remove.
  * @returns {void}
  */
-export function removeTooltip(id: `yte-feature-${FeatureName}-tooltip`) {
+export function removeTooltip(id: `yte-feature-${AllButtonNames | FeatureName}-tooltip`) {
 	const tooltip = document.getElementById(id);
 	if (!tooltip) return;
 	tooltip.remove();
