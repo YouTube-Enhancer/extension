@@ -58,10 +58,14 @@ function destroyPlayerController() {
 	document.body.removeAttribute("yte-size-button-state");
 	document.body.style.removeProperty("--yte-header-height");
 	document.body.style.removeProperty("--yte-video-height");
-	window.removeEventListener("resize", handleResize);
-	document.removeEventListener("mousemove", headerMouseMoveHandler);
-	document.removeEventListener("yt-navigate-start", navigateStartHandler);
-	document.removeEventListener("keydown", onKeyDown, true);
+	// Removal timing is load-bearing: these must drop while the controller tears down (minimize),
+	// not later via the feature's disposer, so the calls stay here — only the mechanism moved onto
+	// eventManager. Each removal is scoped to (feature, target, event), leaving the delegated
+	// `click` listener registered in attachRuntimeListeners untouched, as before.
+	eventManager.removeEventListener(window, "resize", "maximizePlayerButton");
+	eventManager.removeEventListener(document, "mousemove", "maximizePlayerButton");
+	eventManager.removeEventListener(document, "yt-navigate-start", "maximizePlayerButton");
+	eventManager.removeEventListener(document, "keydown", "maximizePlayerButton");
 	resetFeatureState();
 }
 function getPlayerControllerState() {
@@ -253,9 +257,19 @@ export async function maximizePlayer(timeout = 2500) {
 	}
 	document.body.style.setProperty("--yte-header-height", `${height}px`);
 	document.body.style.setProperty("--yte-video-height", `${window.innerHeight}px`);
-	window.addEventListener("resize", handleResize);
-	document.addEventListener("mousemove", headerMouseMoveHandler);
-	document.addEventListener("yt-navigate-start", navigateStartHandler);
+	eventManager.addEventListener(window, "resize", handleResize, "maximizePlayerButton");
+	eventManager.addEventListener(
+		document,
+		"mousemove",
+		headerMouseMoveHandler,
+		"maximizePlayerButton"
+	);
+	eventManager.addEventListener(
+		document,
+		"yt-navigate-start",
+		navigateStartHandler,
+		"maximizePlayerButton"
+	);
 	attachRuntimeListeners();
 }
 export async function minimizePlayer() {
@@ -304,7 +318,7 @@ function attachRuntimeListeners() {
 		handleRuntimeButtonClick,
 		"maximizePlayerButton"
 	);
-	document.addEventListener("keydown", onKeyDown, true);
+	eventManager.addEventListener(document, "keydown", onKeyDown, "maximizePlayerButton", true);
 	setPlayerControllerState((prev) => ({
 		...prev,
 		listenersAttached: true

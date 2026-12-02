@@ -31,7 +31,10 @@ export type EventManager = {
 
 export type FeatureName = ButtonNameEvents | CoreFeatureEvents | FeatureKeys;
 export type TargetedListeners = Map<AcceptedTarget, Map<string, EventListenerInfo[]>>;
-type AcceptedEventMap = DocumentEventMap & HTMLElementEventMap & WindowEventMap;
+type AcceptedEventMap = DocumentEventMap &
+	HTMLElementEventMap &
+	WindowEventMap &
+	YouTubeSpaEventMap;
 type AcceptedTarget = Document | HTMLElement | Window;
 
 type ButtonNameEvents =
@@ -43,6 +46,15 @@ type ButtonNameEvents =
 type CallbackIndex = WeakMap<EventListenerOrEventListenerObject, EventListenerInfo[]>;
 
 type CoreFeatureEvents = "featureMenu" | "scrollWheelController";
+
+/**
+ * YouTube SPA events that fire on `document` but are not part of the DOM's own event maps; the
+ * migrated straggler pairs (`miniPlayer` seek-bar media subscription) register them here.
+ */
+type YouTubeSpaEventMap = {
+	"yt-navigate-finish": Event;
+	"yt-player-updated": Event;
+};
 
 /** Per-feature WeakMap from callback reference to its EventListenerInfo tuples, for O(1) deduplication. */
 const callbackIndexes = new Map<FeatureName, CallbackIndex>();
