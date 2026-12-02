@@ -99,8 +99,13 @@ export function handleTimestampHover(el: HTMLElement, timestamp: number) {
 			hideShield();
 			return;
 		}
-		video.currentTime = restore?.time ?? 0;
-		if (!restore?.wasPlaying) video.pause();
+		// No restore point means no preview was ever recorded (the enter handler bails before
+		// recording one when the video is absent): there is nothing to seek back to, so seeking
+		// would discard the playback position. The shield still has to go in every path.
+		if (restore) {
+			video.currentTime = restore.time;
+			if (!restore.wasPlaying) video.pause();
+		}
 		hideShield();
 	};
 	const mouseEnterHandler = async () => {
