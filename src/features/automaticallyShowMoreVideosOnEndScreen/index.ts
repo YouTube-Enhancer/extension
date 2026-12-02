@@ -1,4 +1,4 @@
-import { createFeature } from "@/src/features/_registry/createFeature";
+import { createConfigToggleFeature } from "@/src/features/_registry/createConfigToggleFeature";
 import {
 	hideMoreVideosOnEndScreen,
 	showMoreVideosOnEndScreen
@@ -7,8 +7,7 @@ import {
 import "./index.css";
 import { metadata } from "./index.metadata";
 
-export default createFeature({
-	...metadata,
-	onDisable: hideMoreVideosOnEndScreen,
-	onEnable: showMoreVideosOnEndScreen
+export default createConfigToggleFeature(metadata, (config) => {
+	if (config?.enabled) showMoreVideosOnEndScreen();
+	else hideMoreVideosOnEndScreen();
 });

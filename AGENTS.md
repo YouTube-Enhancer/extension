@@ -120,6 +120,21 @@ export default createCssToggleFeature(metadata);
 
 The factory derives the CSS class from the feature ID (`yte-` + camelCase→kebab-case). Each feature still needs its own `index.css` and `index.metadata.ts` files.
 
+## Config Toggle Features
+
+Features whose whole lifecycle is "apply the config to the page, tear it down when off" should use the `createConfigToggleFeature` factory instead of hand-writing lifecycle callbacks:
+
+```ts
+import { metadata } from "./index.metadata";
+import { createConfigToggleFeature } from "@/src/features/_registry/createConfigToggleFeature";
+
+export default createConfigToggleFeature(metadata, (config) => {
+	// apply config to the page; config is null when the feature is off (tear down)
+});
+```
+
+The factory wires `onEnable` / `onConfigChange` / `onNavigate` → `apply(config)` and `onDisable` → `apply(null)`. `apply` must be idempotent (navigation and config changes re-run it against an already-applied page). Prefer it over `createCssToggleFeature` when the applied state is more than one body class or depends on config values (per-page toggles, custom properties, a second DOM write); keep `createCssToggleFeature` for a single body-class toggle.
+
 ## Button Features
 
 Button features define a `buttons` array with `add` and optional `remove`/`onRemove` callbacks:
