@@ -3,10 +3,14 @@ import type { AllButtonNames, ButtonPlacement, FullscreenPlacement } from "@/src
 import eventManager from "@/src/events/EventManager";
 import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
+import { resolveEnabled } from "@/src/features/_registry/featureRegistryCore";
 import { getFeatureIcon, type GetIconType, isToggleIcon, type ToggleIcon } from "@/src/icons";
 import { getButtonColor } from "@/src/utils/deep-dark-theme";
 import { createStyledElement } from "@/src/utils/dom/elements";
-import { subscribeToDomMutations } from "@/src/utils/dom/observers/domMutationBus";
+import {
+	subscribeToDomMutations,
+	type UnsubscribeFromDomMutations
+} from "@/src/utils/dom/observers/domMutationBus";
 import { createTooltip, removeTooltip } from "@/src/utils/dom/tooltip";
 
 import type { ListenerType } from "./types";
@@ -62,6 +66,16 @@ export {
 } from "./featureMenu";
 export type { ListenerType } from "./types";
 
+// ─── Deferred placement ──────────────────────────────────────────
+
+/**
+ * Armed "place this button as soon as its placement target renders" subscriptions, keyed by button
+ * name. Every deferral keeps its handle here so the lifecycle that armed it can cancel it before it
+ * fires: `removeButton` (per button), `cancelDeferredPlacements()` on navigation, and a superseding
+ * arm for the same name all go through this map instead of leaving a discarded unsubscribe.
+ */
+const pendingPlacement = new Map<AllButtonNames, UnsubscribeFromDomMutations>();
+
 // ─── Exported functions ───────────────────────────────────────────
 
 export async function addButton<
@@ -108,22 +122,34 @@ export async function addButton<
 				// next config change, which never comes when the stored config is already current.
 				// The controls targets are nested inside the player chrome YouTube re-renders,
 				// so the descendant scan is required to find them.
-				subscribeToDomMutations(
-					selector,
-					() => {
-						void addButton(
-							buttonName,
-							placement,
-							label,
-							icon,
-							listener,
-							isToggle,
-							initialChecked,
-							fullscreenPlacement,
-							labelResolver
-						);
-					},
-					{ deep: true, once: true }
+				// One armed deferral per button: an earlier arm for this name is superseded here,
+				// so a single handle (and a single fire) can exist at a time.
+				cancelPendingPlacement(buttonName);
+				pendingPlacement.set(
+					buttonName,
+					subscribeToDomMutations(
+						selector,
+						() => {
+							// The subscription is `once` and is spent on this delivery; drop the
+							// handle before re-entering, which may arm its own.
+							pendingPlacement.delete(buttonName);
+							// The lifecycle that armed this deferral may have moved on - feature
+							// disabled, button switched off - before the target rendered.
+							if (!isButtonStillWanted(buttonName)) return;
+							void addButton(
+								buttonName,
+								placement,
+								label,
+								icon,
+								listener,
+								isToggle,
+								initialChecked,
+								fullscreenPlacement,
+								labelResolver
+							);
+						},
+						{ deep: true, once: true }
+					)
 				);
 				return;
 			}
@@ -166,6 +192,16 @@ export async function addButton<
 		initialChecked,
 		labelResolver
 	);
+}
+
+/**
+ * Cancel every armed deferral. Navigation re-runs placement from scratch, so a deferral armed
+ * against the page being left must not fire into the next one. Called from
+ * `buttonPlacement.invalidateCache()`.
+ */
+export function cancelDeferredPlacements(): void {
+	for (const unsubscribe of pendingPlacement.values()) unsubscribe();
+	pendingPlacement.clear();
 }
 
 export function checkIfFeatureButtonExists(
@@ -228,6 +264,9 @@ export function removeButton<Name extends AllButtonNames>(
 	buttonName: Name,
 	placement?: ButtonPlacement
 ) {
+	// A deferral armed for this button must not outlive the removal - even one for a button that
+	// never landed, which has no tracked entry for the state below to release.
+	cancelPendingPlacement(buttonName);
 	const featureName = metadataRegistry.getButtonFeature(buttonName);
 	if (!featureName) return;
 	untrackButtonState(buttonName);
@@ -354,6 +393,14 @@ function buttonClickListener<
 	listener(newState);
 }
 
+/** Cancel the armed deferral for one button, if one is armed. No-op when nothing is pending. */
+function cancelPendingPlacement(buttonName: AllButtonNames): void {
+	const unsubscribe = pendingPlacement.get(buttonName);
+	if (!unsubscribe) return;
+	pendingPlacement.delete(buttonName);
+	unsubscribe();
+}
+
 function getChecked(button: HTMLButtonElement) {
 	return button.getAttribute("aria-checked") === "true";
 }
@@ -424,6 +471,29 @@ async function handleFullscreenChange() {
 			info.currentEffectivePlacement = effectivePlacement;
 		}
 	}
+}
+
+/**
+ * True while the feature that owns this button still asks for it in config. The deferral outlives
+ * the pass that armed it, so it has to re-check: a disable writes `enabled: false` (and a button
+ * switched off in config resolves to `enabled: false`) without ever reaching `removeButton`,
+ * because a button that never landed has no tracked entry to release.
+ *
+ * Tracked state cannot answer this on its own: `trackButton` runs only at the end of a successful
+ * `addButton`, so a button whose first add is still pending has no tracked entry - "untracked" is
+ * its normal state - and the removal branch in `buttonPlacement` only calls `removeButton` for a
+ * button that was active before. The config is the only record of the want.
+ */
+function isButtonStillWanted(buttonName: AllButtonNames): boolean {
+	const featureName = metadataRegistry.getButtonFeature(buttonName);
+	if (!featureName) return false;
+	// Unseeded means no config was ever written for a feature that is placing buttons; treat that
+	// as "nobody asked" rather than letting a stale closure place a button.
+	const config = featureConfigManager.getLast(featureName);
+	if (!config) return false;
+	// The same predicate the registry uses to decide whether a feature may run.
+	if (!resolveEnabled(config)) return false;
+	return resolveButtonConfig(config, featureName, buttonName)?.enabled !== false;
 }
 
 function makeFeatureButton<

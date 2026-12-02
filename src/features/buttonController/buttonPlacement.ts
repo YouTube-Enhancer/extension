@@ -15,6 +15,7 @@ import type {
 import eventManager from "@/src/events/EventManager";
 import { FeatureManagerBase } from "@/src/features/_registry/featureManagerBase";
 import {
+	cancelDeferredPlacements,
 	checkIfFeatureButtonExists,
 	getFeatureButton,
 	removeButton
@@ -90,6 +91,9 @@ class ButtonPlacementManager extends FeatureManagerBase {
 		// One invalidation path for navigation: container geometry + next-place readiness.
 		clearContainerNodes();
 		this.readinessPromise = null;
+		// Deferrals armed against the page being left must not fire into the next one; placement
+		// is re-run from scratch there and arms its own.
+		cancelDeferredPlacements();
 	}
 
 	/**
