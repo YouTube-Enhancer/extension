@@ -11,12 +11,12 @@ const baseResources = [
 	"/icons/icon_128.png",
 	"/icons/icon_48.png",
 	"/icons/icon_16.png",
-	// The embedded bundle stays web-accessible even though the page no longer loads it as a
-	// module tag (Chrome ≥157 refuses that load; the background worker injects it with
-	// chrome.scripting.executeScript instead) — dropping a manifest resource is a scope change
-	// this fix does not need. The content script is injected via the manifest and must not be
-	// page-loadable.
-	"src/pages/embedded/index.js",
+	// The embedded bundle is not web-accessible: production never loads it by URL — the
+	// background worker injects it with chrome.scripting.executeScript({ world: "MAIN", files })
+	// (executeScript needs no web-accessible entry), and Chrome ≥157 refuses a page-initiated
+	// chrome-extension:// module tag anyway. Exposing it would only hand every matched page a
+	// fetchable copy of the bundle to load at a time of its choosing. The content script is
+	// injected via the manifest and must not be page-loadable.
 	...availableLocales.map((locale) => `/locales/${locale}.json`)
 ];
 const devtoolsResources = DEV_MODE
