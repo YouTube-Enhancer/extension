@@ -571,6 +571,18 @@ function runEnforcement(tasks: EnforceTasks): void {
 
 export default createFeature({
 	...metadata,
+	onConfigChange: ({ enabled, fallbackStrategy, fpsPreference, preferPremium, quality }) => {
+		if (!enabled) return;
+		resetEnforcementState();
+		runEnforcement(
+			makeApplyQualityTasks(
+				fallbackStrategy,
+				quality,
+				preferPremium ?? false,
+				fpsPreference ?? "default"
+			)
+		);
+	},
 	onDisable: () => {
 		// Lifecycle already aborted this feature's player retries and state hook before onDisable runs
 		detachQualityChangeListener();
