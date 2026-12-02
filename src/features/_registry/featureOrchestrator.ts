@@ -328,7 +328,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		)
 			.then((outcomes) => outcomes ?? [])
 			.then((outcomes) => {
-				// Outcome-driven recheck: only deferred / missing buttons get a 3s pass.
+				// Outcome-driven recheck: only deferred buttons get a 3s pass.
 				// Semantics live on buttonPlacement; this module only schedules.
 				if (!canEnable || !placementNeedsRecheck(outcomes)) {
 					this.cancelPlacementRecheck(id);

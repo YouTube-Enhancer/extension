@@ -329,12 +329,13 @@ class ButtonPlacementManager extends FeatureManagerBase {
 }
 
 /**
- * True when outcomes include deferred or not-landed buttons. Callers schedule a
- * deferred recheck; they must not re-encode what each detail value means.
+ * True when outcomes include deferred buttons. Callers schedule a deferred
+ * recheck; they must not re-encode what each detail value means. Removed,
+ * landed and unchanged are terminal outcomes.
  */
 export function placementNeedsRecheck(outcomes: PlacementOutcome[]): boolean {
 	if (!outcomes.length) return false;
-	return outcomes.some((outcome) => outcome.detail === "deferred" || !outcome.landed);
+	return outcomes.some((outcome) => outcome.detail === "deferred");
 }
 
 export const buttonPlacement = new ButtonPlacementManager();
