@@ -263,7 +263,7 @@ export default createFeature({
 
 | Method           | When it runs                        | Purpose                 | Notes                                           |
 | ---------------- | ----------------------------------- | ----------------------- | ----------------------------------------------- |
-| `onInit`         | Once per lifecycle (extension load) | Initial setup           | Use for observers or lightweight initialization |
+| `onInit`         | Once, in the post-registration enable pass (before onEnable; only for features that pass is still enabling) | Initial setup           | Startup work for a normally-loaded feature belongs in onEnable — see AGENTS.md |
 | `onEnable`       | When feature is enabled             | Activate behavior       | Must be idempotent                              |
 | `onDisable`      | When feature is disabled            | Cleanup                 | Remove DOM, listeners, timers, observers        |
 | `onConfigChange` | When settings change                | React to config updates | Prefer incremental updates                      |
