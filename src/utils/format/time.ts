@@ -37,7 +37,8 @@ export function formatVideoTimestamp(
 export function timeStringToSeconds(timeString: string): number {
 	const parts = timeString.split(":").reverse();
 	if (parts.length === 1) {
-		return 0;
+		const bareSeconds = parseInt(parts[0], 10);
+		return Number.isNaN(bareSeconds) ? 0 : bareSeconds;
 	}
 	let seconds = 0;
 	for (let i = 0; i < parts.length; i++) {

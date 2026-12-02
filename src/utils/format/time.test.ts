@@ -14,12 +14,10 @@ describe("timeStringToSeconds", () => {
 		["1:60", 120],
 		// A negative segment propagates straight into the total.
 		["-1:30", -30],
-		// SUSPECT: a colon-less value returns 0 instead of its seconds value — the early
-		// `parts.length === 1` branch never reaches parseInt, so "45" is read as zero seconds
-		// rather than 45 (the plan's documented expectation for this edge).
-		["45", 0],
+		// Colon-less numeric input parses as seconds; non-numeric stays 0 via the NaN guard.
+		["45", 45],
 		["", 0],
-		// No colon → the same early return, so junk never reaches parseInt either.
+		// No colon → the same early return, so junk hits the NaN guard and stays 0.
 		["junk", 0]
 	])("parses %j as %d", (input, expected) => {
 		expect(timeStringToSeconds(input)).toBe(expected);
