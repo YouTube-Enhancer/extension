@@ -120,6 +120,8 @@ let automaticReapplies: { count: number; videoId: Nullable<string> } = { count: 
 // Teardown handles for the menu-scoped bus subscriptions and the display-span characterData observer.
 let menuStyleUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
 let menuPanelUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
+/** Pending "settings menu appeared" subscription; spent on fire, cancelled on teardown/re-arm. */
+let settingsMenuUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
 let displaySpanObserver: Nullable<MutationObserver> = null;
 
 function detachRateChangeListener() {
@@ -192,9 +194,16 @@ function setupPlaybackSpeedChangeListener() {
 	if (existingMenu) {
 		arm(existingMenu);
 	} else {
-		subscribeToDomMutations(
+		// Re-arm without a navigation (init, or an enable that followed a disable) must not leave
+		// the previous pending subscription behind: its handle would be overwritten and it would
+		// still fire into a lifecycle that has since torn down.
+		settingsMenuUnsubscribe?.();
+		settingsMenuUnsubscribe = subscribeToDomMutations(
 			settingsPanelMenuSelector,
 			(elements) => {
+				// `once`: spent on this delivery, so drop the handle before arming, whose
+				// teardown step would otherwise be cancelling this very subscription.
+				settingsMenuUnsubscribe = null;
 				const menu = elements[0] as HTMLDivElement;
 				if (menu) arm(menu);
 			},
@@ -318,6 +327,8 @@ async function setupRateChangeListener() {
 	eventManager.addEventListener(video, "ratechange", () => handleRateChange(video), metadata.id);
 }
 function teardownMenuObservers() {
+	settingsMenuUnsubscribe?.();
+	settingsMenuUnsubscribe = null;
 	menuStyleUnsubscribe?.();
 	menuStyleUnsubscribe = null;
 	menuPanelUnsubscribe?.();
