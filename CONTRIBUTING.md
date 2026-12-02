@@ -349,31 +349,35 @@ Do not implement custom messaging systems.
 
 #### Buttons
 
-Buttons are defined in the `buttons` array passed to `createFeature()`. Each button object must include:
+Buttons are defined in the `buttons` array passed to `createFeature()`. Each button object has the following keys (`name` and `add` are required):
 
 - `name`: A unique string identifier for the button.
-- `add`: An async function that receives the feature's configuration. It should call `addFeatureButton({ buttonName, placement, listener, ... })` to add the button and set up any necessary event listeners. `label`, `icon`, `isToggle` and `initialChecked` are optional and default from the button name (the `pages.content.features.<buttonName>.button.label` i18n key and `getFeatureIcon`), so a call site only passes what it actually overrides.
-- `remove`: An async function that receives the button's placement. It should call `removeFeatureButton(id, placement)` to remove the button and clean up listeners.
+- `add`: An async function that receives the feature's configuration. It should call `addFeatureButton({ buttonName, placement, listener, fullscreenPlacement, ... })` to add the button and set up any necessary event listeners. `buttonName`, `placement`, `listener` and `fullscreenPlacement` are required — `fullscreenPlacement` has no name-derived default, so pass the feature's config value (e.g. `config.button.fullscreenPlacement`). `label`, `icon`, `isToggle`, `initialChecked` (defaults to `false`) and `labelResolver` are optional and default from the button name (the `pages.content.features.<buttonName>.button.label` i18n key, `getFeatureIcon`, and a re-derivation of that label for locale changes), so a call site only passes what it actually overrides.
+- `remove` (optional): An async function that receives the button's placement. It **overrides the default teardown entirely** — only provide it when the default cleanup is not enough for this button.
+- `onRemove` (optional): An async function that receives the button's placement. It runs **after** the default teardown for extra cleanup (state resets, listeners the default does not know about). Use it instead of `remove` when you only need to add cleanup, not replace it.
+- **Default teardown** (when `remove` is omitted): calls `removeFeatureButton(name, placement)` and then `eventManager.removeEventListeners(featureId)`, followed by `onRemove` if provided. Most features need no custom `remove` — see AGENTS.md's Button Features section for when a custom `remove` or `onRemove` is warranted.
 - `shouldRender` (optional): A function that receives the feature's configuration and returns a boolean indicating whether the button should be rendered.
-- **Critical:** Always clean up event listeners and remove buttons in the `remove` function to prevent memory leaks.
+- **Critical:** Always make sure buttons and event listeners are cleaned up when the feature is disabled — the default teardown does this for you unless you override `remove`, in which case your `remove` owns all of it.
 - **Example Pattern:**
 
 ```typescript
 buttons: [
 	{
 		name: "myFeatureButton",
-		add: async (config) => {
+		add: async ({ button: { fullscreenPlacement, placement } }) => {
 			await addFeatureButton({
 				buttonName: "myFeatureButton",
-				fullscreenPlacement: config.button.fullscreenPlacement,
+				fullscreenPlacement,
+				initialChecked: false, // Optional: starting checked state for toggles (defaults to false)
 				isToggle: true, // Optional: set to true for toggle buttons
 				listener: (checked) => {
 					// Handle click/toggle
 				},
-				placement: config.button.placement
+				placement
 			});
 			// Add event listeners here if needed
 		},
+		// Optional — omit `remove` and the default teardown runs instead (see above)
 		remove: async (placement) => {
 			await removeFeatureButton("myFeatureButton", placement);
 			// Remove event listeners here
