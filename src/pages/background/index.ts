@@ -1,5 +1,6 @@
 import type EnUS from "@/public/locales/en-US.json.d";
 import type { ContentToBackgroundSendOnlyMessages, DevToolsMessages, Nullable } from "@/src/types";
+import type { InnertubeLoadMessage } from "@/src/utils/messaging";
 
 import { initialDefaultsWritten, setDefaultValues } from "@/src/defaults";
 import { availableLocales } from "@/src/i18n/constants";
@@ -10,6 +11,7 @@ import {
 	reinjectContentScriptsAfterReload,
 	startHotReloadClient
 } from "@/src/utils/dev/hotReloadClient";
+import { INNERTUBE_LOAD_TYPE } from "@/src/utils/messaging";
 
 import { version } from "../../../package.json";
 
@@ -19,6 +21,16 @@ import { version } from "../../../package.json";
  * for the devtools bridge; the page itself no longer loads it by URL.
  */
 const EMBEDDED_SCRIPT_FILE = "src/pages/embedded/index.js";
+/**
+ * The on-demand Innertube chunk (`innertube_load`), injected into a tab's MAIN world at most once.
+ * Tracked per tab so a second ask is answered without re-running the IIFE, and dropped when the tab
+ * closes so a recycled id can never block a later injection.
+ */
+const INNERTUBE_SCRIPT_FILE = "src/pages/innertube/index.js";
+const innertubeInjectedTabs = new Set<number>();
+chrome.tabs.onRemoved.addListener((tabId) => {
+	innertubeInjectedTabs.delete(tabId);
+});
 const sentRequestIds = new Set<string>();
 /** Bounds the devtools requestId dedup set so page-relayed requests cannot grow it forever. */
 const MAX_TRACKED_REQUEST_IDS = 5000;
@@ -97,7 +109,10 @@ function isNewMinorVersion(oldVersion: VersionString, newVersion: VersionString)
 }
 chrome.runtime.onMessage.addListener(
 	(
-		message: ContentToBackgroundSendOnlyMessages | DevToolsMessages["request"],
+		message:
+			| ContentToBackgroundSendOnlyMessages
+			| DevToolsMessages["request"]
+			| InnertubeLoadMessage,
 		sender,
 		sendResponse
 	) => {
@@ -169,7 +184,7 @@ chrome.runtime.onMessage.addListener(
 		}
 
 		// Handle regular background messages
-		const typedMessage = message as ContentToBackgroundSendOnlyMessages;
+		const typedMessage = message as ContentToBackgroundSendOnlyMessages | InnertubeLoadMessage;
 		switch (typedMessage.type) {
 			/**
 			 * Locale files are read here, never in the content script: Chrome ≥157 refuses a
@@ -234,6 +249,51 @@ chrome.runtime.onMessage.addListener(
 						if (chrome.runtime.lastError) {
 							console.error(
 								`[yte] Could not inject ${EMBEDDED_SCRIPT_FILE} into tab ${tabId}: ${chrome.runtime.lastError.message}`
+							);
+							sendResponse({ ok: false });
+							return;
+						}
+						sendResponse({ ok: true });
+					}
+				);
+				/** Keeps the message channel open until the executeScript callback answers. */
+				return true;
+			}
+			/**
+			 * On-demand second chunk: the embedded world's Innertube loader asks for it through the
+			 * window-message relay (the same `request_action` path as `injectEmbedded`), and the file
+			 * is injected into this tab's MAIN world at most once — the slot it publishes is
+			 * page-world state, so a second run would only re-register the factory.
+			 */
+			case INNERTUBE_LOAD_TYPE: {
+				const tabId = sender.tab?.id;
+				if (tabId === undefined) {
+					console.error("[yte] innertube_load request arrived without a sender tab");
+					sendResponse({ ok: false });
+					return false;
+				}
+				if (innertubeInjectedTabs.has(tabId)) {
+					sendResponse({ ok: true });
+					return false;
+				}
+				innertubeInjectedTabs.add(tabId);
+				chrome.scripting.executeScript(
+					{
+						files: [INNERTUBE_SCRIPT_FILE],
+						injectImmediately: true,
+						target: { tabId },
+						world: "MAIN"
+					},
+					() => {
+						/**
+						 * `lastError` must be read inside the callback: an unread error makes
+						 * Chrome log "Unchecked runtime.lastError" on its own.
+						 */
+						if (chrome.runtime.lastError) {
+							// Failed injection must not wedge the tab: drop it so the next ask retries.
+							innertubeInjectedTabs.delete(tabId);
+							console.error(
+								`[yte] Could not inject ${INNERTUBE_SCRIPT_FILE} into tab ${tabId}: ${chrome.runtime.lastError.message}`
 							);
 							sendResponse({ ok: false });
 							return;

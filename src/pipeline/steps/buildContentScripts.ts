@@ -44,6 +44,17 @@ const contentScripts = [
 		 */
 		entry: "embedded",
 		format: "iife" as const
+	},
+	{
+		/**
+		 * The Innertube client's heavy dependency graph (youtubei.js + its parser) ships as this second chunk instead of
+		 * riding the per-tab embedded IIFE: the background injects it on first use (`innertube_load`), so navigation
+		 * stops paying for three interaction-time features. Same self-contained-IIFE rules as `embedded` — injected by
+		 * file from the extension context, so it needs no web-accessible entry and no module map on youtube.com.
+		 */
+		codeSplitting: false,
+		entry: "innertube",
+		format: "iife" as const
 	}
 ];
 

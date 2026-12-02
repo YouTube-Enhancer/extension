@@ -24,6 +24,7 @@ import type {
 	Messages,
 	Nullable
 } from "@/src/types";
+import type { InnertubeLoadMessage } from "@/src/utils/messaging";
 
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import { featureLightStateFeatureIds } from "@/src/features/_registry/generatedFeatureLightManifest";
@@ -258,6 +259,7 @@ export const onWindowMessage = (event: MessageEvent) => {
 	const message = event.data as
 		| ContentSendOnlyMessages
 		| ContentToBackgroundSendOnlyMessages
+		| InnertubeLoadMessage
 		| Messages["request"];
 	if (message?.origin !== MESSAGE_ORIGIN) return;
 	void (async () => {
@@ -270,8 +272,16 @@ export const onWindowMessage = (event: MessageEvent) => {
 				 * "content". The background keys privileged work off message fields, so a page
 				 * script must not be able to choose them (see the devtools branch in the
 				 * background worker).
+				 *
+				 * `innertube_load` joins `pauseBackgroundPlayers`: it is the embedded world's only
+				 * path to asking the background for the on-demand Innertube chunk injection. The
+				 * literal is not a second source of truth — `InnertubeLoadMessage` (type-only, so
+				 * it never runs against this module's mock in tests) is keyed off
+				 * `INNERTUBE_LOAD_TYPE`, so a rename on that side fails typecheck right here.
 				 */
-				if (message.type !== "pauseBackgroundPlayers") break;
+				if (message.type !== "pauseBackgroundPlayers" && message.type !== "innertube_load") {
+					break;
+				}
 				await browser.runtime.sendMessage({ ...message, source: "content" });
 				break;
 			}
