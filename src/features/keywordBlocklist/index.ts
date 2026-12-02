@@ -52,7 +52,11 @@ const HEADING_SELECTOR = "h1, h2, h3, h4";
 const THUMBNAIL_BACKGROUND_SELECTOR = ".ytp-ce-element-thumb, .ytp-videowall-still-image";
 const MASKED_BACKGROUND_IMAGE = `url("${BLOCKED_THUMBNAIL_URL}")`;
 const SCAN_THROTTLE_MS = 150;
-const FALLBACK_SCAN_INTERVAL_MS = 1500;
+/**
+ * One full-document sweep this long after the subscriptions go live: mutations that predate them
+ * never reach the bus, and the idle interval this replaces used to re-run that sweep forever.
+ */
+const DEFERRED_SCAN_DELAY_MS = 2000;
 
 // Everything the feature changes on the page is remembered per element so it can be undone.
 // Each mask recognises its own output, so when YouTube reuses a node for another video the
@@ -67,7 +71,12 @@ let hasKeywords = false;
 let maskedTitleText = "";
 let unsubscribeContainerBus: Nullable<UnsubscribeFromDomMutations> = null;
 let unsubscribeAttributeBus: Nullable<UnsubscribeFromDomMutations> = null;
-let fallbackScanHandle: Nullable<number> = null;
+/** Handle of the single deferred full sweep armed by {@link startObserving}. */
+let deferredScanHandle: Nullable<number> = null;
+/** Containers the mutation bus delivered since the last throttled run, drained instead of a document query. */
+const pendingContainers = new Set<HTMLElement>();
+/** A whole-document sweep is owed (startup, navigation, a keyword change) and supersedes the pending set. */
+let pendingFullScan = false;
 
 // Any element that is, or lives inside, a video container. Used to scope bus subscriptions
 // so that attribute and child-list deliveries only fire for mutations the scan cares about.
@@ -104,9 +113,18 @@ export default createFeature({
 		);
 	},
 	onNavigate: () => {
-		if (unsubscribeContainerBus) scanThrottle.schedule();
+		if (unsubscribeContainerBus) queueFullScan();
 	}
 });
+
+export function getTextTargets(container: HTMLElement): HTMLElement[] {
+	// Nested matches share text nodes, so only one element of each chain is masked: a candidate
+	// whose nearest matching ancestor is another candidate is dropped. `closest` answers that in
+	// one upward walk per candidate, replacing the pairwise containment scan this used to run.
+	return Array.from(container.querySelectorAll<HTMLElement>(TEXT_TARGET_SELECTOR)).filter(
+		(candidate) => !candidate.parentElement?.closest(TEXT_TARGET_SELECTOR)
+	);
+}
 
 function applyImages(container: HTMLElement) {
 	for (const image of container.querySelectorAll<HTMLImageElement>("img")) {
@@ -127,14 +145,6 @@ function collectTextNodes(element: HTMLElement): Text[] {
 		node = walker.nextNode();
 	}
 	return nodes;
-}
-
-function getTextTargets(container: HTMLElement): HTMLElement[] {
-	const candidates = Array.from(container.querySelectorAll<HTMLElement>(TEXT_TARGET_SELECTOR));
-	// Nested matches share text nodes, so only the innermost element of each chain is masked.
-	return candidates.filter(
-		(candidate) => !candidates.some((other) => other !== candidate && candidate.contains(other))
-	);
 }
 
 function getTitleHosts(titleElement: HTMLElement): Element[] {
@@ -260,6 +270,26 @@ function processContainer(container: HTMLElement) {
 	}
 }
 
+/** Queues the containers the mutation bus just delivered instead of re-querying the document. */
+function queueDeliveredContainers(elements: Element[]): void {
+	for (const element of elements) {
+		// Every container the element lives in, not only the nearest: a card nested inside another
+		// card has to be rescanned too, which is what the document-wide sweep this replaces did.
+		for (let node: Element | null = element; node; node = node.parentElement) {
+			if (node instanceof HTMLElement && node.matches(VIDEO_CONTAINER_SELECTOR)) {
+				pendingContainers.add(node);
+			}
+		}
+	}
+	scanThrottle.schedule();
+}
+
+/** Owes the next throttled run a whole-document sweep: startup, navigation or a keyword change. */
+function queueFullScan(): void {
+	pendingFullScan = true;
+	scanThrottle.schedule();
+}
+
 function resolveOriginalTitle(titleElement: HTMLElement): Nullable<string> {
 	const currentTitle = titleElement.textContent ?? "";
 	const stash = titleStashes.get(titleElement);
@@ -334,30 +364,45 @@ function restoreTitleAttributes(titleElement: HTMLElement) {
 	}
 }
 
-function scan() {
+/** Runs the queued work: a whole-document sweep when one is owed, otherwise only the delivered containers. */
+function runScheduledScan() {
 	if (!hasKeywords && document.querySelector(`[${BLOCKED_ATTRIBUTE}]`) === null) return;
+	if (pendingFullScan) {
+		pendingFullScan = false;
+		pendingContainers.clear();
+		scanDocument();
+		return;
+	}
+	for (const container of pendingContainers) {
+		// A card that left the document before the throttle fired is one this sweep would not have seen.
+		if (container.isConnected) processContainer(container);
+	}
+	pendingContainers.clear();
+}
+
+/** The only document-wide container query left; it runs for a startup/navigation sweep, never per mutation. */
+function scanDocument() {
 	for (const container of document.querySelectorAll<HTMLElement>(VIDEO_CONTAINER_SELECTOR)) {
 		processContainer(container);
 	}
 }
 
 // Throttle rather than debounce: a steady stream of mutations must not postpone the scan forever.
-const scanThrottle = createTrailingThrottle(scan, SCAN_THROTTLE_MS);
+const scanThrottle = createTrailingThrottle(runScheduledScan, SCAN_THROTTLE_MS);
 
 function startObserving() {
 	if (unsubscribeContainerBus) return;
-	unsubscribeContainerBus = subscribeToDomMutations(observedSelector, () =>
-		scanThrottle.schedule()
-	);
-	unsubscribeAttributeBus = subscribeToDomMutations(
-		observedSelector,
-		() => scanThrottle.schedule(),
-		{
-			attributeFilter: ["src", "srcset", "style"]
-		}
-	);
+	unsubscribeContainerBus = subscribeToDomMutations(observedSelector, queueDeliveredContainers);
+	unsubscribeAttributeBus = subscribeToDomMutations(observedSelector, queueDeliveredContainers, {
+		attributeFilter: ["src", "srcset", "style"]
+	});
 	document.addEventListener("mouseover", handleDocumentMouseOver, true);
-	fallbackScanHandle = window.setInterval(() => scanThrottle.schedule(), FALLBACK_SCAN_INTERVAL_MS);
+	// Mutations that predate these subscriptions never reach the bus, so sweep once after the page
+	// has settled; the idle interval this replaces re-ran that sweep every 1.5s until disable.
+	deferredScanHandle = window.setTimeout(() => {
+		deferredScanHandle = null;
+		queueFullScan();
+	}, DEFERRED_SCAN_DELAY_MS);
 }
 
 function stopObserving() {
@@ -368,9 +413,11 @@ function stopObserving() {
 	document.removeEventListener("mouseover", handleDocumentMouseOver, true);
 	document.body.classList.remove(HOVER_BLOCKED_CLASS);
 	scanThrottle.cancel();
-	if (fallbackScanHandle !== null) {
-		window.clearInterval(fallbackScanHandle);
-		fallbackScanHandle = null;
+	pendingContainers.clear();
+	pendingFullScan = false;
+	if (deferredScanHandle !== null) {
+		window.clearTimeout(deferredScanHandle);
+		deferredScanHandle = null;
 	}
 }
 
@@ -383,7 +430,7 @@ function syncConfig(config: KeywordBlocklistConfiguration) {
 function syncObserving() {
 	if (hasKeywords) {
 		startObserving();
-		scanThrottle.schedule();
+		queueFullScan();
 	} else {
 		stopObserving();
 		restoreAll();
