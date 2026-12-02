@@ -6,6 +6,7 @@ import { DEV_MODE } from "@/src/utils/config/env";
 import { MESSAGE_ORIGIN } from "@/src/utils/messaging";
 
 import { coreFeatures } from "./coreFeatures";
+import { isValidFeatureUpdate, isValidStateReset } from "./featureUpdateValidation";
 
 export function setupMessageListener(): () => void {
 	const handler = (event: MessageEvent) => {
@@ -28,6 +29,11 @@ async function routeMessage(message: ExtensionSendOnlyMessages | Messages["respo
 			});
 			break;
 		case "featureUpdate":
+			// Untrusted page-world payload: reject anything that is not a registered feature with a
+			// schema-valid config before it reaches the registry. A rejected message breaks here,
+			// so it never reconciles and never sets the acknowledgement attribute — an ack for a
+			// message we ignored would lie to the dev-mode test handshake.
+			if (!isValidFeatureUpdate(message.data.id, message.data.config)) break;
 			try {
 				await registry.reconcileFeature(message.data.id, message.data.config, message.data.enabled);
 			} finally {
@@ -46,6 +52,8 @@ async function routeMessage(message: ExtensionSendOnlyMessages | Messages["respo
 			setOnScreenDisplayConfig(message.data.onScreenDisplay);
 			break;
 		case "stateReset":
+			// Only ids of stateful features may be reset; anything else is a forged payload.
+			if (!isValidStateReset(message.data.ids)) break;
 			registry.resetFeatureState(message.data.ids);
 			break;
 	}
