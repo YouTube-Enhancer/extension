@@ -31,7 +31,7 @@
     "test": "playwright test",
     "test:auth": "node scripts/auth-setup.mjs",
     "test:unit": "vitest run",
-    "verify": "pnpm run lint && pnpm run typecheck && pnpm run build",
+    "verify": "pnpm run lint && pnpm run typecheck && pnpm run test:unit && pnpm run build",
     "update:deepdark": "concurrently \"node scripts/updateDeepDarkMaterialCSS.js\" \"tsx scripts/updateDeepDarkPresets.js\"",
     "update:deepdark-css": "node scripts/updateDeepDarkMaterialCSS.js",
     "update:deepdark-presets": "tsx scripts/updateDeepDarkPresets.js",
