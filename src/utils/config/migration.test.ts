@@ -235,12 +235,9 @@ describe("parseStoredValue", () => {
 		expect(parseStoredValue('{"list":["1","2"]}')).toEqual({ list: ["1", "2"] });
 	});
 
-	// SUSPECT: an array-typed value loses its array shape — convertNumericStrings starts from a
-	// plain `{}`, so the indices become object keys. No configuration key is an array today, but
-	// any future list-valued setting stored as JSON would silently come back as an object.
-	test("returns an array input as an object keyed by index", () => {
+	test("returns an array input as an array", () => {
 		const result = parseStoredValue('[1,"2"]');
-		expect(result).toEqual({ 0: 1, 1: 2 });
-		expect(Array.isArray(result)).toBe(false);
+		expect(Array.isArray(result)).toBe(true);
+		expect(result).toEqual([1, "2"]);
 	});
 });

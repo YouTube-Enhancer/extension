@@ -339,6 +339,7 @@ export function parseStoredValue(value: string) {
 		if (typeof parsedValue === "boolean" || typeof parsedValue === "number") {
 			return parsedValue; // Return the parsed value;
 		}
+		if (Array.isArray(parsedValue)) return parsedValue;
 		if (typeof parsedValue === "object" && parsedValue !== null) {
 			return convertNumericStrings(parsedValue as Record<string, unknown>);
 		}
