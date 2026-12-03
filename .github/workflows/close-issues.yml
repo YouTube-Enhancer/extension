@@ -1,10 +1,11 @@
 name: Close referenced issues
 
 # GitHub only honours closing keywords (fixes/closes/resolves #N) when a PR merges
-# into the default branch. Nearly every PR here targets `dev`, so those keywords are
-# recorded as "referenced" and never close anything. This closes them ourselves when
-# the commits land, which works for same-repo, fork and Dependabot PRs alike because
-# `push` always yields a write token.
+# into the default branch. Nearly every PR here targets `dev`, so those references are
+# recorded as "referenced" and never close anything. This project's convention is that
+# landing a commit which mentions #N means #N is done, so we close on any #N ourselves.
+# `push` always yields a write token, so this works for same-repo, fork and Dependabot
+# PRs alike.
 
 on:
   push:
@@ -36,10 +37,9 @@ jobs:
             }
 
             const ZERO = /^0{40}$/;
-            // The keywords GitHub itself honours, optionally followed by a
-            // comma-separated list ("fixes #1, #2").
-            const KEYWORD =
-              /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(#\d+(?:\s*,\s*#\d+)*)/gi;
+            // Any issue reference closes its issue, keyword or not. The lookbehind
+            // keeps URL fragments such as page#123 out of the matches.
+            const REFERENCE = /(?<![\w])#\d+/g;
 
             async function collectCommits() {
               if (before && !ZERO.test(before)) {
@@ -72,24 +72,24 @@ jobs:
             // issue number -> commit that first referenced it
             const wanted = new Map();
             for (const { sha, url, message } of commits) {
-              KEYWORD.lastIndex = 0;
+              REFERENCE.lastIndex = 0;
               let match;
-              while ((match = KEYWORD.exec(message)) !== null) {
-                for (const digit of match[1].match(/\d+/g) || []) {
-                  const issueNumber = Number(digit);
-                  if (!wanted.has(issueNumber)) {
-                    wanted.set(issueNumber, { sha, url });
-                  }
+              while ((match = REFERENCE.exec(message)) !== null) {
+                const issueNumber = Number(match[0].slice(1));
+                if (!wanted.has(issueNumber)) {
+                  wanted.set(issueNumber, { sha, url });
                 }
               }
             }
 
             if (wanted.size === 0) {
-              console.log("No closing keywords found.");
+              console.log("No issue references found.");
               return;
             }
             console.log(
-              `Closing keywords found for: ${[...wanted.keys()].sort((a, b) => a - b).join(", ")}`
+              `Issue references found for: ${[...wanted.keys()]
+                .sort((a, b) => a - b)
+                .join(", ")}`
             );
 
             for (const [issueNumber, source] of [...wanted].sort(
