@@ -1,0 +1,141 @@
+name: Close referenced issues
+
+# GitHub only honours closing keywords (fixes/closes/resolves #N) when a PR merges
+# into the default branch. Nearly every PR here targets `dev`, so those keywords are
+# recorded as "referenced" and never close anything. This closes them ourselves when
+# the commits land, which works for same-repo, fork and Dependabot PRs alike because
+# `push` always yields a write token.
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: close-issues-${{ github.ref }}
+
+jobs:
+  close-referenced-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close issues referenced by pushed commits
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { before, after, commits: payloadCommits, deleted } = context.payload;
+
+            if (deleted) {
+              console.log("Branch deleted, nothing to scan.");
+              return;
+            }
+
+            const ZERO = /^0{40}$/;
+            // The keywords GitHub itself honours, optionally followed by a
+            // comma-separated list ("fixes #1, #2").
+            const KEYWORD =
+              /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(#\d+(?:\s*,\s*#\d+)*)/gi;
+
+            async function collectCommits() {
+              if (before && !ZERO.test(before)) {
+                try {
+                  const compared = await github.paginate(
+                    github.rest.repos.compareCommits,
+                    { owner, repo, base: before, head: after, per_page: 100 }
+                  );
+                  return compared.map((c) => ({
+                    sha: c.sha,
+                    url: c.html_url,
+                    message: c.commit.message
+                  }));
+                } catch (error) {
+                  console.log(`compare ${before}...${after} failed: ${error.message}`);
+                }
+              }
+              // New branch, force push, or compare unavailable: fall back to the
+              // push payload, which GitHub caps at 20 commits.
+              return (payloadCommits || []).map((c) => ({
+                sha: c.id,
+                url: `${context.serverUrl}/${owner}/${repo}/commit/${c.id}`,
+                message: c.message
+              }));
+            }
+
+            const commits = await collectCommits();
+            console.log(`Scanning ${commits.length} commit(s).`);
+
+            // issue number -> commit that first referenced it
+            const wanted = new Map();
+            for (const { sha, url, message } of commits) {
+              KEYWORD.lastIndex = 0;
+              let match;
+              while ((match = KEYWORD.exec(message)) !== null) {
+                for (const digit of match[1].match(/\d+/g) || []) {
+                  const issueNumber = Number(digit);
+                  if (!wanted.has(issueNumber)) {
+                    wanted.set(issueNumber, { sha, url });
+                  }
+                }
+              }
+            }
+
+            if (wanted.size === 0) {
+              console.log("No closing keywords found.");
+              return;
+            }
+            console.log(
+              `Closing keywords found for: ${[...wanted.keys()].sort((a, b) => a - b).join(", ")}`
+            );
+
+            for (const [issueNumber, source] of [...wanted].sort(
+              ([a], [b]) => a - b
+            )) {
+              let issue;
+              try {
+                ({ data: issue } = await github.rest.issues.get({
+                  owner,
+                  repo,
+                  issue_number: issueNumber
+                }));
+              } catch (error) {
+                if (error.status === 404) {
+                  console.log(`#${issueNumber} does not exist, skipping.`);
+                  continue;
+                }
+                throw error;
+              }
+
+              if (issue.pull_request) {
+                console.log(`#${issueNumber} is a pull request, skipping.`);
+                continue;
+              }
+              if (issue.state !== "open") {
+                console.log(`#${issueNumber} is already ${issue.state}, skipping.`);
+                continue;
+              }
+
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                state: "closed"
+              });
+              console.log(`Closed #${issueNumber}.`);
+
+              try {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `Closed by ${source.url}.`
+                });
+              } catch (error) {
+                // Closing already succeeded; a missing comment must not fail the run.
+                console.log(`Could not comment on #${issueNumber}: ${error.message}`);
+              }
+            }
