@@ -17,6 +17,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # Full history: semantic-release needs every commit since the last tag,
+          # and the rebase step below needs real ancestry rather than a shallow tip.
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -71,8 +75,11 @@ jobs:
         env:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
+      # Runs after semantic-release has already published, so a conflict here must
+      # not fail a Release that succeeded. The step stays visible as a warning.
       - name: Rebase dev onto main
         if: success()
+        continue-on-error: true
         run: |
           git checkout dev
           git pull --rebase origin dev
