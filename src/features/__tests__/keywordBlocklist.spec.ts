@@ -185,7 +185,11 @@ async function injectVideoWallCard(page: Page): Promise<string> {
 	// The title this payload just wrote, taken from the payload itself: the injected title carries the
 	// blocked keyword, so the feature's MutationObserver is entitled to have masked it in the DOM
 	// before Playwright's next round-trip lands.
-	return INJECTED_TITLE_HTML.replace(/<[^>]*>/g, "");
+	return await page.evaluate((html) => {
+		const container = document.createElement("div");
+		container.innerHTML = html;
+		return container.textContent ?? "";
+	}, INJECTED_TITLE_HTML);
 }
 async function readCard(page: Page, id: string): Promise<CardSnapshot | undefined> {
 	return (await readCards(page)).find((card) => card.id === id);
