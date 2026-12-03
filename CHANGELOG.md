@@ -1,3 +1,88 @@
+# [1.37.0](https://github.com/YouTube-Enhancer/extension/compare/v1.36.0...v1.37.0) (2026-12-03)
+
+
+### Bug Fixes
+
+* **background:** reset innertube cache on pause on the pause hosts ([b29d4be](https://github.com/YouTube-Enhancer/extension/commit/b29d4befe99570b7215cd891749320daf51fa079))
+* **buttonController:** own menu readiness once, not per add ([ed21aa9](https://github.com/YouTube-Enhancer/extension/commit/ed21aa9ecd16a2bfb41a77fc147e118cd2943cd4))
+* **buttons:** cancel deferred adds when placement goes stale ([117b53a](https://github.com/YouTube-Enhancer/extension/commit/117b53a141c7020be514efca5a1a2e6ad2a114ef))
+* **buttons:** drop the mislabeled feature-button tooltip ([24b7640](https://github.com/YouTube-Enhancer/extension/commit/24b7640178451cdfda1843eb32de2a8f60df16cf))
+* **buttons:** re-attach after lifecycle steps (cleanup mirror + poll generation guard) ([e3b7291](https://github.com/YouTube-Enhancer/extension/commit/e3b7291ae441343f924298c3bc11c85fcc241ac9))
+* **buttons:** recheck placement after deferred adds ([4e3cd47](https://github.com/YouTube-Enhancer/extension/commit/4e3cd47419f07a6a7a8b1cf645c8dacb3bb664e2))
+* **config:** preserve top-level arrays in parseStoredValue ([df318cc](https://github.com/YouTube-Enhancer/extension/commit/df318ccf2c5096ee382797332d34fa53f07865b2))
+* **config:** validate incoming feature updates against schemas ([2ee0427](https://github.com/YouTube-Enhancer/extension/commit/2ee0427f283fc678e0e6b3677b81e127a7500135))
+* **config:** validate state writes at the dispatch boundary ([30ff5fe](https://github.com/YouTube-Enhancer/extension/commit/30ff5fea56649e34d35889ab02e6a113684f4c26))
+* **devtools:** gate the dev config-write handlers on DEV_MODE ([155601f](https://github.com/YouTube-Enhancer/extension/commit/155601f9e0340e49c24da0753ed4841bd95337d3))
+* **devtools:** settle on rejection instead of retrying ([710c1eb](https://github.com/YouTube-Enhancer/extension/commit/710c1eb256cfa3df3f6585e9fb0462b5bdac2142))
+* **devtools:** validate the storage bridge response ([1f1f75c](https://github.com/YouTube-Enhancer/extension/commit/1f1f75c1b596da91c8acbed801604b5835f3ecdc))
+* **embedded:** gate dispose on instanceLiveness; pin the pageLoaded handshake ([a5ff6eb](https://github.com/YouTube-Enhancer/extension/commit/a5ff6eb10995869ad48ed9e1ddce1b6b528696c3))
+* **events:** key tracked listener dedup by callback and target ([ccfb782](https://github.com/YouTube-Enhancer/extension/commit/ccfb78226e1f16da154c14b5acbbc22f99d26e46))
+* **firefox:** load the background script as a module ([aadcff1](https://github.com/YouTube-Enhancer/extension/commit/aadcff15e8e43a3ec03b731e74ff0e8f10e2458d))
+* **font-family:** guard CSS injection against invalid families ([db828d8](https://github.com/YouTube-Enhancer/extension/commit/db828d862761a8d47dc7ccaab7f821fe67e825dc))
+* **globalVolume, rememberVolume:** seed the stored volume before the player boots ([ca3d1e9](https://github.com/YouTube-Enhancer/extension/commit/ca3d1e99e522987f084ea19d60861c848ad02e3c))
+* **i18n:** serve translations from the background service worker ([8dbedf5](https://github.com/YouTube-Enhancer/extension/commit/8dbedf5128f0bdb44be3c5c54366299cded5e9f6))
+* **i18n:** sync the three missing locale keys ([9c13184](https://github.com/YouTube-Enhancer/extension/commit/9c131849436c00de8deb1f485cbd58a911eec753))
+* **injection:** deliver the embedded bundle via background executeScript into the MAIN world ([ff53621](https://github.com/YouTube-Enhancer/extension/commit/ff536215f0387b032182ed3a89f7480b9ee7911b))
+* **innertube:** clear the cache only on real failure; widen the hosts pattern ([402eba2](https://github.com/YouTube-Enhancer/extension/commit/402eba230ca22553ec27e90320197b917100a563))
+* **lint:** generate locale types before oxlint runs ([430eeb6](https://github.com/YouTube-Enhancer/extension/commit/430eeb65c70f0385b3a3de90d2b4ca36fc16cbb7))
+* **maximize:** report success only when theater landed; set the start-layout state once ([3436028](https://github.com/YouTube-Enhancer/extension/commit/343602887192e5b40d49f182fa9a3d2c5a7badf4))
+* **messaging:** answer the content script's cache invalidation past the tab-sender guard ([3726253](https://github.com/YouTube-Enhancer/extension/commit/37262536f12269eadf36cf5a71272e903a7c681f))
+* **mini-player:** guard restore on teardown ([735cb53](https://github.com/YouTube-Enhancer/extension/commit/735cb535b0b9053f4df122b4435f4f60ca7db013))
+* **osd:** place shorts displays against the current reel layout ([1965b29](https://github.com/YouTube-Enhancer/extension/commit/1965b2925116b26e8987d0fadd8f861e4fb875e9))
+* **player-quality:** re-apply config on change ([fef4b36](https://github.com/YouTube-Enhancer/extension/commit/fef4b366f3bfa006f3a74b34b7485deab9701c01))
+* **player-speed:** remove the leaked menu listener ([66e9676](https://github.com/YouTube-Enhancer/extension/commit/66e9676d28514c60e33803384ae40a77781f861a))
+* **playerQuality:** hold position across resolution changes (or document upstream limit) ([8688ca2](https://github.com/YouTube-Enhancer/extension/commit/8688ca2fc8e95c1427c75b0a70685fb8d00b60ac))
+* **playerQuality:** keep the quality pin across navigation ([06dcbdc](https://github.com/YouTube-Enhancer/extension/commit/06dcbdc3c695155c0d053a17499e3a7b7b24d578))
+* **playerSpeed,volumeBoost:** uninstall listeners on feature disable ([c012eaa](https://github.com/YouTube-Enhancer/extension/commit/c012eaad719c1ed1b0f04aacf7997f9c34462f38))
+* **playerSpeed:** re-attach the rate-change listener when the video lands after the player root ([398aca1](https://github.com/YouTube-Enhancer/extension/commit/398aca164eeae129ee064cc7499859988eb654a6))
+* playlist management buttons ([d8fa97d](https://github.com/YouTube-Enhancer/extension/commit/d8fa97d27df8e2b7e05ed4a42307a08f5a0cb6d5))
+* **playlistManagementButtons:** null-guard the button state read ([9d2922f](https://github.com/YouTube-Enhancer/extension/commit/9d2922f303dd8c4c472688245db94b8cd1388451))
+* **readiness:** convert the straggler player-owned waits ([8540cd2](https://github.com/YouTube-Enhancer/extension/commit/8540cd29398db68afbe34521a362ec5734b3e203))
+* **readiness:** re-check player identity after the race-prone await ([d540a73](https://github.com/YouTube-Enhancer/extension/commit/d540a73302ca2286f682e3b671e39464389b4821))
+* **removeRedirect:** validate the q scheme before writing it into href ([53efb32](https://github.com/YouTube-Enhancer/extension/commit/53efb32eaadc8aaba7800b1b759ae03766696a6f))
+* **saveToWatchLaterButton:** skip title clearance on moved-menu layouts ([#1416](https://github.com/YouTube-Enhancer/extension/issues/1416)) ([0be2ab8](https://github.com/YouTube-Enhancer/extension/commit/0be2ab82e077a536d87037fa3b6fe8a2488b38dd))
+* **scripts:** match YouTube origin exactly in auth setup ([cc2567b](https://github.com/YouTube-Enhancer/extension/commit/cc2567b4a537509f467f17afd392dd043b349aa7))
+* **settings:** apply managed settings after the initial defaults write ([41b97b9](https://github.com/YouTube-Enhancer/extension/commit/41b97b9920bcfc42f55e5116b29cfc6252cfc168))
+* **settings:** match translated text in options search ([374d951](https://github.com/YouTube-Enhancer/extension/commit/374d951ab225229147913f44f7783ba82c75ccc4))
+* **settings:** show disabled reason on button placement tooltips ([d0b79ad](https://github.com/YouTube-Enhancer/extension/commit/d0b79ad60e9c9db6f2091b397f05c21c2fd834c2))
+* **tests:** extract card title text via DOM instead of regex strip ([6edf372](https://github.com/YouTube-Enhancer/extension/commit/6edf3725bef9b4068cd1d545a338f006884beeeb))
+* **time:** parse colon-less durations as seconds ([7b2cc82](https://github.com/YouTube-Enhancer/extension/commit/7b2cc82ddb9364c6b1c64132338f812c2ec476d6))
+* **timestamp-peek:** guard restore against missing state ([dc5f21d](https://github.com/YouTube-Enhancer/extension/commit/dc5f21dd4111a1dec74893730f078308c3f1c034))
+* **trustedTypes:** reject-only policy and five sink conversions ([6dd7e06](https://github.com/YouTube-Enhancer/extension/commit/6dd7e06b644f9cb82df720c4d44d1ec395eaa288))
+* update playlist length on video reset ([d83ec68](https://github.com/YouTube-Enhancer/extension/commit/d83ec68944b5bfaf9f1bb8886da913c23cd3ecfb))
+* **video-history:** drop stale listeners on teardown ([cac14e7](https://github.com/YouTube-Enhancer/extension/commit/cac14e7f081d89625fe402278cdf61e3ca177b5c))
+* **videoHistory:** 500 ms scoped-entry budget with a loud timeout ([95829ac](https://github.com/YouTube-Enhancer/extension/commit/95829ac8b42649344dccae44e42c412c3c533e28))
+* **videoHistory:** forward pageshow state after bfcache restores ([3759123](https://github.com/YouTube-Enhancer/extension/commit/3759123ebca2157a968a6b4f7034d08c6919ab04))
+* **videoHistory:** quota caps and current-video scoping ([3b6564a](https://github.com/YouTube-Enhancer/extension/commit/3b6564ab1b2877f9cfe812a2397c75e95de53e42))
+* **videoHistory:** scope page-facing history to a real entry ([5b8ad18](https://github.com/YouTube-Enhancer/extension/commit/5b8ad1820f0526900267fb0fd05083a41cf010f5))
+* **volume:** registry disposers and the global-volume guard ([bc4cdc1](https://github.com/YouTube-Enhancer/extension/commit/bc4cdc108b951ebf7dc5fa4296e03289a41db1bd))
+
+
+### Features
+
+* add batch video removal ([6d22a3c](https://github.com/YouTube-Enhancer/extension/commit/6d22a3c62dcf0a0fe57e41e68123ed2016bc9d03))
+* add save to watch later button to search ([76b2371](https://github.com/YouTube-Enhancer/extension/commit/76b237167d58edd67494b11889c2d04b7361b96b))
+* **autoTransferFocus:** focus play/pause button after seeking ([#1317](https://github.com/YouTube-Enhancer/extension/issues/1317)) ([5fd7949](https://github.com/YouTube-Enhancer/extension/commit/5fd7949497b8f9e79779aa21f57dc3142bb447ae))
+* **osd:** keep the OSD alive across SPA navigations ([0572f23](https://github.com/YouTube-Enhancer/extension/commit/0572f239c069beadaff9627725c1444528773a2b))
+* **readiness:** one-shot whenReady continuation budget ([d382011](https://github.com/YouTube-Enhancer/extension/commit/d382011adeb750a4b0f9efc53f9d2595dba34609))
+* **screenshot:** surface failures instead of swallowing them ([1db8bc0](https://github.com/YouTube-Enhancer/extension/commit/1db8bc00306160922982dfd3502a759e0de8de16))
+* **settings:** apply enterprise-policy settings from storage.managed ([43144b1](https://github.com/YouTube-Enhancer/extension/commit/43144b160af3fe50bfed18e71385567e4bc6316f))
+* **test:** product hooks for the E2E harness ([f6aed9b](https://github.com/YouTube-Enhancer/extension/commit/f6aed9bec91319e1dc98ecaa58d1d59e524fc7a4))
+
+
+### Performance Improvements
+
+* **innertube:** load the client as an on-demand chunk ([8d99a4a](https://github.com/YouTube-Enhancer/extension/commit/8d99a4a168c2083a6700672640f64d0d47a10177))
+* **keyword-blocklist:** cut scan cost ([71a9938](https://github.com/YouTube-Enhancer/extension/commit/71a9938749b1435d67f57da3624ca8fcd7b38b68))
+* **share-shortener:** cut per-render cost ([502a9ad](https://github.com/YouTube-Enhancer/extension/commit/502a9adbe4c0fd339b80d07159609e64fe17f087))
+
+
+## Release Artifacts
+| File Name | SHA-256 Hash |
+| :--- | :---: |
+| youtube-enhancer-v1.37.0-Chrome.zip | 1691084ef9ab1a2a30185804490653f10e20df949724012e738d032da1e31410 |
+| youtube-enhancer-v1.37.0-Firefox.zip | 717bc3d8866e8b7779ecad778028f695d5516418683864e089f44123b2651b8a |
+
 # [1.36.0](https://github.com/YouTube-Enhancer/extension/compare/v1.35.0...v1.36.0) (2026-11-04)
 
 
