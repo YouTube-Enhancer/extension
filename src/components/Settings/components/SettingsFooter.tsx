@@ -1,7 +1,6 @@
 import { type ChangeEventHandler, useRef, useState } from "react";
 import { MdOutlineOpenInNew } from "react-icons/md";
 import browser from "webextension-polyfill";
-import { generateErrorMessage } from "zod-error";
 
 import type { FeatureState } from "@/src/features/_registry/types";
 import type { configuration, Nullable } from "@/src/types";
@@ -20,6 +19,7 @@ import {
 	parseStoredValue
 } from "@/src/utils/config/utils";
 import { formatDateForFileName } from "@/src/utils/format/date";
+import { formatZodIssues } from "@/src/utils/format/error";
 import { getNumberConstraints, validateNumbers } from "@/src/validation";
 
 type Conflict = {
@@ -84,7 +84,7 @@ export default function SettingsFooter() {
 				// Validate the imported settings.
 				const result = configurationImportSchema.safeParse(castSettings);
 				if (!result.success) {
-					const errorMessage = generateErrorMessage(result.error.issues);
+					const errorMessage = formatZodIssues(result.error.issues);
 					window.alert(
 						t(
 							(translations) =>

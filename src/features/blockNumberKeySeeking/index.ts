@@ -1,5 +1,6 @@
 import type { Nullable } from "@/src/types";
 
+import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
 
@@ -25,9 +26,9 @@ export default createFeature({
 	// onDisable throws, and it also runs on the light teardown path where onDisable is skipped.
 	onDisable: () => {},
 	onEnable: () => {
-		document.addEventListener("keydown", keydownHandler, { capture: true });
-		registry.on(metadata.id, "events", () =>
-			document.removeEventListener("keydown", keydownHandler, { capture: true })
-		);
+		eventManager.addEventListener(document, "keydown", keydownHandler, metadata.id, {
+			capture: true
+		});
+		registry.on(metadata.id, "events", () => eventManager.removeEventListeners(metadata.id));
 	}
 });

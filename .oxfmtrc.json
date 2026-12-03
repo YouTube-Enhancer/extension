@@ -19,6 +19,7 @@
 		"pnpm-lock.yaml",
 		"pnpm-workspace.yaml",
 		"public/locales/en-US.json.d.ts",
+		"src/utils/SVGElementAttributes.generated.d.ts",
 		"tests/test-settings-broken.json"
 	]
 }

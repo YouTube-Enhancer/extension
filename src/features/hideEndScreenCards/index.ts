@@ -1,7 +1,7 @@
 import type { ToggleIcon } from "@/src/icons";
 import type { ButtonPlacement, configuration } from "@/src/types";
 
-import { createFeature } from "@/src/features/_registry/createFeature";
+import { createConfigToggleFeature } from "@/src/features/_registry/createConfigToggleFeature";
 import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import {
@@ -9,45 +9,41 @@ import {
 	updateFeatureButtonIconByName,
 	updateFeatureButtonTitle
 } from "@/src/features/buttonController";
+import { getFeatureIcon } from "@/src/icons";
+import { modifyElementClassList } from "@/src/utils/dom/classList";
 import {
 	getEndScreenCardsButtonIcon,
 	getEndScreenCardsButtonTitle
-} from "@/src/features/hideEndScreenCardsButton/utils";
-import { getFeatureIcon } from "@/src/icons";
-import { modifyElementClassList } from "@/src/utils/dom/classList";
+} from "@/src/utils/player/endScreenCardsButton";
 
 import "./index.css";
 import { metadata } from "./index.metadata";
 
-export default createFeature({
-	...metadata,
-	onConfigChange: ({ enabled }) => {
-		const {
-			button: { placement }
-		} = featureConfigManager.getLastOr(
-			"hideEndScreenCardsButton",
-			metadataRegistry.get("hideEndScreenCardsButton")
-				?.defaults as configuration["hideEndScreenCardsButton"]
-		);
-		const hideEndScreenCardsIcon = getFeatureIcon("hideEndScreenCardsButton", "below_player");
-		if (hideEndScreenCardsIcon instanceof SVGSVGElement) return;
-		// The button convention is aria-checked === true means the cards are hidden, which is exactly the feature's enabled state.
-		const cardsAreHidden = enabled;
-		updateHideEndScreenCardsButtonState(placement, hideEndScreenCardsIcon, cardsAreHidden);
-	},
-	onDisable: () => {
-		modifyElementClassList("remove", {
-			className: "yte-hide-end-screen-cards",
-			element: document.body
-		});
-	},
-	onEnable: () => {
-		modifyElementClassList("add", {
-			className: "yte-hide-end-screen-cards",
-			element: document.body
-		});
-	}
+/**
+ * Applying the config is the body class plus the button's mirror of `enabled`; `null` tears the
+ * class down and leaves the button alone (it was already synced by the config change that
+ * preceded the disable, and on a page-gate leave the button leaves with the feature).
+ */
+export default createConfigToggleFeature(metadata, (config) => {
+	const enabled = config?.enabled ?? false;
+	modifyElementClassList(enabled ? "add" : "remove", {
+		className: "yte-hide-end-screen-cards",
+		element: document.body
+	});
+	if (!config) return;
+	const {
+		button: { placement }
+	} = featureConfigManager.getLastOr(
+		"hideEndScreenCardsButton",
+		metadataRegistry.get("hideEndScreenCardsButton")
+			?.defaults as configuration["hideEndScreenCardsButton"]
+	);
+	const hideEndScreenCardsIcon = getFeatureIcon("hideEndScreenCardsButton", "below_player");
+	if (hideEndScreenCardsIcon instanceof SVGSVGElement) return;
+	// The button convention is aria-checked === true means the cards are hidden, which is exactly the feature's enabled state.
+	updateHideEndScreenCardsButtonState(placement, hideEndScreenCardsIcon, config.enabled);
 });
+
 const updateHideEndScreenCardsButtonState = (
 	hideEndScreenCardsPlacement: ButtonPlacement,
 	icons: ToggleIcon,

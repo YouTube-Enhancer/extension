@@ -313,7 +313,8 @@
 						"featureMenu": "Налаштуйте хоча б одну кнопку, яка буде розміщена в меню модифікацій, щоб налаштувати цю опцію.",
 						"globalVolume": "Вимкніть «Запам'ятати останню гучність», щоб налаштувати цю опцію",
 						"rememberVolume": "Вимкніть «Глобальна гучність» для налаштування цієї опції",
-						"screenshotButtonFileFormat": "Встановити тип збереження скріншота в файл 'Файл' або 'обидва' для налаштування цієї опції"
+						"screenshotButtonFileFormat": "Встановити тип збереження скріншота в файл 'Файл' або 'обидва' для налаштування цієї опції",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "Автоматично показувати більше відео на екрані закінчення",
 							"title": "Автоматично показувати більше відео на головному екрані при завантаженні відео"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

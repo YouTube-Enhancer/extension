@@ -1,10 +1,17 @@
 import { createFeature } from "@/src/features/_registry/createFeature";
 
 import { metadata } from "./index.metadata";
+import { isValidFontFamilyList } from "./validateFontFamily";
 
 let styleElement: HTMLStyleElement | null = null;
 
 function applyFont(fontFamily: string) {
+	// The value is interpolated into a stylesheet, so only a well-formed family list is accepted:
+	// a `;` or `}` in it would escape the declaration and become arbitrary page CSS.
+	if (!isValidFontFamilyList(fontFamily)) {
+		console.warn("[customFontFamily] rejected invalid font value");
+		return;
+	}
 	if (!styleElement) {
 		styleElement = document.createElement("style");
 		styleElement.id = "yte-custom-font-family";

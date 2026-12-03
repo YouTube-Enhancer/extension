@@ -5,8 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FeatureKeys } from "@/src/features/_registry/types";
 import type { i18nInstanceType } from "@/src/i18n";
 
-import DevToolsLoader from "@/components/devtools/components/DevToolsLoader";
-import { coreConfigQuery } from "@/components/devtools/hooks/useDevToolsQuery";
+import DevToolsLoader from "@/src/components/devtools/components/DevToolsLoader";
+import { coreConfigQuery } from "@/src/components/devtools/hooks/useDevToolsQuery";
 import { useDevToolsTranslations } from "@/src/components/devtools/hooks/useDevToolsTranslations";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import { useNotifications } from "@/src/hooks";
@@ -16,6 +16,7 @@ import {
 	fullscreenPlacements,
 	type Nullable
 } from "@/src/types";
+import { delay } from "@/src/utils/async";
 import { sendDevToolsMessage } from "@/src/utils/messaging/devtools";
 
 type ButtonConfig = {
@@ -45,7 +46,7 @@ export default function ButtonPlacementSetting({ config }: { config: configurati
 			addNotification("error", () => "Failed to save");
 		},
 		onSuccess: async () => {
-			await new Promise((resolve) => setTimeout(resolve, 100));
+			await delay(100);
 			void queryClient.invalidateQueries({ queryKey: ["devtools", "coreConfig"] });
 			addNotification("success", () => "Saved");
 		}

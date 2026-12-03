@@ -165,9 +165,4 @@ declare global {
 		};
 	}
 }
-// Override zod-error generateErrorMessage function type
-declare module "zod-error/lib/functions/generate-error-message/index" {
-	import type { ErrorMessageOptions } from "zod-error";
-	export function generateErrorMessage(issues: $ZodIssue[], options?: ErrorMessageOptions): string;
-}
 export {};

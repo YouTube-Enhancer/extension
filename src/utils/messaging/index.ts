@@ -84,6 +84,25 @@ export function sendContentToBackgroundMessage<
 	});
 }
 /**
+ * Page-world slot the on-demand Innertube chunk registers its factory on (see
+ * `src/pages/innertube/index.ts`). Joins `window.__yteEmbeddedActiveId` as page-world state —
+ * same naming convention, same "the embedded script owns it" rule.
+ */
+export const INNERTUBE_CHUNK_SLOT = "__yteInnertube";
+/**
+ * Asks the background worker to inject the Innertube chunk (`src/pages/innertube/index.js`) into
+ * this tab's MAIN world. The embedded world cannot reach `chrome.runtime` itself, so the request
+ * rides the same window-message relay as `pauseBackgroundPlayers`: the content script forwards
+ * `request_action` for this type and the background injects at most once per tab.
+ *
+ * Deliberately not a `ContentToBackgroundSendOnlyMessageMappings` entry — that union lives in
+ * `src/types`, outside this plan's scope; the relay and the background compare against this
+ * constant instead.
+ */
+export const INNERTUBE_LOAD_TYPE = "innertube_load";
+/** The window message `sendInnertubeLoadMessage` posts; pinned by `src/utils/messaging/index.test.ts`. */
+export type InnertubeLoadMessage = ActionMessage<typeof INNERTUBE_LOAD_TYPE>;
+/**
  * Sends a message from the extension
  * @param type - The type of the message to send.
  * @param action - The action of the message
@@ -126,6 +145,18 @@ export function sendExtensionOnlyMessage<T extends keyof ExtensionSendOnlyMessag
 		sequence: ++messageSequence,
 		source: "extension",
 		type
+	};
+	window.postMessage(message, "*");
+}
+/** Fire-and-forget: the caller waits on the slot itself, not on a reply (see `src/utils/youtube/index.ts`). */
+export function sendInnertubeLoadMessage(): void {
+	const message: InnertubeLoadMessage = {
+		action: "request_action",
+		data: undefined,
+		origin: MESSAGE_ORIGIN,
+		sequence: ++messageSequence,
+		source: "content",
+		type: INNERTUBE_LOAD_TYPE
 	};
 	window.postMessage(message, "*");
 }

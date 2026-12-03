@@ -8,15 +8,15 @@ import type { Author, Brand, Nullable, VideoId, YouTubePlayerDiv } from "@/src/t
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
-import { formatTime } from "@/src/features/remainingTime/utils";
 import { requestStoredVideoEntry, setVideoHistory } from "@/src/features/videoHistory/utils";
+import { delay } from "@/src/utils/async";
 import { createStyledElement } from "@/src/utils/dom/elements";
 import { whenReady } from "@/src/utils/dom/readiness";
 import { createTooltip } from "@/src/utils/dom/tooltip";
-import { waitForElement } from "@/src/utils/dom/wait";
+import { formatVideoTimestamp } from "@/src/utils/format/time";
 import { browserColorLog } from "@/src/utils/logging";
 import { round } from "@/src/utils/math";
-import { isWatchPage } from "@/src/utils/url";
+import { getCurrentVideoId, isWatchPage } from "@/src/utils/url";
 
 import { OFFICIAL_ARTIST_BADGE_SELECTOR } from "./constants";
 import { metadata } from "./index.metadata";
@@ -27,6 +27,8 @@ let currentVideoId: Nullable<string> = null;
 let lastSave = 0;
 let lastSavedTimestamp = 0;
 let hasMarkedWatched = false;
+/** Bumped by every run at entry; a run whose token no longer matches has yielded the page to a newer run. */
+let runGeneration = 0;
 let closeTooltipUpdate: Nullable<() => void> = null;
 const artistChannelCache = new Map<string, boolean>();
 const progressBarId = "resume-prompt-progress-bar";
@@ -140,7 +142,7 @@ function createResumePrompt(
 		hidePrompt();
 		browserColorLog(
 			window.i18nextInstance.t((translations) => translations.messages.resumingVideo, {
-				VIDEO_TIME: formatTime(videoHistoryEntry.timestamp)
+				VIDEO_TIME: formatVideoTimestamp(videoHistoryEntry.timestamp)
 			}),
 			"FgGreen"
 		);
@@ -237,22 +239,43 @@ export default createFeature({
 	}
 });
 async function handleVideoChange(resumeType: VideoHistoryResumeType) {
+	// Claim the page on entry: a run whose token no longer matches at a check below was superseded by a
+	// newer run, which owns the shared save state and the listeners.
+	const gen = ++runGeneration;
 	// At start-up the player is not always in the document yet, and nothing runs this again until the next
 	// navigation, so it is waited for rather than looked up once.
 	const playerContainer = await whenReady("pagePlayer", { timeout: 15000 });
 	if (!playerContainer) return;
 	// The video element and video data wait are independent once the player container exists, so run
-	// them in parallel to avoid adding the video element wait to the critical path.
+	// them in parallel to avoid adding the video element wait to the critical path. The readiness
+	// seam waits for the loaded player on the original 15 s budget (a loaded player implies the
+	// media element), then the element is queried from the resolved root — presence-gated like the
+	// old wait, so an element that arrived but never reported loaded still counts.
 	const [playerVideoData, videoElement] = await Promise.all([
 		waitForPlayerVideoData(playerContainer),
-		waitForElement<HTMLVideoElement>("div#movie_player video.video-stream.html5-main-video", 15000)
+		whenReady("pagePlayerReady", { timeout: 15000 }).then(() =>
+			playerContainer.querySelector<HTMLVideoElement>("video.video-stream.html5-main-video")
+		)
 	]);
-	// If the video is live return
-	if (playerVideoData.isLive) return;
+	// Live and id-less runs own nothing: drop the previous video's listeners and shared save state so they
+	// cannot shadow the next real save, and clear currentVideoId so a later run for that video is not
+	// declined by the same-video check below against listeners that no longer exist.
+	if (playerVideoData.isLive) {
+		currentVideoId = null;
+		resetState();
+		return;
+	}
 	const { author: rawAuthor } = playerVideoData;
-	if (!playerVideoData.video_id) return;
+	if (!playerVideoData.video_id) {
+		currentVideoId = null;
+		resetState();
+		return;
+	}
 	const videoId = createVideoId(playerVideoData.video_id);
 	if (currentVideoId === videoId) return;
+	// A newer run started while this one was waiting, so it owns what comes next; taking the state over
+	// here would leave currentVideoId naming a video that has no listeners behind it.
+	if (gen !== runGeneration) return;
 	currentVideoId = videoId;
 	resetState();
 	// Leaving a Mix for a plain watch page has YouTube rebuild the player, and the new video element lands a moment
@@ -265,6 +288,10 @@ async function handleVideoChange(resumeType: VideoHistoryResumeType) {
 	]);
 	if (isArtist) return;
 	const video_history_entry = await requestStoredVideoEntry(videoId);
+	// The author/entry awaits gave newer runs the chance to act. One that took the page elsewhere or
+	// cleaned up owns the shared save state now, so this run must not touch it or attach listeners; a
+	// same-video re-entry deferred to this run at the check above and does not supersede it.
+	if (gen !== runGeneration && currentVideoId !== videoId) return;
 	if (
 		video_history_entry &&
 		video_history_entry.status === "watching" &&
@@ -281,9 +308,12 @@ async function handleVideoChange(resumeType: VideoHistoryResumeType) {
 		hasMarkedWatched = true;
 	}
 	const videoPlayerTimeUpdateListener = async () => {
+		if (gen !== runGeneration && currentVideoId !== videoId) return;
 		const now = Date.now();
 		if (now - lastSave < SAVE_INTERVAL) return;
 		const currentTime = await playerContainer.getCurrentTime();
+		// Re-checked after the await: a newer run may have taken the page over while this one was in flight.
+		if (gen !== runGeneration && currentVideoId !== videoId) return;
 		if (currentTime < 1) return;
 		if (Math.abs(currentTime - lastSavedTimestamp) < 1) return;
 		lastSave = now;
@@ -382,7 +412,7 @@ async function waitForOwnerRow(author: string, timeout: number): Promise<boolean
 				?.textContent?.replace(/\s+/g, " ")
 				.trim() ?? "";
 		if (author && channelName.includes(author)) return true;
-		await new Promise((resolve) => setTimeout(resolve, 100));
+		await delay(100);
 	}
 	return false;
 }
@@ -391,13 +421,13 @@ async function waitForPlayerVideoData(playerContainer: YouTubePlayerDiv, timeout
 	const start = Date.now();
 	for (;;) {
 		const data = await playerContainer.getVideoData();
-		const urlVideoId = isWatchPage() ? new URLSearchParams(window.location.search).get("v") : null;
+		const urlVideoId = isWatchPage() ? getCurrentVideoId() : null;
 		const holdsPageVideo = !!data.video_id && (!urlVideoId || data.video_id === urlVideoId);
 		if (
 			(holdsPageVideo && !playerContainer.classList.contains("ad-showing")) ||
 			Date.now() - start >= timeout
 		)
 			return data;
-		await new Promise((resolve) => setTimeout(resolve, 200));
+		await delay(200);
 	}
 }

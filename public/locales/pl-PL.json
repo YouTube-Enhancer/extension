@@ -313,7 +313,8 @@
 						"featureMenu": "Skonfiguruj co najmniej jeden przycisk, który zostanie umieszczony w menu funkcji, aby skonfigurować tę opcję.",
 						"globalVolume": "Wyłącz \"Zapamiętaj ostatnią głośność\", aby skonfigurować tę opcję",
 						"rememberVolume": "Wyłącz 'głośność globalną' aby skonfigurować tę opcję",
-						"screenshotButtonFileFormat": "Ustaw typ zapisu zrzutu ekranu na 'Plik' lub 'Both', aby skonfigurować tę opcję"
+						"screenshotButtonFileFormat": "Ustaw typ zapisu zrzutu ekranu na 'Plik' lub 'Both', aby skonfigurować tę opcję",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "Automatycznie pokazuj więcej filmów na ekranie końcowym",
 							"title": "Automatycznie wyświetla więcej filmów na ekranie końcowym po załadowaniu filmu"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

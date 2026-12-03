@@ -1,12 +1,8 @@
-import React from "react";
-import { FaTrashAlt, FaUndoAlt } from "react-icons/fa";
-
 import type { configuration, Nullable, YtActionEvent } from "@/src/types";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
-import { getPlaylistId } from "@/src/features/playlistLength/utils";
-import { createActionButton } from "@/src/features/playlistManagementButtons/button";
+import { createActionButton, createIconSvg } from "@/src/features/playlistManagementButtons/button";
 import {
 	CHIP_BAR_VIEW_MODEL_HEADER_SELECTOR,
 	PLAYLIST_ITEM_SELECTOR,
@@ -18,12 +14,14 @@ import {
 	removeFromHistory,
 	removeFromPlaylist
 } from "@/src/features/playlistManagementButtons/utils";
+import { playlistTrashIcon, playlistUndoIcon } from "@/src/icons";
 import {
 	subscribeToDomMutations,
 	type UnsubscribeFromDomMutations
 } from "@/src/utils/dom/observers/domMutationBus";
 import { IsDarkMode } from "@/src/utils/dom/state";
 import { waitForElement } from "@/src/utils/dom/wait";
+import { getPlaylistId } from "@/src/utils/playlist/getPlaylistId";
 import {
 	getThumbnailOverlay,
 	getWatchedPercentage,
@@ -94,6 +92,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 	};
 	document.addEventListener("yt-action", preparePageDisposeListener);
 	void (async () => {
+		// Page content (the playlist page's sort menu), not player-owned: stays a generic wait.
 		if (
 			!(await waitForElement(
 				"ytd-playlist-video-list-renderer #sort-filter-menu:not(:empty)",
@@ -105,8 +104,11 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 		}
 		if (isStale()) return;
 
-		async function addButtonToPlaylistItems() {
+		function addButtonToPlaylistItems() {
 			if (isStale()) return;
+			// Creation is gated on the URL too: the playlist rows can outlive the `list` param
+			// during a transition, and a button rendered then could never remove anything.
+			if (!getPlaylistId()) return;
 			const playlistItems = document.querySelectorAll(
 				`${PLAYLIST_ITEM_SELECTOR}:has(ytd-thumbnail-overlay-time-status-renderer)`
 			);
@@ -121,18 +123,20 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 				const hasWatchProgress = getWatchedPercentage(item) > 0;
 
 				if (enable_playlist_remove_button && !removeButton) {
-					const removeButton = await createActionButton({
+					const removeButton = createActionButton({
 						className: `${REMOVE_BUTTON_CLASS} yte-action-button-large`,
 						featureName: "playlistManagementButtons",
-						icon: FaTrashAlt,
+						icon: playlistTrashIcon,
 						iconColor: IsDarkMode() ? "white" : "black",
 						onClick: async () => {
-							const playlistId = getPlaylistId()!;
+							// No playlist context in the URL — nothing to remove.
+							const playlistId = getPlaylistId();
+							if (!playlistId) return;
 							const {
 								data: { setVideoId }
 							} = item as YTDPlaylistVideoRenderer;
-							await removeFromPlaylist(playlistId, setVideoId);
-							await addRemoveAllButton();
+							await removeFromPlaylist(playlistId, [setVideoId]);
+							addRemoveAllButton();
 						},
 						translationError: (translations) =>
 							translations.pages.content.features.playlistManagementButtons.extras
@@ -149,10 +153,10 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 				}
 
 				if (enable_playlist_reset_button && !resetButton && hasWatchProgress) {
-					const resetButton = await createActionButton({
+					const resetButton = createActionButton({
 						className: `${RESET_BUTTON_CLASS} yte-action-button-large`,
 						featureName: "playlistManagementButtons",
-						icon: FaUndoAlt,
+						icon: playlistUndoIcon,
 						iconColor: IsDarkMode() ? "white" : "black",
 						onClick: async () => {
 							const { playlistVideoId: videoId } = item as YTDPlaylistVideoRenderer;
@@ -165,7 +169,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 							// catches with another recount.
 							getThumbnailOverlay(item)?.remove();
 							resetButton.remove();
-							await addRemoveAllButton();
+							addRemoveAllButton();
 						},
 						translationError: (translations) =>
 							translations.pages.content.features.playlistManagementButtons.extras
@@ -192,8 +196,10 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 			}
 		}
 
-		async function addRemoveAllButton() {
+		function addRemoveAllButton() {
 			if (!enable_remove_all_watched_button) return;
+			// Same URL gate as the per-item buttons: its click needs a playlist id to work.
+			if (!getPlaylistId()) return;
 
 			const header = document.querySelector<HTMLElement>(CHIP_BAR_VIEW_MODEL_HEADER_SELECTOR);
 			if (!header) return;
@@ -227,28 +233,28 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 					],
 				{ count: watchedCount }
 			);
-			const { renderToString } = await import("react-dom/server");
 			if (isStale()) return;
-			const trashIcon = renderToString(
-				React.createElement(FaTrashAlt, {
-					size: 12,
-					style: { marginRight: "12px", verticalAlign: "middle" }
-				})
-			);
+			const trashIcon = createIconSvg(playlistTrashIcon, {
+				size: 12,
+				style: { marginRight: "12px", verticalAlign: "middle" }
+			});
 			if (existingButton) {
-				existingButton.innerHTML = trashIcon + text;
+				existingButton.replaceChildren(trashIcon, text);
 				return;
 			}
 
 			const button = document.createElement("button");
 			button.id = REMOVE_ALL_BUTTON_ID;
 			button.className = REMOVE_ALL_BUTTON_ID;
-			button.innerHTML = trashIcon + text;
+			button.replaceChildren(trashIcon, text);
 			removeAllButton = button;
 
 			removeAllButton.onclick = async () => {
 				const button = removeAllButton;
 				if (!button) return;
+				// No playlist context in the URL — bail before the button enters its "removing" state.
+				const playlistId = getPlaylistId();
+				if (!playlistId) return;
 
 				const { title: originalTitle } = button;
 				button.disabled = true;
@@ -260,36 +266,32 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 
 				try {
 					const playlistId = getPlaylistId()!;
-					const playlistItems = document.querySelectorAll(PLAYLIST_ITEM_SELECTOR);
+					const watchedSetVideoIds = Array.from(
+						document.querySelectorAll<YTDPlaylistVideoRenderer>(PLAYLIST_ITEM_SELECTOR)
+					)
+						.filter((item) => getWatchedPercentage(item) === 100)
+						.map((item) => item.data.setVideoId);
 
-					for (const item of playlistItems) {
-						const progressWidth = getWatchedPercentage(item);
-						if (progressWidth === 100) {
-							const {
-								data: { setVideoId }
-							} = item as YTDPlaylistVideoRenderer;
-							await removeFromPlaylist(playlistId, setVideoId);
-						}
-					}
+					await removeFromPlaylist(playlistId, watchedSetVideoIds);
 				} catch (error) {
 					console.error("Failed to remove watched videos:", error);
 				} finally {
 					button.disabled = false;
 					button.title = originalTitle;
-					await addRemoveAllButton();
+					addRemoveAllButton();
 				}
 			};
 
 			header.appendChild(removeAllButton);
 		}
 
-		async function observePlaylist() {
+		function observePlaylist() {
 			if (playlistUnsubscribeBus) {
 				return;
 			}
 
-			await addButtonToPlaylistItems();
-			await addRemoveAllButton();
+			addButtonToPlaylistItems();
+			addRemoveAllButton();
 			if (isStale()) return;
 			const container = document.querySelector("ytd-playlist-video-list-renderer");
 			if (container) {
@@ -308,8 +310,8 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 						passesDebounce = setTimeout(() => {
 							passesDebounce = null;
 							if (isStale()) return;
-							void addButtonToPlaylistItems();
-							void addRemoveAllButton();
+							addButtonToPlaylistItems();
+							addRemoveAllButton();
 						}, 100);
 					},
 					{ parent: container }
@@ -334,7 +336,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 					debounced = setTimeout(() => {
 						debounced = null;
 						if (isStale()) return;
-						void addRemoveAllButton();
+						addRemoveAllButton();
 					}, 100);
 				},
 				{ attributeFilter: ["style"], parent: document.body }
@@ -347,7 +349,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 			resetButton: { enabled: enable_playlist_reset_button }
 		} = config;
 
-		await observePlaylist();
+		observePlaylist();
 	})();
 }
 
@@ -358,7 +360,15 @@ export default createFeature({
 		setupPlaylistManagementButtons(config);
 	},
 	onDisable: cleanupPlaylistManagementButtons,
-	onEnable: setupPlaylistManagementButtons,
+	onEnable: (config) => {
+		// A reconcile hands this feature onConfigChange before onEnable when one write both
+		// changes the config and switches the feature on, so a setup can already be live here.
+		// Tearing it down first keeps setupGeneration and the live subscription in step:
+		// observePlaylist refuses to attach while one is registered, and the generation bump
+		// inside setup would otherwise strand the subscription the earlier setup left behind.
+		cleanupPlaylistManagementButtons();
+		setupPlaylistManagementButtons(config);
+	},
 	onLanguageChange: () => {
 		if (removeAllButton) {
 			const playlistItems = document.querySelectorAll(PLAYLIST_ITEM_SELECTOR);
@@ -376,16 +386,15 @@ export default createFeature({
 						],
 					{ count: watchedCount }
 				);
-				void import("react-dom/server").then(({ renderToString }) => {
-					const trashIcon = renderToString(
-						React.createElement(FaTrashAlt, {
+				if (removeAllButton) {
+					removeAllButton.replaceChildren(
+						createIconSvg(playlistTrashIcon, {
 							size: 12,
 							style: { marginRight: "12px", verticalAlign: "middle" }
-						})
+						}),
+						text
 					);
-					if (removeAllButton) removeAllButton.innerHTML = trashIcon + text;
-					return;
-				});
+				}
 			}
 		}
 		for (const item of document.querySelectorAll<HTMLElement>(PLAYLIST_ITEM_SELECTOR)) {

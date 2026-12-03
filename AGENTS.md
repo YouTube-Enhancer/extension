@@ -12,7 +12,7 @@ The extension uses a central `FeatureRegistry` to manage all features:
 
 - **Registration**: All features are registered via `registerAllFeatures()` which imports and registers each feature module using a glob pattern
 - **Execution Lifecycle**:
-  1. `onInit` - runs once during initialization, regardless of enabled state
+  1. `onInit` - runs once in the registry's single post-registration enable pass, before `onEnable`, and only for a feature that pass was still enabling (its page gate or config flipped during startup). Features already enabled when the pass runs are skipped, and a disabled feature is never reached, so init work for a normally-loaded feature belongs in `onEnable`
   2. `onEnable` - runs when feature is enabled (if implemented)
   3. `onDisable` - runs when feature is disabled (if implemented)
   4. `onConfigChange` - runs when configuration changes (if implemented)
@@ -35,7 +35,7 @@ Only modules that follow this contract qualify as features:
 - `onEnable(config)` - Runs when feature is enabled
 - `onDisable(config)` - Runs when feature is disabled
 - `onConfigChange(config)` - Runs when configuration changes
-- `onInit(config)` - Runs once during initialization (optional)
+- `onInit(config)` - Runs once in the post-registration enable pass, before `onEnable`, and only for features that pass enables; features enabled during registration never get it (optional)
 
 **`onEnable` and `onDisable` are a required pair.** A feature that implements one without the other is invalid: it fails the `FeatureWithoutStateBranch`/`FeatureWithStateBranch` both-or-neither union in `src/features/_registry/types.ts` at compile time, and the runtime `isFeature` validation rejects it so the registry never registers it (a warning naming the feature is logged). Features that manage no state or DOM may implement neither.
 
@@ -120,6 +120,21 @@ export default createCssToggleFeature(metadata);
 
 The factory derives the CSS class from the feature ID (`yte-` + camelCase→kebab-case). Each feature still needs its own `index.css` and `index.metadata.ts` files.
 
+## Config Toggle Features
+
+Features whose whole lifecycle is "apply the config to the page, tear it down when off" should use the `createConfigToggleFeature` factory instead of hand-writing lifecycle callbacks:
+
+```ts
+import { metadata } from "./index.metadata";
+import { createConfigToggleFeature } from "@/src/features/_registry/createConfigToggleFeature";
+
+export default createConfigToggleFeature(metadata, (config) => {
+	// apply config to the page; config is null when the feature is off (tear down)
+});
+```
+
+The factory wires `onEnable` / `onConfigChange` / `onNavigate` → `apply(config)` and `onDisable` → `apply(null)`. `apply` must be idempotent (navigation and config changes re-run it against an already-applied page). Prefer it over `createCssToggleFeature` when the applied state is more than one body class or depends on config values (per-page toggles, custom properties, a second DOM write); keep `createCssToggleFeature` for a single body-class toggle.
+
 ## Button Features
 
 Button features define a `buttons` array with `add` and optional `remove`/`onRemove` callbacks:
@@ -193,7 +208,7 @@ Features access configuration through three mechanisms, in order of preference:
 
 **Navigation gate:** Events that arrive while a navigation pipeline run is in flight are queued and drained after the run. Signature + `VOLATILE_URL_PARAMS` live in `@/src/utils/url/signature`. Classify pages with the `is*Page` helpers in `@/src/utils/url`.
 
-**Do NOT use `waitForSpecificMessage("options"...)` for feature-internal config access.** This function is only for infrastructure: bootstrap, navigation re-reads, locale changes, and devtools. It has a 30s timeout but creates a message bus round-trip that is always slower than a synchronous store read.
+**Do NOT use `waitForSpecificMessage("options"...)` for feature-internal config access.** This function is only for infrastructure: bootstrap, navigation re-reads, locale changes, and devtools. It has a 30s timeout but creates a message bus round-trip that is always slower than a synchronous store read. Documented exception: `videoHistory`'s scoped-entry read (`requestStoredVideoEntry`) is a feature-path bus read on purpose — the page-side store only holds the load-time video's entry (`scopeStateForPage`), so per-navigation scoping has no synchronous equivalent; it overrides the default budget with a 500 ms timeout and warns loudly when it expires rather than failing silently (verified by investigation; see the in-code comment in `src/features/videoHistory/utils.ts`).
 
 # Build and Dev Commands
 
@@ -211,7 +226,9 @@ Features access configuration through three mechanisms, in order of preference:
 - `pnpm run lint:i18n` - Lint i18n constants
 - `pnpm run typecheck` - Regenerate the locale type definitions, then TypeScript type check (`tsc --noEmit -p tsconfig.json`)
 - `pnpm run format` - Format code with oxfmt
-- `pnpm run test` - Run tests
+- `pnpm run test` - Run the Playwright E2E suite (chromium project; development build required, stop `pnpm run dev` first, one Playwright command at a time — full run rules in `tests/README.md`)
+- `pnpm run test:unit` - Run unit tests (pure logic; no browser)
+- `pnpm run verify` - Run lint, typecheck and build (the full local gate; not behavioral verification)
 
 **Note:** Always use `pnpm run typecheck` instead of calling `tsc` directly. Use `pnpm run lint` and `pnpm run lint:fix` for linting.
 

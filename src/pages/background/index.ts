@@ -1,15 +1,36 @@
+import type EnUS from "@/public/locales/en-US.json.d";
 import type { ContentToBackgroundSendOnlyMessages, DevToolsMessages, Nullable } from "@/src/types";
+import type { InnertubeLoadMessage } from "@/src/utils/messaging";
 
-import { setDefaultValues } from "@/src/defaults";
+import { initialDefaultsWritten, setDefaultValues } from "@/src/defaults";
+import { availableLocales } from "@/src/i18n/constants";
 import { DEV_MODE } from "@/src/utils/config/env";
+import { applyManagedSettings } from "@/src/utils/config/managed";
 import { updateStoredSettings } from "@/src/utils/config/storage";
 import {
 	reinjectContentScriptsAfterReload,
 	startHotReloadClient
 } from "@/src/utils/dev/hotReloadClient";
+import { INNERTUBE_LOAD_TYPE } from "@/src/utils/messaging";
 
 import { version } from "../../../package.json";
 
+/**
+ * The page-world embedded bundle, injected with `chrome.scripting.executeScript`. The path is
+ * fixed (hash-free) by the build, and the manifest still lists it as a web-accessible resource
+ * for the devtools bridge; the page itself no longer loads it by URL.
+ */
+const EMBEDDED_SCRIPT_FILE = "src/pages/embedded/index.js";
+/**
+ * The on-demand Innertube chunk (`innertube_load`), injected into a tab's MAIN world at most once.
+ * Tracked per tab so a second ask is answered without re-running the IIFE, and dropped when the tab
+ * closes so a recycled id can never block a later injection.
+ */
+const INNERTUBE_SCRIPT_FILE = "src/pages/innertube/index.js";
+const innertubeInjectedTabs = new Set<number>();
+chrome.tabs.onRemoved.addListener((tabId) => {
+	innertubeInjectedTabs.delete(tabId);
+});
 const sentRequestIds = new Set<string>();
 /** Bounds the devtools requestId dedup set so page-relayed requests cannot grow it forever. */
 const MAX_TRACKED_REQUEST_IDS = 5000;
@@ -32,6 +53,8 @@ chrome.runtime.onInstalled.addListener((details) => {
 				console.error("[Background] Failed to set default values:", err);
 				return undefined;
 			})) ?? {};
+		// After the defaults, so a policy value is merged into a complete configuration.
+		await applyManagedSettingsAfterDefaults();
 		const { previousVersion, reason } = details;
 		if (!openSettingsOnMajorOrMinorVersionChange) return;
 		switch (reason) {
@@ -55,8 +78,25 @@ chrome.runtime.onInstalled.addListener((details) => {
 		}
 	})();
 });
+/**
+ * Registering this listener is also what makes the browser start the background with itself, so
+ * policy values are applied at every startup and not only when a page first messages it.
+ */
+chrome.runtime.onStartup.addListener(() => {
+	void applyManagedSettingsAfterDefaults();
+});
 type VersionString = `${string}.${string}.${string}`;
 
+/**
+ * Importing `@/src/defaults` starts a read-then-write of every setting; one that lands after the
+ * managed settings would put the old values back, so those wait for it.
+ */
+async function applyManagedSettingsAfterDefaults() {
+	await initialDefaultsWritten;
+	await applyManagedSettings().catch((err) => {
+		console.error("[Background] Failed to apply managed settings:", err);
+	});
+}
 function isNewMajorVersion(oldVersion: VersionString, newVersion: VersionString) {
 	const [oldMajorVersion] = oldVersion.split(".");
 	const [newMajorVersion] = newVersion.split(".");
@@ -69,7 +109,10 @@ function isNewMinorVersion(oldVersion: VersionString, newVersion: VersionString)
 }
 chrome.runtime.onMessage.addListener(
 	(
-		message: ContentToBackgroundSendOnlyMessages | DevToolsMessages["request"],
+		message:
+			| ContentToBackgroundSendOnlyMessages
+			| DevToolsMessages["request"]
+			| InnertubeLoadMessage,
 		sender,
 		sendResponse
 	) => {
@@ -80,8 +123,14 @@ chrome.runtime.onMessage.addListener(
 			 * DevTools requests originate from the extension's own devtools pages. A tab sender
 			 * means the message was relayed from page context, which is not an authorized source:
 			 * the page-controlled fields (source, type) are not authentication.
+			 *
+			 * devtools_invalidate_cache is the exception: development mode sends it from the
+			 * content script itself when a config key changes, so a tab sender here is that
+			 * listener rather than the page, and no window-message bridge forwards this type
+			 * for a relay to copy. Its handler only broadcasts a cache invalidation, nothing
+			 * that writes.
 			 */
-			if (sender.tab) return false;
+			if (sender.tab && type !== "devtools_invalidate_cache") return false;
 			const { requestId, tabId } = message;
 			if (type === "devtools_invalidate_cache") {
 				const data = message;
@@ -135,8 +184,126 @@ chrome.runtime.onMessage.addListener(
 		}
 
 		// Handle regular background messages
-		const typedMessage = message as ContentToBackgroundSendOnlyMessages;
+		const typedMessage = message as ContentToBackgroundSendOnlyMessages | InnertubeLoadMessage;
 		switch (typedMessage.type) {
+			/**
+			 * Locale files are read here, never in the content script: Chrome ≥157 refuses a
+			 * `chrome-extension://` load initiated from any context inside the youtube.com
+			 * document — the content script's isolated world included, which is why the
+			 * fetch used to fail there — while this worker runs at extension origin with no
+			 * frame around it. The content script relays the page's request and gets the
+			 * parsed messages back; no URL crosses the window bridge either way.
+			 */
+			case "getTranslations": {
+				const {
+					data: { locale }
+				} = typedMessage;
+				void (async () => {
+					let translations: EnUS | null = null;
+					/** The requester picks the path segment, so only a known locale may reach getURL. */
+					if (availableLocales.includes(locale)) {
+						try {
+							const response = await fetch(chrome.runtime.getURL(`locales/${locale}.json`));
+							if (response.ok) translations = (await response.json()) as EnUS;
+						} catch {
+							// Unreadable file: answer `null` so the caller throws instead of waiting out its timeout.
+							translations = null;
+						}
+					}
+					sendResponse({ locale, translations });
+				})();
+				/** Keeps the message channel open until the locale fetch answers. */
+				return true;
+			}
+			/**
+			 * Page-world delivery of the embedded bundle. Chrome ≥157 refuses the page-initiated
+			 * `chrome-extension://` module tag, so the content script asks for this injection
+			 * instead: `world: "MAIN"` runs the file in the page, `injectImmediately` skips the
+			 * idle deadline, and the bundle is a self-contained IIFE (no module graph, no WAR
+			 * load from the page). Only the content script can ask: the window-message relay
+			 * forwards `request_action` solely for `pauseBackgroundPlayers`.
+			 */
+			case "injectEmbedded": {
+				const tabId = sender.tab?.id;
+				if (tabId === undefined) {
+					console.error("[yte] injectEmbedded request arrived without a sender tab");
+					sendResponse({ ok: false });
+					return false;
+				}
+				chrome.scripting.executeScript(
+					{
+						files: [EMBEDDED_SCRIPT_FILE],
+						injectImmediately: true,
+						target: { tabId },
+						world: "MAIN"
+					},
+					() => {
+						/**
+						 * `lastError` must be read inside the callback: an unread error makes
+						 * Chrome log "Unchecked runtime.lastError" on its own.
+						 */
+						/**
+						 * Deliberately the same shape as the pauseBackgroundPlayers callback
+						 * below: read `chrome.runtime.lastError` in place, never store it.
+						 */
+						if (chrome.runtime.lastError) {
+							console.error(
+								`[yte] Could not inject ${EMBEDDED_SCRIPT_FILE} into tab ${tabId}: ${chrome.runtime.lastError.message}`
+							);
+							sendResponse({ ok: false });
+							return;
+						}
+						sendResponse({ ok: true });
+					}
+				);
+				/** Keeps the message channel open until the executeScript callback answers. */
+				return true;
+			}
+			/**
+			 * On-demand second chunk: the embedded world's Innertube loader asks for it through the
+			 * window-message relay (the same `request_action` path as `injectEmbedded`), and the file
+			 * is injected into this tab's MAIN world at most once — the slot it publishes is
+			 * page-world state, so a second run would only re-register the factory.
+			 */
+			case INNERTUBE_LOAD_TYPE: {
+				const tabId = sender.tab?.id;
+				if (tabId === undefined) {
+					console.error("[yte] innertube_load request arrived without a sender tab");
+					sendResponse({ ok: false });
+					return false;
+				}
+				if (innertubeInjectedTabs.has(tabId)) {
+					sendResponse({ ok: true });
+					return false;
+				}
+				innertubeInjectedTabs.add(tabId);
+				chrome.scripting.executeScript(
+					{
+						files: [INNERTUBE_SCRIPT_FILE],
+						injectImmediately: true,
+						target: { tabId },
+						world: "MAIN"
+					},
+					() => {
+						/**
+						 * `lastError` must be read inside the callback: an unread error makes
+						 * Chrome log "Unchecked runtime.lastError" on its own.
+						 */
+						if (chrome.runtime.lastError) {
+							// Failed injection must not wedge the tab: drop it so the next ask retries.
+							innertubeInjectedTabs.delete(tabId);
+							console.error(
+								`[yte] Could not inject ${INNERTUBE_SCRIPT_FILE} into tab ${tabId}: ${chrome.runtime.lastError.message}`
+							);
+							sendResponse({ ok: false });
+							return;
+						}
+						sendResponse({ ok: true });
+					}
+				);
+				/** Keeps the message channel open until the executeScript callback answers. */
+				return true;
+			}
 			case "pauseBackgroundPlayers": {
 				const senderTabId = sender.tab?.id;
 				/**
@@ -155,7 +322,7 @@ chrome.runtime.onMessage.addListener(
 						return;
 					}
 					if (!enabled) return;
-					chrome.tabs.query({ url: "https://www.youtube.com/*" }, (tabs) => {
+					chrome.tabs.query({ url: "https://*.youtube.com/*" }, (tabs) => {
 						for (const tab of tabs) {
 							if (tab.id === senderTabId) continue;
 							if (tab.id !== undefined) {

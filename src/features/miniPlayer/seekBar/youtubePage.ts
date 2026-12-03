@@ -1,5 +1,7 @@
 import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 
+import eventManager from "@/src/events/EventManager";
+
 import type { StoryboardRenderer } from "./core";
 
 /**
@@ -50,11 +52,13 @@ export function findVideoElement(playerElement: HTMLElement): Nullable<HTMLVideo
 	return playerElement.querySelector<HTMLVideoElement>("video.html5-main-video");
 }
 export function subscribeMediaChanged(callback: () => void): () => void {
-	document.addEventListener("yt-navigate-finish", callback);
-	document.addEventListener("yt-player-updated", callback);
+	// Registered under the owning feature so `miniPlayer`'s teardown (controller.destroy) also
+	// sweeps these; the returned unsubscribe stays equivalent to the manual pair it replaced.
+	eventManager.addEventListener(document, "yt-navigate-finish", callback, "miniPlayer");
+	eventManager.addEventListener(document, "yt-player-updated", callback, "miniPlayer");
 	return () => {
-		document.removeEventListener("yt-navigate-finish", callback);
-		document.removeEventListener("yt-player-updated", callback);
+		eventManager.removeEventListener(document, "yt-navigate-finish", "miniPlayer");
+		eventManager.removeEventListener(document, "yt-player-updated", "miniPlayer");
 	};
 }
 function rendererFromPageGlobals(): Nullable<StoryboardRenderer> {

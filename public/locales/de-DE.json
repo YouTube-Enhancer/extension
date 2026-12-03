@@ -313,7 +313,8 @@
 						"featureMenu": "Konfigurieren Sie mindestens eine Schaltfläche im Feature-Menü um diese Option zu konfigurieren.",
 						"globalVolume": "Deaktiviere 'Letzten Lautstärke speichern' um diese Option zu konfigurieren",
 						"rememberVolume": "Deaktiviere 'Globales Volumen', um diese Option zu konfigurieren",
-						"screenshotButtonFileFormat": "Bildschirmfoto Speichertyp auf 'Datei' oder 'Beiden' setzen, um diese Option zu konfigurieren"
+						"screenshotButtonFileFormat": "Bildschirmfoto Speichertyp auf 'Datei' oder 'Beiden' setzen, um diese Option zu konfigurieren",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -563,6 +564,12 @@
 						"enable": {
 							"label": "Weitere Videos automatisch auf dem Bildschirm anzeigen",
 							"title": "Beim Laden eines Videos automatisch weitere Videos am Ende des Bildschirms anzeigen"
+						}
+					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
 						}
 					},
 					"blockNumberKeySeeking": {

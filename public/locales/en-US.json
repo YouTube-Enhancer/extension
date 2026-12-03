@@ -313,7 +313,8 @@
 						"featureMenu": "Configure at least one button to be placed in the feature menu to configure this option.",
 						"globalVolume": "Disable 'Remember last volume' to configure this option",
 						"rememberVolume": "Disable 'Global volume' to configure this option",
-						"screenshotButtonFileFormat": "Set screenshot save type to 'File' or 'Both' to configure this option"
+						"screenshotButtonFileFormat": "Set screenshot save type to 'File' or 'Both' to configure this option",
+						"volumeBoostMode": "Set 'Volume boost mode' to 'Per video' to configure this option"
 					}
 				},
 				"select": {
@@ -565,6 +566,12 @@
 							"title": "Automatically shows more videos on end screen when you load a video"
 						}
 					},
+					"autoTransferFocus": {
+						"enable": {
+							"label": "Auto transfer focus to play/pause button",
+							"title": "After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again"
+						}
+					},
 					"blockNumberKeySeeking": {
 						"enable": {
 							"label": "Block number key seeking",
@@ -766,7 +773,7 @@
 					"saveToWatchLaterButton": {
 						"enable": {
 							"label": "Enable save to Watch later button",
-							"title": "Adds a button to Home and Subscriptions videos to save the video to the 'Watch later' playlist"
+							"title": "Adds a button to videos on Home, Search, Subscriptions, and Watch pages to save them to the 'Watch later' playlist"
 						}
 					},
 					"shareShortener": {

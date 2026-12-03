@@ -15,6 +15,7 @@ import type {
 import eventManager from "@/src/events/EventManager";
 import { FeatureManagerBase } from "@/src/features/_registry/featureManagerBase";
 import {
+	cancelDeferredPlacements,
 	checkIfFeatureButtonExists,
 	getFeatureButton,
 	removeButton
@@ -90,6 +91,9 @@ class ButtonPlacementManager extends FeatureManagerBase {
 		// One invalidation path for navigation: container geometry + next-place readiness.
 		clearContainerNodes();
 		this.readinessPromise = null;
+		// Deferrals armed against the page being left must not fire into the next one; placement
+		// is re-run from scratch there and arms its own.
+		cancelDeferredPlacements();
 	}
 
 	/**
@@ -329,12 +333,13 @@ class ButtonPlacementManager extends FeatureManagerBase {
 }
 
 /**
- * True when outcomes include deferred or not-landed buttons. Callers schedule a
- * deferred recheck; they must not re-encode what each detail value means.
+ * True when outcomes include deferred buttons. Callers schedule a deferred
+ * recheck; they must not re-encode what each detail value means. Removed,
+ * landed and unchanged are terminal outcomes.
  */
 export function placementNeedsRecheck(outcomes: PlacementOutcome[]): boolean {
 	if (!outcomes.length) return false;
-	return outcomes.some((outcome) => outcome.detail === "deferred" || !outcome.landed);
+	return outcomes.some((outcome) => outcome.detail === "deferred");
 }
 
 export const buttonPlacement = new ButtonPlacementManager();

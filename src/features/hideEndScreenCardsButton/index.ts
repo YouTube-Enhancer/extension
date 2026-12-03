@@ -5,9 +5,10 @@ import { registry } from "@/src/features/_registry/featureRegistry";
 import { addFeatureButton, updateFeatureButtonTitle } from "@/src/features/buttonController";
 import { getFeatureIcon } from "@/src/icons";
 import { whenReady } from "@/src/utils/dom/readiness";
+import { getEndScreenCardsButtonTitle } from "@/src/utils/player/endScreenCardsButton";
 
 import { metadata } from "./index.metadata";
-import { getEndScreenCardsButtonTitle, toCheckedStateIcons } from "./utils";
+import { toCheckedStateIcons } from "./utils";
 
 export default createFeature({
 	...metadata,
@@ -42,21 +43,20 @@ export default createFeature({
 				// The feature menu is given a single icon at runtime, even though the icon type is the toggle pair.
 				const icon =
 					featureIcon instanceof SVGSVGElement ? featureIcon : toCheckedStateIcons(featureIcon);
-				await addFeatureButton(
-					"hideEndScreenCardsButton",
-					placement,
-					placement === "feature_menu"
-						? window.i18nextInstance.t(
-								(translations) =>
-									translations.pages.content.features.hideEndScreenCardsButton.button.label
-							)
-						: getEndScreenCardsButtonTitle(endScreenCardsAreHidden),
-					icon,
-					(checked) => handleButtonClick(placement, checked),
-					true,
-					endScreenCardsAreHidden,
+				await addFeatureButton({
+					buttonName: "hideEndScreenCardsButton",
 					fullscreenPlacement,
-					() => {
+					icon,
+					initialChecked: endScreenCardsAreHidden,
+					isToggle: true,
+					label:
+						placement === "feature_menu"
+							? window.i18nextInstance.t(
+									(translations) =>
+										translations.pages.content.features.hideEndScreenCardsButton.button.label
+								)
+							: getEndScreenCardsButtonTitle(endScreenCardsAreHidden),
+					labelResolver: () => {
 						const hidden = document.querySelector("body.yte-hide-end-screen-cards") !== null;
 						return placement === "feature_menu"
 							? window.i18nextInstance.t(
@@ -64,8 +64,10 @@ export default createFeature({
 										translations.pages.content.features.hideEndScreenCardsButton.button.label
 								)
 							: getEndScreenCardsButtonTitle(hidden);
-					}
-				);
+					},
+					listener: (checked) => handleButtonClick(placement, checked),
+					placement
+				});
 			},
 			name: "hideEndScreenCardsButton"
 		}

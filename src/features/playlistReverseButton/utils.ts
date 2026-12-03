@@ -1,8 +1,15 @@
 import type { Nullable } from "@/src/types";
 
+import { delay } from "@/src/utils/async";
 import { createSVGElement } from "@/src/utils/dom/elements";
 import { PLAYLIST_PAGE_HEADER_SELECTORS, selectFirstWithWidth } from "@/src/utils/dom/selectors";
-import { isNewYouTubeVideoLayout, isPlaylistPage, isWatchPage } from "@/src/utils/url";
+import { getPlaylistId } from "@/src/utils/playlist/getPlaylistId";
+import {
+	getCurrentVideoId,
+	isNewYouTubeVideoLayout,
+	isPlaylistPage,
+	isWatchPage
+} from "@/src/utils/url";
 
 /**
  * Counts the feature's setups and cleanups. Work a setup leaves behind (the later push of a reversal, the checks that
@@ -147,7 +154,7 @@ export function getHeaderSelector(): string {
  */
 export function getPlaylistData(): Nullable<WatchPlaylistData> {
 	if (!isWatchPage()) return null;
-	const playlistId = new URLSearchParams(window.location.search).get("list");
+	const playlistId = getPlaylistId();
 	if (!playlistId) return null;
 	const watchFlexy = document.querySelector<WatchFlexyElement>("ytd-watch-flexy, ytd-watch-grid");
 	if (!watchFlexy) return null;
@@ -230,7 +237,7 @@ export function isCurrentlyReversed(): boolean {
  * turn the wrong list over.
  */
 export function isPlaylistDataCurrent(): boolean {
-	const videoId = new URLSearchParams(window.location.search).get("v");
+	const videoId = getCurrentVideoId();
 	if (!videoId) return true;
 	const result = getPlaylistData();
 	if (!result) return false;
@@ -253,7 +260,7 @@ export async function poll<T>(
 	while (Date.now() - start < timeout) {
 		const result = fn();
 		if (predicate(result)) return result;
-		await new Promise((resolve) => setTimeout(resolve, interval));
+		await delay(interval);
 	}
 	return null;
 }

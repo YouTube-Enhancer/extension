@@ -1,4 +1,4 @@
-/* eslint-disable no-secrets/no-secrets */
+/* oxlint-disable no-secrets/no-secrets */
 /**
  * Version 4.8.6
  * Author: https://github.com/RaitaroH

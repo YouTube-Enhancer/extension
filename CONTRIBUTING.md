@@ -72,8 +72,10 @@ PRs opened against `main` will be asked to retarget `dev`.
 2. **Install dependencies:** `pnpm install`
 3. **Run dev server:** `pnpm run dev` (hot reload enabled)
 4. **Testing:**
-   Automated testing is planned. For now, all testing is **manual verification**.
+   Changes on this branch are verified with `pnpm run lint` and `pnpm run typecheck`, unit tests via `pnpm run test:unit`, and end-to-end tests via `pnpm run test` (Playwright, chromium project — build a development version first, stop `pnpm run dev`, and issue one Playwright command at a time; run rules live in `tests/README.md`). The **manual verification** using the [Manual Testing Checklist](#-manual-testing-checklist) below still owns every behavior the automated suites do not cover.
    Your feature must be validated across multiple YouTube states (watch, live, navigation, etc.).
+
+**Build-script approvals:** pnpm asks before a dependency runs its install script; approve with `pnpm approve-builds`, which records the decision in `pnpm-workspace.yaml` under `allowBuilds`. `package.json` has no `allowScripts` field — build approvals live only in `pnpm-workspace.yaml`.
 
 ---
 
@@ -85,6 +87,9 @@ It is recommended to test your code before committing by running:
 
 1. Lint check: `pnpm run lint`
 2. Fix lint errors: `pnpm run lint:fix`
+3. Type check: `pnpm run typecheck`
+
+Commits also run a husky pre-commit hook: it formats the staged files, and whenever code files are staged it executes `pnpm run lint` and `pnpm run typecheck`. Run `pnpm run typecheck` yourself before pushing as well. `pnpm run verify` chains that gate in one command — `lint`, then `typecheck`, then `build`, cheapest first so failures surface fast; `build` earns its place because it alone runs metadata validation and locale-key completeness. It is **static + build only** — it never exercises the extension, so behavioral verification stays with the [Manual Testing Checklist](#-manual-testing-checklist) below. Note that oxlint's `correctness` category is intentionally off for ESLint parity (`.oxlintrc.json`), so `verify` runs the same rule set the project had under ESLint, not a stricter one.
 
 > You won't need to do this if you use a [supported editor](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode), as the process is automated.
 
@@ -258,7 +263,7 @@ export default createFeature({
 
 | Method           | When it runs                        | Purpose                 | Notes                                           |
 | ---------------- | ----------------------------------- | ----------------------- | ----------------------------------------------- |
-| `onInit`         | Once per lifecycle (extension load) | Initial setup           | Use for observers or lightweight initialization |
+| `onInit`         | Once, in the post-registration enable pass (before onEnable; only for features that pass is still enabling) | Initial setup           | Startup work for a normally-loaded feature belongs in onEnable — see AGENTS.md |
 | `onEnable`       | When feature is enabled             | Activate behavior       | Must be idempotent                              |
 | `onDisable`      | When feature is disabled            | Cleanup                 | Remove DOM, listeners, timers, observers        |
 | `onConfigChange` | When settings change                | React to config updates | Prefer incremental updates                      |
@@ -344,32 +349,35 @@ Do not implement custom messaging systems.
 
 #### Buttons
 
-Buttons are defined in the `buttons` array passed to `createFeature()`. Each button object must include:
+Buttons are defined in the `buttons` array passed to `createFeature()`. Each button object has the following keys (`name` and `add` are required):
 
 - `name`: A unique string identifier for the button.
-- `add`: An async function that receives the feature's configuration. It should call `addFeatureButton(id, placement, label, icon, onClick, isToggle?)` to add the button and set up any necessary event listeners.
-- `remove`: An async function that receives the button's placement. It should call `removeFeatureButton(id, placement)` to remove the button and clean up listeners.
+- `add`: An async function that receives the feature's configuration. It should call `addFeatureButton({ buttonName, placement, listener, fullscreenPlacement, ... })` to add the button and set up any necessary event listeners. `buttonName`, `placement`, `listener` and `fullscreenPlacement` are required — `fullscreenPlacement` has no name-derived default, so pass the feature's config value (e.g. `config.button.fullscreenPlacement`). `label`, `icon`, `isToggle`, `initialChecked` (defaults to `false`) and `labelResolver` are optional and default from the button name (the `pages.content.features.<buttonName>.button.label` i18n key, `getFeatureIcon`, and a re-derivation of that label for locale changes), so a call site only passes what it actually overrides.
+- `remove` (optional): An async function that receives the button's placement. It **overrides the default teardown entirely** — only provide it when the default cleanup is not enough for this button.
+- `onRemove` (optional): An async function that receives the button's placement. It runs **after** the default teardown for extra cleanup (state resets, listeners the default does not know about). Use it instead of `remove` when you only need to add cleanup, not replace it.
+- **Default teardown** (when `remove` is omitted): calls `removeFeatureButton(name, placement)` and then `eventManager.removeEventListeners(featureId)`, followed by `onRemove` if provided. Most features need no custom `remove` — see AGENTS.md's Button Features section for when a custom `remove` or `onRemove` is warranted.
 - `shouldRender` (optional): A function that receives the feature's configuration and returns a boolean indicating whether the button should be rendered.
-- **Critical:** Always clean up event listeners and remove buttons in the `remove` function to prevent memory leaks.
+- **Critical:** Always make sure buttons and event listeners are cleaned up when the feature is disabled — the default teardown does this for you unless you override `remove`, in which case your `remove` owns all of it.
 - **Example Pattern:**
 
 ```typescript
 buttons: [
 	{
 		name: "myFeatureButton",
-		add: async (config) => {
-			await addFeatureButton(
-				"myFeatureButton", // Button ID
-				config.button.placement, // Placement from config
-				window.i18nextInstance.t((t) => t.pages.content.features.myFeatureButton.button.label), // Initial label
-				getFeatureIcon("myFeatureButton", config.button.placement), // Icon function
-				(checked) => {
+		add: async ({ button: { fullscreenPlacement, placement } }) => {
+			await addFeatureButton({
+				buttonName: "myFeatureButton",
+				fullscreenPlacement,
+				initialChecked: false, // Optional: starting checked state for toggles (defaults to false)
+				isToggle: true, // Optional: set to true for toggle buttons
+				listener: (checked) => {
 					// Handle click/toggle
 				},
-				true // Optional: set to true for toggle buttons
-			);
+				placement
+			});
 			// Add event listeners here if needed
 		},
+		// Optional — omit `remove` and the default teardown runs instead (see above)
 		remove: async (placement) => {
 			await removeFeatureButton("myFeatureButton", placement);
 			// Remove event listeners here
@@ -429,7 +437,7 @@ Follow a strict workflow cycle:
 
 1.  **Branching:** Always branch from `dev` — never from `main`. `dev` holds the latest features and fixes; `main` is only updated when `dev` is merged in for a release. Run: `git checkout dev && git checkout -b feature/your-feature-name`.
 2.  **Development Cycle:** Implement small, focused changes. When designing logic, adopt the **Red-Green-Refactor** methodology.
-3.  **Modification:** After implementing logic, first explore existing subdirectories in `src/utils/` (e.g., dom, format, logging, math, messaging, plugins, style, color, deep-dark-theme) to see if your utility fits into an existing category. If so, place it there. Otherwise, update `src/utils/utilities.ts` for general-purpose utilities.
+3.  **Modification:** After implementing logic, first explore existing subdirectories in `src/utils/` (e.g., dom, format, logging, math, messaging, plugins, style, color, deep-dark-theme) to see if your utility fits into an existing category. If so, place it there. Otherwise, update the best-fitting `src/utils/` category subdirectory for general-purpose utilities (create a new category directory named for the domain if none fits).
 4.  **Committing:** Commit only when the feature is functionally complete and manually verified.
 5.  **Conventional Commits:** All commits **must** follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification (`type(scope): message`), with messages that meaningfully describe the change itself. Because our release CI/CD workflow is automated, we rely on this convention for semantic versioning ([why](https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits)).
     - **feat:** For new features.

@@ -34,11 +34,12 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 YouTube Enhancer is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 80 features
+## 🎛️ Features • 81 features
 
 <details>
-<summary>Miscellaneous • 48 features (1 settings)</summary>
+<summary>Miscellaneous • 49 features (1 settings)</summary>
 
+- **Auto Transfer Focus To Play/pause Button**: After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again
 - **Automatic Theater Mode**: Automatically enables theater mode when you load a video
 - **Automatically Disable Ambient Mode**: Automatically disables ambient mode when you load a video
 - **Automatically Disable Autoplay**: Automatically disables autoplay when you load a video
@@ -81,7 +82,7 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 - **Remember Last Volume**: Remembers the volume of the last video you were watching and sets it when you open a new video
 - **Remove You Tube /redirect URLs**: Replaces YouTube redirect URLs with actual URLs, skipping the redirect warning dialogue
 - **Restore Fullscreen Scrolling**: Restores scrolling in fullscreen mode
-- **Enable Save To Watch Later Button**: Adds a button to Home and Subscriptions videos to save the video to the 'Watch later' playlist
+- **Enable Save To Watch Later Button**: Adds a button to videos on Home, Search, Subscriptions, and Watch pages to save them to the 'Watch later' playlist
 - **Shorten You Tube Video Share Link**: Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it
 - **Sharp Corners**: Removes border-radius from YouTube elements for a sharp corners look
 - **Shorts Auto Scroll**: Automatically scrolls to the next short
@@ -313,7 +314,7 @@ Before you begin, ensure you have the following software installed on your syste
 Next, open your terminal (command prompt or shell) and navigate to the directory where you want to store the YouTube Enhancer extension project. Run the following command to clone the repository:
 
 ```bash
-git clone https://github.com/YouTube-Enhancer/extension.git
+git clone https://github.com/YouTube-Enhancer/extension.git youtube-enhancer
 ```
 
 ### 3. Navigate to the Project Directory
@@ -324,7 +325,15 @@ Change your working directory to the project folder:
 cd youtube-enhancer
 ```
 
-### 4. Install Project Dependencies
+### 4. Check Out the `dev` Branch
+
+Check out `dev`: active development happens on `dev`, while `main` only receives releases.
+
+```bash
+git checkout dev
+```
+
+### 5. Install Project Dependencies
 
 Inside the project folder, run the following command to install the required dependencies:
 
@@ -332,7 +341,7 @@ Inside the project folder, run the following command to install the required dep
 pnpm install
 ```
 
-### 5. Build the Extension
+### 6. Build the Extension
 
 After the installation is complete, build the extension using the following command:
 
@@ -342,7 +351,7 @@ pnpm run build
 
 This command will bundle the extension's code and assets into a 'dist' directory.
 
-### 6. Loading the Extension from the 'dist' Folder
+### 7. Loading the Extension from the 'dist' Folder
 
 After building the extension, you can load it into your browser for testing. Follow these steps:
 
@@ -356,9 +365,9 @@ Depending on your browser, follow these steps:
 
 - **Mozilla Firefox:**
   - Open Firefox and go to `about:debugging#/runtime/this-firefox`.
-  - Click on 'Load Temporary Add-on' and select any file in the 'dist/Firefox" directory.
+  - Click on 'Load Temporary Add-on' and select any file in the 'dist/Firefox' directory.
 
-### 7. Test the Extension
+### 8. Test the Extension
 
 Your extension should now be loaded. Test it on YouTube to ensure it functions as expected.
 
@@ -384,7 +393,7 @@ Using the YouTube Enhancer Extension is straightforward:
 
 ## 📝 Contributing
 
-Contributions to the YouTube Enhancer Extension are welcome! If you'd like to contribute to the development of this extension or report issues, please refer to the project's GitHub repository.
+Contributions to the YouTube Enhancer Extension are welcome! If you'd like to contribute to the development of this extension or report issues, please see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🤝 Contributors
 

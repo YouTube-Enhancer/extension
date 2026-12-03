@@ -361,7 +361,7 @@ export class MiniPlayerController {
 			});
 			this.overlayElement.insertBefore(content, this.overlayElement.firstChild);
 		}
-		content.innerHTML = "";
+		content.replaceChildren();
 		content.appendChild(player);
 		player.style.width = "100%";
 		player.style.height = "100%";
@@ -390,6 +390,14 @@ export class MiniPlayerController {
 					if (fallbackContainer && fallbackContainer !== detachedPlayer.parentElement) {
 						fallbackContainer.appendChild(detachedPlayer);
 					}
+				}
+				if (this.overlayElement?.contains(detachedPlayer)) {
+					// No reattach target: park the player at page level so destroy() can never take it with the overlay.
+					document.body.appendChild(detachedPlayer);
+					console.error("[miniPlayer] restore had no container; parked the player on <body>");
+					detachedPlayer.style.width = "";
+					detachedPlayer.style.height = "";
+					detachedPlayer.style.position = "";
 				}
 				if (!detachedPlayer.isConnected)
 					console.error("[miniPlayer] Player could not be reattached to the page after restore");

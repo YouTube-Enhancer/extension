@@ -14,11 +14,18 @@ import {
 	selectFirstWithWidth
 } from "@/src/utils/dom/selectors";
 import { waitForAllElements } from "@/src/utils/dom/wait";
-import { formatDuration, timeStringToSeconds } from "@/src/utils/format/time";
+import { formatVideoTimestamp, timeStringToSeconds } from "@/src/utils/format/time";
+import { getPlaylistId } from "@/src/utils/playlist/getPlaylistId";
 import { conditionalStyles } from "@/src/utils/style";
-import { isNewYouTubeVideoLayout, isWatchPage } from "@/src/utils/url";
+import {
+	getCurrentVideoId,
+	getVideoIdFromHref,
+	isNewYouTubeVideoLayout,
+	isWatchPage
+} from "@/src/utils/url";
 import { getWatchedPercentage } from "@/src/utils/video";
 import { getInnertubeClient } from "@/src/utils/youtube";
+
 export const getHeaderSelectors = () => {
 	const playlistSelectors = PLAYLIST_PAGE_HEADER_SELECTORS;
 	const playlist =
@@ -132,7 +139,7 @@ export function createPlaylistLengthUIElement(
 			whiteSpace: "nowrap"
 		}
 	});
-	videoTimeDisplay.textContent = `${formatDuration(initialState.watchedTimeSeconds)} / ${formatDuration(initialState.totalTimeSeconds)} (- ${formatDuration(initialState.totalTimeSeconds - initialState.watchedTimeSeconds)})`;
+	videoTimeDisplay.textContent = `${formatVideoTimestamp(initialState.watchedTimeSeconds, "hhmmss")} / ${formatVideoTimestamp(initialState.totalTimeSeconds, "hhmmss")} (- ${formatVideoTimestamp(initialState.totalTimeSeconds - initialState.watchedTimeSeconds, "hhmmss")})`;
 	const percentageWatched = createStyledElement({
 		elementId: "yte-playlist-length-ui-percentageWatched",
 		elementType: "div",
@@ -159,7 +166,7 @@ export function createPlaylistLengthUIElement(
 		const safeWatched = Number.isFinite(watchedTimeSeconds) ? watchedTimeSeconds : 0;
 		const watchedPercentage = safeTotal > 0 ? Math.floor((safeWatched / safeTotal) * 100) : 0;
 		watchedProgressBar.style.width = `${watchedPercentage}%`;
-		const times = `${formatDuration(safeWatched)} / ${formatDuration(safeTotal)} (- ${formatDuration(safeTotal - safeWatched)})`;
+		const times = `${formatVideoTimestamp(safeWatched, "hhmmss")} / ${formatVideoTimestamp(safeTotal, "hhmmss")} (- ${formatVideoTimestamp(safeTotal - safeWatched, "hhmmss")})`;
 		videoTimeDisplay.textContent = times;
 		videoTimeDisplay.title = times;
 		percentageWatched.textContent = `${watchedPercentage}%`;
@@ -207,10 +214,6 @@ export async function getDurationFromAPI(playlistId: string): Promise<number> {
 	}
 }
 
-export function getPlaylistId(): Nullable<string> {
-	return new URLSearchParams(window.location.search).get("list");
-}
-
 export function getPlaylistItemsFromPlaylistPage(): HTMLElement[] {
 	const selectors = [
 		"ytd-playlist-video-list-renderer div#contents",
@@ -237,10 +240,6 @@ export function getPlaylistItemsFromWatchPage(): HTMLElement[] {
 
 export function getPlaylistItemsVideoDetails(playlistItems: HTMLElement[]): VideoDetails[] {
 	return playlistItems.map(getVideoDetails);
-}
-
-function getCurrentVideoId(): Nullable<string> {
-	return new URLSearchParams(window.location.search).get("v");
 }
 
 function getCurrentVideoTime(): number {
@@ -278,8 +277,7 @@ function getVideoId(videoElement: Element): Nullable<string> {
 		videoIdElement = videoElement.querySelector<HTMLAnchorElement>(newSelector);
 	}
 	if (!videoIdElement) return null;
-	const url = new URL(`https://youtube.com${videoIdElement.href}`);
-	return url.searchParams.get("v");
+	return getVideoIdFromHref(videoIdElement.href);
 }
 
 function getVideoProgress(videoElement: Element): number {

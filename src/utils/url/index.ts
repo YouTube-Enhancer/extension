@@ -33,6 +33,20 @@ export function getLayoutType(): "legacy" | "modern" {
 	return isModernYouTubeVideoLayout() ? "modern" : "legacy";
 }
 
+/**
+ * The `v` param of a href — an absolute URL or a path with a query — resolved against a YouTube
+ * base so relative hrefs parse like the page's own URLs. Null for a missing, query-free or
+ * malformed href. Pure: reads nothing from the page.
+ */
+export function getVideoIdFromHref(href: Nullable<string>): Nullable<string> {
+	if (!href) return null;
+	try {
+		return new URL(href, "https://www.youtube.com").searchParams.get("v");
+	} catch {
+		return null;
+	}
+}
+
 export function invalidatePageTypeCache() {
 	cachedPageType = null;
 }
@@ -126,11 +140,18 @@ export async function refinePageTypeFromPlayer(): Promise<Nullable<PageType>> {
 	if (current !== "watch") return current;
 	const urlVideoId = new URLSearchParams(window.location.search).get("v");
 	const isLive = await refineLiveFlagFromPlayer({ urlVideoId });
-	if (isLive) {
+	/**
+	 * The await spans up to ~5 s (player wait + id poll). An SPA navigation during that
+	 * window invalidates the cache and re-classifies the new URL; committing the old
+	 * video's live flag afterwards would overwrite the new page's classification.
+	 * Re-read both the URL id and the classification before writing.
+	 */
+	const stillCurrent = getCurrentVideoId() === urlVideoId && getCurrentPageType() === "watch";
+	if (isLive && stillCurrent) {
 		cachedPageType = "live";
 		return "live";
 	}
-	return "watch";
+	return getCurrentPageType();
 }
 
 /**

@@ -4,17 +4,23 @@ import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { registry } from "@/src/features/_registry/featureRegistry";
+// Documented exception (AGENTS config-delivery rules): refreshing the sibling feature's
+// speed-button tooltips runs its own `featureConfigManager.getLastOr("playbackSpeedButtons", …)` read.
 import { updatePlaybackSpeedButtonTooltips } from "@/src/features/playbackSpeedButtons";
+// Intentional exception (AGENTS.md "shared logic → src/utils/"): metadata is the feature
+// contract's own vocabulary, and this is only the documented cross-feature config read
+// (`featureConfigManager.getLastOr("playbackSpeedButtons", defaults)` needs the sibling's defaults).
 import { metadata as playbackSpeedButtonsMetadata } from "@/src/features/playbackSpeedButtons/index.metadata";
 import {
 	subscribeToDomMutations,
 	type UnsubscribeFromDomMutations
 } from "@/src/utils/dom/observers/domMutationBus";
+import { whenReady } from "@/src/utils/dom/readiness";
 import { settingsPanelMenuSelector } from "@/src/utils/dom/selectors";
 import { waitForElement } from "@/src/utils/dom/wait";
 import { getCurrentChannelId } from "@/src/utils/getChannelId";
 import { browserColorLog } from "@/src/utils/logging";
-import { isShortsPage, isWatchPage } from "@/src/utils/url";
+import { getCurrentVideoId, isShortsPage, isWatchPage } from "@/src/utils/url";
 
 import { metadata } from "./index.metadata";
 import {
@@ -28,6 +34,7 @@ import {
 	markManualOverride,
 	noteUserInput,
 	setSessionSpeed,
+	uninstallUserInputTracking,
 	wasUserInputRecent
 } from "./manualOverride";
 import { parseChannelSpeeds } from "./utils";
@@ -61,7 +68,7 @@ function getPlaybackSpeedPerClick() {
  * Returns the video id of the video that the current URL points to, or null when not on watch/shorts.
  */
 function getUrlVideoId(): Nullable<string> {
-	if (isWatchPage()) return new URLSearchParams(window.location.search).get("v");
+	if (isWatchPage()) return getCurrentVideoId();
 	if (isShortsPage()) return window.location.pathname.match(/\/shorts\/([\w-]+)/)?.[1] ?? null;
 	return null;
 }
@@ -113,6 +120,8 @@ let automaticReapplies: { count: number; videoId: Nullable<string> } = { count: 
 // Teardown handles for the menu-scoped bus subscriptions and the display-span characterData observer.
 let menuStyleUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
 let menuPanelUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
+/** Pending "settings menu appeared" subscription; spent on fire, cancelled on teardown/re-arm. */
+let settingsMenuUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
 let displaySpanObserver: Nullable<MutationObserver> = null;
 
 function detachRateChangeListener() {
@@ -185,9 +194,16 @@ function setupPlaybackSpeedChangeListener() {
 	if (existingMenu) {
 		arm(existingMenu);
 	} else {
-		subscribeToDomMutations(
+		// Re-arm without a navigation (init, or an enable that followed a disable) must not leave
+		// the previous pending subscription behind: its handle would be overwritten and it would
+		// still fire into a lifecycle that has since torn down.
+		settingsMenuUnsubscribe?.();
+		settingsMenuUnsubscribe = subscribeToDomMutations(
 			settingsPanelMenuSelector,
 			(elements) => {
+				// `once`: spent on this delivery, so drop the handle before arming, whose
+				// teardown step would otherwise be cancelling this very subscription.
+				settingsMenuUnsubscribe = null;
 				const menu = elements[0] as HTMLDivElement;
 				if (menu) arm(menu);
 			},
@@ -291,12 +307,28 @@ function setupPlaybackSpeedChangeListener() {
 }
 
 async function setupRateChangeListener() {
-	const video = await waitForElement<HTMLVideoElement>("video.html5-main-video", 15000);
+	// No readiness target yields the <video> directly: wait for the page player root (the watch
+	// player or the shorts player — this feature serves both page types, and there is no
+	// `#movie_player` on /shorts), then find the video inside it (readiness seam: player waits go
+	// through whenReady, not waitForElement).
+	const playerRoot = await whenReady("pagePlayer", { timeout: 15000 });
+	// The root and its media element are separate insertions on a fresh document: `whenReady` resolves on
+	// the root, which on a cold load lands before the `<video>` is created inside it, and one query that
+	// missed used to give up for the whole page. That left YouTube's own rate writes (a video or an ad
+	// writing the rate back on start) uncountered - `handleRateChange` is the only thing that puts the
+	// configured speed back, and after a successful run the state hook is already gone, so the cold-load
+	// apply was lost again with nothing to re-apply it. Wait for the video itself when the first probe
+	// comes up empty (generic DOM wait; readiness has no `<video>` target).
+	const video =
+		playerRoot?.querySelector<HTMLVideoElement>("video.html5-main-video") ??
+		(await waitForElement<HTMLVideoElement>("video.html5-main-video", 15000, "optional"));
 	if (!video) return;
 	eventManager.removeEventListener(video, "ratechange", metadata.id);
 	eventManager.addEventListener(video, "ratechange", () => handleRateChange(video), metadata.id);
 }
 function teardownMenuObservers() {
+	settingsMenuUnsubscribe?.();
+	settingsMenuUnsubscribe = null;
 	menuStyleUnsubscribe?.();
 	menuStyleUnsubscribe = null;
 	menuPanelUnsubscribe?.();
@@ -344,6 +376,7 @@ export default createFeature({
 		enforcedConfig = null;
 		teardownMenuObservers();
 		observedSettingsMenu = null;
+		uninstallUserInputTracking();
 		// Lifecycle already aborted this feature's player retries before onDisable runs
 		detachRateChangeListener();
 		clearManualOverride();
@@ -363,8 +396,10 @@ export default createFeature({
 		browserColorLog(`Setting player speed to ${speed}`, "FgMagenta");
 		installUserInputTracking();
 		enforcedConfig = { channelSpeeds, speed };
-		// onInit only runs for features enabled at page load; a feature enabled later through the settings
-		// still has to record manual speed changes from the player's settings menu, so arm it here too.
+		// onInit only runs in the registry's single post-registration enable pass, and only for a feature
+		// that was not already enabled when that pass reached it (its page gate flipped during startup).
+		// A feature enabled at page load - or later through the settings - never gets onInit, so manual
+		// speed changes from the player's settings menu still have to be recorded here.
 		setupPlaybackSpeedChangeListener();
 		void setupRateChangeListener();
 		clearManualOverride();

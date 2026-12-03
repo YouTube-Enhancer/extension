@@ -2,8 +2,8 @@ import type { ButtonPlacement } from "@/src/types";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { addFeatureButton, getFeatureButton } from "@/src/features/buttonController";
-import { getFeatureIcon } from "@/src/icons";
 import { createTooltip } from "@/src/utils/dom/tooltip";
+import { getCurrentVideoId } from "@/src/utils/url";
 
 import { metadata } from "./index.metadata";
 
@@ -11,7 +11,7 @@ const getCopyTimestampUrlButtonClickListener = (placement: ButtonPlacement) => {
 	return () => {
 		const videoElement = document.querySelector<HTMLVideoElement>("video");
 		if (!videoElement) return;
-		const videoId = new URLSearchParams(window.location.search).get("v");
+		const videoId = getCurrentVideoId();
 		const timestampUrl = `https://youtu.be/${videoId}?t=${videoElement.currentTime.toFixed()}`;
 		void navigator.clipboard.writeText(timestampUrl);
 		const button = getFeatureButton("copyTimestampUrlButton");
@@ -42,24 +42,12 @@ export default createFeature({
 			add: async ({ button: { fullscreenPlacement, placement } }) => {
 				const copyTimestampUrlButtonClickListener =
 					getCopyTimestampUrlButtonClickListener(placement);
-				await addFeatureButton(
-					"copyTimestampUrlButton",
-					placement,
-					window.i18nextInstance.t(
-						(translations) =>
-							translations.pages.content.features.copyTimestampUrlButton.button.label
-					),
-					getFeatureIcon("copyTimestampUrlButton", placement),
-					copyTimestampUrlButtonClickListener,
-					false,
-					false,
+				await addFeatureButton({
+					buttonName: "copyTimestampUrlButton",
 					fullscreenPlacement,
-					() =>
-						window.i18nextInstance.t(
-							(translations) =>
-								translations.pages.content.features.copyTimestampUrlButton.button.label
-						)
-				);
+					listener: copyTimestampUrlButtonClickListener,
+					placement
+				});
 			},
 			name: "copyTimestampUrlButton"
 		}

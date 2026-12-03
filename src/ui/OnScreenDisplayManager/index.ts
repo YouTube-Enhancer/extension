@@ -108,9 +108,8 @@ export default class OnScreenDisplayManager<V extends ValueType> {
 		if (!this.value) return;
 
 		const {
-			fontSize,
 			options: { displayColor, displayOpacity, displayType },
-			value: { max, type, value }
+			value: { max, value }
 		} = this;
 
 		switch (displayType) {
@@ -161,45 +160,61 @@ export default class OnScreenDisplayManager<V extends ValueType> {
 			case "no_display":
 				// Do nothing for no_display type.
 				break;
-			case "text": {
-				// Draw text on the canvas.
-				let text: string = "";
-				switch (type) {
-					case "seek": {
-						text = `${value > 0 ? "+" : ""}${value}s`;
-						break;
-					}
-					case "speed": {
-						text = `${value.toFixed(2)}x`;
-						break;
-					}
-					case "volume": {
-						text = `${value}%`;
-						break;
-					}
-					case "volume_boost_db": {
-						text = `${value}dB`;
-					}
-				}
-				this.setFont();
-				const { width } = this.context.measureText(text);
-				this.canvas.width = width + 15;
-				this.canvas.height = fontSize + 15;
-				this.clearCanvas();
-				// Add a shadow effect around the text.
-				this.context.shadowColor = "black";
-				this.context.shadowBlur = 10;
-				this.context.shadowOffsetX = 0;
-				this.context.shadowOffsetY = 0;
-				this.context.globalAlpha = displayOpacity / 100;
-				this.context.fillStyle = displayColor;
-				this.setFont();
-				this.context.fillText(text, this.canvas.width / 2, this.canvas.height / 2);
+			case "text":
+				this.drawText();
+				break;
+			default:
+				// Unvalidated stored config can carry a non-enum displayType: render as text (the safe
+				// fallback) so something still shows, then log and degrade instead of tearing down.
+				this.drawText();
+				this.handleError("Invalid display type");
+				break;
+		}
+	}
+
+	// Draw the text display on the canvas; shared by the "text" case and the unknown-type fallback.
+	private drawText(): void {
+		if (!this.context) return;
+		if (!this.value) return;
+
+		const {
+			fontSize,
+			options: { displayColor, displayOpacity },
+			value: { type, value }
+		} = this;
+		// Draw text on the canvas.
+		let text: string = "";
+		switch (type) {
+			case "seek": {
+				text = `${value > 0 ? "+" : ""}${value}s`;
 				break;
 			}
-			default:
-				this.handleError("Invalid display type");
+			case "speed": {
+				text = `${value.toFixed(2)}x`;
+				break;
+			}
+			case "volume": {
+				text = `${value}%`;
+				break;
+			}
+			case "volume_boost_db": {
+				text = `${value}dB`;
+			}
 		}
+		this.setFont();
+		const { width } = this.context.measureText(text);
+		this.canvas.width = width + 15;
+		this.canvas.height = fontSize + 15;
+		this.clearCanvas();
+		// Add a shadow effect around the text.
+		this.context.shadowColor = "black";
+		this.context.shadowBlur = 10;
+		this.context.shadowOffsetX = 0;
+		this.context.shadowOffsetY = 0;
+		this.context.globalAlpha = displayOpacity / 100;
+		this.context.fillStyle = displayColor;
+		this.setFont();
+		this.context.fillText(text, this.canvas.width / 2, this.canvas.height / 2);
 	}
 
 	private getContext(): Nullable<CanvasRenderingContext2D> {
@@ -220,7 +235,11 @@ export default class OnScreenDisplayManager<V extends ValueType> {
 	}
 
 	private handleError(message: string) {
-		this.handleError(message);
+		// Log and degrade — never throw out of the constructor into the calling feature's handler.
+		browserColorLog(message, "FgRed");
+		// Best-effort teardown: both call sites run before appendCanvas has attached the canvas, so an
+		// immediate remove() would be a no-op; scheduling removal applies whenever it ends up attached.
+		this.scheduleRemoval();
 	}
 
 	private scheduleRemoval() {
@@ -252,13 +271,20 @@ export default class OnScreenDisplayManager<V extends ValueType> {
 		// Calculate font size based on canvas dimensions.
 		this.fontSize = clamp(Math.min(width, height) / 10, 48, 72);
 		/**
-		 * Find elements for positioning the canvas. On shorts the reel that holds the player is the active one (the
-		 * current layout marks it with nothing else); its control bar (play, mute, captions, menu, fullscreen) lies
-		 * over the top of the video, and its title block lies over the bottom of the video whenever the window is
-		 * too short to place the block beside the video. The older selectors stay as fallbacks.
+		 * Find elements for positioning the canvas. On shorts the reel that holds the player is the active one; its
+		 * sequence item is the anchor that survives YouTube's renderer tag A/B (the player's renderer is tagged
+		 * ytd-reel-video-renderer-cow now), and the older tags stay as fallbacks. The layout serves no persistent top
+		 * control bar at rest - the html5 chrome that hosts the controls is hidden until the player is touched and
+		 * .player-controls is absent - so paddingTop stays 0 and the top-control hops below only matter for layouts
+		 * still serving the old bar. The metapanel carries the title block over the bottom of the video whenever the
+		 * window is too short to place the block beside the video, and the display has to clear it.
 		 */
 		const activeReel = isShortsPage()
-			? (document.querySelector("#shorts-player")?.closest("ytd-reel-video-renderer") ?? null)
+			? (document.querySelector("#shorts-player")?.closest(".reel-video-in-sequence-new") ??
+				document
+					.querySelector("#shorts-player")
+					?.closest("ytd-reel-video-renderer, ytd-reel-video-renderer-cow") ??
+				null)
 			: null;
 		const bottomElement: Nullable<HTMLDivElement> =
 			activeReel?.querySelector<HTMLDivElement>(

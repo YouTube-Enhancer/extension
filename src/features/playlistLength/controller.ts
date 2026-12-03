@@ -7,6 +7,8 @@ import {
 } from "@/src/utils/dom/observers/domMutationBus";
 import { playlistItemsSelector, selectFirstWithWidth } from "@/src/utils/dom/selectors";
 import { waitForElement } from "@/src/utils/dom/wait";
+import { getPlaylistId } from "@/src/utils/playlist/getPlaylistId";
+import { THUMBNAIL_OVERLAY_SELECTORS } from "@/src/utils/video";
 
 import type { PlaylistLengthGetMethod } from "./types";
 
@@ -16,7 +18,6 @@ import {
 	createPlaylistLengthUIElement,
 	getDurationFromAPI,
 	getHeaderSelectors,
-	getPlaylistId,
 	getPlaylistItemsFromPlaylistPage,
 	getPlaylistItemsFromWatchPage,
 	getPlaylistItemsVideoDetails,
@@ -30,6 +31,7 @@ export class PlaylistLengthController {
 	private destroyed = false;
 	private lastPlaylistLength: Nullable<number> = null;
 	private lastUpdate: Nullable<{ total: number; watched: number }> = null;
+	private overlayRemovalUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
 	private rebuilding = false;
 	private rebuildQueued = false;
 	private rebuildTimer: Nullable<number> = null;
@@ -59,6 +61,9 @@ export class PlaylistLengthController {
 
 		this.unsubscribeBus?.();
 		this.unsubscribeBus = null;
+
+		this.overlayRemovalUnsubscribe?.();
+		this.overlayRemovalUnsubscribe = null;
 
 		this.resizeObserver?.disconnect();
 		this.resizeObserver = null;
@@ -128,6 +133,8 @@ export class PlaylistLengthController {
 	private disconnectObservers(): void {
 		this.unsubscribeBus?.();
 		this.unsubscribeBus = null;
+		this.overlayRemovalUnsubscribe?.();
+		this.overlayRemovalUnsubscribe = null;
 		this.resizeObserver?.disconnect();
 		this.resizeObserver = null;
 	}
@@ -204,7 +211,7 @@ export class PlaylistLengthController {
 	}
 	private hasPlaylist(): boolean {
 		if (this.config.pageType === "playlist") return true;
-		return new URLSearchParams(window.location.search).has("list");
+		return getPlaylistId() !== null;
 	}
 
 	private async initializeWithMethod(methodConfig: PlaylistLengthParameters): Promise<void> {
@@ -217,6 +224,7 @@ export class PlaylistLengthController {
 		let headerContents: Nullable<Element> = this.queryHeader(headerSelector);
 
 		if (!headerContents) {
+			// Page chrome (the playlist header), not player-owned: stays a generic wait.
 			headerContents = await waitForElement(headerSelector);
 		}
 		if (this.destroyed) return;
@@ -231,6 +239,7 @@ export class PlaylistLengthController {
 		const itemsSelector = playlistItemsSelector();
 		let playlistItemsElement = document.querySelector(itemsSelector);
 		if (!playlistItemsElement) {
+			// Page content (the playlist's items list), not player-owned: stays a generic wait.
 			playlistItemsElement = await waitForElement(itemsSelector);
 		}
 		if (this.destroyed) return;
@@ -335,6 +344,12 @@ export class PlaylistLengthController {
 		this.unsubscribeBus = subscribeToDomMutations("*", () => {
 			this.debouncedUpdate(methodConfig);
 		});
+
+		this.overlayRemovalUnsubscribe = subscribeToDomMutations(
+			THUMBNAIL_OVERLAY_SELECTORS.join(", "),
+			() => this.debouncedUpdate(methodConfig),
+			{ removed: true }
+		);
 
 		const resizeObserver = new ResizeObserver(() => {
 			void this.handleUpdate(methodConfig);

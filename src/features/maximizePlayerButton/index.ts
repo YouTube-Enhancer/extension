@@ -8,7 +8,6 @@ import {
 	getFeatureButton,
 	updateFeatureButtonTitle
 } from "@/src/features/buttonController";
-import { getFeatureIcon } from "@/src/icons";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 
 import { metadata } from "./index.metadata";
@@ -20,22 +19,38 @@ export default createFeature({
 		{
 			add: async ({ button: { fullscreenPlacement, placement } }) => {
 				const isPlayerMaximized = document.body.getAttribute("yte-maximized") === "";
-				await addFeatureButton(
-					"maximizePlayerButton",
-					placement,
-					placement === "feature_menu"
-						? window.i18nextInstance.t(
-								(translations) =>
-									translations.pages.content.features.maximizePlayerButton.button.label
-							)
-						: window.i18nextInstance.t(
-								(translations) =>
-									translations.pages.content.features.maximizePlayerButton.button.toggle[
-										isPlayerMaximized ? "on" : "off"
-									]
-							),
-					getFeatureIcon("maximizePlayerButton", placement),
-					(checked) => {
+				await addFeatureButton({
+					buttonName: "maximizePlayerButton",
+					fullscreenPlacement,
+					initialChecked: isPlayerMaximized,
+					isToggle: true,
+					label:
+						placement === "feature_menu"
+							? window.i18nextInstance.t(
+									(translations) =>
+										translations.pages.content.features.maximizePlayerButton.button.label
+								)
+							: window.i18nextInstance.t(
+									(translations) =>
+										translations.pages.content.features.maximizePlayerButton.button.toggle[
+											isPlayerMaximized ? "on" : "off"
+										]
+								),
+					labelResolver: () => {
+						const maximized = document.body.getAttribute("yte-maximized") === "";
+						return placement === "feature_menu"
+							? window.i18nextInstance.t(
+									(translations) =>
+										translations.pages.content.features.maximizePlayerButton.button.label
+								)
+							: window.i18nextInstance.t(
+									(translations) =>
+										translations.pages.content.features.maximizePlayerButton.button.toggle[
+											maximized ? "on" : "off"
+										]
+								);
+					},
+					listener: (checked) => {
 						if (checked === undefined) return;
 						const button = getFeatureButton("maximizePlayerButton");
 						if (!button) return;
@@ -70,24 +85,8 @@ export default createFeature({
 							void minimizePlayer();
 						}
 					},
-					true,
-					isPlayerMaximized,
-					fullscreenPlacement,
-					() => {
-						const maximized = document.body.getAttribute("yte-maximized") === "";
-						return placement === "feature_menu"
-							? window.i18nextInstance.t(
-									(translations) =>
-										translations.pages.content.features.maximizePlayerButton.button.label
-								)
-							: window.i18nextInstance.t(
-									(translations) =>
-										translations.pages.content.features.maximizePlayerButton.button.toggle[
-											maximized ? "on" : "off"
-										]
-								);
-					}
-				);
+					placement
+				});
 			},
 			name: "maximizePlayerButton"
 		}

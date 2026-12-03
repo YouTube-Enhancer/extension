@@ -1,20 +1,17 @@
-import type { IconType } from "react-icons";
-
-import React from "react";
-import { FaSpinner } from "react-icons/fa";
-
 import type { FeatureName } from "@/src/events/EventManager";
 
 import "./button.css";
 
 import type { TSelectorFunc } from "@/src/types";
 
+import { type IconData, type IconShape, playlistSpinnerIcon } from "@/src/icons";
+import { createSVGElement } from "@/src/utils/dom/elements";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 
 interface ActionButtonConfig {
 	className: string;
 	featureName: FeatureName;
-	icon: IconType;
+	icon: IconData;
 	iconColor?: string;
 	iconSize?: number;
 	onClick: () => Promise<void>;
@@ -23,7 +20,15 @@ interface ActionButtonConfig {
 	translationProcessing: TSelectorFunc;
 }
 
-export async function createActionButton({
+interface IconRenderOptions {
+	color?: string;
+	size?: number | string;
+	style?: Record<string, string>;
+}
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+export function createActionButton({
 	className,
 	featureName,
 	icon,
@@ -33,20 +38,19 @@ export async function createActionButton({
 	translationError,
 	translationHover,
 	translationProcessing
-}: ActionButtonConfig): Promise<HTMLButtonElement> {
-	const { renderToString } = await import("react-dom/server");
+}: ActionButtonConfig): HTMLButtonElement {
 	const button = document.createElement("button");
-	button.innerHTML = renderToString(
-		React.createElement(icon, { color: iconColor, size: iconSize })
-	);
+	button.append(createIconSvg(icon, { color: iconColor, size: iconSize }));
 	button.className = className + " yte-action-button";
 	button.title = window.i18nextInstance.t(translationHover);
 
 	button.onclick = async () => {
-		const { innerHTML: originalHTML, title: originalTitle } = button;
+		const { title: originalTitle } = button;
+		// Snapshot child nodes, not markup: re-parsing an HTML string would be a Trusted Types sink.
+		const originalChildren = [...button.childNodes];
 		button.disabled = true;
 		button.title = window.i18nextInstance.t(translationProcessing);
-		button.innerHTML = renderToString(React.createElement(FaSpinner, { size: iconSize }));
+		button.replaceChildren(createIconSvg(playlistSpinnerIcon, { size: iconSize }));
 		button.classList.add("yte-spinning");
 
 		try {
@@ -61,11 +65,52 @@ export async function createActionButton({
 			listener();
 		} finally {
 			button.disabled = false;
-			button.innerHTML = originalHTML;
+			button.replaceChildren(...originalChildren);
 			button.title = originalTitle;
 			button.classList.remove("yte-spinning");
 		}
 	};
 
 	return button;
+}
+
+/**
+ * Builds the `<svg>` for static icon data (its shape tree, the fixed stroke/fill defaults, size
+ * and color) through DOM APIs instead of an HTML string, so no Trusted Types policy is required
+ * to insert it.
+ */
+export function createIconSvg(icon: IconData, options: IconRenderOptions): SVGSVGElement {
+	const { color, size, style } = options;
+	const colorAttribute = color === undefined ? {} : { color };
+	const svg = createSVGElement("svg", {
+		...icon.attr,
+		...colorAttribute,
+		fill: "currentColor",
+		height: size || "1em",
+		stroke: "currentColor",
+		"stroke-width": "0",
+		width: size || "1em"
+	});
+	svg.setAttribute("xmlns", SVG_NAMESPACE);
+	Object.assign(svg.style, { ...colorAttribute, ...style });
+	appendIconShapes(svg, icon.shapes);
+	return svg;
+}
+
+/**
+ * Appends an icon's static shape tree as real DOM nodes. Markup strings are never parsed:
+ * `innerHTML`, `<template>.innerHTML` and `DOMParser.parseFromString` are all Trusted Types
+ * sinks on pages that enforce `require-trusted-types-for 'script'`.
+ */
+function appendIconShapes(parent: Element, shapes: readonly IconShape[]): void {
+	for (const { attr, children, tag } of shapes) {
+		const shape = document.createElementNS(SVG_NAMESPACE, tag);
+		if (attr) {
+			for (const name of Object.keys(attr)) {
+				shape.setAttribute(name, String(attr[name]));
+			}
+		}
+		if (children) appendIconShapes(shape, children);
+		parent.appendChild(shape);
+	}
 }

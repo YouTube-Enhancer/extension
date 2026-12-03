@@ -58,10 +58,14 @@ function destroyPlayerController() {
 	document.body.removeAttribute("yte-size-button-state");
 	document.body.style.removeProperty("--yte-header-height");
 	document.body.style.removeProperty("--yte-video-height");
-	window.removeEventListener("resize", handleResize);
-	document.removeEventListener("mousemove", headerMouseMoveHandler);
-	document.removeEventListener("yt-navigate-start", navigateStartHandler);
-	document.removeEventListener("keydown", onKeyDown, true);
+	// Removal timing is load-bearing: these must drop while the controller tears down (minimize),
+	// not later via the feature's disposer, so the calls stay here — only the mechanism moved onto
+	// eventManager. Each removal is scoped to (feature, target, event), leaving the delegated
+	// `click` listener registered in attachRuntimeListeners untouched, as before.
+	eventManager.removeEventListener(window, "resize", "maximizePlayerButton");
+	eventManager.removeEventListener(document, "mousemove", "maximizePlayerButton");
+	eventManager.removeEventListener(document, "yt-navigate-start", "maximizePlayerButton");
+	eventManager.removeEventListener(document, "keydown", "maximizePlayerButton");
 	resetFeatureState();
 }
 function getPlayerControllerState() {
@@ -186,6 +190,22 @@ const onKeyDown = (e: KeyboardEvent) => {
 	void minimizePlayer();
 };
 /**
+ * Whether the last maximize attempt actually landed. `body[yte-maximized]` is set unconditionally
+ * by maximizePlayer, so it only proves the extension committed to being maximized; the layout that
+ * defines it is YouTube's theater attribute flipping on the watch container. When automaticTheaterMode
+ * owns theater, maximizePlayer skips its own click and records `yte-size-button-state="theater"`
+ * instead - that flip then belongs to the theater feature's own retry, so it counts as landed here.
+ */
+export function isMaximizeLanded(): boolean {
+	if (document.body.getAttribute("yte-maximized") !== "") return false;
+	if (document.body.getAttribute("yte-size-button-state") === "theater") return true;
+	return (
+		document
+			.querySelector<HTMLDivElement>("ytd-watch-flexy, ytd-watch-grid")
+			?.hasAttribute("theater") ?? false
+	);
+}
+/**
  * One maximize attempt for the player retry seam. maximizePlayer's element/readiness waits are
  * one-shot budgets, and a player transition (theater mode re-renders the controls, live starts
  * late) can outlast them, which used to drop the user's click for the rest of the page. The task
@@ -194,19 +214,23 @@ const onKeyDown = (e: KeyboardEvent) => {
 export function makeMaximizeTask(attemptTimeout = 2500): () => Promise<boolean> {
 	return async (): Promise<boolean> => {
 		await maximizePlayer(attemptTimeout);
-		return document.body.getAttribute("yte-maximized") === "";
+		return isMaximizeLanded();
 	};
 }
 export async function maximizePlayer(timeout = 2500) {
-	const videoPlayer = await waitForElement<HTMLVideoElement>("video.html5-main-video", timeout);
-	if (!videoPlayer) return;
-	const sizeElement = await waitForElement<HTMLButtonElement>("button.ytp-size-button", timeout);
-	if (!sizeElement) return;
-	const header = await waitForElement<HTMLElement>("#masthead-container", timeout);
-	if (!header) return;
 	// Wait for player to be fully loaded
 	const moviePlayer = await whenReady("pagePlayerReady", { timeout });
 	if (!moviePlayer) return;
+	// The video and size button live inside the player, so they are queried from the resolved
+	// root instead of waiting for them through the generic DOM wait (readiness seam: player
+	// presence waits belong to whenReady).
+	const videoPlayer = moviePlayer.querySelector<HTMLVideoElement>("video.html5-main-video");
+	if (!videoPlayer) return;
+	const sizeElement = moviePlayer.querySelector<HTMLButtonElement>("button.ytp-size-button");
+	if (!sizeElement) return;
+	// Page chrome, not player-owned: it stays a generic wait by design.
+	const header = await waitForElement<HTMLElement>("#masthead-container", timeout);
+	if (!header) return;
 	const inTheaterMode =
 		document
 			.querySelector<HTMLButtonElement>(
@@ -219,15 +243,33 @@ export async function maximizePlayer(timeout = 2500) {
 	adjustPlayer("add");
 	void changeMaximizeButtonState(true);
 	const { height } = header.getBoundingClientRect();
-	document.body.setAttribute(
-		"yte-size-button-state",
-		inTheaterMode || theaterEnabled ? "theater" : "default"
-	);
+	// Set-once: the attribute records the layout this maximize STARTED from, and the retry seam
+	// re-enters maximizePlayer after the theater flip has already landed. A later attempt would read
+	// inTheaterMode=true, skip its own click and rewrite the record to "theater" - which misreports
+	// the starting layout and makes minimizePlayer skip its restoring size-button click, leaving
+	// theater engaged after a restore that claims success. The first entry owns the value; a retry
+	// only refreshes the styles below.
+	if (!document.body.hasAttribute("yte-size-button-state")) {
+		document.body.setAttribute(
+			"yte-size-button-state",
+			inTheaterMode || theaterEnabled ? "theater" : "default"
+		);
+	}
 	document.body.style.setProperty("--yte-header-height", `${height}px`);
 	document.body.style.setProperty("--yte-video-height", `${window.innerHeight}px`);
-	window.addEventListener("resize", handleResize);
-	document.addEventListener("mousemove", headerMouseMoveHandler);
-	document.addEventListener("yt-navigate-start", navigateStartHandler);
+	eventManager.addEventListener(window, "resize", handleResize, "maximizePlayerButton");
+	eventManager.addEventListener(
+		document,
+		"mousemove",
+		headerMouseMoveHandler,
+		"maximizePlayerButton"
+	);
+	eventManager.addEventListener(
+		document,
+		"yt-navigate-start",
+		navigateStartHandler,
+		"maximizePlayerButton"
+	);
 	attachRuntimeListeners();
 }
 export async function minimizePlayer() {
@@ -236,7 +278,10 @@ export async function minimizePlayer() {
 	// re-maximize after the user has already asked for the normal layout back.
 	registry.cleanupPlayerRetry("maximizePlayerButton");
 	const lastState = document.body.getAttribute("yte-size-button-state");
-	const sizeElement = await waitForElement<HTMLButtonElement>("button.ytp-size-button");
+	// Same readiness-first pattern as maximizePlayer: the size button lives inside the player, so
+	// the player presence wait replaces the button wait (presence-only budget, as before).
+	const player = await whenReady("pagePlayer", { timeout: 2500 });
+	const sizeElement = player?.querySelector<HTMLButtonElement>("button.ytp-size-button");
 	if (lastState === "default" && sizeElement) {
 		const autoTheaterConfig = registry.getConfig("automaticTheaterMode");
 		if (!("enabled" in autoTheaterConfig) || !autoTheaterConfig.enabled)
@@ -273,7 +318,7 @@ function attachRuntimeListeners() {
 		handleRuntimeButtonClick,
 		"maximizePlayerButton"
 	);
-	document.addEventListener("keydown", onKeyDown, true);
+	eventManager.addEventListener(document, "keydown", onKeyDown, "maximizePlayerButton", true);
 	setPlayerControllerState((prev) => ({
 		...prev,
 		listenersAttached: true
