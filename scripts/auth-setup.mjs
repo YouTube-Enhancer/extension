@@ -12,7 +12,15 @@ const context = await chromium.launchPersistentContext(AUTH_PROFILE, {
 try {
 	const page = context.pages()[0] ?? (await context.newPage());
 
-	if (!page.url().startsWith("https://www.youtube.com")) {
+	let isYoutube = false;
+	try {
+		const currentUrl = new URL(page.url());
+		isYoutube = currentUrl.protocol === "https:" && currentUrl.hostname === "www.youtube.com";
+	} catch {
+		isYoutube = false;
+	}
+
+	if (!isYoutube) {
 		await page.goto("https://www.youtube.com", {
 			waitUntil: "domcontentloaded"
 		});
