@@ -861,6 +861,24 @@ test.describe("Options", () => {
 		await page.reload();
 		await expect(input).toHaveValue("{channel name}-{video id}");
 	});
+	test("should accept a font family typed with spaces and store it as typed", async ({ page }) => {
+		const readFontFamily = async () =>
+			((await readStoredKey(page, "customFontFamily")) as { fontFamily: string }).fontFamily;
+		const input = page.getByLabel(
+			localeText("settings.sections.customFontFamily.fontFamily.label"),
+			{ exact: true }
+		);
+		await expect(input).toBeEnabled();
+		await input.fill("");
+		// Typed key by key instead of filled: a space has to reach the input through the wrapper's
+		// keydown, and typing faster than the 300 ms debounce must not snap the text back to the last
+		// committed value. Unquoted family names with spaces (`Times New Roman`) are legal CSS.
+		await input.pressSequentially("Times New Roman");
+		await expect(input).toHaveValue("Times New Roman");
+		await expect.poll(readFontFamily, { timeout: 10000 }).toBe("Times New Roman");
+		await page.reload();
+		await expect(input).toHaveValue("Times New Roman");
+	});
 	test("should render stored per-channel speeds read-only while the feature is off", async ({
 		page
 	}) => {

@@ -1,6 +1,6 @@
 import type { ChangeEvent } from "react";
 
-import React, { useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 
 import type { Nullable } from "@/src/types";
 
@@ -64,7 +64,16 @@ const TextInput: React.FC<TextInputProps> = ({
 	const inputRef = useRef<Nullable<HTMLInputElement>>(null);
 	const id = useId();
 	const [localValue, setLocalValue] = useState(value);
-	if (value !== localValue) setLocalValue(value);
+	// The last value handed to `onChange`. An incoming `value` equal to it is this input's own
+	// debounced write coming back, so it is ignored: adopting it would clobber text typed during
+	// the round-trip. Anything else is an external change (reset, import, another settings surface)
+	// and does replace what is shown.
+	const lastEmittedValue = useRef(value);
+	useEffect(() => {
+		if (value === lastEmittedValue.current) return;
+		lastEmittedValue.current = value;
+		setLocalValue(value);
+	}, [value]);
 	const debouncedOnChange = useDebounceFn((event: ChangeEvent<HTMLInputElement>) => {
 		onChange(event);
 	}, 300);
@@ -72,6 +81,7 @@ const TextInput: React.FC<TextInputProps> = ({
 		const { currentTarget: input } = event;
 		const { selectionEnd = 0, selectionStart = 0 } = input;
 		setLocalValue(input.value);
+		lastEmittedValue.current = input.value;
 		debouncedOnChange({
 			...event,
 			currentTarget: { ...input, value: input.value },
@@ -92,7 +102,7 @@ const TextInput: React.FC<TextInputProps> = ({
 	const resolvedType = input_type === "password" && showPassword ? "text" : input_type;
 	return (
 		<div
-			aria-valuetext={value}
+			aria-valuetext={localValue}
 			className={cn("relative flex flex-row items-center justify-between gap-4", className)}
 			title={title}
 		>
@@ -102,6 +112,10 @@ const TextInput: React.FC<TextInputProps> = ({
 					className="flex w-40 items-center justify-between rounded-md border border-gray-300 bg-white p-2 text-black dark:multi-['border-gray-700;bg-[#23272a];text-white']"
 					onClick={() => inputRef.current?.focus()}
 					onKeyDown={(e) => {
+						// Keys typed inside the input bubble up here too; only react to keys pressed
+						// on the wrapper itself, otherwise Space would be swallowed and font names
+						// such as `Times New Roman` could never be typed.
+						if (e.target !== e.currentTarget) return;
 						if (e.key === "Enter" || e.key === " ") {
 							e.preventDefault();
 							inputRef.current?.focus();
@@ -136,7 +150,7 @@ const TextInput: React.FC<TextInputProps> = ({
 						onChange={handleInputChange}
 						ref={inputRef}
 						type={resolvedType}
-						value={value}
+						value={localValue}
 					/>
 				</div>
 				{disabled && disabledReason && (
