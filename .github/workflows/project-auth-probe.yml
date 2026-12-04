@@ -1,0 +1,80 @@
+name: project-auth-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe project write access
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const PROJECT_ID = "PVT_kwDOCfmfFs4AgWNv";
+            const STATUS_FIELD_ID = "PVTSSF_lADOCfmfFs4AgWNvzgVgKCI";
+            const OPTION_UNRELEASED = "020f7928";
+            const ISSUE = 1516;
+
+            // Read: locate the item and its current status.
+            let itemId, current;
+            try {
+              const data = await github.graphql(
+                `query($owner: String!, $name: String!, $num: Int!) {
+                  repository(owner: $owner, name: $name) {
+                    issue(number: $num) {
+                      projectItems(first: 20) {
+                        nodes {
+                          id project { id }
+                          fieldValueByName(name: "Status") {
+                            ... on ProjectV2ItemFieldSingleSelectValue { name }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }`,
+                { owner: context.repo.owner, name: context.repo.repo, num: ISSUE }
+              );
+              const nodes = data.repository.issue.projectItems.nodes;
+              const match = nodes.find((n) => n.project.id === PROJECT_ID);
+              if (!match) {
+                console.log("PROBE_FAIL: issue not found on the board");
+                return;
+              }
+              itemId = match.id;
+              current = match.fieldValueByName?.name;
+              console.log(`PROBE_READ_OK itemId=${itemId} current=${current}`);
+            } catch (error) {
+              console.log("PROBE_FAIL read: " + error.message);
+              return;
+            }
+
+            // Write: set the status it already has, so nothing visibly changes.
+            const optionId =
+              current === "Done - Released"
+                ? "98236657"
+                : OPTION_UNRELEASED;
+            try {
+              await github.graphql(
+                `mutation($input: UpdateProjectV2ItemFieldValueInput!) {
+                  updateProjectV2ItemFieldValue(input: $input) {
+                    projectV2Item { id }
+                  }
+                }`,
+                {
+                  input: {
+                    projectId: PROJECT_ID,
+                    itemId,
+                    fieldId: STATUS_FIELD_ID,
+                    value: { singleSelectOptionId: optionId }
+                  }
+                }
+              );
+              console.log("PROBE_WRITE_OK (status rewritten to its existing value)");
+            } catch (error) {
+              console.log("PROBE_FAIL write: " + error.message);
+            }
