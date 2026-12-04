@@ -10,6 +10,7 @@ import {
 	DEEP_DARK_COLORS_ATTRIBUTE,
 	DEEP_DARK_PRESET_ATTRIBUTE
 } from "@/src/utils/deep-dark-theme/dom";
+import { READY_ATTR } from "@/src/utils/embedded/instanceLiveness";
 import {
 	expect,
 	test,
@@ -159,6 +160,28 @@ test.describe("deepDarkCSS", () => {
 		await expect
 			.poll(async () => getHtmlBackgroundColor(page), { timeout: 10000 })
 			.not.toBe(customBackgroundRgb);
+	});
+	test("applies bundled and custom themes when inline styles are blocked", async ({ page }) => {
+		const fixture = "https://www.youtube.com/";
+		await page.route(fixture, (route) =>
+			route.fulfill({
+				body: "<!doctype html><html dark><head></head><body></body></html>",
+				contentType: "text/html",
+				headers: { "Content-Security-Policy": "style-src 'self'" }
+			})
+		);
+		await page.goto(fixture);
+		await expect(page.locator("html")).toHaveAttribute(READY_ATTR, /.+/);
+		await setOption(page, "deepDarkCSS.preset", "Deep-Dark");
+		await enableFeature(page, "deepDarkCSS.enabled");
+		await expect.poll(() => getHtmlBackgroundColor(page)).toBe("rgb(17, 17, 17)");
+
+		await setOption(page, "deepDarkCSS.preset", "Custom");
+		await setOption(page, "deepDarkCSS.colors.mainBackground", customBackground);
+		await expect.poll(() => getHtmlBackgroundColor(page)).toBe(customBackgroundRgb);
+
+		await disableFeature(page, "deepDarkCSS.enabled");
+		await expect.poll(() => getHtmlBackgroundColor(page)).toBe("rgba(0, 0, 0, 0)");
 	});
 	test("sets, updates and clears the html deep dark data attributes on watch", async ({ page }) => {
 		await navigateToPageType(page, watch);
