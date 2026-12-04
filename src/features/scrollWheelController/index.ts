@@ -19,7 +19,7 @@ import {
 import { type ModifyElementAction, modifyElementClassList } from "@/src/utils/dom/classList";
 import { preventScroll } from "@/src/utils/dom/events";
 import { settingsPanelMenuSelector } from "@/src/utils/dom/selectors";
-import { clamp, round, toDivisible } from "@/src/utils/math";
+import { clamp, round } from "@/src/utils/math";
 import { getOSDConfig, showOSD } from "@/src/utils/osd";
 import { isLivePage, isShortsPage, isWatchPage } from "@/src/utils/url";
 
@@ -171,11 +171,13 @@ async function applyVolumeSteps(runtime: ControlRuntime, steps: number) {
 		playerContainer.getVolume(),
 		playerContainer.isMuted()
 	]);
-	const newVolume = clamp(
-		toDivisible(volume + steps * volumeConfig.steps, volumeConfig.steps),
-		0,
-		100
-	);
+	/**
+	 * The step is applied to the volume as it is, with no re-snapping to a multiple of the step size (#1516):
+	 * snapping made the first notch of a gesture absorb the offset, so a volume of 25 with a step of 2 moved to
+	 * 24 instead of 23 (and to 28 instead of 27 on the way up). A volume that already sits on a multiple of the
+	 * step stays on it, because adding a multiple of the step cannot leave the grid.
+	 */
+	const newVolume = clamp(volume + steps * volumeConfig.steps, 0, 100);
 	await playerContainer.setVolume(newVolume);
 	if (isMuted) await playerContainer.unMute();
 	showOSD(onScreenDisplay, playerContainer, { max: 100, type: "volume", value: newVolume });

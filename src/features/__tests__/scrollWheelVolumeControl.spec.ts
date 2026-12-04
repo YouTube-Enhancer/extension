@@ -372,7 +372,7 @@ test.describe("scrollWheelVolumeControl", () => {
 				.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 })
 				.toBe(volume + steps);
 			await setOption(page, "scrollWheelVolumeControl.steps", steps * 2);
-			// The control snaps the volume to a multiple of the step size, so start the second notch from one.
+			// Restart from a known volume so the second notch is measured against the new step size alone.
 			await setVolume(page, steps * 4, watch);
 			await expect.poll(async () => getCurrentVolume(page, watch)).toBe(steps * 4);
 			await dispatchWheelNotches(page, watch, "up");
@@ -380,17 +380,31 @@ test.describe("scrollWheelVolumeControl", () => {
 				.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 })
 				.toBe(steps * 6);
 		});
-		test("clamps and snaps the volume to a multiple of the step size on watch", async ({
+		test("moves by the full step size from a volume the step does not divide on watch", async ({
 			page
 		}) => {
+			// #1516: the first notch used to snap the volume onto a multiple of the step, so 25 with a step of 2
+			// moved to 24 instead of 23, and back up to 28 instead of 27.
+			const stepSize = 2;
+			await enableVolumeControl(page, stepSize);
+			await setVolume(page, 25, watch);
+			await expect.poll(async () => getCurrentVolume(page, watch)).toBe(25);
+			await dispatchWheelNotches(page, watch, "down");
+			await expect.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 }).toBe(23);
+			await dispatchWheelNotches(page, watch, "up");
+			await expect.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 }).toBe(25);
+			await dispatchWheelNotches(page, watch, "up");
+			await expect.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 }).toBe(27);
+		});
+		test("clamps the volume at the player bounds on watch", async ({ page }) => {
 			const stepSize = 7;
-			// 10 is not a multiple of 7, so the result has to be snapped up to the next multiple.
 			await enableVolumeControl(page, stepSize);
 			await dispatchWheelNotches(page, watch, "up");
-			await expect.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 }).toBe(21);
+			// 10 is not a multiple of 7, but the step is applied as it stands, so the first notch lands on 17.
+			await expect.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 }).toBe(17);
 			await setVolume(page, 98, watch);
 			await expect.poll(async () => getCurrentVolume(page, watch)).toBe(98);
-			// Snapping 98 + 7 up to a multiple of 7 gives 105, which has to be clamped to the maximum.
+			// 98 + 7 gives 105, which has to be clamped to the maximum.
 			await dispatchWheelNotches(page, watch, "up");
 			await expect.poll(async () => getCurrentVolume(page, watch), { timeout: 5000 }).toBe(100);
 		});
