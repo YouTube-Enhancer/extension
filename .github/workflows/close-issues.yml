@@ -42,8 +42,10 @@ jobs:
 
             const ZERO = /^0{40}$/;
             // Any issue reference drives the lifecycle, keyword or not. The lookbehind
-            // keeps URL fragments such as page#123 out of the matches.
-            const REFERENCE = /(?<![\w])#\d+/g;
+            // keeps two false positives out: URL fragments such as page#123, and the
+            // HTML link text Dependabot release notes carry ("> #123" pointing at some
+            // other repository's issue).
+            const REFERENCE = /(?<![\w">])#\d+/g;
 
             async function collectCommits() {
               if (before && !ZERO.test(before)) {
