@@ -17,7 +17,7 @@ import {
 	setOption
 } from "@/src/utils/_tests/features";
 import { navigateToPageType, spaNavigateToRelatedVideo } from "@/src/utils/_tests/navigation";
-import { getClosestQuality, getValueFromYouTubePlayer } from "@/src/utils/_tests/player";
+import { getClosestQuality, getValueFromYouTubePlayer, seekTo } from "@/src/utils/_tests/player";
 import { resolvePageTypes } from "@/src/utils/_tests/utils";
 import { settingsPanelMenuSelector } from "@/src/utils/dom/selectors";
 import { lookupItag } from "@/src/utils/player/itagDb";
@@ -28,8 +28,18 @@ const testPages = resolvePageTypes(metadata.dependencies?.includePages);
 export const qualityLevel = "hd2160" as YoutubePlayerQualityLevel;
 // Pinned so the expectation the helper computes and the strategy the feature runs with cannot drift apart.
 const fallbackStrategy = "lower";
-type QualityFormat = { formatId: number; isPremium: boolean; quality: string };
+type PositionRead = {
+	pageVideoId: Nullable<string>;
+	playerVideoId: Nullable<string>;
+	time: number;
+};
 
+type PositionReadPlayer = HTMLElement & {
+	__ytePositionReads?: PositionRead[];
+	getCurrentTime?: () => Promise<number>;
+	getVideoData?: () => Promise<{ video_id?: string }>;
+};
+type QualityFormat = { formatId: number; isPremium: boolean; quality: string };
 /**
  * Clicks the entry of YouTube's own settings menu whose label starts with `labelPrefix`. Scoped to YouTube's
  * settings popup because the extension renders its own `.ytp-menuitem` rows inside `#yte-feature-menu`.
@@ -79,6 +89,23 @@ async function keepPlaybackRunning(page: Page): Promise<void> {
 		window.setInterval(resume, 250);
 	});
 }
+/**
+ * Highest playhead the video reaches in `windowMs`, sampled fast enough to catch a seek the extension performs
+ * once and then leaves alone, which a single read could easily land on either side of.
+ */
+async function peakPlayhead(page: Page, windowMs: number): Promise<number> {
+	return page.evaluate(async (ms) => {
+		const read = () =>
+			document.querySelector<HTMLVideoElement>("video.html5-main-video")?.currentTime ?? 0;
+		let peak = 0;
+		const until = Date.now() + ms;
+		while (Date.now() < until) {
+			peak = Math.max(peak, read());
+			await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
+		}
+		return peak;
+	}, windowMs);
+}
 /** The frame rate of the format the player is actually streaming, as recorded in the itag database. */
 async function readAppliedFps(page: Page): Promise<Nullable<number>> {
 	const formatId = await page.evaluate(() => {
@@ -89,6 +116,12 @@ async function readAppliedFps(page: Page): Promise<Nullable<number>> {
 	});
 	if (formatId === null) return null;
 	return lookupItag(formatId)?.fps ?? null;
+}
+/** The reads {@link recordPositionReads} captured, or `null` when the player element it was installed on is gone. */
+async function readPositionReads(page: Page): Promise<Nullable<PositionRead[]>> {
+	return page.evaluate(
+		() => document.querySelector<PositionReadPlayer>("div#movie_player")?.__ytePositionReads ?? null
+	);
 }
 async function readQualityFormats(page: Page): Promise<Nullable<QualityFormat[]>> {
 	return page.evaluate(() => {
@@ -103,6 +136,42 @@ async function readQualityFormats(page: Page): Promise<Nullable<QualityFormat[]>
 				isPremium: !!paygatedQualityDetails,
 				quality
 			}));
+	});
+}
+/**
+ * Wraps the player's `getCurrentTime` so every playback position read taken across a navigation is recorded
+ * together with the video the player reported at that moment.
+ *
+ * Reading a position from a player that still answers for the video being left is what arms the hold with the
+ * outgoing video's timestamp; the seek that follows is the reported symptom, but it only lands when no pre-roll
+ * cuts the verify task short, whereas the read always happens. The wrapper lives on the player element, which an
+ * in-page navigation keeps, so it observes the very navigation it was installed for.
+ */
+async function recordPositionReads(page: Page): Promise<void> {
+	await page.evaluate(() => {
+		const player = document.querySelector<PositionReadPlayer>("div#movie_player");
+		const originalGetCurrentTime = player?.getCurrentTime;
+		const originalGetVideoData = player?.getVideoData;
+		if (!player || !originalGetCurrentTime || !originalGetVideoData) {
+			throw new Error("the player exposes no getCurrentTime/getVideoData to wrap");
+		}
+		const reads: PositionRead[] = [];
+		player.__ytePositionReads = reads;
+		player.getCurrentTime = async () => {
+			const time = await originalGetCurrentTime.call(player);
+			let playerVideoId: Nullable<string> = null;
+			try {
+				playerVideoId = (await originalGetVideoData.call(player))?.video_id ?? null;
+			} catch {
+				playerVideoId = null;
+			}
+			reads.push({
+				pageVideoId: new URL(window.location.href).searchParams.get("v"),
+				playerVideoId,
+				time
+			});
+			return time;
+		};
 	});
 }
 /** Finds a quality the player offers at more than one frame rate, which is the only case fpsPreference decides. */
@@ -355,6 +424,36 @@ test.describe("playerQuality", () => {
 				{ timeout: 30000 }
 			)
 			.toContain(closestQualityAfterNavigation);
+	});
+	test(`does not take the previous video's position as the new video's start on ${watch}`, async ({
+		page
+	}) => {
+		await navigateToPageType(page, watch);
+		await setOption(page, "playerQuality.quality", qualityLevel);
+		await setOption(page, "playerQuality.fallbackStrategy", fallbackStrategy);
+		await enableFeature(page, "playerQuality.enabled");
+		const closestQuality = await getClosestQuality(page, watch, qualityLevel, fallbackStrategy);
+		if (!closestQuality) return;
+		await expectCurrentQualityLevelToBeTruthy(page, watch, closestQuality);
+		await recordPositionReads(page);
+		// Parked far enough ahead that the incoming video cannot reach it by playing inside the window below, so a
+		// position read at that offset can only have come from the video being left.
+		const parkedPosition = 60;
+		await seekTo(page, parkedPosition);
+		await keepPlaybackRunning(page);
+		await spaNavigateToRelatedVideo(page);
+		// The hold opens on navigation and lasts five seconds, and both the arming read and the seek it can cause
+		// land inside it; wait it out before reading what was recorded and sampling the playhead.
+		await page.waitForTimeout(6000);
+		const reads = await readPositionReads(page);
+		expect(reads, "the position recorder went away with the player element").not.toBeNull();
+		const recorded = reads ?? [];
+		expect(recorded, "no playback position was read across the navigation").not.toEqual([]);
+		expect(
+			recorded.filter((read) => read.playerVideoId !== read.pageVideoId),
+			"a playback position was read from a player that was not on the page's video"
+		).toEqual([]);
+		expect(await peakPlayhead(page, 6000)).toBeLessThan(parkedPosition / 2);
 	});
 	test(`suspends enforcement when quality is changed from the player settings menu on ${watch}`, async ({
 		page

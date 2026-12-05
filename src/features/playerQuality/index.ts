@@ -89,10 +89,22 @@ async function armPositionHold(player: YouTubePlayerDiv): Promise<void> {
 		positionHold = null;
 		return;
 	}
-	const { getVideoData } = player as unknown as {
-		getVideoData?: () => undefined | { isLive?: boolean };
-	};
-	if (typeof getVideoData === "function" && getVideoData.call(player)?.isLive) {
+	/**
+	 * Re-checked here, not only in the apply task: several awaits sit between that guard and this call, so a
+	 * navigation can land in between and leave the player still answering for the video being left. Arming from
+	 * it would record that video's timestamp, and holdPlaybackPosition would then drag the incoming video back
+	 * to it. Dropping the hold is always safe — a target for a video we cannot identify is not worth restoring.
+	 */
+	if (!(await playerHoldsCurrentVideo(player))) {
+		positionHold = null;
+		return;
+	}
+	const data = await (
+		player as unknown as {
+			getVideoData?: () => Promise<undefined | { isLive?: boolean }>;
+		}
+	).getVideoData?.call(player);
+	if (data?.isLive) {
 		positionHold = null;
 		return;
 	}
@@ -286,6 +298,15 @@ async function holdPlaybackPosition(player: YouTubePlayerDiv): Promise<boolean> 
 		positionHold = null;
 		return true;
 	}
+	/**
+	 * Last line of defence for the same defect armPositionHold guards: a target recorded for another video must
+	 * never be seeked onto this one. `onNavigate` drops the hold anyway, so reaching here without the page's
+	 * video means the window is meaningless rather than merely unconfirmed.
+	 */
+	if (!(await playerHoldsCurrentVideo(player))) {
+		positionHold = null;
+		return true;
+	}
 	const { getCurrentTime, seekTo } = player as unknown as {
 		getCurrentTime?: () => Promise<number>;
 		seekTo?: (seconds: number, allowSeekAhead: boolean) => Promise<void>;
@@ -354,14 +375,14 @@ function makeApplyQualityTasks(
 		const player = getPlayer();
 		if (!player || !player.setPlaybackQuality || !player.getAvailableQualityLevels) return false;
 		attachQualityChangeListener(player);
-		const currentQuality = await player.getPlaybackQuality();
 		/**
-		 * A player that has not started reports no playback quality but already holds the video's levels, and a
-		 * quality range set on it takes effect when playback starts. It is only trusted once it holds the video the
-		 * page is on, so a player still carrying the previous video after a navigation waits for a later attempt.
+		 * Only act once the player names the video the page is on. Until then it still answers for the video being
+		 * left — its quality, and the playback position armPositionHold would record, which holdPlaybackPosition
+		 * would then seek the incoming video back to. Waiting also covers the case this guard used to special-case:
+		 * a player that has not started reports no quality but already holds the video's levels, and a range set on
+		 * it takes effect when playback starts.
 		 */
-		if ((!currentQuality || currentQuality === "unknown") && !playerHoldsCurrentVideo(player))
-			return false;
+		if (!(await playerHoldsCurrentVideo(player))) return false;
 
 		const availableLevels =
 			(await player.getAvailableQualityLevels()) as YoutubePlayerQualityLevel[];
@@ -504,12 +525,18 @@ function markManualOverride(): void {
  * getVideoStats() only change once the switch has landed. Players that do not expose it fall back to null.
  */
 /** Whether the player reports the video the page is on, rather than the one it played before a navigation. */
-function playerHoldsCurrentVideo(player: YouTubePlayerDiv): boolean {
+async function playerHoldsCurrentVideo(player: YouTubePlayerDiv): Promise<boolean> {
 	const { getVideoData } = player as unknown as {
-		getVideoData?: () => undefined | { video_id?: string };
+		getVideoData?: () => Promise<undefined | { video_id?: string }>;
 	};
 	if (typeof getVideoData !== "function") return false;
-	const videoId = getVideoData.call(player)?.video_id;
+	/**
+	 * Awaited, not read synchronously: the player types `getVideoData` as promise-returning, and a synchronous
+	 * read of a promise yields `undefined`, which this would report as "holds some other video" for every player
+	 * — silently arming no position hold and waiting out every retry budget.
+	 */
+	const data = await getVideoData.call(player);
+	const videoId = data?.video_id;
 	if (!videoId) return false;
 	const { pathname, searchParams } = new URL(window.location.href);
 	return searchParams.get("v") === videoId || pathname.endsWith(`/${videoId}`);
