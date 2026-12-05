@@ -22,6 +22,11 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
+          # v5 caches the package manager named in package.json's packageManager
+          # field, which needs pnpm on PATH. corepack enable runs after this step,
+          # and the pnpm store is cached by its own actions/cache step below, so
+          # the automatic cache only breaks the job.
+          package-manager-cache: false
       - name: Enable pnpm
         run: corepack enable
       - name: Cache pnpm store
