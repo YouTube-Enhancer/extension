@@ -1,11 +1,14 @@
 name: Close referenced issues
 
-# GitHub only honours closing keywords (fixes/closes/resolves #N) when a PR merges
-# into the default branch. Nearly every PR here targets `dev`, so those references are
-# recorded as "referenced" and never close anything. This project's convention is that
-# landing a commit which mentions #N means #N is done, so we close on any #N ourselves.
-# `push` always yields a write token, so this works for same-repo, fork and Dependabot
-# PRs alike.
+# Two-stage lifecycle, matching the labels this repo already uses by hand:
+#
+#   complete  "complete but not released yet"  -> work landed on dev, issue closed
+#   released                                -> work reached main, i.e. shipped
+#
+# GitHub only honours closing keywords when a PR merges into the default branch,
+# and nearly every PR here targets `dev`, so it records a "referenced" event and
+# closes nothing. `push` always yields a write token, so this works for same-repo,
+# fork and Dependabot PRs alike.
 
 on:
   push:
@@ -24,12 +27,13 @@ jobs:
   close-referenced-issues:
     runs-on: ubuntu-latest
     steps:
-      - name: Close issues referenced by pushed commits
+      - name: Apply issue lifecycle
         uses: actions/github-script@v7
         with:
           script: |
             const { owner, repo } = context.repo;
             const { before, after, commits: payloadCommits, deleted } = context.payload;
+            const onMain = context.ref === "refs/heads/main";
 
             if (deleted) {
               console.log("Branch deleted, nothing to scan.");
@@ -37,7 +41,7 @@ jobs:
             }
 
             const ZERO = /^0{40}$/;
-            // Any issue reference closes its issue, keyword or not. The lookbehind
+            // Any issue reference drives the lifecycle, keyword or not. The lookbehind
             // keeps URL fragments such as page#123 out of the matches.
             const REFERENCE = /(?<![\w])#\d+/g;
 
@@ -49,7 +53,6 @@ jobs:
                     { owner, repo, base: before, head: after, per_page: 100 }
                   );
                   return compared.map((c) => ({
-                    sha: c.sha,
                     url: c.html_url,
                     message: c.commit.message
                   }));
@@ -60,24 +63,23 @@ jobs:
               // New branch, force push, or compare unavailable: fall back to the
               // push payload, which GitHub caps at 20 commits.
               return (payloadCommits || []).map((c) => ({
-                sha: c.id,
                 url: `${context.serverUrl}/${owner}/${repo}/commit/${c.id}`,
                 message: c.message
               }));
             }
 
             const commits = await collectCommits();
-            console.log(`Scanning ${commits.length} commit(s).`);
+            console.log(`Scanning ${commits.length} commit(s) on ${context.ref}.`);
 
             // issue number -> commit that first referenced it
             const wanted = new Map();
-            for (const { sha, url, message } of commits) {
+            for (const { url, message } of commits) {
               REFERENCE.lastIndex = 0;
               let match;
               while ((match = REFERENCE.exec(message)) !== null) {
                 const issueNumber = Number(match[0].slice(1));
                 if (!wanted.has(issueNumber)) {
-                  wanted.set(issueNumber, { sha, url });
+                  wanted.set(issueNumber, { url });
                 }
               }
             }
@@ -91,6 +93,21 @@ jobs:
                 .sort((a, b) => a - b)
                 .join(", ")}`
             );
+
+            const labelNames = (issue) =>
+              issue.labels.map((l) => (typeof l === "string" ? l : l.name));
+
+            async function ensureLabel(issue, label) {
+              if (labelNames(issue).includes(label)) return false;
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: issue.number,
+                labels: [label]
+              });
+              issue.labels.push({ name: label });
+              return true;
+            }
 
             for (const [issueNumber, source] of [...wanted].sort(
               ([a], [b]) => a - b
@@ -114,28 +131,48 @@ jobs:
                 console.log(`#${issueNumber} is a pull request, skipping.`);
                 continue;
               }
-              if (issue.state !== "open") {
-                console.log(`#${issueNumber} is already ${issue.state}, skipping.`);
+
+              // Already shipped: nothing left to do on dev.
+              if (!onMain && labelNames(issue).includes("released")) {
+                console.log(`#${issueNumber} already released, skipping.`);
                 continue;
               }
 
-              await github.rest.issues.update({
-                owner,
-                repo,
-                issue_number: issueNumber,
-                state: "closed"
-              });
-              console.log(`Closed #${issueNumber}.`);
+              let changed = false;
+
+              if (issue.state !== "open") {
+                console.log(`#${issueNumber} is already ${issue.state}.`);
+              } else {
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  state: "closed"
+                });
+                changed = true;
+                console.log(`Closed #${issueNumber}.`);
+              }
+
+              // `complete` means "done but not released yet"; main also earns `released`.
+              if (await ensureLabel(issue, "complete")) changed = true;
+              if (onMain && (await ensureLabel(issue, "released"))) changed = true;
+
+              if (!changed) {
+                console.log(`#${issueNumber} already up to date.`);
+                continue;
+              }
 
               try {
                 await github.rest.issues.createComment({
                   owner,
                   repo,
                   issue_number: issueNumber,
-                  body: `Closed by ${source.url}.`
+                  body: onMain
+                    ? `Released: merged to main in ${source.url}.`
+                    : `Complete but unreleased: landed on dev in ${source.url}.`
                 });
               } catch (error) {
-                // Closing already succeeded; a missing comment must not fail the run.
+                // The state change already succeeded; a missing comment must not fail the run.
                 console.log(`Could not comment on #${issueNumber}: ${error.message}`);
               }
             }
