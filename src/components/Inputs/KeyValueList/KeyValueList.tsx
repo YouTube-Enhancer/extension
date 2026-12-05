@@ -53,8 +53,16 @@ const KeyValueList: React.FC<KeyValueListProps> = ({
 	const lastEmitted = useRef<string>(value);
 	const inputClass =
 		"rounded-md border border-gray-300 bg-white p-2 text-black focus:outline-none dark:multi-['border-gray-700;bg-[#23272a];text-white']";
+	// Shared button chrome (border, fill, hover, dark theme) with no metrics of its own: each button
+	// adds its own padding/width so no two utilities fight over the same box.
 	const buttonClass =
-		"rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-black transition-colors hover:bg-gray-100 dark:multi-['border-gray-700;bg-[#23272a];text-white;hover:bg-[#2f3335]']";
+		"rounded-md border border-gray-300 bg-white text-black transition-colors hover:bg-gray-100 dark:multi-['border-gray-700;bg-[#23272a];text-white;hover:bg-[#2f3335]']";
+	// Same footprint as the settings' other controls (Select, TextInput): w-40 box, p-2 padding,
+	// text-sm line box, so it measures 160x38 exactly like a text input instead of a smaller chip.
+	const addButtonClass = `${buttonClass} w-40 p-2 text-left text-sm`;
+	// The paste-link action sits inline with its input, so it keeps its natural width but matches
+	// that input's 38px height instead of being a shorter chip next to it.
+	const linkButtonClass = `${buttonClass} p-2 text-sm`;
 	const disabledInputClass = "dark:!text-[#4b5563] !text-[#4b5563] cursor-not-allowed";
 
 	useEffect(() => {
@@ -124,7 +132,11 @@ const KeyValueList: React.FC<KeyValueListProps> = ({
 			className={cn("relative flex flex-row items-start justify-between gap-4", className)}
 			title={title}
 		>
-			<label htmlFor={id}>{label}</label>
+			{/* Top-aligned with the list, then nudged to sit centred on the first row the way the
+			    single-line settings centre their label against their control. */}
+			<label className="mt-2.5" htmlFor={id}>
+				{label}
+			</label>
 			<div className="flex w-72 flex-col gap-2">
 				{entries.map((entry, index) => (
 					<div className="flex w-full flex-row items-center gap-1" key={index}>
@@ -170,9 +182,11 @@ const KeyValueList: React.FC<KeyValueListProps> = ({
 						</button>
 					</div>
 				))}
-				<div className="flex flex-row items-center gap-2">
+				{/* Right-aligned so the button's right edge lands on the same line as every other
+				    settings control, which are pushed to the right edge of the row. */}
+				<div className="flex flex-row items-center justify-end gap-2">
 					<button
-						className={cn(buttonClass, "cursor-pointer", disabled && disabledInputClass)}
+						className={cn(addButtonClass, "cursor-pointer", disabled && disabledInputClass)}
 						disabled={disabled}
 						onClick={handleAdd}
 						type="button"
@@ -202,7 +216,7 @@ const KeyValueList: React.FC<KeyValueListProps> = ({
 							<button
 								aria-label={getChannelIdFromLinkLabel}
 								className={cn(
-									buttonClass,
+									linkButtonClass,
 									"shrink-0 cursor-pointer",
 									disabled && disabledInputClass
 								)}
