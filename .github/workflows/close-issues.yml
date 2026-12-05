@@ -47,6 +47,68 @@ jobs:
             // other repository's issue).
             const REFERENCE = /(?<![\w">])#\d+/g;
 
+            // Project board #5 "YouTube Enhancer" tracks the same two-stage vocabulary
+            // as the labels. Its own automation fires on close and unconditionally sets
+            // "Done - Released", which marks work released before it ships, so we set the
+            // status ourselves and wait that automation out first.
+            const PROJECT_ID = "PVT_kwDOCfmfFs4AgWNv";
+            const STATUS_FIELD_ID = "PVTSSF_lADOCfmfFs4AgWNvzgVgKCI";
+            const STATUS_OPTIONS = { unreleased: "020f7928", released: "98236657" };
+
+            async function setProjectStatus(issueNumber) {
+              const optionId = onMain
+                ? STATUS_OPTIONS.released
+                : STATUS_OPTIONS.unreleased;
+              const wanted = onMain ? "Done - Released" : "Done - Unreleased";
+
+              let itemId;
+              try {
+                const data = await github.graphql(
+                  `query($owner: String!, $name: String!, $num: Int!) {
+                    repository(owner: $owner, name: $name) {
+                      issue(number: $num) {
+                        projectItems(first: 20) {
+                          nodes { id project { id } }
+                        }
+                      }
+                    }
+                  }`,
+                  { owner, name: repo, num: issueNumber }
+                );
+                const nodes = data.repository.issue.projectItems.nodes;
+                const match = nodes.find((n) => n.project.id === PROJECT_ID);
+                if (!match) {
+                  console.log(`#${issueNumber} is not on the board, skipping status.`);
+                  return;
+                }
+                itemId = match.id;
+              } catch (error) {
+                console.log(`Could not read project item for #${issueNumber}: ${error.message}`);
+                return;
+              }
+
+              try {
+                await github.graphql(
+                  `mutation($input: UpdateProjectV2ItemFieldValueInput!) {
+                    updateProjectV2ItemFieldValue(input: $input) {
+                      projectV2Item { id }
+                    }
+                  }`,
+                  {
+                    input: {
+                      projectId: PROJECT_ID,
+                      itemId,
+                      fieldId: STATUS_FIELD_ID,
+                      value: { singleSelectOptionId: optionId }
+                    }
+                  }
+                );
+                console.log(`#${issueNumber} status -> ${wanted}`);
+              } catch (error) {
+                console.log(`Could not set status for #${issueNumber}: ${error.message}`);
+              }
+            }
+
             async function collectCommits() {
               if (before && !ZERO.test(before)) {
                 try {
@@ -111,6 +173,9 @@ jobs:
               return true;
             }
 
+            const touched = [];
+            let closedHere = false;
+
             for (const [issueNumber, source] of [...wanted].sort(
               ([a], [b]) => a - b
             )) {
@@ -140,6 +205,7 @@ jobs:
                 continue;
               }
 
+              touched.push(issueNumber);
               let changed = false;
 
               if (issue.state !== "open") {
@@ -152,6 +218,7 @@ jobs:
                   state: "closed"
                 });
                 changed = true;
+                closedHere = true;
                 console.log(`Closed #${issueNumber}.`);
               }
 
@@ -177,4 +244,17 @@ jobs:
                 // The state change already succeeded; a missing comment must not fail the run.
                 console.log(`Could not comment on #${issueNumber}: ${error.message}`);
               }
+            }
+
+            if (touched.length === 0) return;
+
+            // The board's own automation rewrites Status to "Done - Released" roughly two
+            // seconds after a close, so let it finish before writing the status we want.
+            if (closedHere) {
+              console.log("Waiting for the board automation to settle...");
+              await new Promise((resolve) => setTimeout(resolve, 8000));
+            }
+
+            for (const issueNumber of [...touched].sort((a, b) => a - b)) {
+              await setProjectStatus(issueNumber);
             }
