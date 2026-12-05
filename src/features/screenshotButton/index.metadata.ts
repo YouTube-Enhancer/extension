@@ -26,7 +26,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch", "live"] },
 	id: "screenshotButton",
 	loadPhase: 1,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.screenshotButton.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.buttons.title),
 	settings: [
 		{
 			children: [
@@ -224,7 +224,7 @@ export const metadata = createFeatureMetadata({
 						t((tr) => tr.settings.sections.screenshotButton.settings.saveAs.select.title)
 				}
 			],
-			section: "screenshotButton",
+			section: "buttons",
 			type: "group"
 		}
 	]

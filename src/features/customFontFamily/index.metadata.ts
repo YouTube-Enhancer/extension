@@ -10,11 +10,13 @@ export const metadata = createFeatureMetadata({
 	},
 	id: "customFontFamily",
 	loadPhase: 0,
+	sectionTitle: (t) => t((tr) => tr.settings.sections.customFontFamily.title),
 	settings: [
 		{
 			component: "checkbox",
 			id: "customFontFamily.enabled",
 			label: (t) => t((tr) => tr.settings.sections.customFontFamily.enable.label),
+			section: "customFontFamily",
 			title: (t) => t((tr) => tr.settings.sections.customFontFamily.enable.title)
 		},
 		{
@@ -22,6 +24,7 @@ export const metadata = createFeatureMetadata({
 			id: "customFontFamily.fontFamily",
 			input_type: "text",
 			label: (t) => t((tr) => tr.settings.sections.customFontFamily.fontFamily.label),
+			section: "customFontFamily",
 			title: (t) => t((tr) => tr.settings.sections.customFontFamily.fontFamily.title)
 		}
 	]

@@ -37,7 +37,87 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 ## 🎛️ Features • 81 features
 
 <details>
-<summary>Miscellaneous • 49 features (1 settings)</summary>
+<summary>Playback • 11 features (11 settings)</summary>
+
+- **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
+- **Custom Seek Duration**: Customize the video seek duration
+- **Forward/rewind Buttons**: Adds forward and rewind buttons to the video player
+- **Playback Speed Boost Gesture**: Mouse-Drag to temporarily boost playback speed
+- **Playback Speed Buttons**: Adds buttons to increase or decrease the playback speed of the video you're watching
+- **Automatic Quality Adjustment**: Automatically adjusts the video quality to the selected level
+- **Prefer Premium Enhanced Bitrate**: Use Premium itags (356/721) when available. Requires YouTube Premium.
+- **Forced Playback Speed**: Sets the video speed to what you choose below
+- **Scroll Wheel Speed Control**: Press a modifier key to enable speed adjustment with the scroll wheel
+- **Skip "Video Is Paused. Continue Watching?"**: Skips the idle dialog that pauses video playback
+- **Timestamp Preview**: Preview the video by hovering over a timestamp. Click the preview to start playback from that moment.
+- **Seek Duration**: Time to seek forward or backward
+- **Forward/rewind Time**: The amount of time to forward/rewind the video by
+- **Gesture Speed Increment**: Amount of speed to change for each horizontal drag segment
+- **Playback Buttons Speed**: Amount of speed to be changed per click
+- **Player Speed**: The speed to set the video to
+- **Speed Change Per Scroll**: Adjust the speed change per scroll
+- **Player Quality**: The quality to set the video to
+  - Options: 4320p, 2880p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p
+- **Quality Fallback Strategy**: The strategy to use when the selected quality is not available
+  - Options: Higher, Lower
+- **Frame Rate Preference**: Prefer higher or lower frame rate when multiple formats are available
+  - Options: Default, Higher FPS, Lower FPS
+- **Modifier Key**: The modifier key to use
+  - Options: Alt key, Ctrl key, Shift key
+- **Per-channel Playback Speed**: Sets a specific playback speed for videos from a channel
+</details>
+
+<details>
+<summary>Audio • 8 features (5 settings)</summary>
+
+- **Default To Original Audio Track**: Always defaults to the original audio track
+- **Always Start Videos With This Volume**: Makes all videos begin at your selected volume automatically
+- **Mono To Stereo Button**: Adds a button to convert mono audio to stereo. Stereo tracks remain unchanged.
+- **Remember Last Volume**: Remembers the volume of the last video you were watching and sets it when you open a new video
+- **Scroll Wheel Volume Control**: Lets you use the scroll wheel to control the volume of the video you're watching
+- **When Holding Right Click**: Holds right click to enable scroll wheel volume control
+- **When Holding Modifier Key**: Press a modifier key to enable volume adjustment with the scroll wheel
+- **Volume Boost**: Enable volume boost
+- **Video Start Volume**: The volume applied to every video when it begins playing
+- **Volume Change Per Scroll**: Adjust the volume change per scroll
+- **Volume Boost Amount (dB)**: The amount to boost the volume by. You can also scroll over the volume boost button (Shift/Ctrl for larger steps) to adjust it.
+- **Modifier Key**: The modifier key to use
+  - Options: Alt key, Ctrl key, Shift key
+- **Volume Boost Mode**: Choose how volume boost is applied. 'Per video' allows enabling boost for each video individually in the feature menu. 'Global' applies boost to all videos when volume boost is enabled.
+  - Options: Global, Per video
+</details>
+
+<details>
+<summary>Buttons • 13 features (6 settings)</summary>
+
+- **Copy Video URL With Timestamp Button**: Copies video URL with timestamp (?t=123)
+- **Flip Video Horizontally Button**: Adds a button to flip the video horizontally
+- **Flip Video Vertically Button**: Adds a button to flip the video vertically
+- **Hide End Screen Cards Button**: Adds a button to show/hide the cards at the end of the video
+- **Loop Button**: Adds a button to the feature menu to loop the video you're watching
+- **Maximize Player Button**: Adds a button to the feature menu to maximize the player
+- **Open Transcript Button**: Adds a button to the feature menu to open the transcript of the video you're watching
+- **Remove Video Button**: Adds a button to remove videos from the playlist
+- **Mark As Unwatched Button**: Adds a button to mark videos as unwatched
+- **Remove All Watched Videos Button**: Adds a button to remove all watched videos from the playlist
+- **Reverse Playlist Button**: Adds a button to reverse the order of videos in playlists
+- **Enable Save To Watch Later Button**: Adds a button to videos on Home, Search, Subscriptions, and Watch pages to save them to the 'Watch later' playlist
+- **Screenshot Button**: Adds a button to the player to take a screenshot of the video
+- **Screenshot Format**: The format to save the screenshot in
+  - Options: PNG, JPEG, WEBP
+- **Date Format**: The format used for the {date} placeholder
+  - Options: ISO (YYYY-MM-DDTHH-MM-SS-mmmZ), YYYY-MM-DD, YYYY-MM-DD_HH-MM-SS, DD-MM-YYYY
+- **Video Timestamp Format**: The format used for the {video timestamp} placeholder
+  - Options: MM-SS or HH-MM-SS, HH-MM-SS, MM-SS
+- **Timestamp Separator**: The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there.
+  - Options: Auto, Colon (MM:SS), Hyphen (MM-SS)
+- **Screenshot Save Type**: The screenshot save type
+  - Options: File, Clipboard, Both (File and Clipboard)
+- **Screenshot File Name Template**: The template used to name the screenshot file
+</details>
+
+<details>
+<summary>Automation • 10 features</summary>
 
 - **Auto Transfer Focus To Play/pause Button**: After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again
 - **Automatic Theater Mode**: Automatically enables theater mode when you load a video
@@ -47,18 +127,19 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 - **Automatically Enable Closed Captions**: Automatically enables closed captions when you load a video
 - **Automatically Maximize Player**: Automatically maximizes the player when you load a video
 - **Automatically Show More Videos On End Screen**: Automatically shows more videos on end screen when you load a video
-- **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
-- **Copy Video URL With Timestamp Button**: Copies video URL with timestamp (?t=123)
-- **Custom Font Family**: Changes the font family used across YouTube
-- **Default To Original Audio Track**: Always defaults to the original audio track
-- **Flip Video Horizontally Button**: Adds a button to flip the video horizontally
-- **Flip Video Vertically Button**: Adds a button to flip the video vertically
+- **Pause Background Players**: Pauses video players in background tabs when you start a new player in the foreground tab
+- **Shorts Auto Scroll**: Automatically scrolls to the next short
+</details>
+
+<details>
+<summary>Hide • 23 features (1 settings)</summary>
+
 - **Hide AI**: Hides AI-powered features, such as video summaries and Ask AI
 - **Hide Autoplay Button**: Hides the autoplay toggle button from the player controls
 - **Hide End Screen Cards**: Hides the cards at the end of the video
-- **Hide End Screen Cards Button**: Adds a button to show/hide the cards at the end of the video
 - **Hide Recommended Videos On Endscreen**: Hides the suggested videos that appear on the endscreen
 - **Hide Fullscreen Button**: Hides the fullscreen button from the player controls
+- **Hide Live Stream Chat**: Hides the live stream chat
 - **Hide Member-only Videos**: Hides videos that only members can watch
 - **Hide Next Button**: Hides the next video button from the player controls
 - **Hide Official Artist Videos**: Hides official artist videos from the home page
@@ -67,28 +148,26 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 - **Hide Playlist Recommendations**: Hides recommended videos and playlists on playlist pages
 - **Hide Playlists From The Home Page**: Removes playlists from the home page
 - **Hide Posts**: Hides posts from the home page
-- **Hide Scrollbar**: Hides the page scrollbar
+- **Hide On Channel Pages**: Removes the Shorts shelf and tab on channel pages
+- **Hide On Home Feed**: Removes the Shorts section from the Home feed
+- **Hide In Search Results**: Removes Shorts videos from search results
+- **Hide In Sidebar**: Removes the Shorts button from the sidebar
+- **Hide On Watch Pages**: Removes Shorts videos from recommendations on watch pages
+- **Hide On Subscriptions Feed**: Removes the Shorts section from the Subscriptions feed
 - **Hide Recommended Videos**: Hides the sidebar that recommends videos
 - **Hide Translate Comment Button**: Hides 'Translate to Language' button under comments
 - **Hide Video Duration**: Hides the duration overlay on video thumbnails
-- **Loop Button**: Adds a button to the feature menu to loop the video you're watching
-- **Maximize Player Button**: Adds a button to the feature menu to maximize the player
-- **Mono To Stereo Button**: Adds a button to convert mono audio to stereo. Stereo tracks remain unchanged.
-- **Open Transcript Button**: Adds a button to the feature menu to open the transcript of the video you're watching
-- **Open You Tube Settings On Hover**: Opens the YouTube settings menu when you hover over the settings button
-- **Pause Background Players**: Pauses video players in background tabs when you start a new player in the foreground tab
-- **Reverse Playlist Button**: Adds a button to reverse the order of videos in playlists
-- **Remaining Time**: Shows the remaining time of the video you're watching
-- **Remember Last Volume**: Remembers the volume of the last video you were watching and sets it when you open a new video
-- **Remove You Tube /redirect URLs**: Replaces YouTube redirect URLs with actual URLs, skipping the redirect warning dialogue
-- **Restore Fullscreen Scrolling**: Restores scrolling in fullscreen mode
-- **Enable Save To Watch Later Button**: Adds a button to videos on Home, Search, Subscriptions, and Watch pages to save them to the 'Watch later' playlist
-- **Shorten You Tube Video Share Link**: Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it
+- **When To Hide**: Choose whether to always hide the chat or only hide it in fullscreen
+  - Options: Always hide, Only hide in fullscreen
+</details>
+
+<details>
+<summary>Appearance • 3 features (1 settings)</summary>
+
+- **Hide Scrollbar**: Hides the page scrollbar
 - **Sharp Corners**: Removes border-radius from YouTube elements for a sharp corners look
-- **Shorts Auto Scroll**: Automatically scrolls to the next short
-- **Skip "Video Is Paused. Continue Watching?"**: Skips the idle dialog that pauses video playback
-- **Timestamp Preview**: Preview the video by hovering over a timestamp. Click the preview to start playback from that moment.
-- **Font Family**: The CSS font-family value to apply
+- **Videos Per Row**: Changes the number of videos displayed per row on YouTube feeds
+- **Number Of Videos Per Row**: The number of videos to show per row on the subscription, home, and channel video pages
 </details>
 
 <details>
@@ -107,36 +186,10 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 </details>
 
 <details>
-<summary>Global Volume</summary>
+<summary>Custom Font Family</summary>
 
-- **Always Start Videos With This Volume**: Makes all videos begin at your selected volume automatically
-- **Video Start Volume**: The volume applied to every video when it begins playing
-</details>
-
-<details>
-<summary>Hide Live Stream Chat</summary>
-
-- **Hide Live Stream Chat**: Hides the live stream chat
-- **When To Hide**: Choose whether to always hide the chat or only hide it in fullscreen
-  - Options: Always hide, Only hide in fullscreen
-</details>
-
-<details>
-<summary>Hide Shorts • 6 features</summary>
-
-- **Hide On Channel Pages**: Removes the Shorts shelf and tab on channel pages
-- **Hide On Home Feed**: Removes the Shorts section from the Home feed
-- **Hide In Search Results**: Removes Shorts videos from search results
-- **Hide In Sidebar**: Removes the Shorts button from the sidebar
-- **Hide On Watch Pages**: Removes Shorts videos from recommendations on watch pages
-- **Hide On Subscriptions Feed**: Removes the Shorts section from the Subscriptions feed
-</details>
-
-<details>
-<summary>Keyword Blocklist</summary>
-
-- **Enable Keyword Blocklist**: Masks the titles and thumbnails of videos whose title contains a blocked keyword
-- **Blocked Keywords**: Videos with any of these keywords in their title get their title and thumbnail masked
+- **Custom Font Family**: Changes the font family used across YouTube
+- **Font Family**: The CSS font-family value to apply
 </details>
 
 <details>
@@ -151,31 +204,6 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 </details>
 
 <details>
-<summary>Player Quality • 2 features (3 settings)</summary>
-
-- **Automatic Quality Adjustment**: Automatically adjusts the video quality to the selected level
-- **Prefer Premium Enhanced Bitrate**: Use Premium itags (356/721) when available. Requires YouTube Premium.
-- **Player Quality**: The quality to set the video to
-  - Options: 4320p, 2880p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p
-- **Quality Fallback Strategy**: The strategy to use when the selected quality is not available
-  - Options: Higher, Lower
-- **Frame Rate Preference**: Prefer higher or lower frame rate when multiple formats are available
-  - Options: Default, Higher FPS, Lower FPS
-</details>
-
-<details>
-<summary>Player Speed • 3 features (4 settings)</summary>
-
-- **Playback Speed Boost Gesture**: Mouse-Drag to temporarily boost playback speed
-- **Playback Speed Buttons**: Adds buttons to increase or decrease the playback speed of the video you're watching
-- **Forced Playback Speed**: Sets the video speed to what you choose below
-- **Gesture Speed Increment**: Amount of speed to change for each horizontal drag segment
-- **Playback Buttons Speed**: Amount of speed to be changed per click
-- **Player Speed**: The speed to set the video to
-- **Per-channel Playback Speed**: Sets a specific playback speed for videos from a channel
-</details>
-
-<details>
 <summary>Playlist Length</summary>
 
 - **Display Playlist Length Information**: Shows the total length of the playlist, how much has been watched, and how much remains
@@ -186,48 +214,10 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 </details>
 
 <details>
-<summary>Playlist Management Buttons • 3 features</summary>
+<summary>Keyword Blocklist</summary>
 
-- **Remove Video Button**: Adds a button to remove videos from the playlist
-- **Mark As Unwatched Button**: Adds a button to mark videos as unwatched
-- **Remove All Watched Videos Button**: Adds a button to remove all watched videos from the playlist
-</details>
-
-<details>
-<summary>Screenshot Button</summary>
-
-- **Screenshot Button**: Adds a button to the player to take a screenshot of the video
-- **Screenshot Format**: The format to save the screenshot in
-  - Options: PNG, JPEG, WEBP
-- **Date Format**: The format used for the {date} placeholder
-  - Options: ISO (YYYY-MM-DDTHH-MM-SS-mmmZ), YYYY-MM-DD, YYYY-MM-DD_HH-MM-SS, DD-MM-YYYY
-- **Video Timestamp Format**: The format used for the {video timestamp} placeholder
-  - Options: MM-SS or HH-MM-SS, HH-MM-SS, MM-SS
-- **Timestamp Separator**: The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there.
-  - Options: Auto, Colon (MM:SS), Hyphen (MM-SS)
-- **Screenshot Save Type**: The screenshot save type
-  - Options: File, Clipboard, Both (File and Clipboard)
-- **Screenshot File Name Template**: The template used to name the screenshot file
-</details>
-
-<details>
-<summary>Scroll Wheel Speed Control</summary>
-
-- **Scroll Wheel Speed Control**: Press a modifier key to enable speed adjustment with the scroll wheel
-- **Modifier Key**: The modifier key to use
-  - Options: Alt key, Ctrl key, Shift key
-- **Speed Change Per Scroll**: Adjust the speed change per scroll
-</details>
-
-<details>
-<summary>Scroll Wheel Volume Control • 3 features (2 settings)</summary>
-
-- **Scroll Wheel Volume Control**: Lets you use the scroll wheel to control the volume of the video you're watching
-- **When Holding Right Click**: Holds right click to enable scroll wheel volume control
-- **When Holding Modifier Key**: Press a modifier key to enable volume adjustment with the scroll wheel
-- **Modifier Key**: The modifier key to use
-  - Options: Alt key, Ctrl key, Shift key
-- **Volume Change Per Scroll**: Adjust the volume change per scroll
+- **Enable Keyword Blocklist**: Masks the titles and thumbnails of videos whose title contains a blocked keyword
+- **Blocked Keywords**: Videos with any of these keywords in their title get their title and thumbnail masked
 </details>
 
 <details>
@@ -239,28 +229,13 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 </details>
 
 <details>
-<summary>Video Seeking • 2 features (2 settings)</summary>
+<summary>Miscellaneous • 5 features</summary>
 
-- **Custom Seek Duration**: Customize the video seek duration
-- **Forward/rewind Buttons**: Adds forward and rewind buttons to the video player
-- **Seek Duration**: Time to seek forward or backward
-- **Forward/rewind Time**: The amount of time to forward/rewind the video by
-</details>
-
-<details>
-<summary>Videos Per Row</summary>
-
-- **Videos Per Row**: Changes the number of videos displayed per row on YouTube feeds
-- **Number Of Videos Per Row**: The number of videos to show per row on the subscription, home, and channel video pages
-</details>
-
-<details>
-<summary>Volume Boost</summary>
-
-- **Volume Boost**: Enable volume boost
-- **Volume Boost Mode**: Choose how volume boost is applied. 'Per video' allows enabling boost for each video individually in the feature menu. 'Global' applies boost to all videos when volume boost is enabled.
-  - Options: Global, Per video
-- **Volume Boost Amount (dB)**: The amount to boost the volume by. You can also scroll over the volume boost button (Shift/Ctrl for larger steps) to adjust it.
+- **Open You Tube Settings On Hover**: Opens the YouTube settings menu when you hover over the settings button
+- **Remaining Time**: Shows the remaining time of the video you're watching
+- **Remove You Tube /redirect URLs**: Replaces YouTube redirect URLs with actual URLs, skipping the redirect warning dialogue
+- **Restore Fullscreen Scrolling**: Restores scrolling in fullscreen mode
+- **Shorten You Tube Video Share Link**: Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it
 </details>
 
 <details>

@@ -17,6 +17,7 @@ export const metadata = createFeatureMetadata({
 			component: "checkbox",
 			id: "loopButton.button.enabled",
 			label: (t) => t((tr) => tr.settings.sections.miscellaneous.settings.loopButton.enable.label),
+			section: "buttons",
 			title: (t) => t((tr) => tr.settings.sections.miscellaneous.settings.loopButton.enable.title)
 		}
 	]

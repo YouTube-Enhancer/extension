@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "Video-Startlautstärke",
 						"title": "Die Lautstärke, die auf jedes Video angewendet wird, wenn es mit der Wiedergabe beginnt"
 					}
-				},
-				"title": "Globale Lautstärke Überschreibung"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Live stream chat settings"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "Weitere Einstellungen"
 			},
 			"hideShorts": {
-				"title": "Shorts ausblenden",
 				"settings": {
 					"sidebar": {
 						"label": "In der Seitenleiste verstecken",
@@ -955,8 +951,7 @@
 							"title": "Die Strategie, die verwendet wird, wenn die gewählte Qualität nicht verfügbar ist"
 						}
 					}
-				},
-				"title": "Automatische Qualitätseinstellungen"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Geschwindigkeit",
 						"title": "Legt eine bestimmte Wiedergabegeschwindigkeit für Videos eines Kanals fest"
 					}
-				},
-				"title": "Wiedergabegeschwindigkeit Einstellungen"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Fügt einen Button hinzu, um alle angesehenen Videos aus der Wiedergabeliste zu entfernen"
 						}
 					}
-				},
-				"title": "Playlist-Management-Einstellungen"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "Das Trennzeichen, das im {video timestamp} Platzhalter verwendet wird. Doppelpunkte sind in Dateinamen unter Windows nicht zulässig, daher verwendet es dort automatisch Bindestriche."
 						}
 					}
-				},
-				"title": "Screenshot-Einstellungen"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "Die zu verwendende Modifikator-Taste"
 						}
 					}
-				},
-				"title": "Einstellungen für Radgeschwindigkeit scrollen"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "Aktivieren, wenn Rechtsklick gedrückt wird",
 						"title": "Rechtsklick gedrückt halten, um die Lautstärkeregelung des Scrollrades zu aktivieren"
 					}
-				},
-				"title": "Lautstärke durch Mausrad ändern"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Anzahl der Videos pro Zeile",
 						"title": "Die Anzahl der Videos, die pro Zeile auf den Abonnement-, Home- und Kanalseiten angezeigt werden sollen"
 					}
-				},
-				"title": "Videos pro Zeile Einstellungen"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "Wählen Sie aus, wie Lautstärke-Boost angewendet wird. 'Pro Video' erlaubt es, jedes Video individuell im Feature-Menü zu aktivieren. 'Global' erhöht alle Videos, wenn die Lautstärkesteigerung aktiviert ist."
 						}
 					}
-				},
-				"title": "´Lautstärke-Boost Einstellungen"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

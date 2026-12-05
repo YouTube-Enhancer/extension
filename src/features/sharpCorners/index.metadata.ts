@@ -13,6 +13,7 @@ export const metadata = createFeatureMetadata({
 			id: "sharpCorners.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.sharpCorners.enable.label),
+			section: "appearance",
 			title: (t) => t((tr) => tr.settings.sections.miscellaneous.settings.sharpCorners.enable.title)
 		}
 	]

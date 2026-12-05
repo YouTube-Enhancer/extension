@@ -13,6 +13,7 @@ export const metadata = createFeatureMetadata({
 			id: "openTranscriptButton.button.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.openTranscriptButton.enable.label),
+			section: "buttons",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.openTranscriptButton.enable.title)
 		}

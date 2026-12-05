@@ -13,7 +13,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["live", "watch"] },
 	id: "hideLiveStreamChat",
 	loadPhase: 2,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.hideLiveStreamChat.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.hide.title),
 	settings: [
 		{
 			children: [
@@ -45,7 +45,7 @@ export const metadata = createFeatureMetadata({
 						t((tr) => tr.settings.sections.hideLiveStreamChat.settings.mode.select.title)
 				}
 			],
-			section: "hideLiveStreamChat",
+			section: "hide",
 			type: "group"
 		}
 	]

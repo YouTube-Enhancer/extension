@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "hideTranslateComment.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideTranslateComment.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideTranslateComment.enable.title)
 		}

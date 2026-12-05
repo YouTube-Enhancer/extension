@@ -17,6 +17,7 @@ export const metadata = createFeatureMetadata({
 					(tr) =>
 						tr.settings.sections.miscellaneous.settings.automaticallyDisableAutoPlay.enable.label
 				),
+			section: "automation",
 			title: (t) =>
 				t(
 					(tr) =>

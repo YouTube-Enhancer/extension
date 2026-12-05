@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "saveToWatchLaterButton.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.saveToWatchLaterButton.enable.label),
+			section: "buttons",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.saveToWatchLaterButton.enable.title)
 		}

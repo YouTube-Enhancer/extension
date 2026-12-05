@@ -30,7 +30,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch", "shorts", "live"] },
 	id: "playerQuality",
 	loadPhase: 0,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.playerQuality.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.playback.title),
 	settings: [
 		{
 			children: [
@@ -114,7 +114,7 @@ export const metadata = createFeatureMetadata({
 					title: (t) => t((tr) => tr.settings.sections.playerQuality.settings.preferPremium.title)
 				}
 			],
-			section: "playerQuality",
+			section: "playback",
 			type: "group"
 		}
 	]

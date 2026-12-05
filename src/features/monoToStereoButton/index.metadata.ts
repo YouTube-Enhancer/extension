@@ -18,6 +18,7 @@ export const metadata = createFeatureMetadata({
 			id: "monoToStereoButton.button.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.monoToStereoButton.enable.label),
+			section: "audio",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.monoToStereoButton.enable.title)
 		}

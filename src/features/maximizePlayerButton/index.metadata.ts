@@ -18,6 +18,7 @@ export const metadata = createFeatureMetadata({
 			id: "maximizePlayerButton.button.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.maximizePlayerButton.enable.label),
+			section: "buttons",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.maximizePlayerButton.enable.title)
 		}

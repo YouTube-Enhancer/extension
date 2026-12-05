@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "Počáteční hlasitost videa",
 						"title": "Hlasitost aplikovaná na každé video při jeho přehrávání"
 					}
-				},
-				"title": "Přepsání globální hlasitosti"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Live stream chat settings"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "Různá nastavení"
 			},
 			"hideShorts": {
-				"title": "Skrýt krátké",
 				"settings": {
 					"sidebar": {
 						"label": "Skrýt v postranním panelu",
@@ -955,8 +951,7 @@
 							"title": "Strategie, která se použije, když vybraná kvalita není k dispozici"
 						}
 					}
-				},
-				"title": "Automatické nastavení kvality"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Speed",
 						"title": "Sets a specific playback speed for videos from a channel"
 					}
-				},
-				"title": "Nastavení rychlosti přehrávání"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Adds a button to remove all watched videos from the playlist"
 						}
 					}
-				},
-				"title": "Nastavení správy playlistu"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there."
 						}
 					}
-				},
-				"title": "Nastavení snímku obrazovky"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "Modifikační klíč k použití"
 						}
 					}
-				},
-				"title": "Nastavení řízení rychlosti posunu kola"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "Při podržení klikněte pravým tlačítkem",
 						"title": "Podržením pravého tlačítka myši povolíte ovládání hlasitosti kol"
 					}
-				},
-				"title": "Nastavení ovládání hlasitosti posunu kol"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Number of videos per row",
 						"title": "The number of videos to show per row on the subscription, home, and channel video pages"
 					}
-				},
-				"title": "Videos per row settings"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "Zvolte, jak se použije zrychlení hlasitosti. \"Na jedno video\" umožňuje zvýšit hlasitost každého videa v nabídce funkce. 'Globální' znamená zesílení všech videí, když je povoleno zvýšení hlasitosti."
 						}
 					}
-				},
-				"title": "Nastavení zesílení hlasitosti"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

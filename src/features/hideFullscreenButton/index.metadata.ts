@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "hideFullscreenButton.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideFullscreenButton.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideFullscreenButton.enable.title)
 		}

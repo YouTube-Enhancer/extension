@@ -13,6 +13,7 @@ export const metadata = createFeatureMetadata({
 			id: "hideScrollBar.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideScrollbar.enable.label),
+			section: "appearance",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideScrollbar.enable.title)
 		}

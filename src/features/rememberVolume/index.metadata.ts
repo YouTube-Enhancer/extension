@@ -24,6 +24,7 @@ export const metadata = createFeatureMetadata({
 			id: "rememberVolume.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.rememberVolume.enable.label),
+			section: "audio",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.rememberVolume.enable.title)
 		}

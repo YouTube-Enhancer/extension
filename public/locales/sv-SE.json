@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "Videons startvolym",
 						"title": "Volymen används på varje video när den börjar spelas upp"
 					}
-				},
-				"title": "Global volymöverskridning"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Live stream chat settings"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "Övriga inställningar"
 			},
 			"hideShorts": {
-				"title": "Dölj shorts",
 				"settings": {
 					"sidebar": {
 						"label": "Dölj i sidofältet",
@@ -955,8 +951,7 @@
 							"title": "Metod att använda när den valda kvaliteten inte är tillgänglig"
 						}
 					}
-				},
-				"title": "Automatisk kvalitetsinställningar"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Speed",
 						"title": "Sets a specific playback speed for videos from a channel"
 					}
-				},
-				"title": "Inställningar för uppspelningshastighet"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Lägger till en knapp för att ta bort alla sedda videor från spellistan"
 						}
 					}
-				},
-				"title": "Inställningar för hantering av spellistor"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there."
 						}
 					}
-				},
-				"title": "Skärmbildsinställningar"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "Modifieringstangent att använda"
 						}
 					}
-				},
-				"title": "Inställningar för rullningshjulets hastighetsändring"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "Aktivera när du håller ner höger musknapp",
 						"title": "Håll höger musknapp nertryckt för att aktivera rullningshjulets volymkontroll"
 					}
-				},
-				"title": "Rullningshjulets volyminställningar"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Antal videor per rad",
 						"title": "Antalet videoklipp att visa per rad på prenumeration, hem och kanalvideosidor"
 					}
-				},
-				"title": "Inställningar för videor per rad"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "Välj hur volymökning tillämpas. \"Per video\" gör det möjligt att aktivera ökning för varje video individuellt i funktionsmenyn. 'Global' gäller ökning för alla videor när volymökning är aktiverat."
 						}
 					}
-				},
-				"title": "Inställningar för volymökning"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

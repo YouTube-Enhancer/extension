@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "Початкова гучність відео",
 						"title": "Об'єм, застосований до кожного відео, коли він починає грати"
 					}
-				},
-				"title": "Заміна гучності"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Live stream chat settings"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "Інші параметри"
 			},
 			"hideShorts": {
-				"title": "Приховати Shorts",
 				"settings": {
 					"sidebar": {
 						"label": "Сховати в бічній панелі",
@@ -955,8 +951,7 @@
 							"title": "Стратегія для використання, коли вибрана якість недоступна"
 						}
 					}
-				},
-				"title": "Автоматичні налаштування якості"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Speed",
 						"title": "Sets a specific playback speed for videos from a channel"
 					}
-				},
-				"title": "Налаштування швидкості відтворення"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Adds a button to remove all watched videos from the playlist"
 						}
 					}
-				},
-				"title": "Налаштування списку відтворення"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there."
 						}
 					}
-				},
-				"title": "Налаштування знімків екрану"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "Клавіша модифікатора для використання"
 						}
 					}
-				},
-				"title": "Налаштування швидкості прокрутки колеса"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "Коли клацніть правою кнопкою миші",
 						"title": "Утримуйте правою кнопкою миші, щоб увімкнути керування гучністю прокрутки"
 					}
-				},
-				"title": "Прокрутити налаштування гучності коліщатком"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Number of videos per row",
 						"title": "The number of videos to show per row on the subscription, home, and channel video pages"
 					}
-				},
-				"title": "Videos per row settings"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "Виберіть спосіб збільшення гучності. 'Для кожного відео можливе збільшення гучності кожного відео в окремому меню. 'Глобальний' застосовується приріст для всіх відео, коли ввімкнено гучність."
 						}
 					}
-				},
-				"title": "Налаштування регулювання гучності"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

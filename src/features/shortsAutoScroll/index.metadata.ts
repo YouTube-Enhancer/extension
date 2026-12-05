@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "shortsAutoScroll.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.shortsAutoScroll.enable.label),
+			section: "automation",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.shortsAutoScroll.enable.title)
 		}

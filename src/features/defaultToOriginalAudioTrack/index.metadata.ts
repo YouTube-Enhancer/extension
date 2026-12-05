@@ -17,6 +17,7 @@ export const metadata = createFeatureMetadata({
 					(tr) =>
 						tr.settings.sections.miscellaneous.settings.defaultToOriginalAudioTrack.enable.label
 				),
+			section: "audio",
 			title: (t) =>
 				t(
 					(tr) =>

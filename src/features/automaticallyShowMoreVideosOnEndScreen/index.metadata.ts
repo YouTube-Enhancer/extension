@@ -18,6 +18,7 @@ export const metadata = createFeatureMetadata({
 						tr.settings.sections.miscellaneous.settings.automaticallyShowMoreVideosOnEndScreen
 							.enable.label
 				),
+			section: "automation",
 			title: (t) =>
 				t(
 					(tr) =>

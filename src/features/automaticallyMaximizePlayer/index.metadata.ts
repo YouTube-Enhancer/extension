@@ -9,6 +9,7 @@ export const metadata = createFeatureMetadata({
 	id: "automaticallyMaximizePlayer",
 	loadPhase: 2,
 	priority: 1,
+	sectionTitle: (t) => t((tr) => tr.settings.sections.automation.title),
 	settings: [
 		{
 			component: "checkbox",
@@ -21,6 +22,7 @@ export const metadata = createFeatureMetadata({
 					(tr) =>
 						tr.settings.sections.miscellaneous.settings.automaticallyMaximizePlayer.enable.label
 				),
+			section: "automation",
 			title: (t) =>
 				t(
 					(tr) =>

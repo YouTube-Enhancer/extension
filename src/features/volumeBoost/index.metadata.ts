@@ -27,7 +27,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch", "live", "shorts"] },
 	id: "volumeBoost",
 	loadPhase: 1,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.volumeBoost.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.audio.title),
 	settings: [
 		{
 			children: [
@@ -69,7 +69,7 @@ export const metadata = createFeatureMetadata({
 					title: (t) => t((tr) => tr.settings.sections.volumeBoost.settings.amount.title)
 				}
 			],
-			section: "volumeBoost",
+			section: "audio",
 			type: "group"
 		}
 	]

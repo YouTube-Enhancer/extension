@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "Volume de démarrage vidéo",
 						"title": "Volume appliqué à chaque vidéo au début de la lecture"
 					}
-				},
-				"title": "Forçage du volume global"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Live stream chat settings"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "Autre paramètres"
 			},
 			"hideShorts": {
-				"title": "Masquer les Shorts",
 				"settings": {
 					"sidebar": {
 						"label": "Masquer dans la barre latérale",
@@ -955,8 +951,7 @@
 							"title": "Stratégie à utiliser lorsque la qualité sélectionnée n'est pas disponible"
 						}
 					}
-				},
-				"title": "Paramètres de qualité automatique"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Speed",
 						"title": "Sets a specific playback speed for videos from a channel"
 					}
-				},
-				"title": "Réglages de vitesse de lecture"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Adds a button to remove all watched videos from the playlist"
 						}
 					}
-				},
-				"title": "Paramètres de gestion de playlist"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there."
 						}
 					}
-				},
-				"title": "Paramètres de capture d’écran"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "La touche de clavier à utiliser"
 						}
 					}
-				},
-				"title": "Paramètres de contrôle de la vitesse de défilement"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "Activer lorsque le clic droit est enfoncé",
 						"title": "Maintenez le clic droit pour activer le contrôle du volume par la molette de défilement"
 					}
-				},
-				"title": "Réglages du contrôle du volume par la molette de défilement"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Number of videos per row",
 						"title": "The number of videos to show per row on the subscription, home, and channel video pages"
 					}
-				},
-				"title": "Videos per row settings"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "Choisissez comment le gain du volume est appliquée. 'Par vidéo' permet d'activer le gain pour chaque vidéo individuellement dans le menu des paramètres. 'Global' applique le gain à toutes les vidéos lorsque le gain du volume est activée."
 						}
 					}
-				},
-				"title": "Réglages de du gain du volume"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

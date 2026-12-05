@@ -20,6 +20,7 @@ export const metadata = createFeatureMetadata({
 				t(
 					(tr) => tr.settings.sections.miscellaneous.settings.hideEndScreenCardsButton.enable.label
 				),
+			section: "buttons",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideEndScreenCardsButton.enable.title)
 		}

@@ -29,6 +29,7 @@ export const metadata = createFeatureMetadata({
 				t(
 					(tr) => tr.settings.sections.miscellaneous.settings.flipVideoHorizontalButton.enable.label
 				),
+			section: "buttons",
 			title: (t) =>
 				t(
 					(tr) => tr.settings.sections.miscellaneous.settings.flipVideoHorizontalButton.enable.title
@@ -39,6 +40,7 @@ export const metadata = createFeatureMetadata({
 			id: "flipVideoButtons.buttons.flipVideoVerticalButton.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.flipVideoVerticalButton.enable.label),
+			section: "buttons",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.flipVideoVerticalButton.enable.title)
 		}

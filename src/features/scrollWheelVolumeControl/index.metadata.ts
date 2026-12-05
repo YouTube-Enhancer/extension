@@ -15,7 +15,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch", "live", "shorts"] },
 	id: "scrollWheelVolumeControl",
 	loadPhase: 0,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.scrollWheelVolumeControl.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.audio.title),
 	settings: [
 		{
 			children: [
@@ -95,7 +95,7 @@ export const metadata = createFeatureMetadata({
 						t((tr) => tr.settings.sections.scrollWheelVolumeControl.settings.adjustmentSteps.title)
 				}
 			],
-			section: "scrollWheelVolumeControl",
+			section: "audio",
 			type: "group"
 		}
 	]
