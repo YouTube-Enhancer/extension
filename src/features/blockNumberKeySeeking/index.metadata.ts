@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "blockNumberKeySeeking.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.blockNumberKeySeeking.enable.label),
+			section: "playback",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.blockNumberKeySeeking.enable.title)
 		}

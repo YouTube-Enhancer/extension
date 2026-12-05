@@ -13,7 +13,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch"] },
 	id: "forwardRewindButtons",
 	loadPhase: 1,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.videoSeeking.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.playback.title),
 	settings: [
 		{
 			children: [
@@ -43,7 +43,7 @@ export const metadata = createFeatureMetadata({
 						t((tr) => tr.settings.sections.videoSeeking.settings.forwardRewindButtons.time.title)
 				}
 			],
-			section: "videoSeeking",
+			section: "playback",
 			type: "group"
 		}
 	]

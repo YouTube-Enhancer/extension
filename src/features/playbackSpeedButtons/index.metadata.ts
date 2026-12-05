@@ -18,7 +18,7 @@ export const metadata = createFeatureMetadata({
 			component: "checkbox",
 			id: "playbackSpeedButtons.button.enabled",
 			label: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.buttons.label),
-			section: "playerSpeed",
+			section: "playback",
 			title: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.buttons.title)
 		},
 		{
@@ -32,7 +32,7 @@ export const metadata = createFeatureMetadata({
 				type: "singular",
 				value: (tr) => tr.settings.sections.playerSpeed.settings.buttons.label
 			},
-			section: "playerSpeed",
+			section: "playback",
 			step: youtubePlayerSpeedStep,
 			title: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.buttons.select.title)
 		}

@@ -109,11 +109,17 @@ function validateSettingsStructure<K extends FeatureKeys>(metadata: FeatureMetad
 	type ValidComponent = (typeof validComponents)[number];
 
 	const validSectionIds = [
+		"appearance",
+		"audio",
+		"automation",
 		"buttonPlacement",
+		"buttons",
 		"customCSS",
+		"customFontFamily",
 		"deepDarkCSS",
 		"featureMenu",
 		"globalVolume",
+		"hide",
 		"hideShorts",
 		"keywordBlocklist",
 		"language",
@@ -122,6 +128,7 @@ function validateSettingsStructure<K extends FeatureKeys>(metadata: FeatureMetad
 		"miniPlayer",
 		"miscellaneous",
 		"openTranscriptButton",
+		"playback",
 		"playerQuality",
 		"playerSpeed",
 		"playlistLength",

@@ -13,7 +13,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch", "shorts"] },
 	id: "scrollWheelSpeedControl",
 	loadPhase: 0,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.scrollWheelSpeedControl.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.playback.title),
 	settings: [
 		{
 			children: [
@@ -65,7 +65,7 @@ export const metadata = createFeatureMetadata({
 						t((tr) => tr.settings.sections.scrollWheelSpeedControl.settings.adjustmentSteps.title)
 				}
 			],
-			section: "scrollWheelSpeedControl",
+			section: "playback",
 			type: "group"
 		}
 	]

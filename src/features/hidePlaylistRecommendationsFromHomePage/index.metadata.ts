@@ -18,6 +18,7 @@ export const metadata = createFeatureMetadata({
 						tr.settings.sections.miscellaneous.settings.hidePlaylistRecommendationsFromHomePage
 							.enable.label
 				),
+			section: "hide",
 			title: (t) =>
 				t(
 					(tr) =>

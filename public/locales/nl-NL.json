@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "Video start volume",
 						"title": "Het volume toegepast op elke video wanneer het begint af te spelen"
 					}
-				},
-				"title": "Globaal volume negeren"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Live stream chat settings"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "Overige instellingen"
 			},
 			"hideShorts": {
-				"title": "Verberg verkorten",
 				"settings": {
 					"sidebar": {
 						"label": "Verbergen in zijbalk",
@@ -955,8 +951,7 @@
 							"title": "De strategie die gebruikt wordt wanneer de geselecteerde kwaliteit niet beschikbaar is"
 						}
 					}
-				},
-				"title": "Automatische kwaliteitsinstellingen"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Speed",
 						"title": "Sets a specific playback speed for videos from a channel"
 					}
-				},
-				"title": "Afspeelsnelheid instellingen"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Adds a button to remove all watched videos from the playlist"
 						}
 					}
-				},
-				"title": "Afspeellijst beheer instellingen"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there."
 						}
 					}
-				},
-				"title": "Schermafbeelding instellingen"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "De aanpassing knop om te gebruiken"
 						}
 					}
-				},
-				"title": "Scrollwiel snelheidscontrole instellingen"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "Inschakelen bij vasthouden rechtermuisklik",
 						"title": "Houd rechtermuisknop ingedrukt om volumeregeling voor scrollwiel in te schakelen"
 					}
-				},
-				"title": "Scrollwiel volume aanpassing instellingen"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Number of videos per row",
 						"title": "The number of videos to show per row on the subscription, home, and channel video pages"
 					}
-				},
-				"title": "Videos per row settings"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "Kies hoe volume wordt toegepast. \"Per video\" voegt de boost optie toe aan het feature menu individueel per video. \"Globaal\" gaat over elke video wanneer volume boost is ingeschakeld."
 						}
 					}
-				},
-				"title": "Volume boost instellingen"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

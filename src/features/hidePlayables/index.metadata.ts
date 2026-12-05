@@ -13,6 +13,7 @@ export const metadata = createFeatureMetadata({
 			id: "hidePlayables.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hidePlayables.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hidePlayables.enable.title)
 		}

@@ -9,6 +9,7 @@ import type {
 } from "@/src/features/_registry/types";
 import type { Nullable, TSelectFunc } from "@/src/types";
 
+import { compareSections } from "@/src/features/_registry/sectionOrder";
 import { isGroupNode, isSettingNode } from "@/src/features/_registry/types";
 import { createT, safeResolve, type TFunction, type TranslationRoot } from "@/src/pipeline/utils";
 import terminalColorLog from "@/src/utils/logging";
@@ -167,13 +168,7 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 		sectionMap.get(feature.section)!.push(feature);
 	}
 
-	const sortedSections = Array.from(sectionMap.keys()).sort((a, b) => {
-		if (a === "miscellaneous") return -1;
-		if (b === "miscellaneous") return 1;
-		if (a === "customCSS") return 1;
-		if (b === "customCSS") return -1;
-		return a.localeCompare(b);
-	});
+	const sortedSections = Array.from(sectionMap.keys()).sort(compareSections);
 
 	const { length: totalFeatures } = deduped.filter((f) => f.component === "checkbox");
 	let markdown = `## 🎛️ Features • ${totalFeatures} features\n\n`;

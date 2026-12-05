@@ -33,6 +33,7 @@ export const metadata = createFeatureMetadata({
 						tr.settings.sections.miscellaneous.settings.automaticallyEnableClosedCaptions.enable
 							.label
 				),
+			section: "automation",
 			title: (t) =>
 				t(
 					(tr) =>

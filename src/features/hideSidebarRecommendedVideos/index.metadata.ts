@@ -17,6 +17,7 @@ export const metadata = createFeatureMetadata({
 					(tr) =>
 						tr.settings.sections.miscellaneous.settings.hideSidebarRecommendedVideos.enable.label
 				),
+			section: "hide",
 			title: (t) =>
 				t(
 					(tr) =>

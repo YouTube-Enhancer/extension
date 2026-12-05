@@ -422,7 +422,7 @@ test.describe("Options", () => {
 	test("should filter settings with the header search box", async ({ page }) => {
 		const screenshotSection = page
 			.locator("legend")
-			.filter({ hasText: localeText("settings.sections.screenshotButton.title") });
+			.filter({ hasText: localeText("settings.sections.buttons.title") });
 		const playlistLengthSection = page
 			.locator("legend")
 			.filter({ hasText: localeText("settings.sections.playlistLength.title") });
@@ -509,7 +509,7 @@ test.describe("Options", () => {
 		await expect(settingsRoot).toHaveAttribute("dir", "rtl");
 	});
 	test("should re-translate the settings UI when the language changes", async ({ page }) => {
-		const englishTitle = localeText("settings.sections.playerQuality.title");
+		const englishTitle = localeText("settings.sections.miscellaneous.title");
 		await expect(page.locator("legend").filter({ hasText: englishTitle })).toBeVisible();
 		await selectOption(page, localeText("pages.options.extras.language.select.label"), "de-DE");
 		await expect.poll(async () => readLanguage(page), { timeout: 10000 }).toBe("de-DE");
@@ -518,7 +518,7 @@ test.describe("Options", () => {
 		await expect(
 			page
 				.locator("legend")
-				.filter({ hasText: localeText("settings.sections.playerQuality.title", "de-DE") })
+				.filter({ hasText: localeText("settings.sections.miscellaneous.title", "de-DE") })
 		).toBeVisible();
 		await expect(page.locator("legend").filter({ hasText: englishTitle })).not.toBeAttached();
 	});

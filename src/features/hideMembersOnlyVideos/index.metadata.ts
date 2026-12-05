@@ -13,6 +13,7 @@ export const metadata = createFeatureMetadata({
 			id: "hideMembersOnlyVideos.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideMembersOnlyVideos.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideMembersOnlyVideos.enable.title)
 		}

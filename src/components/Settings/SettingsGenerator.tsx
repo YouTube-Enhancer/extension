@@ -8,6 +8,7 @@ import SettingSection from "@/src/components/Settings/components/SettingSection"
 import SettingTitle from "@/src/components/Settings/components/SettingTitle";
 import { useSettings } from "@/src/components/Settings/Settings";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
+import { compareSections } from "@/src/features/_registry/sectionOrder";
 import {
 	type AttributionEntry,
 	type FeatureKeys,
@@ -16,7 +17,6 @@ import {
 	isGroupNode,
 	isSettingNode,
 	isTextNode,
-	type SettingComponent,
 	type SettingCondition,
 	type SettingsSectionId
 } from "@/src/features/_registry/types";
@@ -82,17 +82,11 @@ export default function SettingsGenerator() {
 			}
 		}
 	}
-	const sectionKeys = Object.keys(sections).sort((a, b) => {
-		if (a === "miscellaneous") return -1;
-		if (b === "miscellaneous") return 1;
-		if (a === "customCSS") return 1;
-		if (b === "customCSS") return -1;
-		return a.localeCompare(b);
-	});
+	const sectionKeys = Object.keys(sections).sort(compareSections);
 	for (const sectionId of sectionKeys) {
 		const { [sectionId]: section } = sections;
 		if (!section) continue;
-		const flattened = flattenSettingsByComponent(section.settings);
+		const flattened = flattenSettings(section.settings);
 		sections[sectionId]!.settings = flattened;
 	}
 	for (const sectionId of sectionKeys) {
@@ -420,39 +414,27 @@ function evaluateCondition<F extends FeatureKeys>(
 	return actualValue !== checkValue;
 }
 
-function flattenSettingsByComponent<F extends FeatureKeys>(
-	entries: SettingsEntry[]
-): SettingsEntry[] {
-	const byComponent: Partial<Record<"other" | SettingComponent<F>, SettingsEntry[]>> = {};
+/**
+ * Expands group nodes into their children so a section renders as one flat list, preserving
+ * feature order and each feature's metadata order. Settings are NOT regrouped by component
+ * type: an enable toggle must stay directly above its own configuration controls (the old
+ * component clustering pushed every number/select to the end of the section, separating
+ * "Volume boost amount" from the "Volume boost" switch that gates it).
+ */
+function flattenSettings(entries: SettingsEntry[]): SettingsEntry[] {
+	const result: SettingsEntry[] = [];
 	for (const entry of entries) {
 		const { node } = entry;
 		if (isGroupNode(node)) {
 			for (const child of node.children) {
 				if (isSettingNode(child) || isDividerNode(child) || isTextNode(child)) {
-					const component = isSettingNode(child) ? child.component : "other";
-					if (!byComponent[component]) {
-						byComponent[component] = [];
-					}
-					byComponent[component].push({ featureId: entry.featureId, node: child });
+					result.push({ featureId: entry.featureId, node: child });
 				}
 			}
 		} else if (isSettingNode(node) || isDividerNode(node) || isTextNode(node)) {
-			const component = isSettingNode(node) ? node.component : "other";
-			if (!byComponent[component]) {
-				byComponent[component] = [];
-			}
-			byComponent[component].push(entry);
+			result.push(entry);
 		}
 	}
-	const result: SettingsEntry[] = [];
-
-	for (const component of Object.keys(byComponent)) {
-		const { [component]: entries } = byComponent;
-		if (entries) {
-			result.push(...entries);
-		}
-	}
-
 	return result;
 }
 

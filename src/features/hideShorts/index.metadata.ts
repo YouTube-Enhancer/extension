@@ -26,7 +26,7 @@ export const metadata = createFeatureMetadata({
 	},
 	id: "hideShorts",
 	loadPhase: 2,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.hideShorts.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.hide.title),
 	settings: [
 		{
 			children: [
@@ -34,46 +34,46 @@ export const metadata = createFeatureMetadata({
 					component: "checkbox",
 					id: "hideShorts.channel.enabled",
 					label: (t) => t((tr) => tr.settings.sections.hideShorts.settings.channel.label),
-					section: "hideShorts",
+					section: "hide",
 					title: (t) => t((tr) => tr.settings.sections.hideShorts.settings.channel.title)
 				},
 				{
 					component: "checkbox",
 					id: "hideShorts.home.enabled",
 					label: (t) => t((tr) => tr.settings.sections.hideShorts.settings.home.label),
-					section: "hideShorts",
+					section: "hide",
 					title: (t) => t((tr) => tr.settings.sections.hideShorts.settings.home.title)
 				},
 				{
 					component: "checkbox",
 					id: "hideShorts.search.enabled",
 					label: (t) => t((tr) => tr.settings.sections.hideShorts.settings.search.label),
-					section: "hideShorts",
+					section: "hide",
 					title: (t) => t((tr) => tr.settings.sections.hideShorts.settings.search.title)
 				},
 				{
 					component: "checkbox",
 					id: "hideShorts.sidebar.enabled",
 					label: (t) => t((tr) => tr.settings.sections.hideShorts.settings.sidebar.label),
-					section: "hideShorts",
+					section: "hide",
 					title: (t) => t((tr) => tr.settings.sections.hideShorts.settings.sidebar.title)
 				},
 				{
 					component: "checkbox",
 					id: "hideShorts.videos.enabled",
 					label: (t) => t((tr) => tr.settings.sections.hideShorts.settings.videos.label),
-					section: "hideShorts",
+					section: "hide",
 					title: (t) => t((tr) => tr.settings.sections.hideShorts.settings.videos.title)
 				},
 				{
 					component: "checkbox",
 					id: "hideShorts.subscriptions.enabled",
 					label: (t) => t((tr) => tr.settings.sections.hideShorts.settings.subscriptions.label),
-					section: "hideShorts",
+					section: "hide",
 					title: (t) => t((tr) => tr.settings.sections.hideShorts.settings.subscriptions.title)
 				}
 			],
-			section: "hideShorts",
+			section: "hide",
 			type: "group"
 		}
 	]

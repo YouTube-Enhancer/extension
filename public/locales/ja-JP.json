@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "ビデオの開始音量",
 						"title": "再生開始時にすべてのビデオに適用される音量"
 					}
-				},
-				"title": "グローバル音量の上書き"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Live stream chat settings"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "他の設定"
 			},
 			"hideShorts": {
-				"title": "ショーツを隠す",
 				"settings": {
 					"sidebar": {
 						"label": "サイドバーで隠す",
@@ -955,8 +951,7 @@
 							"title": "使用不能選択中画質ときに対策使ってする"
 						}
 					}
-				},
-				"title": "自動画質設定"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Speed",
 						"title": "Sets a specific playback speed for videos from a channel"
 					}
-				},
-				"title": "再生速度設定"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Adds a button to remove all watched videos from the playlist"
 						}
 					}
-				},
-				"title": "プレイリスト管理設定"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there."
 						}
 					}
-				},
-				"title": "スクリーンショット設定"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "キーバインド選択選ぶ"
 						}
 					}
-				},
-				"title": "スクロールホイール再生速度制御設定"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "右クリックに押さえるで可能にする",
 						"title": "右クリックに押さえるでスクロールホイール音量制御可能にする"
 					}
-				},
-				"title": "スクロールホイール音量制御設定"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Number of videos per row",
 						"title": "The number of videos to show per row on the subscription, home, and channel video pages"
 					}
-				},
-				"title": "Videos per row settings"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "音量ブーストの適用方法を選択します。「動画ごと」は別々の動画ごとを音量ブーストに可能する。「全て」は全ての動画を音量ブーストに付ける。"
 						}
 					}
-				},
-				"title": "音量ブーストの設定"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

@@ -13,6 +13,7 @@ export const metadata = createFeatureMetadata({
 			id: "hideVideoDuration.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideVideoDuration.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideVideoDuration.enable.title)
 		}

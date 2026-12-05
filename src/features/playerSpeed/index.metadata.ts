@@ -13,7 +13,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch", "shorts"] },
 	id: "playerSpeed",
 	loadPhase: 0,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.playerSpeed.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.playback.title),
 	settings: [
 		{
 			children: [
@@ -63,7 +63,7 @@ export const metadata = createFeatureMetadata({
 					title: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.channelSpeeds.title)
 				}
 			],
-			section: "playerSpeed",
+			section: "playback",
 			type: "group"
 		}
 	],

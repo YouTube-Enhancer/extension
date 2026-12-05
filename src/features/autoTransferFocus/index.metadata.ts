@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "autoTransferFocus.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.autoTransferFocus.enable.label),
+			section: "automation",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.autoTransferFocus.enable.title)
 		}

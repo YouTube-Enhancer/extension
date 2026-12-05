@@ -12,7 +12,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["playlist"] },
 	id: "playlistManagementButtons",
 	loadPhase: 2,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.playlistManagementButtons.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.buttons.title),
 	settings: [
 		{
 			children: [
@@ -65,7 +65,7 @@ export const metadata = createFeatureMetadata({
 						)
 				}
 			],
-			section: "playlistManagementButtons",
+			section: "buttons",
 			type: "group"
 		}
 	]

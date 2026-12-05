@@ -409,8 +409,7 @@
 							"title": "The amount of time to forward/rewind the video by"
 						}
 					}
-				},
-				"title": "Video seeking settings"
+				}
 			},
 			"deepDarkCSS": {
 				"enable": {
@@ -469,8 +468,7 @@
 						"label": "Głośność początkowa wideo",
 						"title": "Głośność przyłożona do każdego filmu, gdy rozpoczyna się odtwarzanie"
 					}
-				},
-				"title": "Globalne nadpisanie głośności"
+				}
 			},
 			"hideLiveStreamChat": {
 				"enable": {
@@ -488,8 +486,7 @@
 							}
 						}
 					}
-				},
-				"title": "Ustawienia czatu na żywo"
+				}
 			},
 			"miniPlayer": {
 				"button": {
@@ -816,7 +813,6 @@
 				"title": "Różne ustawienia"
 			},
 			"hideShorts": {
-				"title": "Ukryj Spodnie",
 				"settings": {
 					"sidebar": {
 						"label": "Ukryj na pasku bocznym",
@@ -955,8 +951,7 @@
 							"title": "Strategia do użycia, gdy wybrana jakość nie jest dostępna"
 						}
 					}
-				},
-				"title": "Opcje automatycznej jakości"
+				}
 			},
 			"playerSpeed": {
 				"enable": {
@@ -996,8 +991,7 @@
 						"speed": "Szybkość",
 						"title": "Ustawia określoną prędkość odtwarzania filmów z kanału"
 					}
-				},
-				"title": "Ustawienia prędkości odtwarzania"
+				}
 			},
 			"playlistLength": {
 				"enable": {
@@ -1044,8 +1038,7 @@
 							"title": "Dodaje przycisk umożliwiający usunięcie wszystkich obejrzanych filmów z listy odtwarzania"
 						}
 					}
-				},
-				"title": "Ustawienia zarządzania playlistą"
+				}
 			},
 			"screenshotButton": {
 				"enable": {
@@ -1109,8 +1102,7 @@
 							"title": "Separator stosowany w symbolu zastępczym {video timestamp}. W systemie Windows w nazwach plików nie można używać dwukropków, dlatego funkcja „Auto” stosuje w tym miejscu myślniki."
 						}
 					}
-				},
-				"title": "Ustawienia zrzutu ekranu"
+				}
 			},
 			"scrollWheelSpeedControl": {
 				"enable": {
@@ -1131,8 +1123,7 @@
 							"title": "Klawisz modyfikujący, którego należy użyć"
 						}
 					}
-				},
-				"title": "Ustawienia kontroli prędkości kółka myszy"
+				}
 			},
 			"scrollWheelVolumeControl": {
 				"enable": {
@@ -1159,8 +1150,7 @@
 						"label": "Przytrzymując prawy przycisk myszy",
 						"title": "Przytrzymaj prawy przycisk myszy, aby włączyć regulację głośności za pomocą kółka myszy"
 					}
-				},
-				"title": "Ustawienia regulacji głośności za pomocą kółka myszy"
+				}
 			},
 			"videoHistory": {
 				"enable": {
@@ -1191,8 +1181,7 @@
 						"label": "Liczba filmów w wierszu",
 						"title": "Liczba filmów wyświetlanych w każdym wierszu na stronach subskrypcji, strony głównej oraz kanału"
 					}
-				},
-				"title": "Ustawienia liczby filmów w wierszu"
+				}
 			},
 			"volumeBoost": {
 				"enable": {
@@ -1218,8 +1207,25 @@
 							"title": "Wybierz sposób wzmocnienia głośności. Opcja „Osobno” umożliwia włączenie wzmocnienia dla każdego filmu osobno w menu funkcji. Opcja „Globalne” stosuje wzmocnienie do wszystkich filmów po włączeniu zwiększenia głośności."
 						}
 					}
-				},
-				"title": "Ustawienia zwiększenia głośności"
+				}
+			},
+			"audio": {
+				"title": "Audio settings"
+			},
+			"automation": {
+				"title": "Automation settings"
+			},
+			"buttons": {
+				"title": "Buttons settings"
+			},
+			"playback": {
+				"title": "Playback settings"
+			},
+			"appearance": {
+				"title": "Appearance settings"
+			},
+			"hide": {
+				"title": "Hide settings"
 			}
 		}
 	}

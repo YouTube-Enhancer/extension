@@ -21,6 +21,7 @@ export const metadata = createFeatureMetadata({
 			id: "automaticTheaterMode.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.automaticTheaterMode.enable.label),
+			section: "automation",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.automaticTheaterMode.enable.title)
 		}

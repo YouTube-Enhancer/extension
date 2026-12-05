@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "hideEndScreenCards.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideEndScreenCards.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideEndScreenCards.enable.title)
 		}

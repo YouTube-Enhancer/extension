@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "playlistReverseButton.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.playlistReverseButton.enable.label),
+			section: "buttons",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.playlistReverseButton.enable.title)
 		}

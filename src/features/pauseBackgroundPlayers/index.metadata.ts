@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "pauseBackgroundPlayers.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.pauseBackgroundPlayers.enable.label),
+			section: "automation",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.pauseBackgroundPlayers.enable.title)
 		}

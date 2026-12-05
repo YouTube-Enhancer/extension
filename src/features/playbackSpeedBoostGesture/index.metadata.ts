@@ -12,7 +12,7 @@ export const metadata = createFeatureMetadata({
 	dependencies: { includePages: ["watch", "shorts"] },
 	id: "playbackSpeedBoostGesture",
 	loadPhase: 1,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.playerSpeed.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.playback.title),
 	settings: [
 		{
 			children: [
@@ -39,7 +39,7 @@ export const metadata = createFeatureMetadata({
 						t((tr) => tr.settings.sections.playerSpeed.settings.boostGesture.select.title)
 				}
 			],
-			section: "playerSpeed",
+			section: "playback",
 			type: "group"
 		}
 	]

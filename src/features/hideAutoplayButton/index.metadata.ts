@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "hideAutoplayButton.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideAutoplayButton.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hideAutoplayButton.enable.title)
 		}

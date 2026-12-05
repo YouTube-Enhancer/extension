@@ -7,7 +7,7 @@ export const metadata = createFeatureMetadata({
 	config: { enabled: field(z.boolean(), false), videosPerRow: field(z.number(), 4) },
 	id: "videosPerRow",
 	loadPhase: 0,
-	sectionTitle: (t) => t((tr) => tr.settings.sections.videosPerRow.title),
+	sectionTitle: (t) => t((tr) => tr.settings.sections.appearance.title),
 	settings: [
 		{
 			children: [
@@ -32,7 +32,7 @@ export const metadata = createFeatureMetadata({
 					title: (t) => t((tr) => tr.settings.sections.videosPerRow.settings.count.title)
 				}
 			],
-			section: "videosPerRow",
+			section: "appearance",
 			type: "group"
 		}
 	]

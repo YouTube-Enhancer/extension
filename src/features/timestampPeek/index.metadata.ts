@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "timestampPeek.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.timestampPeek.enable.label),
+			section: "playback",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.timestampPeek.enable.title)
 		}

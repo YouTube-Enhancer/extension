@@ -14,6 +14,7 @@ export const metadata = createFeatureMetadata({
 			id: "hidePaidPromotionBanner.enabled",
 			label: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hidePaidPromotionBanner.enable.label),
+			section: "hide",
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.hidePaidPromotionBanner.enable.title)
 		}
