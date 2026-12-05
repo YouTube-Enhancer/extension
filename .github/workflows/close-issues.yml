@@ -5,10 +5,15 @@ name: Close referenced issues
 #   complete  "complete but not released yet"  -> work landed on dev, issue closed
 #   released                                -> work reached main, i.e. shipped
 #
-# GitHub only honours closing keywords when a PR merges into the default branch,
-# and nearly every PR here targets `dev`, so it records a "referenced" event and
-# closes nothing. `push` always yields a write token, so this works for same-repo,
-# fork and Dependabot PRs alike.
+# The project board mirrors those stages in its Status field: "Done - Unreleased" on
+# dev, "Done - Released" on main. Its own built-in automation fires on close and sets
+# "Done - Released" unconditionally, so the status step waits for that to land and
+# then writes the value the stage actually calls for.
+#
+# GitHub only honours closing keywords when a PR merges into the default branch, and
+# nearly every PR here targets `dev`, so it records a "referenced" event and closes
+# nothing. `push` always yields a write token, so this works for same-repo, fork and
+# Dependabot PRs alike.
 
 on:
   push:
@@ -28,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Apply issue lifecycle
+        id: lifecycle
         uses: actions/github-script@v7
         with:
           script: |
@@ -43,71 +49,9 @@ jobs:
             const ZERO = /^0{40}$/;
             // Any issue reference drives the lifecycle, keyword or not. The lookbehind
             // keeps two false positives out: URL fragments such as page#123, and the
-            // HTML link text Dependabot release notes carry ("> #123" pointing at some
-            // other repository's issue).
+            // HTML link text Dependabot release notes carry (a hash and digits that
+            // belong to some other repository).
             const REFERENCE = /(?<![\w">])#\d+/g;
-
-            // Project board #5 "YouTube Enhancer" tracks the same two-stage vocabulary
-            // as the labels. Its own automation fires on close and unconditionally sets
-            // "Done - Released", which marks work released before it ships, so we set the
-            // status ourselves and wait that automation out first.
-            const PROJECT_ID = "PVT_kwDOCfmfFs4AgWNv";
-            const STATUS_FIELD_ID = "PVTSSF_lADOCfmfFs4AgWNvzgVgKCI";
-            const STATUS_OPTIONS = { unreleased: "020f7928", released: "98236657" };
-
-            async function setProjectStatus(issueNumber) {
-              const optionId = onMain
-                ? STATUS_OPTIONS.released
-                : STATUS_OPTIONS.unreleased;
-              const wanted = onMain ? "Done - Released" : "Done - Unreleased";
-
-              let itemId;
-              try {
-                const data = await github.graphql(
-                  `query($owner: String!, $name: String!, $num: Int!) {
-                    repository(owner: $owner, name: $name) {
-                      issue(number: $num) {
-                        projectItems(first: 20) {
-                          nodes { id project { id } }
-                        }
-                      }
-                    }
-                  }`,
-                  { owner, name: repo, num: issueNumber }
-                );
-                const nodes = data.repository.issue.projectItems.nodes;
-                const match = nodes.find((n) => n.project.id === PROJECT_ID);
-                if (!match) {
-                  console.log(`#${issueNumber} is not on the board, skipping status.`);
-                  return;
-                }
-                itemId = match.id;
-              } catch (error) {
-                console.log(`Could not read project item for #${issueNumber}: ${error.message}`);
-                return;
-              }
-
-              try {
-                await github.graphql(
-                  `mutation($input: UpdateProjectV2ItemFieldValueInput!) {
-                    updateProjectV2ItemFieldValue(input: $input) {
-                      projectV2Item { id }
-                    }
-                  }`,
-                  {
-                    input: {
-                      projectId: PROJECT_ID,
-                      itemId,
-                      fieldId: STATUS_FIELD_ID,
-                      value: { singleSelectOptionId: optionId }
-                    }
-                  }
-                );
-                console.log(`#${issueNumber} status -> ${wanted}`);
-              } catch (error) {
-                console.log(`Could not set status for #${issueNumber}: ${error.message}`);
-              }
-            }
 
             async function collectCommits() {
               if (before && !ZERO.test(before)) {
@@ -248,13 +192,98 @@ jobs:
 
             if (touched.length === 0) return;
 
-            // The board's own automation rewrites Status to "Done - Released" roughly two
-            // seconds after a close, so let it finish before writing the status we want.
+            core.setOutput("touched", JSON.stringify([...touched].sort((a, b) => a - b)));
+            core.setOutput("closedHere", String(closedHere));
+
+      # Project board #5 is organization-owned while GITHUB_TOKEN is repository-scoped,
+      # so the default token cannot write Status there. This step runs on PROJECTS_PAT
+      # instead, and stays separate from the one above so a missing or expired token
+      # only skips the board rather than breaking closing and labelling.
+      - name: Set project board status
+        if: steps.lifecycle.outputs.touched != ''
+        uses: actions/github-script@v7
+        env:
+          TOUCHED: ${{ steps.lifecycle.outputs.touched }}
+          CLOSED_HERE: ${{ steps.lifecycle.outputs.closedHere }}
+        with:
+          github-token: ${{ secrets.PROJECTS_PAT || github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const onMain = context.ref === "refs/heads/main";
+
+            // Project board #5 "YouTube Enhancer".
+            const PROJECT_ID = "PVT_kwDOCfmfFs4AgWNv";
+            const STATUS_FIELD_ID = "PVTSSF_lADOCfmfFs4AgWNvzgVgKCI";
+            const STATUS_OPTIONS = { unreleased: "020f7928", released: "98236657" };
+
+            const touched = JSON.parse(process.env.TOUCHED || "[]");
+            const closedHere = process.env.CLOSED_HERE === "true";
+            if (touched.length === 0) {
+              console.log("No issues need a status update.");
+              return;
+            }
+
+            // The board's own automation rewrites Status to "Done - Released" roughly
+            // two seconds after a close, so let it finish before writing our value.
             if (closedHere) {
               console.log("Waiting for the board automation to settle...");
               await new Promise((resolve) => setTimeout(resolve, 8000));
             }
 
-            for (const issueNumber of [...touched].sort((a, b) => a - b)) {
+            async function setProjectStatus(issueNumber) {
+              const optionId = onMain
+                ? STATUS_OPTIONS.released
+                : STATUS_OPTIONS.unreleased;
+              const wanted = onMain ? "Done - Released" : "Done - Unreleased";
+
+              let itemId;
+              try {
+                const data = await github.graphql(
+                  `query($owner: String!, $name: String!, $num: Int!) {
+                    repository(owner: $owner, name: $name) {
+                      issue(number: $num) {
+                        projectItems(first: 20) {
+                          nodes { id project { id } }
+                        }
+                      }
+                    }
+                  }`,
+                  { owner, name: repo, num: issueNumber }
+                );
+                const nodes = data.repository.issue.projectItems.nodes;
+                const match = nodes.find((n) => n.project.id === PROJECT_ID);
+                if (!match) {
+                  console.log(`#${issueNumber} is not on the board, skipping status.`);
+                  return;
+                }
+                itemId = match.id;
+              } catch (error) {
+                console.log(`Could not read project item for #${issueNumber}: ${error.message}`);
+                return;
+              }
+
+              try {
+                await github.graphql(
+                  `mutation($input: UpdateProjectV2ItemFieldValueInput!) {
+                    updateProjectV2ItemFieldValue(input: $input) {
+                      projectV2Item { id }
+                    }
+                  }`,
+                  {
+                    input: {
+                      projectId: PROJECT_ID,
+                      itemId,
+                      fieldId: STATUS_FIELD_ID,
+                      value: { singleSelectOptionId: optionId }
+                    }
+                  }
+                );
+                console.log(`#${issueNumber} status -> ${wanted}`);
+              } catch (error) {
+                console.log(`Could not set status for #${issueNumber}: ${error.message}`);
+              }
+            }
+
+            for (const issueNumber of touched) {
               await setProjectStatus(issueNumber);
             }
