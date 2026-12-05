@@ -1,3 +1,20 @@
+## [1.37.1](https://github.com/YouTube-Enhancer/extension/compare/v1.37.0...v1.37.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deepDarkCSS:** apply themes when inline styles are blocked ([428506c](https://github.com/YouTube-Enhancer/extension/commit/428506c70cb0c25902006f3cde3fabb8b1c7d836))
+* **playerQuality:** stop seeking a new video back to the previous video's position ([69f871b](https://github.com/YouTube-Enhancer/extension/commit/69f871beafb69be4641b1adfe3156378d4e9a326))
+* **scrollWheelVolumeControl:** apply the scroll step without snapping to the step grid ([#1516](https://github.com/YouTube-Enhancer/extension/issues/1516)) ([b636314](https://github.com/YouTube-Enhancer/extension/commit/b636314ad8fc60b2373d84e79a558cbe061161ea))
+* **settings:** stop the font family text box reverting and swallowing spaces ([b86b145](https://github.com/YouTube-Enhancer/extension/commit/b86b1458998da5ac3a6fdf30852a2008aac2f552))
+
+
+## Release Artifacts
+| File Name | SHA-256 Hash |
+| :--- | :---: |
+| youtube-enhancer-v1.37.1-Chrome.zip | 6ac3c6d2b395077b2f837ff9b883d1837020dde5f9764dc54b9d56bfed29d9d2 |
+| youtube-enhancer-v1.37.1-Firefox.zip | 5ed484927e3f3d2ac17d5bfa94ed6d934a95d1f3f21948c0ba7171465e62c609 |
+
 # [1.37.0](https://github.com/YouTube-Enhancer/extension/compare/v1.36.0...v1.37.0) (2026-12-03)
 
 
