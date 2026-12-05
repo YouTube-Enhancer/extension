@@ -1,6 +1,14 @@
 import type { Monaco } from "@monaco-editor/react";
 
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef } from "react";
+import React, {
+	Suspense,
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useReducer,
+	useRef
+} from "react";
 
 import type { TFunction } from "@/src/pipeline/utils";
 import type { Nullable } from "@/src/types";
@@ -11,7 +19,6 @@ import { cn } from "@/src/utils/style";
 
 import { editorOptions } from "./editorOptions";
 import EditorProblems from "./EditorProblems";
-import "./editorWorkerConfig";
 import ExpandButton from "./ExpandButton";
 
 export type CSSEditorProps = {
@@ -28,8 +35,17 @@ type ScrollPosition = {
 };
 
 // TODO: add share custom css button with integration with yt-enhancer.dev
+/**
+ * The worker wiring must run before Monaco mounts, and loading it through this boundary is what
+ * keeps `monaco-editor` (4.6 MB) out of the settings pages' entry graph. CSSEditor's own chrome —
+ * the expand button and the problems list — still renders synchronously at full height, so only the
+ * fixed 500 px editor box is deferred and the layout cannot shift.
+ */
 const Editor = React.lazy(() =>
-	import("@monaco-editor/react").then((module) => ({ default: module.Editor }))
+	import("@monaco-editor/react").then(async (module) => {
+		await import("./editorWorkerConfig");
+		return { default: module.Editor };
+	})
 );
 const CSSEditor: React.FC<CSSEditorProps> = ({
 	className,
@@ -135,19 +151,30 @@ const CSSEditor: React.FC<CSSEditorProps> = ({
 				ref={expandButtonRef}
 				t={t}
 			/>
-			<Editor
-				className={cn("size-full grow", { "cursor-not-allowed pointer-events-none": disabled })}
-				height={state.isExpanded ? expandedEditorHeight : 500}
-				language="css"
-				onChange={disabled ? () => {} : handleEditorChange}
-				onMount={handleEditorDidMount}
-				onValidate={(newProblems) => dispatch({ payload: newProblems, type: "SET_PROBLEMS" })}
-				options={editorOptions}
-				theme="vs-dark"
-				value={state.editorValue}
-				width={state.isExpanded ? document.documentElement.clientWidth : 600}
-				wrapperProps={{ className: cn({ "cursor-not-allowed": disabled }) }}
-			/>
+			<Suspense
+				fallback={
+					<div
+						style={{
+							height: state.isExpanded ? expandedEditorHeight : 500,
+							width: state.isExpanded ? document.documentElement.clientWidth : 600
+						}}
+					/>
+				}
+			>
+				<Editor
+					className={cn("size-full grow", { "cursor-not-allowed pointer-events-none": disabled })}
+					height={state.isExpanded ? expandedEditorHeight : 500}
+					language="css"
+					onChange={disabled ? () => {} : handleEditorChange}
+					onMount={handleEditorDidMount}
+					onValidate={(newProblems) => dispatch({ payload: newProblems, type: "SET_PROBLEMS" })}
+					options={editorOptions}
+					theme="vs-dark"
+					value={state.editorValue}
+					width={state.isExpanded ? document.documentElement.clientWidth : 600}
+					wrapperProps={{ className: cn({ "cursor-not-allowed": disabled }) }}
+				/>
+			</Suspense>
 			<EditorProblems
 				className={cn("max-h-32 w-[600px] overflow-y-auto", {
 					"cursor-not-allowed": disabled,
