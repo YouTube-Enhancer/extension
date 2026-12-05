@@ -62,6 +62,7 @@ export default defineConfig({
 						},
 						{ name: "featureMetadataRegistry", test: /featureMetadataRegistry/ },
 						{
+							debugName: "vendor",
 							name: (id) => {
 								const normalised = id.replace(/\\/g, "/");
 								const parts = normalised.split("node_modules/");
