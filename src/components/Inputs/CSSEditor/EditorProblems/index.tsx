@@ -2,12 +2,20 @@ import { forwardRef } from "react";
 
 import type { TFunction } from "@/src/pipeline/utils";
 import type { Nullable } from "@/src/types";
+import type { editor } from "@/src/utils/monaco";
 
 import { useSettings } from "@/src/components/Settings/Settings";
-import { type editor, MarkerSeverity } from "@/src/utils/monaco";
 import { cn } from "@/src/utils/style";
 
 import "./index.css";
+
+/**
+ * Monaco's `MarkerSeverity` (Hint 1, Info 2, Warning 4, Error 8), inlined instead of imported.
+ * The build groups every module of the `monaco-editor` package into a single chunk, so even this
+ * otherwise-leaf import would drag the whole 4.6 MB editor into the settings page's entry graph.
+ * These four values are Monaco's published API and do not change between releases.
+ */
+const MarkerSeverity = { Error: 8, Hint: 1, Info: 2, Warning: 4 } as const;
 type EditorProblemsProps = {
 	className: string;
 	editor: Nullable<editor.IStandaloneCodeEditor>;
@@ -17,7 +25,7 @@ type EditorProblemsProps = {
 const EditorProblems = forwardRef<HTMLDivElement, EditorProblemsProps>(
 	({ className, editor, problems, t: tProp }, ref) => {
 		const t = tProp ?? useSettings().i18nInstance.t;
-		const getIcon = (severity: MarkerSeverity) => {
+		const getIcon = (severity: number) => {
 			switch (severity) {
 				case MarkerSeverity.Error:
 					return "error";
