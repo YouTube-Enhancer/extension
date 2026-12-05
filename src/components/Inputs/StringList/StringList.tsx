@@ -39,8 +39,10 @@ const StringList: React.FC<StringListProps> = ({
 	const lastEmitted = useRef<string>(value);
 	const inputClass =
 		"rounded-md border border-gray-300 bg-white p-2 text-black focus:outline-none dark:multi-['border-gray-700;bg-[#23272a];text-white']";
+	// Same footprint as the settings' other controls (Select, TextInput): w-40 box, p-2 padding,
+	// text-sm line box, so it measures 160x38 exactly like a text input instead of a smaller chip.
 	const buttonClass =
-		"rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-black transition-colors hover:bg-gray-100 dark:multi-['border-gray-700;bg-[#23272a];text-white;hover:bg-[#2f3335]']";
+		"w-40 rounded-md border border-gray-300 bg-white p-2 text-left text-sm text-black transition-colors hover:bg-gray-100 dark:multi-['border-gray-700;bg-[#23272a];text-white;hover:bg-[#2f3335]']";
 	const disabledInputClass = "dark:!text-[#4b5563] !text-[#4b5563] cursor-not-allowed";
 	const { length: filledCount } = items.filter((item) => item.trim().length > 0);
 	const hasBlankRow = filledCount < items.length;
@@ -83,7 +85,11 @@ const StringList: React.FC<StringListProps> = ({
 			className={cn("relative flex flex-row items-start justify-between gap-4", className)}
 			title={title}
 		>
-			<label id={labelId}>{label}</label>
+			{/* Top-aligned with the list, then nudged to sit centred on the first row the way the
+			    single-line settings centre their label against their control. */}
+			<label className="mt-2.5" id={labelId}>
+				{label}
+			</label>
 			<div aria-labelledby={labelId} className="flex w-72 flex-col gap-2" role="group">
 				{items.map((item, index) => (
 					<div className="flex w-full flex-row items-center gap-1" key={index}>
@@ -114,7 +120,9 @@ const StringList: React.FC<StringListProps> = ({
 						</button>
 					</div>
 				))}
-				<div className="flex flex-row items-center gap-2">
+				{/* Right-aligned so the button's right edge lands on the same line as every other
+				    settings control, which are pushed to the right edge of the row. */}
+				<div className="flex flex-row items-center justify-end gap-2">
 					<button
 						className={cn(buttonClass, addDisabled ? disabledInputClass : "cursor-pointer")}
 						disabled={addDisabled}
