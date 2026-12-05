@@ -34,7 +34,7 @@ jobs:
     steps:
       - name: Apply issue lifecycle
         id: lifecycle
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -201,7 +201,7 @@ jobs:
       # only skips the board rather than breaking closing and labelling.
       - name: Set project board status
         if: steps.lifecycle.outputs.touched != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         env:
           TOUCHED: ${{ steps.lifecycle.outputs.touched }}
           CLOSED_HERE: ${{ steps.lifecycle.outputs.closedHere }}
