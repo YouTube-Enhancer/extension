@@ -506,7 +506,24 @@ function setMenuItemChecked(item: HTMLDivElement, value: boolean) {
 }
 
 function updateMenuSize(menu: HTMLDivElement, panel: HTMLDivElement) {
-	menu.style.height = `${itemHeight * panel.childElementCount + menuPadding}px`;
+	const player = document.querySelector("#movie_player");
+	const wanted = itemHeight * panel.childElementCount + menuPadding;
+	// The player clips the menu: taller than it, or anchored past its edge, and the top
+	// items vanish (invisible to users, not just in captures). Cap the height to the
+	// player, scroll what does not fit, and - if the box still lands outside the player
+	// after the cap (its vertical anchor is YouTube's bottom-based CSS) - pin it inside.
+	const available = player ? player.clientHeight - 16 : wanted;
+	const height = Math.max(Math.min(wanted, available), itemHeight + menuPadding);
+	menu.style.height = `${height}px`;
+	menu.style.overflowY = wanted > available ? "auto" : "";
 	menu.style.width = "fit-content";
+	if (player) {
+		const menuRect = menu.getBoundingClientRect();
+		const playerRect = player.getBoundingClientRect();
+		if (menuRect.top < playerRect.top || menuRect.bottom > playerRect.bottom) {
+			menu.style.top = "8px";
+			menu.style.bottom = "auto";
+		}
+	}
 	window.dispatchEvent(new CustomEvent("yte-feature-menu-resized"));
 }
