@@ -22,14 +22,21 @@ import { version } from "../../../package.json";
  */
 const EMBEDDED_SCRIPT_FILE = "src/pages/embedded/index.js";
 /**
- * The on-demand Innertube chunk (`innertube_load`), injected into a tab's MAIN world at most once.
- * Tracked per tab so a second ask is answered without re-running the IIFE, and dropped when the tab
- * closes so a recycled id can never block a later injection.
+ * The on-demand Innertube chunk (`innertube_load`), injected into a tab's MAIN world once per
+ * document. A second ask in the same document is answered without re-running the IIFE; a full
+ * navigation clears the entry, because the page-world slot does not survive a load - without
+ * that, every ask after the first navigation would be skipped and time out waiting for a slot
+ * that can never arrive. Dropped when the tab closes so a recycled id can never block a later
+ * injection.
  */
 const INNERTUBE_SCRIPT_FILE = "src/pages/innertube/index.js";
 const innertubeInjectedTabs = new Set<number>();
 chrome.tabs.onRemoved.addListener((tabId) => {
 	innertubeInjectedTabs.delete(tabId);
+});
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+	// A loading tab is a new document: whatever was injected went with the old one.
+	if (changeInfo.status === "loading") innertubeInjectedTabs.delete(tabId);
 });
 const sentRequestIds = new Set<string>();
 /** Bounds the devtools requestId dedup set so page-relayed requests cannot grow it forever. */

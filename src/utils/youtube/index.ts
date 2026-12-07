@@ -72,7 +72,7 @@ function readInnertubeFactory(): InnertubeFactory | undefined {
 }
 
 /**
- * Asks the background to inject the chunk (idempotent per tab) and waits for the slot it publishes.
+ * Asks the background to inject the chunk (idempotent per document) and waits for the slot it publishes.
  * Polling rather than a reply: the window-message relay is fire-and-forget by design, and the slot
  * is the only signal that the IIFE has actually run in this document.
  */

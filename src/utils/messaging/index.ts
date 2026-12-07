@@ -93,7 +93,7 @@ export const INNERTUBE_CHUNK_SLOT = "__yteInnertube";
  * Asks the background worker to inject the Innertube chunk (`src/pages/innertube/index.js`) into
  * this tab's MAIN world. The embedded world cannot reach `chrome.runtime` itself, so the request
  * rides the same window-message relay as `pauseBackgroundPlayers`: the content script forwards
- * `request_action` for this type and the background injects at most once per tab.
+ * `request_action` for this type and the background injects at most once per document.
  *
  * Deliberately not a `ContentToBackgroundSendOnlyMessageMappings` entry — that union lives in
  * `src/types`, outside this plan's scope; the relay and the background compare against this
