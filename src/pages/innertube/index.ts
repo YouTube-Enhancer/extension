@@ -1,7 +1,7 @@
 /**
  * On-demand InnerTube chunk: the heavy half of the Innertube client the per-tab embedded IIFE used to inline.
  *
- * The background injects this file with `chrome.scripting.executeScript({ world: "MAIN" })` the first time a tab asks
+ * The background injects this file with `chrome.scripting.executeScript({ world: "MAIN" })` the first time a document asks
  * for it (see `sendInnertubeLoadMessage` in `src/utils/messaging`), and it registers `window.__yteInnertube` — the
  * slot `src/utils/youtube/index.ts` creates the client through. Same MAIN world as the embedded script, so
  * `document.cookie` and `fetch` are the page's own: `Innertube.create` keeps its exact semantics by design.

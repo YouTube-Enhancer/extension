@@ -42,8 +42,19 @@ export function performPlaylistEdit({
 	void (async () => {
 		try {
 			const youtube = await getInnertubeClient();
-			if (removing) await youtube.playlist.removeVideos("WL", [videoId]);
-			else await youtube.playlist.addVideos("WL", [videoId]);
+			if (removing) {
+				// The library's removeVideos resolves the playlist first by browsing `VL${id}`,
+				// and YouTube rejects `VLWL` ("The playlist does not exist") - while the edit
+				// endpoint accepts the bare "WL" alias, which is exactly why addVideos below
+				// works straight through. Send the remove edit directly, the same way
+				// playlistManagementButtons' removeFromPlaylist does.
+				await youtube.actions.execute("/browse/edit_playlist", {
+					actions: [{ action: "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", addedVideoId: videoId }],
+					playlistId: "WL"
+				});
+			} else {
+				await youtube.playlist.addVideos("WL", [videoId]);
+			}
 			onSuccess();
 		} catch (error) {
 			// Show no feedback on a page that a teardown already left.
