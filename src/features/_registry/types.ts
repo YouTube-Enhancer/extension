@@ -159,6 +159,13 @@ export type FeatureMetadataBase<K extends FeatureKeys> = {
 		path: "button" | "buttons";
 	};
 	/**
+	 * Declared position of this feature's buttons inside a shared placement container (the player
+	 * controls rows, the below-player row, the feature menu). Lower numbers render first.
+	 * @remarks Optional, defaults to 0. Features that omit it, or that tie, fall back to a feature-id
+	 * comparison, so the row order never depends on which feature chunk finished loading first.
+	 */
+	buttonOrder?: number;
+	/**
 	 * Default values for the feature. These values are used to build the defaultConfig.
 	 * @remarks These values must contain the enabled property.
 	 */

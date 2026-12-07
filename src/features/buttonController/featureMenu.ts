@@ -13,6 +13,7 @@ import { isWatchPage } from "@/src/utils/url";
 
 import type { BasicIcon, FeatureMenuOpenType, ListenerType } from "./types";
 
+import { insertInButtonOrder, markButtonOrderTarget } from "./buttonOrder";
 import { updateTrackedButtonChecked } from "./buttonPlacementState";
 import { getOrCreateRightControlsContainer } from "./containerTracking";
 
@@ -67,6 +68,7 @@ export async function addFeatureItemToMenu<Name extends AllButtonNames, Toggle e
 	menuItem.id = featureMenuItemId;
 	menuItem.style.height = `${itemHeight}px`;
 	menuItem.setAttribute("role", "menuitemcheckbox");
+	markButtonOrderTarget(menuItem, buttonName);
 	const menuItemIcon = document.createElement("div");
 	menuItemIcon.id = featureMenuItemIconId;
 	menuItemIcon.className = "ytp-menuitem-icon";
@@ -92,7 +94,8 @@ export async function addFeatureItemToMenu<Name extends AllButtonNames, Toggle e
 		() => featureMenuClickListener(buttonName, menuItem, listener, isToggle),
 		featureName
 	);
-	panel.appendChild(menuItem);
+	// Same declared ordering as the player-control rows, so the menu does not reshuffle with them.
+	if (!insertInButtonOrder(panel, menuItem, buttonName)) panel.appendChild(menuItem);
 	featuresInMenu.add(buttonName);
 	const featureMenuButton = document.querySelector<HTMLButtonElement>(menuButtonId);
 	if (featureMenuButton) {

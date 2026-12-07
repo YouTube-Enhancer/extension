@@ -6,6 +6,7 @@ import { buttonPlacements, fullscreenPlacements } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
 	button: "miniPlayerButton",
+	buttonOrder: 110,
 	config: {
 		button: {
 			...buttonField,

@@ -6,6 +6,7 @@ import { buttonPlacements } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
 	button: "copyTimestampUrlButton",
+	buttonOrder: 70,
 	config: {
 		button: { ...buttonField, placement: field(z.enum(buttonPlacements), "player_controls_right") }
 	},

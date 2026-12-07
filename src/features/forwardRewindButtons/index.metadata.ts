@@ -5,7 +5,8 @@ import { buttonField, field } from "@/src/features/_registry/defineConfig";
 import { buttonPlacements } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
-	button: ["forwardButton", "rewindButton"],
+	button: ["rewindButton", "forwardButton"],
+	buttonOrder: 10,
 	config: {
 		button: { ...buttonField, placement: field(z.enum(buttonPlacements), "player_controls_right") },
 		time: field(z.number(), 5)

@@ -6,6 +6,7 @@ import { buttonPlacements, youtubePlayerSpeedStep } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
 	button: ["decreasePlaybackSpeedButton", "increasePlaybackSpeedButton"],
+	buttonOrder: 20,
 	config: {
 		button: { ...buttonField, placement: field(z.enum(buttonPlacements), "player_controls_left") },
 		speed: field(z.number(), 0.25)

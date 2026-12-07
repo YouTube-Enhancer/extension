@@ -3,6 +3,7 @@ import { buttonField } from "@/src/features/_registry/defineConfig";
 
 export const metadata = createFeatureMetadata({
 	button: "openTranscriptButton",
+	buttonOrder: 80,
 	config: { button: buttonField },
 	dependencies: { includePages: ["watch"] },
 	id: "openTranscriptButton",

@@ -15,6 +15,7 @@ import { createTooltip, removeTooltip } from "@/src/utils/dom/tooltip";
 
 import type { ListenerType } from "./types";
 
+import { markButtonOrderTarget } from "./buttonOrder";
 import {
 	buttonContainerId,
 	getCachedContainer,
@@ -190,7 +191,7 @@ export async function addButton<
 				isToggle,
 				initialChecked
 			);
-			await placeButton(button, effectivePlacement);
+			await placeButton(button, effectivePlacement, buttonName);
 			break;
 		}
 		case "feature_menu": {
@@ -498,7 +499,7 @@ async function handleFullscreenChange() {
 					info.isToggle,
 					info.checked
 				);
-				await placeButton(button, effectivePlacement);
+				await placeButton(button, effectivePlacement, buttonName);
 			} else {
 				const menuIcon = getFeatureIcon(buttonName, "feature_menu");
 				if (menuIcon instanceof SVGSVGElement) {
@@ -577,6 +578,8 @@ function makeFeatureButton<
 		elementType: "button"
 	});
 	button.dataset.title = label;
+	// Names the button for the shared-container ordering in `insertInButtonOrder`.
+	markButtonOrderTarget(button, buttonName);
 	const { listener: tooltipListener, update } = createTooltip({
 		direction: placement === "below_player" ? "down" : "up",
 		element: button,

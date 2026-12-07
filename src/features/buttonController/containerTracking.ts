@@ -1,9 +1,10 @@
-import type { ButtonPlacement, FullscreenPlacement, Nullable } from "@/src/types";
+import type { AllButtonNames, ButtonPlacement, FullscreenPlacement, Nullable } from "@/src/types";
 
 import { createStyledElement } from "@/src/utils/dom/elements";
 import { readinessSelectors, whenReady } from "@/src/utils/dom/readiness";
 import { isNewYouTubeVideoLayout } from "@/src/utils/url";
 
+import { insertInButtonOrder } from "./buttonOrder";
 import {
 	buttonContainerId,
 	clearContainerNodes,
@@ -96,9 +97,15 @@ export function invalidateContainerCache() {
 	clearContainerNodes();
 }
 
+/**
+ * Inserts `button` into its placement target at the position the owning feature declared
+ * (`buttonOrder`), not at whatever slot it happens to arrive in - see {@link insertInButtonOrder}.
+ * `buttonName` is what resolves that declaration, so callers pass the button's own name.
+ */
 export async function placeButton(
 	button: HTMLButtonElement,
-	placement: Exclude<ButtonPlacement, "feature_menu">
+	placement: Exclude<ButtonPlacement, "feature_menu">,
+	buttonName: AllButtonNames
 ) {
 	switch (placement) {
 		case "below_player": {
@@ -108,7 +115,7 @@ export async function placeButton(
 			placementTransition.activateContainerTracking();
 			const existingInContainer = container.querySelectorAll(`#${button.id}`);
 			existingInContainer.forEach((b) => b.remove());
-			container.append(button);
+			if (!insertInButtonOrder(container, button, buttonName)) container.append(button);
 			break;
 		}
 		case "player_controls_left": {
@@ -123,10 +130,13 @@ export async function placeButton(
 			const existingInContainer = leftControls.querySelectorAll(`#${button.id}`);
 			existingInContainer.forEach((b) => b.remove());
 			const timeDisplay = leftControls.querySelector<HTMLDivElement>(".ytp-time-display");
-			// Live players can render the controls without a time display; never drop the
-			// button silently, fall back to the start of the controls.
-			if (timeDisplay) timeDisplay.insertAdjacentElement("beforebegin", button);
-			else leftControls.prepend(button);
+			// With no feature button placed yet, anchor where the row has always started: in front of
+			// the time display, or at the very start of the controls when a live player renders no
+			// time display at all. Never drop the button silently.
+			if (!insertInButtonOrder(leftControls, button, buttonName)) {
+				if (timeDisplay) timeDisplay.insertAdjacentElement("beforebegin", button);
+				else leftControls.prepend(button);
+			}
 			break;
 		}
 		case "player_controls_right": {
@@ -135,7 +145,7 @@ export async function placeButton(
 			setCachedContainer(placement, container);
 			const existingInContainer = container.querySelectorAll(`#${button.id}`);
 			existingInContainer.forEach((b) => b.remove());
-			container.append(button);
+			if (!insertInButtonOrder(container, button, buttonName)) container.append(button);
 			break;
 		}
 	}
