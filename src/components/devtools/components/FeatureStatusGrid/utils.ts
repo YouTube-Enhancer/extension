@@ -73,7 +73,7 @@ export function hasAnyConfigurableSettings(settings: unknown[]): boolean {
 		if (n.type === "group" && Array.isArray(n.children)) {
 			return hasAnyConfigurableSettings(n.children);
 		}
-		if (n.type === "divider" || n.type === "text") return false;
+		if (n.type === "divider" || n.type === "action" || n.type === "text") return false;
 		const settingId = typeof n.id === "string" ? n.id : "";
 		return settingId !== "enabled" && !settingId.endsWith(".enabled");
 	});

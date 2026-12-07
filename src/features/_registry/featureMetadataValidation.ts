@@ -347,6 +347,19 @@ function validateSettingsStructure<K extends FeatureKeys>(metadata: FeatureMetad
 			}
 			return;
 		}
+		if (n.type === "action") {
+			if (typeof n.action !== "string" || !n.action) {
+				throw new Error(
+					`Action node at "${path}" in feature "${metadata.id}" must have an action id`
+				);
+			}
+			if (typeof n.label !== "function" || typeof n.title !== "function") {
+				throw new Error(
+					`Action node at "${path}" in feature "${metadata.id}" must have label and title functions`
+				);
+			}
+			return;
+		}
 		if (n.type === "group") {
 			validateGroup(node, path);
 			return;

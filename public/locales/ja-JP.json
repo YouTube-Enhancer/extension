@@ -189,6 +189,10 @@
 						"value": "リセット"
 					}
 				},
+				"clearWatchHistory": {
+					"confirmAlert": "This will permanently delete all saved video history for this extension. Continue?",
+					"success": "Watch history cleared."
+				},
 				"donateCta": {
 					"label": "Support",
 					"description": "YouTube Enhancer is free and open source. Donations are optional and help keep up with YouTube's changes.",
@@ -1158,6 +1162,10 @@
 					"title": "再生を再開できるように、視聴中の動画で中断した場所を追跡します"
 				},
 				"settings": {
+					"clearHistory": {
+						"label": "Clear watch history",
+						"title": "Deletes every saved resume position so videos start from the beginning"
+					},
 					"resumeType": {
 						"select": {
 							"label": "レジューム型",

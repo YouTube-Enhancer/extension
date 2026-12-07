@@ -189,6 +189,10 @@
 						"value": "Réinitialiser"
 					}
 				},
+				"clearWatchHistory": {
+					"confirmAlert": "This will permanently delete all saved video history for this extension. Continue?",
+					"success": "Watch history cleared."
+				},
 				"donateCta": {
 					"label": "Assistance",
 					"description": "YouTube Enhancer est gratuit et open source. Les dons sont facultatifs et aident à suivre les changements de YouTube.",
@@ -1158,6 +1162,10 @@
 					"title": "Mémorise où vous vous êtes arrêté dans les vidéos en cours et permet de reprendre la lecture"
 				},
 				"settings": {
+					"clearHistory": {
+						"label": "Clear watch history",
+						"title": "Deletes every saved resume position so videos start from the beginning"
+					},
 					"resumeType": {
 						"select": {
 							"label": "Type de reprise",
