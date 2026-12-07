@@ -6,6 +6,7 @@ import { buttonPlacements } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
 	button: "maximizePlayerButton",
+	buttonOrder: 120,
 	config: {
 		button: { ...buttonField, placement: field(z.enum(buttonPlacements), "feature_menu") }
 	},

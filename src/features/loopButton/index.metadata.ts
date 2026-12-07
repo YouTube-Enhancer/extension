@@ -6,6 +6,7 @@ import { buttonPlacements } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
 	button: "loopButton",
+	buttonOrder: 30,
 	config: {
 		button: { ...buttonField, placement: field(z.enum(buttonPlacements), "feature_menu") }
 	},

@@ -15,6 +15,7 @@ const modeKeys: ModeKeys[] = volumeBoostModes.map(
 
 export const metadata = createFeatureMetadata({
 	button: "volumeBoostButton",
+	buttonOrder: 40,
 	config: {
 		amount: field(z.number(), 5),
 		button: {

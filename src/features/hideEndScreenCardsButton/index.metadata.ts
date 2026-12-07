@@ -6,6 +6,7 @@ import { buttonPlacements } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
 	button: "hideEndScreenCardsButton",
+	buttonOrder: 100,
 	config: {
 		button: { ...buttonField, placement: field(z.enum(buttonPlacements), "player_controls_right") }
 	},

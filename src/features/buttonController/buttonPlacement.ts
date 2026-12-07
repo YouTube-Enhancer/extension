@@ -132,7 +132,16 @@ class ButtonPlacementManager extends FeatureManagerBase {
 	): Promise<Map<FeatureKeys, PlacementOutcome[]>> {
 		const results = new Map<FeatureKeys, PlacementOutcome[]>();
 		if (!items.length) return results;
-		const ordered = [...items].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+		const ordered = [...items].sort((a, b) => {
+			const byPriority = (a.priority ?? 0) - (b.priority ?? 0);
+			/**
+			 * Same id tiebreak as `getFeaturesSortedByPriority`: priority is unset on nearly every
+			 * feature, so a stable sort would otherwise inherit the registration-order race that made
+			 * the control row reshuffle between tabs.
+			 */
+			if (byPriority !== 0) return byPriority;
+			return a.featureId < b.featureId ? -1 : a.featureId > b.featureId ? 1 : 0;
+		});
 		const needsWork = ordered.some(
 			(item) =>
 				item.canEnable && !this.allButtonsUnchanged(item.featureId, item.buttons, item.config)

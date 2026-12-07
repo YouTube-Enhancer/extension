@@ -6,6 +6,7 @@ import { buttonPlacements } from "@/src/types";
 
 export const metadata = createFeatureMetadata({
 	button: ["flipVideoHorizontalButton", "flipVideoVerticalButton"],
+	buttonOrder: 90,
 	config: {
 		buttons: {
 			flipVideoHorizontalButton: {

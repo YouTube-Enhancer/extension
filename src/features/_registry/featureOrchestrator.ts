@@ -127,7 +127,15 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			this.sortedFeaturesCache = this.registry.getAll().sort((a, b) => {
 				const priorityA = metadataRegistry.get(a.id)?.priority ?? 0;
 				const priorityB = metadataRegistry.get(b.id)?.priority ?? 0;
-				return priorityA - priorityB;
+				if (priorityA !== priorityB) return priorityA - priorityB;
+				/**
+				 * `priority` is unset on nearly every feature, and `Array.sort` is stable, so ties
+				 * would keep `registry.getAll()`'s insertion order. That order is the order concurrent
+				 * chunk imports happened to finish registering, which differs on every page load -
+				 * the same race that used to shuffle the player-control row. Break ties on the id so
+				 * every pass that walks features sees one fixed sequence.
+				 */
+				return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 			});
 			this.sortedFeaturesCacheDirty = false;
 		}

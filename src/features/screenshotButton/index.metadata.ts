@@ -14,6 +14,7 @@ import { screenshotFormats, screenshotTypes } from "./types";
 
 export const metadata = createFeatureMetadata({
 	button: "screenshotButton",
+	buttonOrder: 60,
 	config: {
 		button: { ...buttonField, placement: field(z.enum(buttonPlacements), "player_controls_left") },
 		dateFormat: field(z.enum(screenshotDateFormats), "iso"),

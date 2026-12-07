@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 
 import type { FeatureKeys } from "@/src/features/_registry/types";
+import type { AllButtonNames } from "@/src/types";
+import type { FeatureButtonEntry } from "@/src/utils/_tests/metadata";
 
 import {
 	expectFeatureButtonToBeFalsy,
@@ -280,6 +282,65 @@ test.describe("buttonController", () => {
 			}
 		});
 	});
+	test.describe("order", () => {
+		/**
+		 * Placement used to be a blind `container.append`, so arrival order *was* the visible order.
+		 * These five are enabled in reverse of the declared order on purpose: with append-only
+		 * placement the row comes out backwards, and because the features register concurrently it
+		 * also came out differently on every page load - the report behind this fix.
+		 */
+		const rightControlButtons: readonly AllButtonNames[] = [
+			"loopButton",
+			"monoToStereoButton",
+			"screenshotButton",
+			"copyTimestampUrlButton",
+			"flipVideoHorizontalButton"
+		];
+		test("several right-control buttons keep their declared order whatever order they enable in", async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch);
+			const entries = await inDeclaredOrder(rightControlButtons);
+			for (const entry of [...entries].reverse()) {
+				await setOption(page, entry.placementKey, right);
+				await enableFeature(page, entry.enabledKey);
+			}
+			await expectDomOrder(
+				page,
+				placementSelectors[right],
+				entries.map((e) => e.buttonId)
+			);
+
+			// A reload replays the cold-load path, where every feature places its buttons as its
+			// chunk lands. The row has to come out identical there too.
+			await page.reload();
+			await waitForExtensionReady(page);
+			await expectDomOrder(
+				page,
+				placementSelectors[right],
+				entries.map((e) => e.buttonId)
+			);
+		});
+		test("several feature menu items keep their declared order whatever order they enable in", async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch);
+			const entries = await inDeclaredOrder([
+				"loopButton",
+				"screenshotButton",
+				"copyTimestampUrlButton"
+			]);
+			for (const entry of [...entries].reverse()) {
+				await setOption(page, entry.placementKey, menu);
+				await enableFeature(page, entry.enabledKey);
+			}
+			await expectDomOrder(
+				page,
+				"#yte-panel-menu",
+				entries.map((entry) => `yte-feature-${entry.name}-menuitem`)
+			);
+		});
+	});
 	test.describe("below player container", () => {
 		test("container is centred on the player and follows theater mode on watch", async ({
 			page
@@ -412,6 +473,17 @@ async function expectContainerToMatchPlayer(page: Page): Promise<void> {
 		)
 		.toBe(true);
 }
+/**
+ * Waits for every wanted element to land, then requires them in exactly `wanted` order. Polling
+ * rather than a single read: the buttons are placed by separate config writes and settle a beat
+ * apart, and the order only means anything once all of them are in.
+ */
+async function expectDomOrder(page: Page, rootSelector: string, wanted: string[]): Promise<void> {
+	await expect
+		.poll(async () => readDomOrder(page, rootSelector, wanted), { timeout: 20000 })
+		.toEqual(wanted);
+}
+
 /** Returns the id of the tooltip's parent element, falling back to its tag name (the body branch of createTooltip). */
 async function getTooltipParent(page: Page, tooltipId: string): Promise<null | string> {
 	return page.evaluate((id) => {
@@ -419,6 +491,47 @@ async function getTooltipParent(page: Page, tooltipId: string): Promise<null | s
 		if (!parent) return null;
 		return parent.id || parent.tagName;
 	}, tooltipId);
+}
+
+/**
+ * The named buttons ordered the way their feature metadata declares them: `buttonOrder`, then the
+ * feature id, then the button's index within its feature. Derived from the metadata here rather
+ * than read from the product's own comparator, so a bug in that comparator cannot make this test
+ * agree with it.
+ */
+async function inDeclaredOrder(names: readonly AllButtonNames[]): Promise<FeatureButtonEntry[]> {
+	const all = await loadAllFeatureMetadata();
+	const keyOf = (name: AllButtonNames): readonly [number, string, number] => {
+		const metadata = all.find((entry) => entry.button?.names.includes(name));
+		const index = metadata?.button?.names.indexOf(name) ?? 0;
+		return [metadata?.buttonOrder ?? 0, metadata?.id ?? "", index];
+	};
+	const ordered = [...names].sort((a, b) => {
+		const [aOrder, aId, aIndex] = keyOf(a);
+		const [bOrder, bId, bIndex] = keyOf(b);
+		if (aOrder !== bOrder) return aOrder - bOrder;
+		if (aId !== bId) return aId < bId ? -1 : 1;
+		return aIndex - bIndex;
+	});
+	return ordered.map((name) => {
+		const entry = featureButtons.find((button) => button.name === name);
+		if (!entry) throw new Error(`no declared button named ${name}`);
+		return entry;
+	});
+}
+
+/** The ids in `wanted`, in the order they appear under `rootSelector`; ids outside `wanted` are ignored. */
+async function readDomOrder(page: Page, rootSelector: string, wanted: string[]): Promise<string[]> {
+	return page.evaluate(
+		({ rootSelector, wanted }) => {
+			const root = document.querySelector(rootSelector);
+			if (!root) return [];
+			return Array.from(root.querySelectorAll("[id]"))
+				.map((element) => element.id)
+				.filter((id) => wanted.includes(id));
+		},
+		{ rootSelector, wanted }
+	);
 }
 
 async function toggleFullscreen(page: Page, fullscreen: boolean): Promise<void> {
