@@ -4,6 +4,7 @@ import type { configuration, Nullable, TSelectFunc } from "@/src/types";
 
 import Link from "@/src/components/Link";
 import Setting, { type parentSetting } from "@/src/components/Settings/components/Setting";
+import SettingAction from "@/src/components/Settings/components/SettingAction";
 import SettingSection from "@/src/components/Settings/components/SettingSection";
 import SettingTitle from "@/src/components/Settings/components/SettingTitle";
 import { useSettings } from "@/src/components/Settings/Settings";
@@ -13,6 +14,7 @@ import {
 	type AttributionEntry,
 	type FeatureKeys,
 	type FeatureSettingNode,
+	isActionNode,
 	isDividerNode,
 	isGroupNode,
 	isSettingNode,
@@ -109,6 +111,17 @@ export default function SettingsGenerator() {
 				<hr
 					className="my-2 border-gray-300 dark:border-gray-600"
 					key={`divider-${featureId}-${nodeIndex}`}
+				/>
+			);
+		}
+		if (isActionNode(node)) {
+			return (
+				<SettingAction
+					action={node.action}
+					featureId={featureId}
+					key={`action-${featureId}-${nodeIndex}`}
+					label={node.label(t)}
+					title={node.title(t)}
 				/>
 			);
 		}
@@ -427,11 +440,21 @@ function flattenSettings(entries: SettingsEntry[]): SettingsEntry[] {
 		const { node } = entry;
 		if (isGroupNode(node)) {
 			for (const child of node.children) {
-				if (isSettingNode(child) || isDividerNode(child) || isTextNode(child)) {
+				if (
+					isSettingNode(child) ||
+					isActionNode(child) ||
+					isDividerNode(child) ||
+					isTextNode(child)
+				) {
 					result.push({ featureId: entry.featureId, node: child });
 				}
 			}
-		} else if (isSettingNode(node) || isDividerNode(node) || isTextNode(node)) {
+		} else if (
+			isSettingNode(node) ||
+			isActionNode(node) ||
+			isDividerNode(node) ||
+			isTextNode(node)
+		) {
 			result.push(entry);
 		}
 	}

@@ -59,6 +59,15 @@ export const metadata = createFeatureMetadata({
 					},
 					title: (t) =>
 						t((tr) => tr.settings.sections.videoHistory.settings.resumeType.select.title)
+				},
+				// Deliberately not gated on videoHistory.enabled: entries survive the feature being
+				// turned off, and clearing them is exactly what a user who disabled the feature
+				// (or is recovering from a bad resume position) needs to do.
+				{
+					action: "clearVideoHistory",
+					label: (t) => t((tr) => tr.settings.sections.videoHistory.settings.clearHistory.label),
+					title: (t) => t((tr) => tr.settings.sections.videoHistory.settings.clearHistory.title),
+					type: "action"
 				}
 			],
 			section: "videoHistory",

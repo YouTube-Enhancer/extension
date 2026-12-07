@@ -249,6 +249,10 @@
 					"allDataDeleted": "All data has been deleted.",
 					"confirmAlert": "This will delete all extension data related to options. Continue?"
 				},
+				"clearWatchHistory": {
+					"confirmAlert": "This will permanently delete all saved video history for this extension. Continue?",
+					"success": "Watch history cleared."
+				},
 				"featureMenu": {
 					"openType": {
 						"select": {
@@ -1158,6 +1162,10 @@
 					"title": "Keeps track of where you left off on videos you were watching and enables resuming playback"
 				},
 				"settings": {
+					"clearHistory": {
+						"label": "Clear watch history",
+						"title": "Deletes every saved resume position so videos start from the beginning"
+					},
 					"resumeType": {
 						"select": {
 							"label": "Resume type",

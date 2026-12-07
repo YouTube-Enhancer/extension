@@ -189,6 +189,10 @@
 						"value": "重新开始"
 					}
 				},
+				"clearWatchHistory": {
+					"confirmAlert": "This will permanently delete all saved video history for this extension. Continue?",
+					"success": "Watch history cleared."
+				},
 				"donateCta": {
 					"label": "支持",
 					"description": "YouTube Enhancer 是免费和开源的。捐赠是可选的，有助于跟上YouTube的更改。",
@@ -1158,6 +1162,10 @@
 					"title": "记录您关闭视频的进度并在下次播放时恢复"
 				},
 				"settings": {
+					"clearHistory": {
+						"label": "Clear watch history",
+						"title": "Deletes every saved resume position so videos start from the beginning"
+					},
 					"resumeType": {
 						"select": {
 							"label": "进度恢复方式",

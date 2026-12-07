@@ -213,6 +213,7 @@ export type FeatureMetadataWithState<K extends FeatureKeysWithState> = FeatureMe
 	stateSchemaInput: ZodShapeExact<FeatureState[`state:${K}`]>;
 };
 export type FeatureSettingNode<F extends FeatureKeys> =
+	| ActionNode
 	| DividerNode
 	| GroupNode<F>
 	| SettingNode<F>
@@ -304,8 +305,19 @@ export const pageTypes = [
 	"subscriptions",
 	"watch"
 ] as const;
-export type PageType = (typeof pageTypes)[number];
+/**
+ * A settings row that runs a side effect instead of editing configuration. Like {@link DividerNode}
+ * and {@link TextNode} it carries no config path, so it is declared in feature metadata and
+ * resolved by the settings renderer rather than being bound to a value.
+ */
+export type ActionNode = {
+	action: SettingActionId;
+	label: TSelectFunc;
+	title: TSelectFunc;
+	type: "action";
+};
 
+export type PageType = (typeof pageTypes)[number];
 export type PrefixedPath<K extends FeatureKeys> = K extends K
 	? `${K}.${Path<configuration[K]>}`
 	: never;
@@ -314,11 +326,18 @@ export type SelectSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & 
 	options?: { label: TSelectFunc; value: PathValue<configuration, SettingId<F>> }[];
 	optionsFrom?: () => { label: TSelectFunc; value: PathValue<configuration, SettingId<F>> }[];
 };
-export type SettingComponent<F extends FeatureKeys> = SettingNode<F>["component"];
 
+/**
+ * Which side effect an {@link ActionNode} runs. Kept a closed union rather than an arbitrary
+ * string so metadata stays compile-time checked while remaining pure data: build scripts import
+ * feature metadata in Node, so the handler this id resolves to has to live in the settings layer.
+ */
+export type SettingActionId = "clearVideoHistory";
+export type SettingComponent<F extends FeatureKeys> = SettingNode<F>["component"];
 export type SettingCondition<F extends FeatureKeys> =
 	| SettingConditionWithFeature
 	| SettingConditionWithoutFeature<F>;
+
 export type SettingConfig<F extends FeatureKeys> =
 	| (BooleanSettingConfig<F> & { id: BooleanPaths<F> })
 	| (ColorPickerSettingConfig<F> & { id: StringPaths<F> })
@@ -330,11 +349,12 @@ export type SettingConfig<F extends FeatureKeys> =
 	| (SliderSettingConfig<F> & { id: NumberPaths<F> })
 	| (StringListSettingConfig<F> & { id: StringPaths<F> })
 	| (TextInputSettingConfig<F> & { id: StringPaths<F> });
-export type SettingId<F extends FeatureKeys> = PrefixedPath<F>;
 
+export type SettingId<F extends FeatureKeys> = PrefixedPath<F>;
 export type SettingNode<F extends FeatureKeys> = SettingConfig<F>;
 
 export type SettingsSectionId = keyof EnUS["settings"]["sections"];
+
 export type SliderSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & {
 	component: "slider";
 	max: number;
@@ -556,6 +576,10 @@ type StringPaths<F extends FeatureKeys> = {
 type ZodShapeExact<T extends object> = {
 	[K in keyof T]: z.ZodMiniType<T[K]>;
 };
+export function isActionNode(node: unknown): node is ActionNode {
+	return hasType(node) && node.type === "action";
+}
+
 export function isDividerNode(node: unknown): node is DividerNode {
 	return hasType(node) && node.type === "divider";
 }

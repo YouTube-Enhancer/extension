@@ -189,6 +189,10 @@
 						"value": "重置"
 					}
 				},
+				"clearWatchHistory": {
+					"confirmAlert": "This will permanently delete all saved video history for this extension. Continue?",
+					"success": "Watch history cleared."
+				},
 				"donateCta": {
 					"label": "Support",
 					"description": "YouTube Enhancer is free and open source. Donations are optional and help keep up with YouTube's changes.",
@@ -1158,6 +1162,10 @@
 					"title": "記住己觀看影片的播放位置及啟用繼續播放"
 				},
 				"settings": {
+					"clearHistory": {
+						"label": "Clear watch history",
+						"title": "Deletes every saved resume position so videos start from the beginning"
+					},
 					"resumeType": {
 						"select": {
 							"label": "繼續播放方式",
