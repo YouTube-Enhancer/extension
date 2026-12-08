@@ -52,10 +52,22 @@ export function createActionButton({
 		button.title = window.i18nextInstance.t(translationProcessing);
 		button.replaceChildren(createIconSvg(playlistSpinnerIcon, { size: iconSize }));
 		button.classList.add("yte-spinning");
+		// The native title tooltip is OS-rendered: it never appears in a screenshot, and not
+		// until hover either. Mirror the error path below and show the processing message as a
+		// DOM tooltip for the duration of the request.
+		const { listener: showProcessing, remove: removeProcessing } = createTooltip({
+			element: button,
+			featureName,
+			id: `yte-feature-${featureName}-tooltip`
+		});
+		button.dataset.title = button.title;
+		showProcessing();
+		let failed = false;
 
 		try {
 			await onClick();
 		} catch (error) {
+			failed = true;
 			const { listener } = createTooltip({
 				element: button,
 				featureName,
@@ -64,6 +76,9 @@ export function createActionButton({
 			button.dataset.title = `${window.i18nextInstance.t(translationError)}: ${error instanceof Error ? error.message : String(error)}`;
 			listener();
 		} finally {
+			// On failure the error tooltip owns the shared id; removing it here would wipe the
+			// message the user is still reading.
+			if (!failed) removeProcessing();
 			button.disabled = false;
 			button.replaceChildren(...originalChildren);
 			button.title = originalTitle;
