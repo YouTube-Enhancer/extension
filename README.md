@@ -34,7 +34,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 YouTube Enhancer is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 81 features
+## 🎛️ Features • 82 features
 
 <details>
 <summary>Playback • 11 features (11 settings)</summary>
@@ -68,11 +68,12 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 </details>
 
 <details>
-<summary>Audio • 8 features (5 settings)</summary>
+<summary>Audio • 9 features (5 settings)</summary>
 
 - **Default To Original Audio Track**: Always defaults to the original audio track
 - **Always Start Videos With This Volume**: Makes all videos begin at your selected volume automatically
 - **Mono To Stereo Button**: Adds a button to convert mono audio to stereo. Stereo tracks remain unchanged.
+- **Enable Stereo By Default**: Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video.
 - **Remember Last Volume**: Remembers the volume of the last video you were watching and sets it when you open a new video
 - **Scroll Wheel Volume Control**: Lets you use the scroll wheel to control the volume of the video you're watching
 - **When Holding Right Click**: Holds right click to enable scroll wheel volume control

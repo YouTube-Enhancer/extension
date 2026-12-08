@@ -652,6 +652,10 @@
 						"enable": {
 							"label": "Pulsante da mono a stereo",
 							"title": "Aggiunge un pulsante per convertire l'audio mono in stereo. Le tracce stereo rimangono invariate."
+						},
+						"enableByDefault": {
+							"label": "Enable stereo by default",
+							"title": "Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video."
 						}
 					},
 					"hideOfficialArtistVideosFromHomePage": {

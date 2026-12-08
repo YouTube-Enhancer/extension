@@ -218,7 +218,8 @@ export const featureLightManifest = {
 				enabled: false,
 				fullscreenPlacement: "same",
 				placement: "player_controls_left"
-			}
+			},
+			enableByDefault: false
 		},
 		openTranscriptButton: {
 			button: {

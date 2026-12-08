@@ -226,6 +226,7 @@ export type configuration = {
 			fullscreenPlacement: FullscreenPlacement;
 			placement: ButtonPlacement;
 		};
+		enableByDefault: boolean;
 	};
 	onScreenDisplay: {
 		color: OnScreenDisplayColor;
