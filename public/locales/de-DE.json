@@ -2,8 +2,7 @@
 	"langCode": "de-DE",
 	"langName": "Deutsch",
 	"messages": {
-		"resumingVideo": "Video bei {{VIDEO_TIME}} fortsetzen",
-		"settingVolume": "Lautstärke-Boost wird auf {{VOLUME_BOOST_AMOUNT}} eingestellt"
+		"resumingVideo": "Video bei {{VIDEO_TIME}} fortsetzen"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' und '{{FEATURE_B}}' können nicht beide aktiviert werden. Wählen Sie aus, welche beibehalten werden soll."
 						},
-						"keepFirst": "{{FEATURE}} behalten",
-						"keepSecond": "{{FEATURE}} behalten",
 						"autoQualityConflict": {
 							"description": "Die importierten Einstellungen verwenden \"Auto\"-Qualität, die entfernt wurde. Bitte wähle eine benutzerdefinierte Qualität:",
 							"selectQuality": "Qualität:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Bitte lösen Sie alle Konflikte, bevor Sie sich bewerben.",
 						"title": "Importkonflikte erkannt"
 					},
-					"optionConflict": "Diese Option kann nicht aktiviert werden, wenn '{{OPTION}}' aktiviert ist.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "Die Bedientaste für die Geschwindigkeitsregelung für das Scrollen kann nicht identisch sein mit der Änderungstaste für die Lautstärkeregelung des Mausrades.",
-							"volumeControl": "Die Taste zur Lautstärkeregelung des Scrollrades kann nicht identisch sein mit der Modifikationstaste für die Drehzahlregelung des Scrollrads."
-						}
-					}
+					"optionConflict": "Diese Option kann nicht aktiviert werden, wenn '{{OPTION}}' aktiviert ist."
 				},
 				"info": {
 					"reset": "Alle Optionen wurden auf ihre Standardwerte zurückgesetzt.\nSie können die Änderungen jetzt speichern, indem Sie auf den \"Bestätigen\"-Button klicken oder diese verwerfen, indem Sie diese Seite schließen oder diese Benachrichtigung ignorieren."

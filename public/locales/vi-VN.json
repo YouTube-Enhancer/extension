@@ -2,8 +2,7 @@
 	"langCode": "vi-VN",
 	"langName": "Tiếng Việt (Việt Nam)",
 	"messages": {
-		"resumingVideo": "Resuming video at {{VIDEO_TIME}}",
-		"settingVolume": "Setting volume boost to {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Resuming video at {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' and '{{FEATURE_B}}' cannot both be enabled. Choose which one to keep."
 						},
-						"keepFirst": "Keep {{FEATURE}}",
-						"keepSecond": "Keep {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Please resolve all conflicts before applying",
 						"title": "Import Conflicts Detected"
 					},
-					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "The scroll wheel speed control modifier key cannot be the same as the scroll wheel volume control modifier key",
-							"volumeControl": "The scroll wheel volume control modifier key cannot be the same as the scroll wheel speed control modifier key"
-						}
-					}
+					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled"
 				},
 				"info": {
 					"reset": "All options have been reset to their default values.\nYou can now save the changes by clicking the \"Confirm\" button, or discard them by closing this page, or ignore this notification."

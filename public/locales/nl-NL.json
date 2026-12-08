@@ -2,8 +2,7 @@
 	"langCode": "nl-NL",
 	"langName": "Nederlands(Nederland)",
 	"messages": {
-		"resumingVideo": "Video hervatten bij {{VIDEO_TIME}}",
-		"settingVolume": "Volume boost instellen op {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Video hervatten bij {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "{{FEATURE_A}}' en '{{FEATURE_B}}' ' kan niet beide worden ingeschakeld. Kies welke u wilt behouden."
 						},
-						"keepFirst": "Houd {{FEATURE}}",
-						"keepSecond": "Houd {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Los alle conflicten op voordat je solliciteert.",
 						"title": "Conflicten import gedetecteerd"
 					},
-					"optionConflict": "Deze optie kan niet worden ingeschakeld terwijl '{{OPTION}}' is ingeschakeld.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "De snelheid van de scrollwiel snelheid controleknop kan niet dezelfde zijn als de scrollwiel volume controleknop.",
-							"volumeControl": "De scrollwiel volume controleknop kan niet dezelfde zijn als de scrollwiel snelheid controleknop."
-						}
-					}
+					"optionConflict": "Deze optie kan niet worden ingeschakeld terwijl '{{OPTION}}' is ingeschakeld."
 				},
 				"info": {
 					"reset": "Alle opties zijn teruggezet op hun standaardwaarden. Je kan je veranderingen opslaan door op de \"Bevestig\" knop te drukken of ze negeren door deze pagina te sluiten of deze melding te negeren."

@@ -2,8 +2,7 @@
 	"langCode": "cs-CZ",
 	"langName": "Čeština",
 	"messages": {
-		"resumingVideo": "Obnovení videa na {{VIDEO_TIME}}",
-		"settingVolume": "Nastavení zesílení hlasitosti na {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Obnovení videa na {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' a '{{FEATURE_B}}' nelze povolit. Vyberte, který z nich chcete zachovat."
 						},
-						"keepFirst": "Ponechat {{FEATURE}}",
-						"keepSecond": "Ponechat {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Před podáním žádosti vyřešte všechny konflikty.",
 						"title": "Zjištěny konflikty importu"
 					},
-					"optionConflict": "Tuto možnost nelze povolit, pokud je '{{OPTION}}' povoleno.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "Modifikátor řízení rychlosti kol nemůže být stejný jako modifikátor ovládání hlasitosti posuvu.",
-							"volumeControl": "Modifikátor ovládání hlasitosti posuvníku kola nemůže být stejný jako modifikátor otáček kolečka."
-						}
-					}
+					"optionConflict": "Tuto možnost nelze povolit, pokud je '{{OPTION}}' povoleno."
 				},
 				"info": {
 					"reset": "Všechny možnosti byly resetovány na jejich výchozí hodnoty.\nNyní můžete uložit změny kliknutím na tlačítko \"Potvrdit\" nebo je zahodit zavřením této stránky nebo ignorováním tohoto oznámení."

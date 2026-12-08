@@ -2,8 +2,7 @@
 	"langCode": "tr-TR",
 	"langName": "Türkçe",
 	"messages": {
-		"resumingVideo": "{{VIDEO_TIME}} tarihinde videoyu devam ettir",
-		"settingVolume": "Ses güçlendirmesini {{VOLUME_BOOST_AMOUNT}} olarak ayarla"
+		"resumingVideo": "{{VIDEO_TIME}} tarihinde videoyu devam ettir"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' and '{{FEATURE_B}}' cannot both be enabled. Choose which one to keep."
 						},
-						"keepFirst": "Keep {{FEATURE}}",
-						"keepSecond": "Keep {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Please resolve all conflicts before applying",
 						"title": "Import Conflicts Detected"
 					},
-					"optionConflict": "'{{OPTION}}' etkinken bu seçenek etkinleştirilemez.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "Kaydırma tekerleği hız kontrolü için kullanılan değiştirici tuş, kaydırma tekerleği ses kontrolü için kullanılan değiştirici tuşla aynı olamaz.",
-							"volumeControl": "Kaydırma tekerleği ile ses düzeyi kontrolü için kullanılan değiştirici tuş, kaydırma hızı kontrolü için kullanılan değiştirici tuşla aynı olamaz."
-						}
-					}
+					"optionConflict": "'{{OPTION}}' etkinken bu seçenek etkinleştirilemez."
 				},
 				"info": {
 					"reset": "Tüm seçenekler varsayılan değerlerine sıfırlandı.\nArtık \"Onayla\" düğmesine tıklayarak değişiklikleri kaydedebilir veya bu sayfayı kapatarak iptal edebilir veya bu bildirimi göz ardı edebilirsiniz."

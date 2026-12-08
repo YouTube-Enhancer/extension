@@ -2,8 +2,7 @@
 	"langCode": "ko-KR",
 	"langName": "한국어",
 	"messages": {
-		"resumingVideo": "영상을 {{VIDEO_TIME}} 부터 다시 재생합니다.",
-		"settingVolume": "볼륨 부스트를 {{VOLUME_BOOST_AMOUNT}} 로 설정합니다."
+		"resumingVideo": "영상을 {{VIDEO_TIME}} 부터 다시 재생합니다."
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' and '{{FEATURE_B}}' cannot both be enabled. Choose which one to keep."
 						},
-						"keepFirst": "Keep {{FEATURE}}",
-						"keepSecond": "Keep {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Please resolve all conflicts before applying",
 						"title": "Import Conflicts Detected"
 					},
-					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "중복되는 키가 설정되어 있습니다.",
-							"volumeControl": "중복되는 키가 설정되어 있습니다."
-						}
-					}
+					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled"
 				},
 				"info": {
 					"reset": "모든 옵션이 기본값으로 재설정되었습니다.\n이제 \"확인\" 버튼를 눌러 변경사항을 저장하거나 이 페이지를 닫아 변경사항을 취소할 수 있습니다."

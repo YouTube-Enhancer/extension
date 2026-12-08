@@ -2,8 +2,7 @@
 	"langCode": "uk-UA",
 	"langName": "Українська (UA)",
 	"messages": {
-		"resumingVideo": "Продовжити відео з {{VIDEO_TIME}}",
-		"settingVolume": "Посилити гучність до {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Продовжити відео з {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' та '{{FEATURE_B}}' не можуть бути активовані. Оберіть, щоб зберегти."
 						},
-						"keepFirst": "Зберегти {{FEATURE}}",
-						"keepSecond": "Зберегти {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Будь ласка, виправте всі конфлікти перед застосуванням.",
 						"title": "Виявлено конфлікт імпорту"
 					},
-					"optionConflict": "Ця опція не може бути ввімкнена доки увімкнено '{{OPTION}}.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "Клавіша для керування швидкістю прокрутки компʼютерною мишею не може бути тією ж, що й клавіша для регулювання гучності.",
-							"volumeControl": "Клавіша для регулювання гучності прокрутки компʼютерною мишею не може бути тією ж, що й клавіша для керування швидкістю."
-						}
-					}
+					"optionConflict": "Ця опція не може бути ввімкнена доки увімкнено '{{OPTION}}."
 				},
 				"info": {
 					"reset": "Всі параметри були скинуті до значень за замовчуванням.\nТепер ви можете зберегти зміни, натиснувши кнопку \"Підтвердити\" або відхилити їх, закривши цю сторінку або проігнорувавши це повідомлення."

@@ -2,8 +2,7 @@
 	"langCode": "pl-PL",
 	"langName": "Polish",
 	"messages": {
-		"resumingVideo": "Wznowienie wideo za {{VIDEO_TIME}}",
-		"settingVolume": "Ustawianie wzmocnienia głośności do {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Wznowienie wideo za {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' i '{{FEATURE_B}}' nie mogą być włączone. Wybierz który chcesz zachować."
 						},
-						"keepFirst": "Zachowaj {{FEATURE}}",
-						"keepSecond": "Zachowaj {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "Zaimportowane ustawienia wykorzystują opcję jakości \"Auto\", która została usunięta. Wybierz konkretną jakość:",
 							"selectQuality": "Jakość:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Proszę rozwiązać wszystkie konflikty przed zastosowaniem.",
 						"title": "Wykryto konflikty importu"
 					},
-					"optionConflict": "Ta opcja nie może być włączona, gdy '{{OPTION}}' jest włączona.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "Ustawiony klawisz zmiany prędkości przewijania nie może być taki sam, jak klawisz zmiany głośności przewijania kółka.",
-							"volumeControl": "Przycisk modyfikatora głośności koła przewijania nie może być taki sam jak klawisz modyfikatora prędkości przewijania."
-						}
-					}
+					"optionConflict": "Ta opcja nie może być włączona, gdy '{{OPTION}}' jest włączona."
 				},
 				"info": {
 					"reset": "Wszystkie opcje zostały przywrócone do domyślnych wartości. Możesz teraz zapisać zmiany, klikając przycisk \"Potwierdź\" bądź odrzucić, je zamykając tę stronę lub ignorując to powiadomienie."

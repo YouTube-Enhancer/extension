@@ -2,8 +2,7 @@
 	"langCode": "ja-JP",
 	"langName": "日本語",
 	"messages": {
-		"resumingVideo": "{{VIDEO_TIME}} から動画をレジュームする",
-		"settingVolume": "音量ブーストを{{VOLUME_BOOST_AMOUNT}}に設定中"
+		"resumingVideo": "{{VIDEO_TIME}} から動画をレジュームする"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' と '{{FEATURE_B}}' の両方を有効にすることはできません。"
 						},
-						"keepFirst": "{{FEATURE}} を維持",
-						"keepSecond": "{{FEATURE}} を維持",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "申し込む前にすべての競合を解決してください。",
 						"title": "インポートの競合が検出されました"
 					},
-					"optionConflict": "このオプションは '{{OPTION}}' が有効な間は有効にできません。",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "スクロールホイール再生速度制御キーバインドは、スクロールホイール音量制御キーバインドと同じにすることはできません。",
-							"volumeControl": "スクロールホイール音量制御キーバインドは、スクロールホイール再生速度制御キーバインドと同じにすることはできません。"
-						}
-					}
+					"optionConflict": "このオプションは '{{OPTION}}' が有効な間は有効にできません。"
 				},
 				"info": {
 					"reset": "全てのオプションが省略時値でリセットしました。\n今変化を「確認」抓みでクリックするとセーブは可能するかページを閉じるで変化を破棄するかこの通知を捨て置くするは可能です。"
