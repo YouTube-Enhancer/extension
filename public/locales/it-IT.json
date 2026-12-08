@@ -2,8 +2,7 @@
 	"langCode": "it-IT",
 	"langName": "Italiano",
 	"messages": {
-		"resumingVideo": "Video a {{VIDEO_TIME}} in ripresa",
-		"settingVolume": "Impostazione aumento volume a {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Video a {{VIDEO_TIME}} in ripresa"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' e '{{FEATURE_B}}' non possono essere abilitati entrambi. Scegli quale mantenere."
 						},
-						"keepFirst": "Mantieni {{FEATURE}}",
-						"keepSecond": "Mantieni {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Si prega di risolvere tutti i conflitti prima di applicare.",
 						"title": "Importa Conflitti Rilevati"
 					},
-					"optionConflict": "Questa opzione non può essere abilitata mentre '{{OPTION}}' è abilitato.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "Il tasto per modificare la velocità della rotellina del mouse non può essere lo stesso che modifica il volume con la rotellina del mouse.",
-							"volumeControl": "Il tasto che modifica il volume con la rotellina del mouse non può essere lo stesso che modifica la velocità della rotellina del mouse."
-						}
-					}
+					"optionConflict": "Questa opzione non può essere abilitata mentre '{{OPTION}}' è abilitato."
 				},
 				"info": {
 					"reset": "Le opzioni sono state reimpostate ai valori predefiniti.\nPuoi salvare le modifiche cliccando il pulsante \"Conferma\" o scartarle chiudendo la pagina oppure ignorando questa notifica."

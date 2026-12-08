@@ -2,8 +2,7 @@
 	"langCode": "zh-CN",
 	"langName": "中文 (简体)",
 	"messages": {
-		"resumingVideo": "恢复视频播放时刻于 {{VIDEO_TIME}}",
-		"settingVolume": "设置音量增强至 {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "恢复视频播放时刻于 {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' 和 '{{FEATURE_B}}' 无法同时启用。请选择需要开启的一个。"
 						},
-						"keepFirst": "启用 {{FEATURE}}",
-						"keepSecond": "启用 {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "导入的设置使用已被删除的“自动”质量。请选择一个特定的质量：",
 							"selectQuality": "质量："
@@ -349,13 +346,7 @@
 						"resolveConflict": "请在应用之前解决所有冲突。",
 						"title": "检测到导入冲突"
 					},
-					"optionConflict": "当 '{{OPTION}}' 启用时，该选项无法启用。",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "滚轮控制播放速度键位与控制音量冲突。",
-							"volumeControl": "滚轮控制音量键位与控制播放速度冲突。"
-						}
-					}
+					"optionConflict": "当 '{{OPTION}}' 启用时，该选项无法启用。"
 				},
 				"info": {
 					"reset": "所有选项已重置为默认值。\n现在您可以通过单击“确认”按钮保存更改，或通过关闭此页面或忽略此通知放弃更改。"

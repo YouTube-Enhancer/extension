@@ -2,8 +2,7 @@
 	"langCode": "zh-TW",
 	"langName": "繁體中文 (台灣)",
 	"messages": {
-		"resumingVideo": "從 {{VIDEO_TIME}} 繼續播放",
-		"settingVolume": "設定音量增強到 {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "從 {{VIDEO_TIME}} 繼續播放"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' and '{{FEATURE_B}}' cannot both be enabled. Choose which one to keep."
 						},
-						"keepFirst": "Keep {{FEATURE}}",
-						"keepSecond": "Keep {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Please resolve all conflicts before applying",
 						"title": "Import Conflicts Detected"
 					},
-					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "滾輪播放速度輔助按鍵不能跟音量增強輔助按鍵相同。",
-							"volumeControl": "滾輪音量增強輔助按鍵不能跟播放速度輔助按鍵相同。"
-						}
-					}
+					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled"
 				},
 				"info": {
 					"reset": "全部選項已回復到初始值。\n你現在可以使用「確定」按鈕儲存選項，或關閉此頁放棄更改，亦可無視這個提示。"

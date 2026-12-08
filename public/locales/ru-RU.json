@@ -2,8 +2,7 @@
 	"langCode": "ru-RU",
 	"langName": "Русский",
 	"messages": {
-		"resumingVideo": "Возобновление видео на {{VIDEO_TIME}}",
-		"settingVolume": "Усиление громкости установлено на {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Возобновление видео на {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' и '{{FEATURE_B}}' не могут работать одновременно. Выберите одну из функций."
 						},
-						"keepFirst": "Оставить {{FEATURE}}",
-						"keepSecond": "Оставить {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Пожалуйста, разрешите все конфликты перед тем, как применить.",
 						"title": "Обнаружены конфликты импорта"
 					},
-					"optionConflict": "Эта опция не может быть включена, пока '{{OPTION}}' включен.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "Клавиша-модификатор для управления скоростью воспроизведения с помощью колеса мыши не может совпадать с клавишей-модификатором для управления громкостью.",
-							"volumeControl": "Клавиша-модификатор для управления громкостью с помощью колеса мыши не может совпадать с клавишей-модификатором для управления скоростью воспроизведения."
-						}
-					}
+					"optionConflict": "Эта опция не может быть включена, пока '{{OPTION}}' включен."
 				},
 				"info": {
 					"reset": "Все параметры были сброшены к значениям по умолчанию.\nТеперь вы можете сохранить изменения, нажав кнопку «Подтвердить» или отменить их, закрыв эту страницу или проигнорировав это уведомление."

@@ -2,8 +2,7 @@
 	"langCode": "fr-FR",
 	"langName": "Français",
 	"messages": {
-		"resumingVideo": "Reprendre la vidéo à {{VIDEO_TIME}}",
-		"settingVolume": "Réglage de du gain du volume à {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Reprendre la vidéo à {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "« {{FEATURE_A}} » et « {{FEATURE_B}} » ne peuvent pas être activés en même temps. Choisissez lequel conserver."
 						},
-						"keepFirst": "Conserver {{FEATURE}}",
-						"keepSecond": "Conserver {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Veuillez résoudre tous les conflits avant d'appliquer.",
 						"title": "Conflits d'importation détectés"
 					},
-					"optionConflict": "Cette option ne peut pas être activée tant que « {{OPTION}} » est activée.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "La touche de contrôle de la vitesse de la molette ne peut pas être la même que la touche de contrôle du volume par la molette de défilement.",
-							"volumeControl": "La touche de contrôle de volume de la molette de défilement ne peut pas être la même que la touche de contrôle de la vitesse de défilement."
-						}
-					}
+					"optionConflict": "Cette option ne peut pas être activée tant que « {{OPTION}} » est activée."
 				},
 				"info": {
 					"reset": "Tous les paramètres ont été réinitialisés. \nVous pouvez maintenant sauvegarder les changements en cliquant sur le bouton \"Confirmer\" ou les annuler en fermant cette page ou ignorer cette notification."

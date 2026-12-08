@@ -2,8 +2,7 @@
 	"langCode": "es-ES",
 	"langName": "Español",
 	"messages": {
-		"resumingVideo": "Reanudando vídeo en {{VIDEO_TIME}}",
-		"settingVolume": "Ajustando el potenciador de volumen a {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Reanudando vídeo en {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' y '{{FEATURE_B}}' no pueden estar habilitados. Elige cuál mantener."
 						},
-						"keepFirst": "Mantener {{FEATURE}}",
-						"keepSecond": "Mantener {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Por favor, resuelva todos los conflictos antes de aplicar.",
 						"title": "Importar conflictos detectados"
 					},
-					"optionConflict": "Esta opción no se puede activar mientras '{{OPTION}}' está habilitada.",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "La tecla del modificador de control de velocidad de rueda de desplazamiento no puede ser la misma que la tecla del modificador del control de volumen de la rueda.",
-							"volumeControl": "La tecla del modificador del control de volumen de la rueda de desplazamiento no puede ser la misma que la tecla del modificador del control de velocidad de la rueda."
-						}
-					}
+					"optionConflict": "Esta opción no se puede activar mientras '{{OPTION}}' está habilitada."
 				},
 				"info": {
 					"reset": "Todas las opciones han sido preestablecidas a sus valores de por defecto.\nAhora puedes guardar los cambios haciendo clic en el botón \"Confirmar\" o descartarlos cerrando esta página o ignorando esta notificación."

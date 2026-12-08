@@ -2,8 +2,7 @@
 	"langCode": "pt-BR",
 	"langName": "Português (Brasil)",
 	"messages": {
-		"resumingVideo": "Retomando vídeo em {{VIDEO_TIME}}",
-		"settingVolume": "Definindo o aumento de volume para {{VOLUME_BOOST_AMOUNT}}"
+		"resumingVideo": "Retomando vídeo em {{VIDEO_TIME}}"
 	},
 	"pages": {
 		"content": {
@@ -336,8 +335,6 @@
 						"enabledConflict": {
 							"description": "'{{FEATURE_A}}' e '{{FEATURE_B}}' não podem ser ambos habilitados. Escolha o qual manter."
 						},
-						"keepFirst": "Manter {{FEATURE}}",
-						"keepSecond": "Manter {{FEATURE}}",
 						"autoQualityConflict": {
 							"description": "The imported settings use \"Auto\" quality, which has been removed. Please choose a specific quality:",
 							"selectQuality": "Quality:"
@@ -349,13 +346,7 @@
 						"resolveConflict": "Por favor, resolva todos os conflitos antes de aplicar",
 						"title": "Conflitos de importação detectados"
 					},
-					"optionConflict": "Esta opção não pode ser ativada enquanto '{{OPTION}}' estiver habilitada",
-					"scrollWheelHoldModifierKey": {
-						"sameKey": {
-							"speedControl": "A tecla modificadora para controlar a velocidade por rolagem deve ser diferente da tecla modificadora para controlar o volume por rolagem",
-							"volumeControl": "A tecla modificadora para controlar o volume por rolagem deve ser diferente da tecla modificadora para controlar a velocidade por rolagem"
-						}
-					}
+					"optionConflict": "Esta opção não pode ser ativada enquanto '{{OPTION}}' estiver habilitada"
 				},
 				"info": {
 					"reset": "Todas as opções foram redefinidas para seus valores padrão. \nSalve as alterações clicando em \"Confirmar\", ou descarte-as fechando a página ou esta notificação."
