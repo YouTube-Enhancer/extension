@@ -652,6 +652,10 @@
 						"enable": {
 							"label": "Mono'dan Stereo'ya düğmesi",
 							"title": "Mono ses dosyalarını stereo'ya dönüştürmek için bir düğme ekler. Stereo parçalarda herhangi bir değişiklik yapılmaz."
+						},
+						"enableByDefault": {
+							"label": "Enable stereo by default",
+							"title": "Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video."
 						}
 					},
 					"hideOfficialArtistVideosFromHomePage": {

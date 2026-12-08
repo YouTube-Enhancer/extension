@@ -652,6 +652,10 @@
 						"enable": {
 							"label": "Кнопка Моно Стерео",
 							"title": "Добавляет кнопку для преобразования моно аудио в стерео. Стерео треки остаются неизменными."
+						},
+						"enableByDefault": {
+							"label": "Enable stereo by default",
+							"title": "Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video."
 						}
 					},
 					"hideOfficialArtistVideosFromHomePage": {

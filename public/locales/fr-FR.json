@@ -652,6 +652,10 @@
 						"enable": {
 							"label": "Bouton Mono vers stéréo",
 							"title": "Ajoute un bouton pour convertir l'audio mono en stéréo. Les pistes stéréo restent inchangées."
+						},
+						"enableByDefault": {
+							"label": "Enable stereo by default",
+							"title": "Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video."
 						}
 					},
 					"hideOfficialArtistVideosFromHomePage": {

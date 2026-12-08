@@ -652,6 +652,10 @@
 						"enable": {
 							"label": "Mono to Stereo Taste",
 							"title": "Fügt einen Button hinzu, um Mono-Audio in Stereo umzuwandeln. Stereo-Tracks bleiben unverändert."
+						},
+						"enableByDefault": {
+							"label": "Enable stereo by default",
+							"title": "Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video."
 						}
 					},
 					"hideOfficialArtistVideosFromHomePage": {

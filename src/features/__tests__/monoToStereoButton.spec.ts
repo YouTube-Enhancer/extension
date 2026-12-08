@@ -16,13 +16,21 @@ import {
 	clickFeatureMenuItem,
 	disableFeature,
 	enableFeature,
+	loadDefaultConfig,
 	setOption
 } from "@/src/utils/_tests/features";
 import { toggleFullscreen } from "@/src/utils/_tests/fullscreen";
-import { navigateToPageType, spaNavigateToRelatedVideo } from "@/src/utils/_tests/navigation";
+import { localeText } from "@/src/utils/_tests/locale";
+import {
+	navigateToPageType,
+	reloadPage,
+	spaNavigateToRelatedVideo
+} from "@/src/utils/_tests/navigation";
+import { setCheckbox } from "@/src/utils/_tests/options";
 import { resolveNonTargetPage, resolvePageTypes } from "@/src/utils/_tests/utils";
 import {
 	expect,
+	optionsTest,
 	test,
 	verifyNavigationPersistence,
 	verifyNonTargetSilence,
@@ -37,6 +45,13 @@ const { watch } = pageTypeRecord;
 // Outside the feature menu the button is labelled from the toggle strings, not from the generic feature label.
 const onTitle = /Stereo Output$/;
 const offTitle = /^Original Audio$/;
+// The rendered labels the options-page test drives; they come from the same locale entries the metadata points at.
+const buttonEnableLabel = localeText(
+	"settings.sections.miscellaneous.settings.monoToStereoButton.enable.label"
+);
+const enableByDefaultLabel = localeText(
+	"settings.sections.miscellaneous.settings.monoToStereoButton.enableByDefault.label"
+);
 
 async function isMonoEnabled(page: Page): Promise<boolean> {
 	return await page.evaluate(() => !!window.engine?.monoEnabled);
@@ -214,5 +229,130 @@ test.describe("monoToStereoButton", () => {
 			title: onTitle
 		});
 		await toggleFullscreen(page, false);
+	});
+
+	test.describe("enable stereo by default", () => {
+		/** Checks the option, enables the feature and pins the placement the assertions click at. */
+		const enableWithDefault = async (page: Page) => {
+			await setOption(page, "monoToStereoButton.enableByDefault", true);
+			await enable(page);
+			await setOption(page, "monoToStereoButton.button.placement", right);
+		};
+		/** The conversion state the engine reports; polled because every apply path is async. */
+		const expectStereo = async (page: Page, expected: boolean) => {
+			await expect
+				.poll(async () => await isMonoEnabled(page), { intervals: [500], timeout: 15000 })
+				.toBe(expected);
+		};
+
+		test("enable by default ships unchecked, nested and gated by the button switch", async () => {
+			expect(await loadDefaultConfig()).toMatchObject({
+				monoToStereoButton: { enableByDefault: false }
+			});
+			const settings: readonly Record<string, unknown>[] = metadata.settings;
+			const group = settings.find((node) => node.type === "group");
+			expect(group, "the two switches have to render as one group").toBeDefined();
+			const children = group!.children as Record<string, unknown>[];
+			expect(children.map((child) => child.id)).toEqual([
+				"monoToStereoButton.button.enabled",
+				"monoToStereoButton.enableByDefault"
+			]);
+			expect(children[1]).toMatchObject({
+				component: "checkbox",
+				disabledWhen: [{ equals: false, setting: "monoToStereoButton.button.enabled" }]
+			});
+			// The gate's visible reason text comes from disabledReason; parentSetting alone only shapes the tooltip.
+			expect(typeof children[1].disabledReason).toBe("function");
+			expect(children[1].parentSetting).toBeDefined();
+		});
+
+		test(`stereo starts on when the option is enabled on ${watch}`, async ({ page }) => {
+			await navigateToPageType(page, watch, ["monoAudio"]);
+			await enableWithDefault(page);
+			await expectStereo(page, true);
+			await expectToggleButtonState(page, "yte-feature-monoToStereoButton-button", true, {
+				title: onTitle
+			});
+		});
+
+		test(`stereo starts on again after a full reload on ${watch}`, async ({ page }) => {
+			await navigateToPageType(page, watch, ["monoAudio"]);
+			await enableWithDefault(page);
+			await expectStereo(page, true);
+			// Manual off first: after the reload only the option can put the conversion back on.
+			await clickFeatureButton(page, watch, "yte-feature-monoToStereoButton-button", right);
+			await expectStereo(page, false);
+			await reloadPage(page, watch);
+			await expectStereo(page, true);
+			await expectToggleButtonState(page, "yte-feature-monoToStereoButton-button", true, {
+				title: onTitle
+			});
+		});
+
+		test(`a manual turn-off lasts until the video changes on ${watch}`, async ({ page }) => {
+			await navigateToPageType(page, watch, ["monoAudio"]);
+			await enableWithDefault(page);
+			await expectStereo(page, true);
+			await clickFeatureButton(page, watch, "yte-feature-monoToStereoButton-button", right);
+			await expectStereo(page, false);
+			await expectToggleButtonState(page, "yte-feature-monoToStereoButton-button", false, {
+				title: offTitle
+			});
+			// The navigation signature does not change within a video, so the option must not reclaim the click.
+			await expectToStay(async () => await isMonoEnabled(page), false, {
+				durationMs: 3000,
+				intervalMs: 500,
+				page
+			});
+			await spaNavigateToRelatedVideo(page);
+			await expectStereo(page, true);
+			await expectToggleButtonState(page, "yte-feature-monoToStereoButton-button", true, {
+				title: onTitle
+			});
+		});
+
+		test(`checking the option turns the conversion on for the current video on ${watch}`, async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch, ["monoAudio"]);
+			await enable(page);
+			await setOption(page, "monoToStereoButton.button.placement", right);
+			await expectToggleButtonState(page, "yte-feature-monoToStereoButton-button", false, {
+				title: offTitle
+			});
+			await setOption(page, "monoToStereoButton.enableByDefault", true);
+			await expectStereo(page, true);
+			await expectToggleButtonState(page, "yte-feature-monoToStereoButton-button", true, {
+				title: onTitle
+			});
+		});
+
+		test(`unchecking the option turns a default-applied conversion off on ${watch}`, async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch, ["monoAudio"]);
+			await enableWithDefault(page);
+			await expectStereo(page, true);
+			await setOption(page, "monoToStereoButton.enableByDefault", false);
+			await expectStereo(page, false);
+			await expectToggleButtonState(page, "yte-feature-monoToStereoButton-button", false, {
+				title: offTitle
+			});
+		});
+	});
+});
+optionsTest.describe("monoToStereoButton options", () => {
+	optionsTest("enable-by-default checkbox stays gated by the button switch", async ({ page }) => {
+		const defaultCheckbox = page.getByLabel(enableByDefaultLabel, { exact: true });
+		const reason = page.locator(`label:text-is("${enableByDefaultLabel}") + span`);
+		// Disabled at defaults the gate has to say why, not just grey the box out.
+		await expect(defaultCheckbox).toBeDisabled({ timeout: 15000 });
+		await expect(reason).toHaveText(/enable 'mono to stereo button' to configure this option/i);
+		await setCheckbox(page, buttonEnableLabel, true);
+		await expect(defaultCheckbox).toBeEnabled();
+		await expect(reason).toHaveCount(0);
+		await setCheckbox(page, buttonEnableLabel, false);
+		await expect(defaultCheckbox).toBeDisabled();
+		await expect(reason).toHaveText(/enable 'mono to stereo button' to configure this option/i);
 	});
 });
