@@ -1,0 +1,149 @@
+import { useEffect } from "react";
+
+/**
+ * The options and popup pages keep their hover copy in `title` attributes, which the OS
+ * renders outside the page: slow to appear, unthemeable, and invisible to screenshots.
+ * Every title moves to `data-yte-tooltip` up front, so the native tooltip never fires and
+ * selectors meet one stable attribute instead of one that vanishes on first hover; a
+ * MutationObserver migrates the titles React adds later (gated rows, remounts, prop
+ * changes - our own removals report a null value and are ignored). One styled bubble shows
+ * the copy on hover and keyboard focus, placed like the player button tooltips. The code
+ * editor keeps its own native titles.
+ */
+export default function useTitleTooltips(): void {
+	useEffect(() => {
+		const isEditorOwned = (element: Element): boolean =>
+			element.closest('[class*="monaco"]') !== null;
+
+		const migrate = (root: ParentNode): void => {
+			const candidates: Element[] = [];
+			if (root instanceof Element && root.matches("[title]")) candidates.push(root);
+			candidates.push(...root.querySelectorAll("[title]"));
+			for (const element of candidates) {
+				if (!(element instanceof HTMLElement) || isEditorOwned(element)) continue;
+				const title = element.getAttribute("title");
+				if (!title || !title.trim()) continue;
+				element.setAttribute("data-yte-tooltip", title);
+				element.removeAttribute("title");
+				// A focusable control with no other name keeps one for screen readers.
+				if (
+					element.matches("button, input, select, textarea, a[href], [tabindex]") &&
+					!element.getAttribute("aria-label") &&
+					!(element.textContent ?? "").trim()
+				) {
+					element.setAttribute("aria-label", title);
+				}
+			}
+		};
+
+		migrate(document);
+
+		const observer = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				if (mutation.type === "attributes") {
+					// Whether a title is present (not what it became) is all migration needs:
+					// our own removals find nothing to migrate and stop the cycle.
+					const { target } = mutation;
+					if (target instanceof Element) migrate(target);
+				} else {
+					for (const node of mutation.addedNodes) {
+						if (node instanceof Element) migrate(node);
+					}
+				}
+			}
+		});
+		observer.observe(document.body, {
+			attributeFilter: ["title"],
+			attributes: true,
+			childList: true,
+			subtree: true
+		});
+
+		let bubble = document.getElementById("yte-hover-tooltip");
+		if (!bubble) {
+			bubble = document.createElement("div");
+			bubble.id = "yte-hover-tooltip";
+			// YouTube's tooltip gray rather than the player's near-black: the box has to read
+			// as a tooltip on the light page (#f5f5f5) and the dark one (#181a1b) alike, and
+			// #1c1c1c disappears into the dark background. Utilities this bundle scans.
+			bubble.className =
+				"pointer-events-none fixed z-[2147483646] max-w-[min(320px,calc(100vw-16px))] rounded-lg bg-[#3c4043] px-[9px] py-[5px] text-[13px] font-medium leading-[15px] text-[#eee] whitespace-normal break-words shadow-[0_1px_3px_rgba(0,0,0,0.45)]";
+			bubble.style.visibility = "hidden";
+			document.body.appendChild(bubble);
+		}
+		const tip = bubble;
+
+		const hide = (): void => {
+			tip.style.visibility = "hidden";
+		};
+
+		const showFor = (element: HTMLElement): void => {
+			migrate(element); // backstop for anything the observer has not seen
+			const text = element.getAttribute("data-yte-tooltip");
+			if (!text) {
+				hide();
+				return;
+			}
+			tip.textContent = text;
+			tip.style.visibility = "hidden"; // laid out for measuring, not shown yet
+			const rect = element.getBoundingClientRect();
+			const box = tip.getBoundingClientRect();
+			const gap = 6;
+			const pad = 8;
+			// Anchored to the element's left edge, like the native title tooltip: centering
+			// on a full-width row parks the bubble over empty space, where a screenshot reads
+			// it as the neighbouring row's.
+			let { left } = rect;
+			let top = rect.bottom + gap;
+			if (top + box.height > window.innerHeight - pad) top = rect.top - box.height - gap;
+			left = Math.min(Math.max(left, pad), Math.max(pad, window.innerWidth - box.width - pad));
+			top = Math.min(Math.max(top, pad), Math.max(pad, window.innerHeight - box.height - pad));
+			tip.style.left = `${left}px`;
+			tip.style.top = `${top}px`;
+			tip.style.visibility = "visible";
+		};
+
+		const titled = (event: Event): HTMLElement | null => {
+			const { target } = event;
+			if (!(target instanceof Element)) return null;
+			const element = target.closest<HTMLElement>("[title], [data-yte-tooltip]");
+			return element && !isEditorOwned(element) ? element : null;
+		};
+		const over = (event: Event): void => {
+			const element = titled(event);
+			if (element) showFor(element);
+			else hide();
+		};
+		const out = (event: Event): void => {
+			// Leaving the window: there is nothing to move on to.
+			if (event instanceof MouseEvent && !(event.relatedTarget instanceof Node)) hide();
+		};
+		const focusIn = (event: Event): void => {
+			const element = titled(event);
+			if (element) showFor(element);
+			else hide();
+		};
+		// A press clears the bubble: a resting cursor would otherwise keep it up, and tests
+		// click an element before asserting on text its title could duplicate.
+		const press = (): void => hide();
+		const scroll = (): void => hide();
+
+		document.addEventListener("mouseover", over);
+		document.addEventListener("mouseout", out);
+		document.addEventListener("focusin", focusIn);
+		document.addEventListener("focusout", hide);
+		document.addEventListener("mousedown", press);
+		window.addEventListener("scroll", scroll, true);
+
+		return () => {
+			observer.disconnect();
+			document.removeEventListener("mouseover", over);
+			document.removeEventListener("mouseout", out);
+			document.removeEventListener("focusin", focusIn);
+			document.removeEventListener("focusout", hide);
+			document.removeEventListener("mousedown", press);
+			window.removeEventListener("scroll", scroll, true);
+			tip.remove();
+		};
+	}, []);
+}

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Settings from "@/src/components/Settings/Settings";
 import { NotificationsProvider } from "@/src/hooks/useNotifications/provider";
 import { SettingsFilterProvider } from "@/src/hooks/useSettingsFilter/provider";
+import useTitleTooltips from "@/src/hooks/useTitleTooltips";
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -17,6 +18,7 @@ const queryClient = new QueryClient({
 });
 
 export function SettingsPage(): JSX.Element {
+	useTitleTooltips();
 	return (
 		<NotificationsProvider>
 			<SettingsFilterProvider>
