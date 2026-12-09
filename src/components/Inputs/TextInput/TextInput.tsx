@@ -10,7 +10,6 @@ import { cn } from "@/src/utils/style";
 export type TextInputProps = {
 	className?: string;
 	disabled: boolean;
-	disabledReason?: string;
 	input_type: "password" | "text";
 	label: string;
 	onChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -53,7 +52,6 @@ const EyeOffIcon = ({ size }: EyeIconProps) => (
 const TextInput: React.FC<TextInputProps> = ({
 	className,
 	disabled,
-	disabledReason,
 	input_type,
 	label,
 	onChange,
@@ -153,11 +151,6 @@ const TextInput: React.FC<TextInputProps> = ({
 						value={localValue}
 					/>
 				</div>
-				{disabled && disabledReason && (
-					<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-						{disabledReason}
-					</span>
-				)}
 			</div>
 		</div>
 	);

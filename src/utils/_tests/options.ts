@@ -6,6 +6,18 @@ import { expect } from "@/tests/harness";
 const CHECKBOX_SETTLE_TIMEOUT = 15000;
 
 /**
+ * The text of the hover tooltip a setting shows, read the way a user meets it: the pointer leaves
+ * and comes back to the setting's label, and whatever bubble appears is returned ("" for none).
+ * A disabled setting's bubble says why it is held.
+ */
+export async function hoverTooltipText(page: Page, label: string): Promise<string> {
+	await page.mouse.move(0, 0);
+	await page.locator("label").getByText(label, { exact: true }).first().hover();
+	const bubble = page.locator("#yte-hover-tooltip");
+	return (await bubble.isVisible()) ? ((await bubble.textContent()) ?? "") : "";
+}
+
+/**
  * Drives a checkbox on the options page and waits for the new state to be rendered back.
  *
  * The options page renders every checkbox as a controlled React input whose `checked` prop comes from the
