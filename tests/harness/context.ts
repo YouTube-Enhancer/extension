@@ -43,6 +43,12 @@ export async function createExtensionContext(
 	const context = await browserType.launchPersistentContext(userDataDir, {
 		acceptDownloads: true,
 		// Test browsers run muted: the suite plays real YouTube audio and the maintainer hears every run.
+		// Chromium honours --mute-audio below, but that flag does not exist on Firefox, so the suite came
+		// out of the speakers on every Firefox run. media.volume_scale scales the cubeb output stream
+		// instead, and it is applied only inside AudioStream::SetVolume (plus the Web Audio graph's global
+		// volume), so video.muted and video.volume keep their real values: the specs that mute the player
+		// and then assert it unmutes still see the state they assert on.
+		...(browserName === "firefox" ? { firefoxUserPrefs: { "media.volume_scale": "0" } } : {}),
 		args: [
 			"--mute-audio",
 			...(headless && browserName === "chromium" ? ["--headless=chrome"] : [])
