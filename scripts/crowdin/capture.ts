@@ -398,9 +398,19 @@ export async function captureHoverTooltips(
 			// Disabled controls swallow native mouse events; the synthetic over reaches the
 			// same listener a real hover does, and is a no-op when the hover already landed.
 			await locator
-				.evaluate((element) =>
-					element.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
-				)
+				.evaluate((element) => {
+					const box = element.getBoundingClientRect();
+					// Carry the pointer position the real hover would produce: the product
+					// anchors the bubble under the cursor, and a bare synthetic event would
+					// default to (0, 0).
+					element.dispatchEvent(
+						new MouseEvent("mouseover", {
+							bubbles: true,
+							clientX: box.left + box.width / 2,
+							clientY: box.top + box.height / 2
+						})
+					);
+				})
 				.catch(() => {});
 			const tooltip = page.locator("#yte-hover-tooltip");
 			let matched = false;

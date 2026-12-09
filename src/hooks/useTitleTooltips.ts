@@ -77,7 +77,7 @@ export default function useTitleTooltips(): void {
 			tip.style.visibility = "hidden";
 		};
 
-		const showFor = (element: HTMLElement): void => {
+		const showFor = (element: HTMLElement, pointer?: { x: number; y: number }): void => {
 			migrate(element); // backstop for anything the observer has not seen
 			const text = element.getAttribute("data-yte-tooltip");
 			if (!text) {
@@ -90,12 +90,17 @@ export default function useTitleTooltips(): void {
 			const box = tip.getBoundingClientRect();
 			const gap = 6;
 			const pad = 8;
-			// Anchored to the element's left edge, like the native title tooltip: centering
-			// on a full-width row parks the bubble over empty space, where a screenshot reads
-			// it as the neighbouring row's.
-			let { left } = rect;
-			let top = rect.bottom + gap;
-			if (top + box.height > window.innerHeight - pad) top = rect.top - box.height - gap;
+			// Anchored under the pointer like the native title tooltip, so the bubble sits
+			// where the user is actually pointing; keyboard focus has no pointer and falls
+			// back to the element's own box.
+			const anchorX = pointer ? pointer.x : rect.left;
+			const anchorY = pointer ? pointer.y : rect.bottom;
+			// The pointer glyph extends below its hotspot: clear it fully so the bubble
+			// never slides under the drawn arrow (screenshots carry no cursor).
+			const belowGap = pointer ? 24 : gap;
+			let left = anchorX;
+			let top = anchorY + belowGap;
+			if (top + box.height > window.innerHeight - pad) top = anchorY - box.height - gap;
 			left = Math.min(Math.max(left, pad), Math.max(pad, window.innerWidth - box.width - pad));
 			top = Math.min(Math.max(top, pad), Math.max(pad, window.innerHeight - box.height - pad));
 			tip.style.left = `${left}px`;
@@ -111,8 +116,14 @@ export default function useTitleTooltips(): void {
 		};
 		const over = (event: Event): void => {
 			const element = titled(event);
-			if (element) showFor(element);
-			else hide();
+			if (element) {
+				showFor(
+					element,
+					event instanceof MouseEvent ? { x: event.clientX, y: event.clientY } : undefined
+				);
+			} else {
+				hide();
+			}
 		};
 		const out = (event: Event): void => {
 			// Leaving the window: there is nothing to move on to.
