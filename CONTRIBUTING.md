@@ -28,6 +28,15 @@ We welcome contributions to improve translations and make the extension accessib
 2. Select your language and start translating
 3. If your language is not listed, feel free to request its addition
 
+### Context Screenshots
+
+Crowdin shows a screenshot next to each string so translators can see where it appears (options sections, the feature menu, player button tooltips). Refresh them after UI changes:
+
+1. Set `CROWDIN_TOKEN` (a token with `project.screenshot` read/write scope) in the environment or `.env`
+2. Run `pnpm crowdin:screenshots` - or `pnpm crowdin:screenshots -- --dry-run` to capture and inspect the PNGs in `playwright-screenshots/` without uploading
+
+The script reuses the E2E harness: it requires a test-capable development build (checked and rebuilt automatically, same as the test suite) and runs a real browser window unless `PLAYWRIGHT_HEADLESS=1` is set. Re-runs replace same-named screenshots, and a coverage report lists any strings that could not be tagged.
+
 ---
 
 ## 🌿 Branching Strategy (Important)

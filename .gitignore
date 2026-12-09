@@ -406,6 +406,7 @@ bun.lock
 /playwright/.auth-profile/
 /playwright-data/
 /playwright-downloads/
+/playwright-screenshots/
 .VSCodeCounter/
 
 # zvec-grep workspace index
