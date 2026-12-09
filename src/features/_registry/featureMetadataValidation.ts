@@ -101,6 +101,7 @@ function validateSettingsStructure<K extends FeatureKeys>(metadata: FeatureMetad
 		"file-name-template",
 		"key-value-list",
 		"number",
+		"ranked-list",
 		"select",
 		"slider",
 		"string-list",
