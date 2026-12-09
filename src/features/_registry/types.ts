@@ -11,6 +11,7 @@ import type {
 	buttonNameToSettingName,
 	ButtonPlacement,
 	configuration,
+	configurationId,
 	configurationKeys,
 	MaybePromise,
 	Nullable,
@@ -30,6 +31,11 @@ export type AttributionEntry = {
 
 export type BooleanSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & {
 	component: "checkbox";
+	/**
+	 * Other features' switches to turn off, in the same save, when this checkbox is turned on: for a
+	 * feature that takes over what those do.
+	 */
+	turnsOff?: Extract<configurationId, `${FeatureKeys}.enabled`>[];
 };
 
 export type ButtonsForFeature<F extends FeatureKeys> = {

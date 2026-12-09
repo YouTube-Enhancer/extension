@@ -22,6 +22,7 @@ import {
 	type SettingCondition,
 	type SettingsSectionId
 } from "@/src/features/_registry/types";
+import { updateConfigAtPath } from "@/src/utils/config/utils";
 import { getPathValue } from "@/src/utils/misc";
 import { cn } from "@/src/utils/style";
 type ConditionSetting = "equals" | "notEquals";
@@ -55,6 +56,7 @@ export default function SettingsGenerator() {
 		i18nInstance: { t },
 		setCheckboxOption,
 		settings,
+		settingsMutate,
 		setValueOption
 	} = useSettings();
 	const allFeatures = metadataRegistry.getAll();
@@ -162,6 +164,7 @@ export default function SettingsGenerator() {
 			const isDisabled = evaluateConditions(node.disabledWhen, settings, "disabled");
 			const disabledReason = node.disabledReason ? node.disabledReason(t) : undefined;
 			if (node.component === "checkbox") {
+				const { turnsOff } = node;
 				return (
 					<Setting
 						alwaysVisible={node.alwaysVisible}
@@ -171,7 +174,21 @@ export default function SettingsGenerator() {
 						featureId={featureId}
 						key={settingId}
 						label={node.label(t)}
-						onChange={setCheckboxOption(settingId as Parameters<typeof setCheckboxOption>[0])}
+						onChange={
+							turnsOff
+								? ({ currentTarget: { checked } }: ChangeEvent<HTMLInputElement>) => {
+										let next = updateConfigAtPath(
+											settings,
+											settingId as Parameters<typeof setCheckboxOption>[0],
+											checked
+										);
+										if (checked) {
+											for (const path of turnsOff) next = updateConfigAtPath(next, path, false);
+										}
+										settingsMutate.mutate(next);
+									}
+								: setCheckboxOption(settingId as Parameters<typeof setCheckboxOption>[0])
+						}
 						parentSetting={parentSettingValue}
 						title={node.title(t)}
 						type="checkbox"

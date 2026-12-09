@@ -396,6 +396,14 @@ function detectConflicts(settings: configuration): {
 		});
 	}
 
+	if (resolved.defaultToOriginalAudioTrack?.enabled && resolved.preferredAudioLanguage?.enabled) {
+		conflicts.push({
+			featureA: "defaultToOriginalAudioTrack",
+			featureB: "preferredAudioLanguage",
+			type: "enabled"
+		});
+	}
+
 	if (
 		resolved.scrollWheelVolumeControl?.enabled &&
 		resolved.scrollWheelSpeedControl?.enabled &&
