@@ -6,27 +6,21 @@ Terms used by architecture reviews, AGENTS.md, and feature code. Keep this file 
 
 The single in-page owner of extension configuration for the content/embedded runtime. Implemented by `src/ui/configProvider.ts`.
 
-- **Sole writer:** bootstrap `seed`, navigation `reseedForNavigation`, storage broadcasts, and orchestrator config changes via `applyFeatureConfig`.
-- **Reads:** `featureConfigManager.getLast` / `getLastOr` for per-feature configs; `getDeepDarkCSSConfig`, `getFeatureMenuConfig`, `getOnScreenDisplayConfig` for core slices.
-- **Contract:** `getLast` returns `undefined` when unseeded and never throws. Lifecycle callbacks receive `lastConfig ?? feature.defaults`.
-
-## Feature config cache
-
-The per-feature Map of last-applied configs inside the config store (`featureConfigManager`). Read-only from feature modules. Not a second public answer: core slices and the snapshot live on the same store.
-
-## Core config slices
-
-Config groups that are not registry features: `deepDarkCSS`, `featureMenu`, `onScreenDisplay`. Seeded with the snapshot; feature modules may update them through provider setters that write the same store.
+- **Sole writer:** the store itself — write rules live in AGENTS.md → Config Delivery (`seed` / `reseedForNavigation` / `applyFeatureConfig`; feature modules never call `featureConfigManager.setLast`).
+- **Reads:** `featureConfigManager.getLast` / `getLastOr` per feature; core-slice getters (`getDeepDarkCSSConfig`, `getFeatureMenuConfig`, `getOnScreenDisplayConfig`).
+- **Contract:** `getLast` returns `undefined` when unseeded and never throws; lifecycle callbacks receive `lastConfig ?? feature.defaults`.
+- **Feature config cache:** the per-feature Map of last-applied configs (`featureConfigManager`) — read-only from feature modules, not a second public answer.
+- **Core config slices:** `deepDarkCSS`, `featureMenu`, `onScreenDisplay` — not registry features; seeded with the snapshot, updated through provider setters that write the same store.
 
 ## Readiness seam
 
-Player-presence waits live in `src/utils/dom/readiness.ts` behind a single `whenReady(target, options)` interface. No `pageReadiness` module; call sites import readiness directly.
+Player-presence waits live in `src/utils/dom/readiness.ts` behind `whenReady(target, options)`. No `pageReadiness` module — call sites import readiness directly.
 
 - **Targets:** `pagePlayer`, `pagePlayerReady`, `moviePlayer`, `belowPlayerRoot`, `playerControls`, `playerShell`.
-- **Memo:** generation-shared by default for `pagePlayer` / `pagePlayerReady` (navigation + retry seam). Other targets are independent budget waits.
-- **Live refine:** `refineLiveFlagFromPlayer` polls the movie player for `isLive` without importing URL classification. `refinePageTypeFromPlayer` in `utils/url` owns the watch gate and page-type cache write.
-- **Generic DOM waits** (`waitForElement`, `waitForAllElements`) stay in `src/utils/dom/wait`. Do not wait for the player through them; use `whenReady`.
-- **Mutation bus:** detached subscriber `parent`s are observed (refcounted roots). `domMutationBusCapabilities.supportsDetachedSubtrees` is true.
+- **Memo:** generation-shared for `pagePlayer` / `pagePlayerReady`; other targets are one-shot budget waits.
+- **Live refine:** `refineLiveFlagFromPlayer` (isLive poll, no URL-classification import); `refinePageTypeFromPlayer` in `utils/url` owns the watch gate + page-type cache write.
+- **Generic waits** (`waitForElement`, `waitForAllElements`) stay in `src/utils/dom/wait` — never for the player; use `whenReady`.
+- **Mutation bus:** detached subscriber parents observed (refcounted roots; `domMutationBusCapabilities.supportsDetachedSubtrees` = true).
 
 ## Retry seam
 
@@ -34,38 +28,32 @@ One in-process module for retry-shaped work: `featurePlayerManager` behind `regi
 
 - **Interface:** `playerRetry(key, tasks, taskNames, config)` with budget fields (`interval`, `maxAttempts`, `overallTimeout`, `minIntervalBetweenAttempts`, `pageTypes`, `skipPageGate`) and cancellation (`signal`, lifecycle token).
 - **Keys:** feature ids, core features (`featureMenu`), and `"navigation"` for signature retries.
-- **Cancellation:** generation supersede per key; optional caller `AbortSignal`; lifecycle token aborted by `cancelRetries` **before** `onDisable`. `onPlayerStateChange` re-queues check the token.
-- **Not behind this seam:** `waitForElement` / page readiness waits (candidate 03).
+- **Cancellation:** generation supersede per key; optional caller `AbortSignal`; lifecycle token aborted by `cancelRetries` **before** `onDisable`; `onPlayerStateChange` re-queues check the token.
+- **Not behind this seam:** page-readiness waits (`whenReady`) — see the Readiness seam.
 
 ## Enablement entry points
 
 - **Cold load:** `registry.enableRegisteredForCurrentPage()` — page-matching features not yet enabled; priority placement batch then lifecycle.
 - **SPA navigation:** `runNavigationPipeline` — reseed config, diff page + config, per-feature work list.
-- **No `enableAll`:** deleted; there is no full re-enable sweep entry.
+- **No `enableAll`:** no full re-enable sweep entry exists.
 - **Placement recheck:** `placementNeedsRecheck(outcomes)` on buttonPlacement; callers schedule, they do not re-encode outcome meaning.
 
 ## Navigation gate
 
-The navigation manager owns the in-flight gate. Events that arrive while a pipeline run is in flight are queued as a single pending event and drained in `processNavigation` finally (after live-refine re-arm). Signature + `VOLATILE_URL_PARAMS` live in `src/utils/url/signature.ts`, not on the manager.
+The navigation manager owns the in-flight gate: events arriving during a pipeline run queue as one pending event, drained in `processNavigation`'s finally (after live-refine re-arm). Signature + `VOLATILE_URL_PARAMS` live in `src/utils/url/signature.ts`, not on the manager.
 
 ## Embedded instance liveness
 
-Page-wide protocol that prevents stacked embedded scripts and gates content-script storage forwarding.
+Page-wide protocol preventing stacked embedded scripts and gating content-script storage forwarding.
 
 - **Module:** `src/utils/embedded/instanceLiveness.ts`
 - **Slot:** `claimSlot` / `releaseSlot` / `getActiveSlotId` on `window.__yteEmbeddedActiveId` (page world).
-- **Ready marker:** `markReady` sets `data-yte-embedded-ready` on `document.documentElement` so the content script (isolated world) can `waitForReady` before forwarding storage.
-- **Adapters:** takeover timing is caller config (`timeoutMs`, `onTakeover`) — dev posts dispose + waits 1500ms; prod waits 200ms.
-- **pageLoaded:** still sent on the message bus as a faster path; readiness marker is the liveness contract.
+- **Ready marker:** `markReady` sets `data-yte-embedded-ready` on `document.documentElement`; the content script `waitForReady`s before forwarding storage. The readiness marker is the liveness contract; takeover timing is caller config (`timeoutMs`, `onTakeover`) — see the module for dev/prod values.
 
-## Placement outcome
+## Placement
 
-What button placement reports after a pass: `deferred | inactive | landed | removed | unchanged`. Owned by `buttonPlacement`; the navigation pipeline consumes outcomes and does not re-encode their meaning.
+What button placement reports and owns after a pass.
 
-## Placement state
-
-Module-owned maps in buttonPlacementState.ts: tracked feature buttons (name to state) and placement container nodes. Name-based accessors only; no second public map of what landed.
-
-## Button config path
-
-Button settings resolve via feature metadata (button.path = button or buttons) through resolveButtonConfig(config, featureId, buttonName). No dual-shape probe at placement time.
+- **Outcomes:** `deferred | inactive | landed | removed | unchanged` — owned by `buttonPlacement`; the navigation pipeline consumes outcomes without re-encoding their meaning.
+- **State:** module-owned maps in `buttonPlacementState.ts` (tracked feature buttons by name, placement container nodes); name-based accessors only.
+- **Button config path:** settings resolve via feature metadata (`button.path` = `button` or `buttons`) through `resolveButtonConfig(config, featureId, buttonName)` — no dual-shape probe at placement time.

@@ -1,21 +1,17 @@
 # Project Overview
 
-This is a YouTube Enhancer browser extension that adds various features and customizations to the YouTube experience. It allows users to modify player behavior, UI elements, and functionality through a modular feature system.
+YouTube Enhancer is a browser extension that adds features and customizations to the YouTube experience (player behavior, UI, functionality) through a modular feature system.
 
 # Architecture Overview
 
-The project follows a modular architecture with a registry pattern for features. Features are organized as individual modules that can be registered and managed through a centralized system. The extension consists of multiple entry points (content script, popup, options page) that interact with the core feature system.
+The project is a modular feature system: individual feature modules register with a central `FeatureRegistry`, and the content script, popup, and options page entry points interact with it. Domain vocabulary for architecture work (seams, gates, placement terms) lives in `CONTEXT.md`.
 
 ## Registry System
 
 The extension uses a central `FeatureRegistry` to manage all features:
 
 - **Registration**: All features are registered via `registerAllFeatures()` which imports and registers each feature module using a glob pattern
-- **Execution Lifecycle**:
-  1. `onInit` - runs once in the registry's single post-registration enable pass, before `onEnable`, and only for a feature that pass was still enabling (its page gate or config flipped during startup). Features already enabled when the pass runs are skipped, and a disabled feature is never reached, so init work for a normally-loaded feature belongs in `onEnable`
-  2. `onEnable` - runs when feature is enabled (if implemented)
-  3. `onDisable` - runs when feature is disabled (if implemented)
-  4. `onConfigChange` - runs when configuration changes (if implemented)
+- **Execution lifecycle**: `onInit` → `onEnable` → `onDisable` / `onConfigChange`. The authoritative rules (including the `onInit` gate) live in Feature Contract → Lifecycle Methods below.
 - **Navigation Handling**: The registry listens to navigation changes and re-runs relevant features
 - **Dependencies**: Features can specify page dependencies using `dependencies.includePages` or `dependencies.excludePages`
 - **Buttons**: Features with buttons automatically handle placement logic based on configuration
@@ -37,7 +33,7 @@ Only modules that follow this contract qualify as features:
 - `onConfigChange(config)` - Runs when configuration changes
 - `onInit(config)` - Runs once in the post-registration enable pass, before `onEnable`, and only for features that pass enables; features enabled during registration never get it (optional)
 
-**`onEnable` and `onDisable` are a required pair.** A feature that implements one without the other is invalid: it fails the `FeatureWithoutStateBranch`/`FeatureWithStateBranch` both-or-neither union in `src/features/_registry/types.ts` at compile time, and the runtime `isFeature` validation rejects it so the registry never registers it (a warning naming the feature is logged). Features that manage no state or DOM may implement neither.
+**`onEnable` and `onDisable` are a required pair.** A feature with only one fails the `FeatureWithoutStateBranch`/`FeatureWithStateBranch` both-or-neither union in `src/features/_registry/types.ts` at compile time, and runtime `isFeature` validation rejects it (a warning names the feature). Features that manage no state or DOM may implement neither.
 
 ### Registration Requirements:
 
@@ -54,58 +50,36 @@ Only modules that follow this contract qualify as features:
 
 # Repository Structure
 
-- `src/` - Main source code directory containing all components and logic
-- `src/components/` - React components used in the UI
-- `src/features/` - Individual feature modules implementing specific enhancements
-- `src/pages/` - Entry points for different extension pages (content, popup, options)
-- `src/utils/` - Utility functions and shared logic
-- `src/hooks/` - Custom React hooks
-- `public/` - Static assets including localization files
+- `src/features/` - individual feature modules (see Feature Contract)
+- `src/components/`, `src/pages/`, `src/hooks/` - React UI and entry points (content, popup, options)
+- `src/utils/` - shared utilities (see Where to Put Shared Logic)
+- `public/` - static assets including localization files
 
 # Feature / Module Development
 
 ## True Features
 
-New functionality must be added as modules in the `src/features/` directory following the feature contract:
-
-1. A main implementation file (`index.ts`)
-2. A metadata file (`index.metadata.ts`)
-3. Proper registration through the feature registry system
-4. Implementation of lifecycle methods if needed
+New functionality is added as modules in `src/features/` and must satisfy the Feature Contract above (`index.ts` + `index.metadata.ts` + registration + lifecycle rules).
 
 ## Supporting Modules (NOT Features)
 
 Modules inside `src/features/` that are not features include:
 
-- `src/features/buttonController/` - Button lifecycle management, split into:
-  - `ButtonController.ts` - Button CRUD, tracked state, theme helpers
-  - `containerTracking.ts` - Fullscreen/theater/geometry observers, container creation
-  - `featureMenu.ts` - Menu DOM, event listeners, item management
-- `src/features/_registry/` - Feature registry system including `createCssToggleFeature` factory
+- `src/features/buttonController/` - button/menu/placement infrastructure (ButtonController, containerTracking, featureMenu, buttonPlacement, resolveButtonConfig)
+- `src/features/_registry/` - the feature registry, factories (`createCssToggleFeature`, `createConfigToggleFeature`), and lifecycle plumbing
 
 These modules do not have registration in the feature registry and are not independently toggleable.
 
 ## Developer Rules
 
-### What Qualifies as a Feature:
-
-- Must be registered in the feature registry
-- Implements lifecycle methods (`onEnable`, `onDisable`)
-- Has feature metadata
-- Is independently toggleable via settings
-- Has a dedicated configuration schema
-
 ### When NOT to Create a Feature:
 
-- For utility functions used across features
-- For shared logic modules
-- For UI helpers that don't manage state or DOM changes
-- For modules that are only imported by other features
+- Utility functions, shared logic, stateless UI helpers, or modules only imported by other features — none of these are features.
 
 ### Where to Put Shared Logic:
 
-- Use `src/utils/` for general utilities
-- Use `src/features/buttonController/` for button and feature-menu helpers (the feature menu is infrastructure, not a registered feature)
+- General utilities → `src/utils/`; button and feature-menu helpers → `src/features/buttonController/` (the feature menu is infrastructure, not a registered feature).
+- Never import one feature's internals from another feature.
 
 ## CSS Toggle Features
 
@@ -118,7 +92,7 @@ import { createCssToggleFeature } from "@/src/features/_registry/createCssToggle
 export default createCssToggleFeature(metadata);
 ```
 
-The factory derives the CSS class from the feature ID (`yte-` + camelCase→kebab-case). Each feature still needs its own `index.css` and `index.metadata.ts` files.
+The factory derives the class from the feature ID (`yte-` + camelCase→kebab-case); the feature still needs its own `index.css` and `index.metadata.ts`.
 
 ## Config Toggle Features
 
@@ -133,7 +107,7 @@ export default createConfigToggleFeature(metadata, (config) => {
 });
 ```
 
-The factory wires `onEnable` / `onConfigChange` / `onNavigate` → `apply(config)` and `onDisable` → `apply(null)`. `apply` must be idempotent (navigation and config changes re-run it against an already-applied page). Prefer it over `createCssToggleFeature` when the applied state is more than one body class or depends on config values (per-page toggles, custom properties, a second DOM write); keep `createCssToggleFeature` for a single body-class toggle.
+The factory wires `onEnable` / `onConfigChange` / `onNavigate` → `apply(config)` and `onDisable` → `apply(null)`; `apply` must be idempotent (navigation and config changes re-run it against an already-applied page). Prefer it over `createCssToggleFeature` when the applied state is more than one body class or depends on config values; keep `createCssToggleFeature` for a single body-class toggle.
 
 ## Button Features
 
@@ -159,7 +133,7 @@ onDisable: () => {
 }
 ```
 
-Disposers run **after** `onDisable`, even when `onDisable` throws partway, and they also run on the light page-teardown path that skips `onDisable`. That is why they replace manual `eventManager.removeEventListener*` calls in `onDisable`.
+Disposers run **after** `onDisable` — even when `onDisable` throws partway — and on the light page-teardown path that skips `onDisable`. That is why they replace manual `eventManager.removeEventListener*` calls in `onDisable`.
 
 **Keep teardown in the shared lifecycle function when:**
 
@@ -172,48 +146,40 @@ Button features need no disposer for their button listeners: the default `remove
 
 Features should use name-based controller APIs instead of reaching into the DOM directly:
 
-| Prefer                                      | Instead of                                                              | Why                               |
-| ------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------- |
-| `updateFeatureButtonIconByName(name, icon)` | `getFeatureButton(name)` → `updateFeatureButtonIcon(el, icon)`          | No DOM lookup needed              |
-| `updateFeatureMenuItemLabel(name, text)`    | `getFeatureIds(name)` → `document.getElementById(id).textContent = ...` | Encapsulates menu DOM             |
-| `getTrackedButtonChecked(name)`             | `getFeatureMenuItem(name)?.ariaChecked === "true"`                      | Reads from tracked state, not DOM |
-| `updateFeatureButtonChecked(name, checked)` | Direct `setAttribute("aria-checked", ...)`                              | Syncs DOM + tracked state         |
-| `hasFeaturesInMenu()`                       | `featuresInMenu.size > 0`                                               | No mutable Set export             |
+| Prefer                                      | Instead of                                                              |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| `updateFeatureButtonIconByName(name, icon)` | `getFeatureButton(name)` → `updateFeatureButtonIcon(el, icon)`          |
+| `updateFeatureMenuItemLabel(name, text)`    | `getFeatureIds(name)` → `document.getElementById(id).textContent = ...` |
+| `getTrackedButtonChecked(name)`             | `getFeatureMenuItem(name)?.ariaChecked === "true"`                      |
+| `updateFeatureButtonChecked(name, checked)` | Direct `setAttribute("aria-checked", ...)`                              |
+| `hasFeaturesInMenu()`                       | `featuresInMenu.size > 0`                                               |
 
 **Button placement:** Orchestrator calls `buttonPlacement` directly (`placeFeatureButtons` / `placeFeaturesByPriority` / `invalidateCache`). Tracked buttons and container nodes live in `buttonPlacementState`. Button config resolves with `resolveButtonConfig(config, featureId, buttonName)` from metadata (`button` vs `buttons` path) — do not probe both shapes at call sites.
 
-# Runtime Lifecycle
-
-1. Extension initializes by registering all features through `registerAllFeatures()`
-2. Feature registry loads user settings and applies them to enable/disable features
-3. Content script runs on YouTube pages, while popup and options pages provide UI for configuration
-4. Navigation changes trigger re-execution of relevant features
-5. Features respond to configuration changes via `onConfigChange`
-
-## Config Delivery
+# Config Delivery
 
 Features access configuration through three mechanisms, in order of preference:
 
-1. **Lifecycle callbacks** — `onEnable(config)`, `onDisable(config)`, `onConfigChange(config)` receive config directly. Stateful features get `lastConfig ?? feature.defaults` so lifecycle never sees an unseeded hole.
+1. **Lifecycle callbacks** — `onEnable`/`onDisable`/`onConfigChange` receive config directly; stateful features get `lastConfig ?? feature.defaults`.
 
-2. **`featureConfigManager.getLastOr(id, defaults)`** — Synchronous read of any feature's cached config. Use this in event handlers, button click callbacks, or cross-feature reads. `getLast(id)` returns `undefined` when unseeded and never throws; prefer `getLastOr` with metadata defaults when a value is required.
+2. **`featureConfigManager.getLastOr(id, defaults)`** — synchronous read of any feature's cached config; use in event handlers, click callbacks, and cross-feature reads. `getLast` returns `undefined` when unseeded and never throws; prefer `getLastOr` with defaults when a value is required.
 
-3. **Core slices via `configProvider`** — For core features not in the registry (`onScreenDisplay`, `featureMenu`, `deepDarkCSS`). Seeded at startup, fed by config change broadcasts. Examples: `getOnScreenDisplayConfig()`, `getFeatureMenuConfig()`, `getDeepDarkCSSConfig()`. Core-slice setters (`setDeepDarkCSSConfig`, etc.) write through the same store.
+3. **Core slices via `configProvider`** — for core features not in the registry (`onScreenDisplay`, `featureMenu`, `deepDarkCSS`); seeded at startup, fed by config change broadcasts (`getOnScreenDisplayConfig()`, `getFeatureMenuConfig()`, `getDeepDarkCSSConfig()`).
 
 **Config store write rule:** `configProvider` is the sole writer. Bootstrap and navigation call `seed` / `reseedForNavigation`; storage broadcasts and orchestrator config changes go through `applyFeatureConfig`. Do not call `featureConfigManager.setLast` from feature modules.
 
-**Retry seam:** All retry-shaped work goes through `registry.playerRetry` (`featurePlayerManager`). Budgets live on `PlayerRetryConfig` (`interval`, `maxAttempts`, `minIntervalBetweenAttempts`, …). Cancellation is generation supersede + optional `signal` + a lifecycle token aborted by `cancelRetries` before `onDisable`. Do not hand-roll bind-generation counters or click-spacing loops; put spacing in `minIntervalBetweenAttempts`.
+**Retry seam:** All retry-shaped work goes through `registry.playerRetry` (`featurePlayerManager`); budgets live on `PlayerRetryConfig` (`interval`, `maxAttempts`, `minIntervalBetweenAttempts`, …). Cancellation is generation supersede + optional `signal` + a lifecycle token aborted by `cancelRetries` before `onDisable`. Do not hand-roll bind-generation counters or click-spacing loops; spacing goes in `minIntervalBetweenAttempts`.
 
-**Readiness seam:** Player presence is `whenReady(target, options)` from `@/src/utils/dom/readiness`. Prefer it over `waitForElement` for `#movie_player` / shorts player / player-ready. `pagePlayer` and `pagePlayerReady` memoize per navigation generation; other targets are one-shot budgets. Generic DOM waits stay in `@/src/utils/dom/wait`. A timed-out memoized wait is cleared so the next call (playerRetry) starts fresh.
+**Readiness seam:** Player presence is `whenReady(target, options)` from `@/src/utils/dom/readiness` — prefer it over `waitForElement` for `#movie_player` / shorts player / player-ready. `pagePlayer` / `pagePlayerReady` memoize per navigation generation; other targets are one-shot budgets. Generic DOM waits stay in `@/src/utils/dom/wait`. A timed-out memoized wait is cleared so the next call (playerRetry) starts fresh.
 
-**Navigation gate:** Events that arrive while a navigation pipeline run is in flight are queued and drained after the run. Signature + `VOLATILE_URL_PARAMS` live in `@/src/utils/url/signature`. Classify pages with the `is*Page` helpers in `@/src/utils/url`.
+**Navigation gate:** Events arriving while a navigation pipeline run is in flight queue and drain after the run. Signature + `VOLATILE_URL_PARAMS` live in `@/src/utils/url/signature`; classify pages with the `is*Page` helpers in `@/src/utils/url`.
 
-**Do NOT use `waitForSpecificMessage("options"...)` for feature-internal config access.** This function is only for infrastructure: bootstrap, navigation re-reads, locale changes, and devtools. It has a 30s timeout but creates a message bus round-trip that is always slower than a synchronous store read. Documented exception: `videoHistory`'s scoped-entry read (`requestStoredVideoEntry`) is a feature-path bus read on purpose — the page-side store only holds the load-time video's entry (`scopeStateForPage`), so per-navigation scoping has no synchronous equivalent; it overrides the default budget with a 500 ms timeout and warns loudly when it expires rather than failing silently (verified by investigation; see the in-code comment in `src/features/videoHistory/utils.ts`).
+**Do NOT use `waitForSpecificMessage("options"...)` for feature-internal config access.** It is infrastructure-only (bootstrap, navigation re-reads, locale changes, devtools): a message-bus round-trip with a 30 s timeout, always slower than a synchronous store read. Documented exception: `videoHistory`'s scoped-entry read (`requestStoredVideoEntry`) is a deliberate feature-path bus read — the page-side store only holds the load-time video's entry (`scopeStateForPage`), so per-navigation scoping has no synchronous equivalent; it uses a 500 ms budget and warns loudly on expiry (rationale: the in-code comment in `src/features/videoHistory/utils.ts`).
 
 # Build and Dev Commands
 
 - `pnpm install` - Install dependencies
-- `pnpm run dev` - Watch mode with hot reload and HMR (`tsx src/pipeline/dev.ts`): both Vite builds stay running and write straight into `dist/Chrome` (`pnpm run dev:firefox` targets `dist/Firefox`). A WebSocket (preferred port 40251, a free one if Windows reserves it; the bound port is written to dev-reload.json in the output folder, which the worker reads on every connection attempt, and a ping every 20 s keeps the worker alive) tells the loaded development build what changed: an embedded-script change is swapped inside open YouTube tabs without a page reload (features are disabled and re-enabled in place), a content-script change is re-injected, and a background or manifest change reloads the extension. The options, popup and devtools pages are served from a Vite dev server (preferred port 40252) with React Fast Refresh, so a component edit applies in place; the manifest written in this mode allows that origin in `content_security_policy.extension_pages`, and Monaco's workers are created from the extension's own build. Chrome only; `--no-hmr` falls back to reloading the pages, `--no-hot-reload` turns the channel off. Release-only steps are skipped; the README feature list is still regenerated. Adding a new locale file needs a restart
+- `pnpm run dev` - Watch mode with hot reload (`tsx src/pipeline/dev.ts`): builds write into `dist/Chrome` (`pnpm run dev:firefox` → `dist/Firefox`); embedded-script changes hot-swap inside open YouTube tabs (features re-enable in place), content-script changes re-inject, and background/manifest changes reload the extension; options/popup/devtools pages are served from a Vite dev server with React Fast Refresh. Chrome only; `--no-hmr` reloads pages instead, `--no-hot-reload` disables the channel. Release-only steps are skipped; adding a new locale file needs a restart.
 - `pnpm run build` - Full build in one process (`tsx src/pipeline/build.ts`): pre-build checks, both Vite bundles in parallel, then manifests, output copies, README feature list, locale types and release ZIPs (ZIPs are skipped in development builds)
 - `pnpm run build:pre` / `pnpm run build:bundle` / `pnpm run build:post` - The three pipeline stages on their own
 - `pnpm run build:main` - Vite build for the extension pages only
@@ -234,8 +200,5 @@ Features access configuration through three mechanisms, in order of preference:
 
 # Code Conventions
 
-- TypeScript is used throughout the project
-- Features follow a consistent pattern with metadata files
-- Component names use PascalCase
-- Files are organized by feature or function
-- Cross-module imports use the `@/src/...` alias, which is rooted at the src directory (for example `@/src/utils/dom/wait`); files in the same folder may import each other with `./`. Do not use `../` paths.
+- TypeScript throughout; component names use PascalCase; match the style of neighboring files.
+- Cross-module imports use the `@/src/...` alias, rooted at the src directory (e.g. `@/src/utils/dom/wait`); files in the same folder import with `./`. Do not use `../` paths.
