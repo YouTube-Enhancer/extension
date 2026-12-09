@@ -329,6 +329,36 @@ export default function SettingsGenerator() {
 					/>
 				);
 			}
+			if (node.component === "ranked-list") {
+				const value = typeof currentValue === "string" ? currentValue : "";
+				const onChange = (newValue: string) => {
+					const event = { currentTarget: { value: newValue } } as ChangeEvent<HTMLInputElement>;
+					setValueOption(settingId)(event);
+				};
+				return (
+					<Setting
+						addLabel={node.addLabel(t)}
+						alwaysVisible={node.alwaysVisible}
+						disabled={isDisabled}
+						disabledReason={disabledReason}
+						featureId={featureId}
+						key={settingId}
+						label={node.label(t)}
+						moveDownLabel={node.moveDownLabel(t)}
+						moveUpLabel={node.moveUpLabel(t)}
+						onChange={onChange}
+						options={node.optionsFrom().map((option) => ({
+							label: option.label(t),
+							value: option.value
+						}))}
+						parentSetting={parentSettingValue}
+						removeLabel={node.removeLabel(t)}
+						title={node.title(t)}
+						type="ranked-list"
+						value={value}
+					/>
+				);
+			}
 			if (node.component === "string-list") {
 				const value = typeof currentValue === "string" ? currentValue : "";
 				const onChange = (newValue: string) => {
