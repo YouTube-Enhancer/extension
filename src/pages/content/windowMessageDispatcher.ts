@@ -332,14 +332,15 @@ export const onWindowMessage = (event: MessageEvent) => {
 						} = message;
 						let translations: EnUS | null = null;
 						try {
-							const response = (await browser.runtime.sendMessage({
+							const response = await browser.runtime.sendMessage<
+								ContentToBackgroundSendOnlyMessages,
+								undefined | { translations: EnUS | null }
+							>({
 								action: "request_action",
 								data: { locale },
 								source: "content",
 								type: "getTranslations"
-							} satisfies ContentToBackgroundSendOnlyMessages)) as
-								| undefined
-								| { translations: EnUS | null };
+							});
 							translations = response?.translations ?? null;
 						} catch {
 							// Worker unreachable: answer `null` so the page throws instead of waiting out the bridge timeout.
