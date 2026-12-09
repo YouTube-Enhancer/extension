@@ -281,6 +281,7 @@ export type configuration = {
 		resetButton: { enabled: boolean };
 	};
 	playlistReverseButton: { enabled: boolean };
+	preferredAudioLanguage: { allowAutoDubbed: boolean; enabled: boolean; languages: string };
 	remainingTime: { enabled: boolean };
 	rememberVolume: { enabled: boolean };
 	removeRedirect: { enabled: boolean };

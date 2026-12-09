@@ -101,6 +101,13 @@ export default function ConflictResolutionDialog({
 						featureToKeep === "automaticallyDisableClosedCaptions";
 					resolved.automaticallyEnableClosedCaptions.enabled =
 						featureToKeep === "automaticallyEnableClosedCaptions";
+				} else if (
+					conflict.featureA === "defaultToOriginalAudioTrack" ||
+					conflict.featureA === "preferredAudioLanguage"
+				) {
+					resolved.defaultToOriginalAudioTrack.enabled =
+						featureToKeep === "defaultToOriginalAudioTrack";
+					resolved.preferredAudioLanguage.enabled = featureToKeep === "preferredAudioLanguage";
 				}
 			} else if (conflict.type === "modifierKey") {
 				const { [conflictId]: newKey } = modifiedKeys;

@@ -609,6 +609,24 @@
 							"title": "Adds a button to show/hide the cards at the end of the video"
 						}
 					},
+					"preferredAudioLanguage": {
+						"enable": {
+							"label": "Preferred audio language",
+							"title": "Plays the first of your preferred languages that the video offers, otherwise the original audio track. Turns off 'Default to original audio track'"
+						},
+						"allowAutoDubbed": {
+							"label": "Allow auto-dubbed tracks",
+							"title": "Lets a preferred language match an auto-dubbed track. When off, only the original and creator-provided tracks count"
+						},
+						"languages": {
+							"add": "Add language…",
+							"label": "Preferred audio languages",
+							"moveDown": "Move down",
+							"moveUp": "Move up",
+							"remove": "Remove",
+							"title": "Plays the first language in this list that the video has. With no match it falls back to the original audio track"
+						}
+					},
 					"sharpCorners": {
 						"enable": {
 							"label": "Sharp corners",

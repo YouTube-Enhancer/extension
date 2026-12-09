@@ -2,6 +2,12 @@ import type { audioTrack } from "youtube-player/dist/types";
 
 import type { Nullable } from "@/src/types";
 
+export type AudioTrackPreferences = {
+	/** Whether a preferred language may be matched by an auto-dubbed track. */
+	allowAutoDubbed: boolean;
+	/** Language codes in order of preference, such as "pt", "es-419"; empty entries are skipped. */
+	languages: string[];
+};
 export type ParsedAudioTrack = PropertiesObj & {
 	track: audioTrack;
 };
@@ -24,6 +30,40 @@ export type PropertiesObj = {
  */
 export function findDefaultTrack(tracks: Record<string, unknown>[]): Nullable<ParsedAudioTrack> {
 	return findOriginalTrack(parseTracks(tracks));
+}
+
+/**
+ * Picks the track to play: the first preferred language the video offers, else the original track.
+ *
+ * A preference matches a track whose language is exactly that code. A bare language code ("es")
+ * also matches its regional tracks ("es-ES", "es-419") when no exact one exists. Among several
+ * tracks in one language the original wins, then the first one listed.
+ */
+export function findPreferredTrack(
+	tracks: Record<string, unknown>[],
+	{ allowAutoDubbed, languages }: AudioTrackPreferences
+): Nullable<ParsedAudioTrack> {
+	const parsed = parseTracks(tracks);
+	const candidates = parsed.filter(
+		(audio) => !isPlaceholderTrack(audio) && (allowAutoDubbed || !audio.isAutoDubbed)
+	);
+	for (const preference of languages) {
+		const wanted = preference.trim().toLowerCase();
+		if (!wanted) continue;
+		const exact = candidates.filter((audio) => getTrackLanguage(audio.id) === wanted);
+		const matches =
+			exact.length > 0 || wanted.includes("-")
+				? exact
+				: candidates.filter((audio) => getTrackLanguage(audio.id).startsWith(`${wanted}-`));
+		if (matches.length > 0) return matches.find((audio) => audio.isDefault) ?? matches[0];
+	}
+	return findOriginalTrack(parsed);
+}
+
+/** The language part of a track id, lowercased: "es-419.3" → "es-419", "en-US.4" → "en-us". */
+export function getTrackLanguage(trackId: string): string {
+	const dot = trackId.lastIndexOf(".");
+	return (dot === -1 ? trackId : trackId.slice(0, dot)).toLowerCase();
 }
 
 /**
