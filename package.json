@@ -94,7 +94,7 @@
     "playwright": "^1.60.0",
     "postcss": "^8.5.28",
     "postcss-safe-parser": "^7.1.0",
-    "semantic-release": "^25.0.9",
+    "semantic-release": "^26.0.1",
     "tailwindcss": "^3.4.19",
     "tailwindcss-multi": "^0.4.6",
     "ts-json-as-const": "^1.0.7",
