@@ -4,6 +4,7 @@ import type { configuration } from "@/src/types";
 
 import { getDefaultConfiguration } from "@/src/utils/config/defaults";
 import { deepMerge } from "@/src/utils/config/utils";
+import { deepEqual } from "@/src/utils/deepEqual";
 
 const defaultConfiguration = getDefaultConfiguration();
 /**
@@ -12,7 +13,9 @@ const defaultConfiguration = getDefaultConfiguration();
  * If a setting exists in both chrome storage and local storage, its value in chrome storage will be used.
  * If a setting exists only in local storage, its value will be used.
  * If a setting exists only in chrome storage, its value will be used and also written to local storage.
- * After setting all default values, a single write to chrome storage and local storage will be performed.
+ * Only the settings whose merged value differs from what is stored are written, in a single write:
+ * writing every key would overwrite anything stored between the read and the write, and fire
+ * storage.onChanged for every setting in every tab.
  * @returns A Promise that resolves with an object containing all the settings with their default values set.
  */
 export async function setDefaultValues(): Promise<configuration> {
@@ -40,8 +43,9 @@ export async function setDefaultValues(): Promise<configuration> {
 		) {
 			storedValue = deepMerge(defaultValue, storedValue as Record<string, unknown>);
 		}
-		// Queue instead of writing immediately
-		setPartialSetting(chromeUpdates, option, storedValue as configuration[typeof option]);
+		if (!deepEqual(storedValue, chromeValue)) {
+			setPartialSetting(chromeUpdates, option, storedValue as configuration[typeof option]);
+		}
 		setSetting(finalSettings, option, storedValue as configuration[typeof option]);
 	}
 	// Single storage writes instead of N writes
@@ -68,8 +72,8 @@ function setSetting<K extends keyof configuration>(
 
 /**
  * The write this module starts when it loads, in every extension page and in the background. It
- * reads storage and writes every setting back, so a writer that must not be overwritten by it (such
- * as the managed settings) awaits this first.
+ * reads storage and writes back the settings that are missing or lack a newer default, so a writer
+ * that must not be overwritten by it (such as the managed settings) awaits this first.
  */
 export const initialDefaultsWritten: Promise<void> = setDefaultValues().then(
 	() => undefined,
