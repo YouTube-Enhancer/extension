@@ -114,7 +114,7 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 		},
 		{
 			capabilities: ["dubbedAudio"],
-			url: "https://www.youtube.com/watch?v=BUJWQiqhWLM"
+			url: "https://www.youtube.com/watch?v=9p8YNHLc5k4"
 		},
 		{
 			capabilities: ["endScreenCards"],
