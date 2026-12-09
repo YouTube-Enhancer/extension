@@ -6,6 +6,7 @@ import { CSSEditor } from "./CSSEditor";
 import { FileNameTemplate } from "./FileNameTemplate";
 import { KeyValueList } from "./KeyValueList";
 import { NumberInput } from "./Number";
+import { RankedList } from "./RankedList";
 import { Select } from "./Select";
 import { Slider } from "./Slider";
 import { StringList } from "./StringList";
@@ -17,6 +18,7 @@ export {
 	FileNameTemplate,
 	KeyValueList,
 	NumberInput,
+	RankedList,
 	Select,
 	type SelectOption,
 	Slider,

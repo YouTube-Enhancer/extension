@@ -4,6 +4,7 @@ import type { CSSEditorProps } from "@/src/components/Inputs/CSSEditor/CSSEditor
 import type { FileNameTemplateProps } from "@/src/components/Inputs/FileNameTemplate/FileNameTemplate";
 import type { KeyValueListProps } from "@/src/components/Inputs/KeyValueList/KeyValueList";
 import type { NumberInputProps } from "@/src/components/Inputs/Number/Number";
+import type { RankedListProps } from "@/src/components/Inputs/RankedList/RankedList";
 import type { SelectProps } from "@/src/components/Inputs/Select/Select";
 import type { SliderProps } from "@/src/components/Inputs/Slider/Slider";
 import type { StringListProps } from "@/src/components/Inputs/StringList/StringList";
@@ -17,6 +18,7 @@ import {
 	FileNameTemplate,
 	KeyValueList,
 	NumberInput,
+	RankedList,
 	Select,
 	Slider,
 	StringList,
@@ -45,6 +47,7 @@ export type SettingInputProps<ID extends configurationId> = (
 	| (FileNameTemplateProps & { type: "file-name-template" })
 	| (KeyValueListProps & { type: "key-value-list" })
 	| (NumberInputProps & { type: "number" })
+	| (RankedListProps & { type: "ranked-list" })
 	| (SelectProps<ID> & { type: "select" })
 	| (SliderProps & { type: "slider" })
 	| (StringListProps & { type: "string-list" })
@@ -213,6 +216,36 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 					min={min}
 					onChange={onChange}
 					step={step}
+					value={value}
+				/>
+			);
+		}
+		case "ranked-list": {
+			const {
+				addLabel,
+				className,
+				disabled,
+				label,
+				moveDownLabel,
+				moveUpLabel,
+				onChange,
+				options,
+				removeLabel,
+				title,
+				value
+			} = settingProps;
+			return (
+				<RankedList
+					addLabel={addLabel}
+					className={className}
+					disabled={disabled}
+					label={label}
+					moveDownLabel={moveDownLabel}
+					moveUpLabel={moveUpLabel}
+					onChange={onChange}
+					options={options}
+					removeLabel={removeLabel}
+					title={title}
 					value={value}
 				/>
 			);

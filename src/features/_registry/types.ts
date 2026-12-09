@@ -328,6 +328,15 @@ export type PageType = (typeof pageTypes)[number];
 export type PrefixedPath<K extends FeatureKeys> = K extends K
 	? `${K}.${Path<configuration[K]>}`
 	: never;
+/** An ordered pick from a fixed set of options, stored one value per line, highest rank first. */
+export type RankedListSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & {
+	addLabel: TSelectFunc;
+	component: "ranked-list";
+	moveDownLabel: TSelectFunc;
+	moveUpLabel: TSelectFunc;
+	optionsFrom: () => { label: TSelectFunc; value: string }[];
+	removeLabel: TSelectFunc;
+};
 export type SelectSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & {
 	component: "select";
 	options?: { label: TSelectFunc; value: PathValue<configuration, SettingId<F>> }[];
@@ -352,6 +361,7 @@ export type SettingConfig<F extends FeatureKeys> =
 	| (KeyValueListSettingConfig<F> & { id: StringPaths<F> })
 	| (NumberSettingConfig<F> & { id: NumberPaths<F> })
 	| (ObjectSettingConfig<F> & { id: StringPaths<F> })
+	| (RankedListSettingConfig<F> & { id: StringPaths<F> })
 	| (SelectSettingConfig<F> & { id: StringPaths<F> })
 	| (SliderSettingConfig<F> & { id: NumberPaths<F> })
 	| (StringListSettingConfig<F> & { id: StringPaths<F> })
