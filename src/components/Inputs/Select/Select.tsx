@@ -8,7 +8,7 @@ import type { configuration, configurationId, PathValue } from "@/src/types";
 import Arrow from "@/src/components/Inputs/Number/Arrow";
 import Loader from "@/src/components/Loader";
 import { useSettings } from "@/src/components/Settings/Settings";
-import { useComponentVisible } from "@/src/hooks";
+import { useComponentVisible, useMenuPlacement } from "@/src/hooks";
 import { cn } from "@/src/utils/style";
 
 export type SelectOption<Key extends configurationId> = {
@@ -50,6 +50,7 @@ const Select = <Key extends configurationId>({
 	} = useSettings();
 	const { isComponentVisible: isSelectVisible, setIsComponentVisible: setIsSelectVisible } =
 		useComponentVisible<HTMLDivElement>(selectRef, false);
+	const menu = useMenuPlacement(selectRef, isSelectVisible);
 
 	const toggleSelect = () => {
 		setIsSelectVisible(!isSelectVisible);
@@ -66,14 +67,12 @@ const Select = <Key extends configurationId>({
 	return (
 		<div
 			aria-valuetext={selectedOption}
-			className={cn("relative flex flex-row justify-between gap-4", className, {
-				"items-baseline": !isSelectVisible
-			})}
+			className={cn("relative flex flex-row items-baseline justify-between gap-4", className)}
 		>
-			<label className={cn(className, { "mt-2": isSelectVisible })} htmlFor={label}>
+			<label className={className} htmlFor={label}>
 				{label}
 			</label>
-			<div className="flex flex-col" ref={selectRef}>
+			<div className="relative flex flex-col" ref={selectRef}>
 				<button
 					aria-expanded={isSelectVisible}
 					aria-haspopup="listbox"
@@ -113,8 +112,12 @@ const Select = <Key extends configurationId>({
 				</button>
 				{isSelectVisible && (
 					<div
-						className="z-10 mt-2 max-h-60 w-40 overflow-x-hidden overflow-y-scroll rounded-md border border-gray-300 bg-white shadow-lg dark:multi-['border-gray-700;bg-[#23272a]']"
+						className={cn(
+							"absolute right-0 z-20 w-40 overflow-y-auto overflow-x-hidden rounded-md border border-gray-300 bg-white shadow-lg dark:multi-['border-gray-700;bg-[#23272a]']",
+							menu.side === "below" ? "top-full mt-2" : "bottom-full mb-2"
+						)}
 						role="listbox"
+						style={{ maxHeight: menu.maxHeight }}
 					>
 						{options.map((option, index) => (
 							<div
