@@ -62,24 +62,29 @@ const TextInput: React.FC<TextInputProps> = ({
 	const inputRef = useRef<Nullable<HTMLInputElement>>(null);
 	const id = useId();
 	const [localValue, setLocalValue] = useState(value);
-	// The last value handed to `onChange`. An incoming `value` equal to it is this input's own
-	// debounced write coming back, so it is ignored: adopting it would clobber text typed during
-	// the round-trip. Anything else is an external change (reset, import, another settings surface)
-	// and does replace what is shown.
-	const lastEmittedValue = useRef(value);
+	// Values this input has saved that may still come back as `value`, oldest first. Saves are
+	// debounced, so a pause mid-typing (a busy page is enough) saves a partial value whose echo can
+	// arrive after more has been typed. Any of them coming back is this input's own write and is
+	// ignored, along with the older ones: adopting it would throw away the text typed since.
+	// Anything else is an external change (reset, import, another settings surface) and does
+	// replace what is shown.
+	const pendingSaves = useRef<string[]>([]);
 	useEffect(() => {
-		if (value === lastEmittedValue.current) return;
-		lastEmittedValue.current = value;
+		const echoed = pendingSaves.current.indexOf(value);
+		if (echoed !== -1) {
+			pendingSaves.current = pendingSaves.current.slice(echoed + 1);
+			return;
+		}
 		setLocalValue(value);
 	}, [value]);
 	const debouncedOnChange = useDebounceFn((event: ChangeEvent<HTMLInputElement>) => {
+		pendingSaves.current.push(event.currentTarget.value);
 		onChange(event);
 	}, 300);
 	const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const { currentTarget: input } = event;
 		const { selectionEnd = 0, selectionStart = 0 } = input;
 		setLocalValue(input.value);
-		lastEmittedValue.current = input.value;
 		debouncedOnChange({
 			...event,
 			currentTarget: { ...input, value: input.value },
