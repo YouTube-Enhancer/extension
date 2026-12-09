@@ -24,8 +24,7 @@
 	},
 	"settings": {
 		"tailwindcss": {
-			"callees": ["cn"],
-			"config": "./tailwind.config.ts"
+			"callees": ["cn"]
 		}
 	},
 	"ignorePatterns": ["**/watch.js", "dist/**/*", "releases/**/*", "public/locales/en-US.json.d.ts", "src/utils/SVGElementAttributes.generated.d.ts"],
