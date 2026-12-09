@@ -7,7 +7,6 @@ export type CheckboxProps = {
 	checked: boolean;
 	className?: string;
 	disabled?: boolean;
-	disabledReason?: string;
 	label: string;
 	onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 	title: string;
@@ -17,7 +16,6 @@ const Checkbox: React.FC<CheckboxProps> = ({
 	checked,
 	className,
 	disabled = false,
-	disabledReason,
 	label,
 	onChange,
 	title
@@ -46,11 +44,6 @@ const Checkbox: React.FC<CheckboxProps> = ({
 				<label className="block text-sm text-black dark:text-white" htmlFor={id}>
 					{label}
 				</label>
-				{disabled && disabledReason && (
-					<span className="block cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-						{disabledReason}
-					</span>
-				)}
 			</div>
 		</div>
 	);

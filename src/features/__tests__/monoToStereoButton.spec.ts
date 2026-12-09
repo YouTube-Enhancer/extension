@@ -26,7 +26,7 @@ import {
 	reloadPage,
 	spaNavigateToRelatedVideo
 } from "@/src/utils/_tests/navigation";
-import { setCheckbox } from "@/src/utils/_tests/options";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { resolveNonTargetPage, resolvePageTypes } from "@/src/utils/_tests/utils";
 import {
 	expect,
@@ -344,15 +344,17 @@ test.describe("monoToStereoButton", () => {
 optionsTest.describe("monoToStereoButton options", () => {
 	optionsTest("enable-by-default checkbox stays gated by the button switch", async ({ page }) => {
 		const defaultCheckbox = page.getByLabel(enableByDefaultLabel, { exact: true });
-		const reason = page.locator(`label:text-is("${enableByDefaultLabel}") + span`);
+		const reason = async () => hoverTooltipText(page, enableByDefaultLabel);
 		// Disabled at defaults the gate has to say why, not just grey the box out.
 		await expect(defaultCheckbox).toBeDisabled({ timeout: 15000 });
-		await expect(reason).toHaveText(/enable 'mono to stereo button' to configure this option/i);
+		await expect.poll(reason).toMatch(/enable 'mono to stereo button' to configure this option/i);
 		await setCheckbox(page, buttonEnableLabel, true);
 		await expect(defaultCheckbox).toBeEnabled();
-		await expect(reason).toHaveCount(0);
+		await expect
+			.poll(reason)
+			.not.toMatch(/enable 'mono to stereo button' to configure this option/i);
 		await setCheckbox(page, buttonEnableLabel, false);
 		await expect(defaultCheckbox).toBeDisabled();
-		await expect(reason).toHaveText(/enable 'mono to stereo button' to configure this option/i);
+		await expect.poll(reason).toMatch(/enable 'mono to stereo button' to configure this option/i);
 	});
 });

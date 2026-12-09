@@ -19,7 +19,6 @@ export type SelectOption<Key extends configurationId> = {
 export type SelectProps<Key extends configurationId> = {
 	className?: string;
 	disabled?: boolean;
-	disabledReason?: string;
 	id: Key;
 	label: string;
 	loading?: boolean;
@@ -39,7 +38,6 @@ interface SelectOptionProps {
 const Select = <Key extends configurationId>({
 	className,
 	disabled = false,
-	disabledReason,
 	label,
 	loading = false,
 	onChange,
@@ -148,11 +146,6 @@ const Select = <Key extends configurationId>({
 							</div>
 						))}
 					</div>
-				)}
-				{disabled && disabledReason && (
-					<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-						{disabledReason}
-					</span>
 				)}
 			</div>
 		</div>

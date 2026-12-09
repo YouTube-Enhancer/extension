@@ -13,7 +13,6 @@ import { cn } from "@/src/utils/style";
 export type ColorPickerProps = {
 	className?: string;
 	disabled: boolean;
-	disabledReason?: string;
 	label: string;
 	onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 	title: string;
@@ -23,7 +22,6 @@ export type ColorPickerProps = {
 const ColorPicker: React.FC<ColorPickerProps> = ({
 	className,
 	disabled,
-	disabledReason,
 	label,
 	onChange,
 	value
@@ -84,11 +82,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 							prefixed
 						/>
 					</div>
-				)}
-				{disabled && disabledReason && (
-					<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-						{disabledReason}
-					</span>
 				)}
 			</div>
 		</div>

@@ -14,7 +14,6 @@ import { cn } from "@/src/utils/style";
 export type FileNameTemplateProps = {
 	className?: string;
 	disabled: boolean;
-	disabledReason?: string;
 	error: string;
 	hint: string;
 	label: string;
@@ -27,7 +26,6 @@ export type FileNameTemplateProps = {
 const FileNameTemplate: React.FC<FileNameTemplateProps> = ({
 	className,
 	disabled,
-	disabledReason,
 	error,
 	hint,
 	label,
@@ -103,11 +101,6 @@ const FileNameTemplate: React.FC<FileNameTemplateProps> = ({
 					value={localValue}
 				/>
 			</div>
-			{disabled && disabledReason && (
-				<span className="mt-1 cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-					{disabledReason}
-				</span>
-			)}
 			{!disabled && invalidPlaceholders.length > 0 && (
 				<span className="mt-1 cursor-default whitespace-normal break-words text-xs leading-tight text-red-500">
 					{error} {invalidPlaceholders.join(", ")}
