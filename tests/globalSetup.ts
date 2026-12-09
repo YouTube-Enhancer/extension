@@ -38,6 +38,14 @@ const SOURCE_FILES = [
 export default function ensureTestCapableBuild(): void {
 	// Spec generation belongs to the pre-run hook: importing the test entrypoint must not write files.
 	generateMissingFeatureTests();
+	ensureTestCapableDist();
+}
+
+/**
+ * The dist half of the check above, without the spec generation: for tooling that needs a
+ * test-capable build but must not write spec files (the Crowdin screenshot script).
+ */
+export function ensureTestCapableDist(): void {
 	const optionsHtml = join(cwd(), "dist", "Chrome", "src", "pages", "options", "index.html");
 	if (!existsSync(optionsHtml)) {
 		buildTestDist("dist/Chrome not found");
