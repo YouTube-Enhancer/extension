@@ -5,6 +5,7 @@ import type { Nullable } from "@/src/types";
 export type ParsedAudioTrack = PropertiesObj & {
 	track: audioTrack;
 };
+
 export type PropertiesObj = {
 	id: string;
 	isAutoDubbed: boolean;
@@ -22,29 +23,7 @@ export type PropertiesObj = {
  * Before comparing, corrects unreliable isDefault flags via {@link correctDefaultFlags}.
  */
 export function findDefaultTrack(tracks: Record<string, unknown>[]): Nullable<ParsedAudioTrack> {
-	const parsed = tracks
-		.map((t) => parseAudioTrack(t))
-		.filter((t): t is ParsedAudioTrack => t !== null);
-	// YouTube's Ro.isDefault is unreliable (inverted on some videos). Correct using
-	// top-level boolean properties before we rely on isDefault.
-	const corrected = correctDefaultFlags(tracks, parsed);
-
-	let fallback: Nullable<ParsedAudioTrack> = null;
-	for (const audio of corrected) {
-		// Skip placeholder tracks that YouTube inserts
-		if (audio.name === "Default" || audio.id === "und") {
-			continue;
-		}
-		// Best case: the corrected default, not auto-dubbed - this is the original language
-		if (audio.isDefault && !audio.isAutoDubbed) {
-			return audio;
-		}
-		// Otherwise remember the first non-auto-dubbed track as a fallback
-		if (fallback === null && !audio.isAutoDubbed) {
-			fallback = audio;
-		}
-	}
-	return fallback;
+	return findOriginalTrack(parseTracks(tracks));
 }
 
 /**
@@ -147,6 +126,18 @@ function correctDefaultFlags(
 	return parsed.map((audio, i) => ({ ...audio, isDefault: tracks[i][defaultKey] === true }));
 }
 
+function findOriginalTrack(corrected: ParsedAudioTrack[]): Nullable<ParsedAudioTrack> {
+	let fallback: Nullable<ParsedAudioTrack> = null;
+	for (const audio of corrected) {
+		if (isPlaceholderTrack(audio)) continue;
+		// Best case: the corrected default, not auto-dubbed - this is the original language
+		if (audio.isDefault && !audio.isAutoDubbed) return audio;
+		// Otherwise remember the first non-auto-dubbed track as a fallback
+		if (fallback === null && !audio.isAutoDubbed) fallback = audio;
+	}
+	return fallback;
+}
+
 /** Type guard: checks if a value has the audio track descriptor shape (name, id, isDefault, isAutoDubbed). */
 function isAudioTrack(value: unknown): value is audioTrack & PropertiesObj {
 	return (
@@ -162,4 +153,25 @@ function isAudioTrack(value: unknown): value is audioTrack & PropertiesObj {
 		typeof value.isAutoDubbed === "boolean" &&
 		typeof value.id === "string"
 	);
+}
+
+/** YouTube inserts a "Default" / "und" placeholder (it is what the player reports during an ad). */
+function isPlaceholderTrack(audio: ParsedAudioTrack): boolean {
+	return audio.name === "Default" || audio.id === "und";
+}
+
+/**
+ * Parses the raw tracks and corrects their isDefault flags. YouTube's Ro.isDefault is unreliable
+ * (inverted on some videos), so it is fixed from top-level boolean properties before use.
+ */
+function parseTracks(tracks: Record<string, unknown>[]): ParsedAudioTrack[] {
+	const parsed: ParsedAudioTrack[] = [];
+	const raw: Record<string, unknown>[] = [];
+	for (const track of tracks) {
+		const audio = parseAudioTrack(track);
+		if (!audio) continue;
+		parsed.push(audio);
+		raw.push(track);
+	}
+	return correctDefaultFlags(raw, parsed);
 }
