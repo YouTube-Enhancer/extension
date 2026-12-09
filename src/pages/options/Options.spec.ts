@@ -129,6 +129,10 @@ test.describe("Options", () => {
 	test("should render YouTube Enhancer settings page", async ({ page }) => {
 		expect(page.url()).toContain("/src/pages/options/index.html");
 		expect(await page.title()).toBe("YouTube Enhancer | Options");
+		// The title row carries the link out to the project website, opened in its own tab.
+		const websiteLink = page.getByRole("link", { exact: true, name: "yt-enhancer.dev" });
+		await expect(websiteLink).toHaveAttribute("href", "https://yt-enhancer.dev");
+		await expect(websiteLink).toHaveAttribute("target", "_blank");
 	});
 	test("should render language select", async ({ page }) => {
 		// The Select component renders `id={label}` and `<label htmlFor={label}>`, so the control is only
