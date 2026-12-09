@@ -34,7 +34,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 YouTube Enhancer is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 82 features
+## 🎛️ Features • 84 features
 
 <details>
 <summary>Playback • 11 features (11 settings)</summary>
@@ -68,12 +68,14 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 </details>
 
 <details>
-<summary>Audio • 9 features (5 settings)</summary>
+<summary>Audio • 11 features (6 settings)</summary>
 
 - **Default To Original Audio Track**: Always defaults to the original audio track
 - **Always Start Videos With This Volume**: Makes all videos begin at your selected volume automatically
 - **Mono To Stereo Button**: Adds a button to convert mono audio to stereo. Stereo tracks remain unchanged.
 - **Enable Stereo By Default**: Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video.
+- **Preferred Audio Language**: Plays the first of your preferred languages that the video offers, otherwise the original audio track. Turns off 'Default to original audio track'
+- **Allow Auto-dubbed Tracks**: Lets a preferred language match an auto-dubbed track. When off, only the original and creator-provided tracks count
 - **Remember Last Volume**: Remembers the volume of the last video you were watching and sets it when you open a new video
 - **Scroll Wheel Volume Control**: Lets you use the scroll wheel to control the volume of the video you're watching
 - **When Holding Right Click**: Holds right click to enable scroll wheel volume control
@@ -82,6 +84,7 @@ YouTube Enhancer is a browser extension that aims to improve your YouTube experi
 - **Video Start Volume**: The volume applied to every video when it begins playing
 - **Volume Change Per Scroll**: Adjust the volume change per scroll
 - **Volume Boost Amount (dB)**: The amount to boost the volume by. You can also scroll over the volume boost button (Shift/Ctrl for larger steps) to adjust it.
+- **Preferred Audio Languages**: Plays the first language in this list that the video has. With no match it falls back to the original audio track
 - **Modifier Key**: The modifier key to use
   - Options: Alt key, Ctrl key, Shift key
 - **Volume Boost Mode**: Choose how volume boost is applied. 'Per video' allows enabling boost for each video individually in the feature menu. 'Global' applies boost to all videos when volume boost is enabled.

@@ -277,6 +277,11 @@ export const featureLightManifest = {
 		playlistReverseButton: {
 			enabled: false
 		},
+		preferredAudioLanguage: {
+			allowAutoDubbed: false,
+			enabled: false,
+			languages: ""
+		},
 		remainingTime: {
 			enabled: false
 		},
@@ -405,6 +410,7 @@ export const featureLightManifest = {
 		"playlistLength",
 		"playlistManagementButtons",
 		"playlistReverseButton",
+		"preferredAudioLanguage",
 		"remainingTime",
 		"rememberVolume",
 		"removeRedirect",
