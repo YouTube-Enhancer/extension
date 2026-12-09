@@ -1,3 +1,5 @@
+import { MdOutlineOpenInNew } from "react-icons/md";
+
 import DonateCta from "@/src/components/Settings/components/DonateCta";
 import SettingSearch from "@/src/components/Settings/components/SettingSearch";
 import { useSettings } from "@/src/components/Settings/Settings";
@@ -25,6 +27,15 @@ export default function SettingHeader() {
 					v{chrome.runtime.getManifest().version}
 				</small>
 			</h1>
+			<a
+				className="mx-auto flex w-fit items-center gap-1 whitespace-nowrap text-xs sm:text-sm md:text-base"
+				href="https://yt-enhancer.dev"
+				rel="noreferrer"
+				target="_blank"
+			>
+				yt-enhancer.dev
+				<MdOutlineOpenInNew aria-hidden size={14} />
+			</a>
 			<DonateCta />
 			<SettingSearch />
 		</div>
