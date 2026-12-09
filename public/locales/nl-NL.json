@@ -1,9 +1,6 @@
 {
 	"langCode": "nl-NL",
 	"langName": "Nederlands(Nederland)",
-	"messages": {
-		"resumingVideo": "Video hervatten bij {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

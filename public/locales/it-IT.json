@@ -1,9 +1,6 @@
 {
 	"langCode": "it-IT",
 	"langName": "Italiano",
-	"messages": {
-		"resumingVideo": "Video a {{VIDEO_TIME}} in ripresa"
-	},
 	"pages": {
 		"content": {
 			"features": {

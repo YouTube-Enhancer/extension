@@ -1,9 +1,6 @@
 {
 	"langCode": "cs-CZ",
 	"langName": "Čeština",
-	"messages": {
-		"resumingVideo": "Obnovení videa na {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

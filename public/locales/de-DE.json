@@ -1,9 +1,6 @@
 {
 	"langCode": "de-DE",
 	"langName": "Deutsch",
-	"messages": {
-		"resumingVideo": "Video bei {{VIDEO_TIME}} fortsetzen"
-	},
 	"pages": {
 		"content": {
 			"features": {

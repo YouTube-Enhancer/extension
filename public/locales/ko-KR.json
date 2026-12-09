@@ -1,9 +1,6 @@
 {
 	"langCode": "ko-KR",
 	"langName": "한국어",
-	"messages": {
-		"resumingVideo": "영상을 {{VIDEO_TIME}} 부터 다시 재생합니다."
-	},
 	"pages": {
 		"content": {
 			"features": {

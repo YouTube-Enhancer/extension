@@ -1,9 +1,6 @@
 {
 	"langCode": "en-US",
 	"langName": "English (US)",
-	"messages": {
-		"resumingVideo": "Resuming video at {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

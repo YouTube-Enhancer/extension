@@ -1,9 +1,6 @@
 {
 	"langCode": "uk-UA",
 	"langName": "Українська (UA)",
-	"messages": {
-		"resumingVideo": "Продовжити відео з {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

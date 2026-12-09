@@ -1,9 +1,6 @@
 {
 	"langCode": "vi-VN",
 	"langName": "Tiếng Việt (Việt Nam)",
-	"messages": {
-		"resumingVideo": "Resuming video at {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

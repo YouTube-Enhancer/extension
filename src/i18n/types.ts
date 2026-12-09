@@ -123,7 +123,6 @@ export type SettingsStringsShape =
 export type TranslationShape = {
 	langCode: string;
 	langName: string;
-	messages: StringMap;
 	pages: PagesStrings;
 	settings: SettingsStringsShape;
 };

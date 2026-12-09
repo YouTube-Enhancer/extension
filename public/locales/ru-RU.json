@@ -1,9 +1,6 @@
 {
 	"langCode": "ru-RU",
 	"langName": "Русский",
-	"messages": {
-		"resumingVideo": "Возобновление видео на {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {
