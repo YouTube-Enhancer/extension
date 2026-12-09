@@ -5,7 +5,7 @@ import { field } from "@/src/features/_registry/defineConfig";
 
 export const metadata = createFeatureMetadata({
 	config: { enabled: field(z.boolean(), false) },
-	dependencies: { includePages: ["watch"] },
+	dependencies: { includePages: ["watch", "shorts"] },
 	id: "hideTranslateComment",
 	loadPhase: 2,
 	settings: [
