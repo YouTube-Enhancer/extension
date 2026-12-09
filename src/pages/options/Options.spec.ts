@@ -323,7 +323,7 @@ test.describe("Options", () => {
 			"{{OPTION}}",
 			parentLabel
 		);
-		await expect(page.locator(`div[title="${disabledTooltip}"]`).first()).toBeAttached();
+		await expect(page.locator(`div[data-yte-tooltip="${disabledTooltip}"]`).first()).toBeAttached();
 		await setCheckbox(page, parentLabel, true);
 		await expect(qualitySelect).toBeEnabled();
 	});
@@ -347,7 +347,7 @@ test.describe("Options", () => {
 			"{{OPTION}}",
 			enableLabel
 		);
-		await expect(page.locator(`div[title="${disabledTooltip}"]`).first()).toBeAttached();
+		await expect(page.locator(`div[data-yte-tooltip="${disabledTooltip}"]`).first()).toBeAttached();
 		await setCheckbox(page, enableLabel, true);
 		await expect(addButton).toBeEnabled();
 		await expect(rows).toHaveCount(0);
@@ -758,7 +758,7 @@ test.describe("Options", () => {
 		const readChannelSpeeds = async () =>
 			((await readStoredKey(page, "playerSpeed")) as { channelSpeeds: string }).channelSpeeds;
 		const scope = page.locator(
-			`div[title="${localeText("settings.sections.playerSpeed.settings.channelSpeeds.title")}"]`
+			`div[data-yte-tooltip="${localeText("settings.sections.playerSpeed.settings.channelSpeeds.title")}"]`
 		);
 		const rows = scope.getByLabel(
 			localeText("settings.sections.playerSpeed.settings.channelSpeeds.channelId"),
@@ -892,7 +892,7 @@ test.describe("Options", () => {
 			localeText("settings.sections.playerSpeed.enable.label")
 		);
 		const scope = page
-			.locator(`div[title="${disabledReason}"]`)
+			.locator(`div[data-yte-tooltip="${disabledReason}"]`)
 			.filter({ has: page.getByLabel(channelIdLabel, { exact: true }) });
 		// Rows stored earlier are still shown when the feature is off, but every control of the list is held.
 		await page.evaluate(async () => {
@@ -1107,7 +1107,7 @@ test.describe("Options", () => {
 		);
 		// Enabled, the wrapper carries the setting's own title, which scopes the two arrows to this one input.
 		const scope = page.locator(
-			`div[title="${localeText("settings.sections.onScreenDisplaySettings.settings.opacity.title")}"]`
+			`div[data-yte-tooltip="${localeText("settings.sections.onScreenDisplaySettings.settings.opacity.title")}"]`
 		);
 		await expect(
 			scope.getByLabel(
