@@ -67,10 +67,17 @@ export default function Setting<ID extends configurationId>(settingProps: Settin
 		filter === "" ||
 		matchesText(settingProps.featureId ?? "") ||
 		[settingProps.title, settingProps.label].some((text) => matchesText(text ?? ""));
+	// A disabled setting explains why in its hover tooltip rather than in text under the control.
+	// The control's own title carries the reason too, or its description would win on hover; it is
+	// replaced rather than removed because the page's tooltip hook only follows titles being set.
+	const disabledNote = settingProps.disabled ? settingProps.disabledReason : undefined;
 	return shouldSettingBeVisible ? (
 		<div
 			className="mx-2 mb-1"
+			// Focusable so the reason is reachable from the keyboard too.
+			tabIndex={disabledNote ? 0 : undefined}
 			title={(() => {
+				if (disabledNote) return disabledNote;
 				const { disabled, disabledReason, parentSetting, type: settingType } = settingProps;
 				if ((settingType !== "checkbox" && !disabled) || !parentSetting) {
 					return settingProps.title;
@@ -101,7 +108,7 @@ export default function Setting<ID extends configurationId>(settingProps: Settin
 				);
 			})()}
 		>
-			<SettingInput {...settingProps} />
+			<SettingInput {...(disabledNote ? { ...settingProps, title: disabledNote } : settingProps)} />
 		</div>
 	) : null;
 }
@@ -109,13 +116,12 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 	const { type } = settingProps;
 	switch (type) {
 		case "checkbox": {
-			const { checked, className, disabled, disabledReason, label, onChange, title } = settingProps;
+			const { checked, className, disabled, label, onChange, title } = settingProps;
 			return (
 				<Checkbox
 					checked={checked}
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					label={label}
 					onChange={onChange}
 					title={title}
@@ -123,12 +129,11 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 			);
 		}
 		case "color-picker": {
-			const { className, disabled, disabledReason, label, onChange, title, value } = settingProps;
+			const { className, disabled, label, onChange, title, value } = settingProps;
 			return (
 				<ColorPicker
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					label={label}
 					onChange={onChange}
 					title={title}
@@ -137,35 +142,18 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 			);
 		}
 		case "css-editor": {
-			const { className, disabled, disabledReason, onChange, value } = settingProps;
+			const { className, disabled, onChange, value } = settingProps;
 			return (
-				<CSSEditor
-					className={className}
-					disabled={disabled}
-					disabledReason={disabledReason}
-					onChange={onChange}
-					value={value}
-				/>
+				<CSSEditor className={className} disabled={disabled} onChange={onChange} value={value} />
 			);
 		}
 		case "file-name-template": {
-			const {
-				className,
-				disabled,
-				disabledReason,
-				error,
-				hint,
-				label,
-				onChange,
-				placeholdersLabel,
-				title,
-				value
-			} = settingProps;
+			const { className, disabled, error, hint, label, onChange, placeholdersLabel, title, value } =
+				settingProps;
 			return (
 				<FileNameTemplate
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					error={error}
 					hint={hint}
 					label={label}
@@ -182,7 +170,6 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 				channelIdLabel,
 				className,
 				disabled,
-				disabledReason,
 				getChannelIdFromLinkLabel,
 				label,
 				max,
@@ -201,7 +188,6 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 					channelIdLabel={channelIdLabel}
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					getChannelIdFromLinkLabel={getChannelIdFromLinkLabel}
 					label={label}
 					max={max}
@@ -217,13 +203,11 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 			);
 		}
 		case "number": {
-			const { className, disabled, disabledReason, label, max, min, onChange, step, value } =
-				settingProps;
+			const { className, disabled, label, max, min, onChange, step, value } = settingProps;
 			return (
 				<NumberInput
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					label={label}
 					max={max}
 					min={min}
@@ -234,23 +218,12 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 			);
 		}
 		case "select": {
-			const {
-				className,
-				disabled,
-				disabledReason,
-				id,
-				label,
-				loading,
-				onChange,
-				options,
-				selectedOption,
-				title
-			} = settingProps;
+			const { className, disabled, id, label, loading, onChange, options, selectedOption, title } =
+				settingProps;
 			return (
 				<Select
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					id={id}
 					label={label}
 					loading={loading}
@@ -262,11 +235,10 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 			);
 		}
 		case "slider": {
-			const { disabled, disabledReason, initialValue, max, min, onChange, step } = settingProps;
+			const { disabled, initialValue, max, min, onChange, step } = settingProps;
 			return (
 				<Slider
 					disabled={disabled}
-					disabledReason={disabledReason}
 					initialValue={initialValue}
 					max={max}
 					min={min}
@@ -280,7 +252,6 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 				addLabel,
 				className,
 				disabled,
-				disabledReason,
 				itemLabel,
 				label,
 				max,
@@ -294,7 +265,6 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 					addLabel={addLabel}
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					itemLabel={itemLabel}
 					label={label}
 					max={max}
@@ -306,13 +276,11 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 			);
 		}
 		case "text-input": {
-			const { className, disabled, disabledReason, input_type, label, onChange, title, value } =
-				settingProps;
+			const { className, disabled, input_type, label, onChange, title, value } = settingProps;
 			return (
 				<TextInput
 					className={className}
 					disabled={disabled}
-					disabledReason={disabledReason}
 					input_type={input_type}
 					label={label}
 					onChange={onChange}

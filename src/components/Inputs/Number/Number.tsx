@@ -14,7 +14,6 @@ import "./Number.css";
 export type NumberInputProps = {
 	className?: string;
 	disabled: boolean;
-	disabledReason?: string;
 	label: string;
 	max?: number;
 	min?: number;
@@ -26,7 +25,6 @@ export type NumberInputProps = {
 const NumberInput: React.FC<NumberInputProps> = ({
 	className,
 	disabled,
-	disabledReason,
 	label,
 	max = undefined,
 	min = 0,
@@ -137,11 +135,6 @@ const NumberInput: React.FC<NumberInputProps> = ({
 						</button>
 					</div>
 				</div>
-				{disabled && disabledReason && (
-					<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-						{disabledReason}
-					</span>
-				)}
 			</div>
 		</div>
 	);

@@ -11,7 +11,7 @@ import {
 } from "@/src/utils/_tests/features";
 import { localeText } from "@/src/utils/_tests/locale";
 import { reloadPage } from "@/src/utils/_tests/navigation";
-import { setCheckbox } from "@/src/utils/_tests/options";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import {
 	ensureCaptionsState,
 	expectStableCaptionsState,
@@ -167,14 +167,14 @@ optionsTest.describe("automaticallyDisableClosedCaptions options", () => {
 		async ({ page }) => {
 			const autoDisableCheckbox = page.getByLabel(autoDisableLabel, { exact: true });
 			await expect(autoDisableCheckbox).toBeEnabled({ timeout: 15000 });
-			const conflictReason = page.locator(`label:text-is("${autoDisableLabel}") + span`);
-			await expect(conflictReason).toHaveCount(0);
+			const conflictReason = async () => hoverTooltipText(page, autoDisableLabel);
+			await expect.poll(conflictReason).not.toMatch(/cannot be enabled while/i);
 			await setCheckbox(page, autoEnableLabel, true);
 			await expect(autoDisableCheckbox).toBeDisabled();
-			await expect(conflictReason).toHaveText(/cannot be enabled while/i);
+			await expect.poll(conflictReason).toMatch(/cannot be enabled while/i);
 			await setCheckbox(page, autoEnableLabel, false);
 			await expect(autoDisableCheckbox).toBeEnabled();
-			await expect(conflictReason).toHaveCount(0);
+			await expect.poll(conflictReason).not.toMatch(/cannot be enabled while/i);
 		}
 	);
 });

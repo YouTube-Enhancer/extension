@@ -4,7 +4,6 @@ import { cn } from "@/src/utils/style";
 
 export type SliderProps = {
 	disabled: boolean;
-	disabledReason?: string;
 	initialValue?: number;
 	max: number;
 	min: number;
@@ -12,15 +11,7 @@ export type SliderProps = {
 	step: number;
 };
 
-const Slider: React.FC<SliderProps> = ({
-	disabled,
-	disabledReason,
-	initialValue,
-	max,
-	min,
-	onChange,
-	step
-}) => {
+const Slider: React.FC<SliderProps> = ({ disabled, initialValue, max, min, onChange, step }) => {
 	const [value, setValue] = useState(initialValue ?? 1);
 
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,11 +36,6 @@ const Slider: React.FC<SliderProps> = ({
 				type="range"
 				value={value}
 			/>
-			{disabled && disabledReason && (
-				<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-					{disabledReason}
-				</span>
-			)}
 		</div>
 	);
 };

@@ -14,7 +14,6 @@ export type KeyValueListProps = {
 	channelIdLabel: string;
 	className?: string;
 	disabled?: boolean;
-	disabledReason?: string;
 	getChannelIdFromLinkLabel?: string;
 	label: string;
 	max: number;
@@ -33,7 +32,6 @@ const KeyValueList: React.FC<KeyValueListProps> = ({
 	channelIdLabel,
 	className,
 	disabled = false,
-	disabledReason,
 	getChannelIdFromLinkLabel,
 	label,
 	max,
@@ -229,11 +227,6 @@ const KeyValueList: React.FC<KeyValueListProps> = ({
 							</button>
 						)}
 					</div>
-				)}
-				{disabled && disabledReason && (
-					<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-						{disabledReason}
-					</span>
 				)}
 			</div>
 		</div>

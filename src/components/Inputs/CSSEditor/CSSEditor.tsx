@@ -24,7 +24,6 @@ import ExpandButton from "./ExpandButton";
 export type CSSEditorProps = {
 	className?: string;
 	disabled: boolean;
-	disabledReason?: string;
 	onChange: (value: string) => void;
 	t?: TFunction;
 	value: string;
@@ -47,14 +46,7 @@ const Editor = React.lazy(() =>
 		return { default: module.Editor };
 	})
 );
-const CSSEditor: React.FC<CSSEditorProps> = ({
-	className,
-	disabled,
-	disabledReason,
-	onChange,
-	t,
-	value
-}) => {
+const CSSEditor: React.FC<CSSEditorProps> = ({ className, disabled, onChange, t, value }) => {
 	const editorRef = useRef<Nullable<editor.IStandaloneCodeEditor>>(null);
 	const monacoRef = useRef<Nullable<Monaco>>(null);
 	const editorProblemsRef = useRef<Nullable<HTMLDivElement>>(null);
@@ -140,11 +132,6 @@ const CSSEditor: React.FC<CSSEditorProps> = ({
 				"w-full flex flex-col": !state.isExpanded
 			})}
 		>
-			{disabled && disabledReason && (
-				<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-					{disabledReason}
-				</span>
-			)}
 			<ExpandButton
 				isExpanded={state.isExpanded}
 				onToggle={() => (state.isExpanded ? collapseEditor() : expandEditor())}

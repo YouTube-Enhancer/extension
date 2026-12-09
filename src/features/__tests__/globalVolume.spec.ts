@@ -16,7 +16,7 @@ import {
 	reloadPage,
 	spaNavigateToRelatedVideo
 } from "@/src/utils/_tests/navigation";
-import { setCheckbox } from "@/src/utils/_tests/options";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { getCurrentVolume, isPlayerMuted, mutePlayer, setVolume } from "@/src/utils/_tests/player";
 import { resolvePageTypes } from "@/src/utils/_tests/utils";
 import { expect, optionsTest, test, verifyReEnableCycle } from "@/tests/harness";
@@ -253,16 +253,16 @@ optionsTest.describe("globalVolume options", () => {
 			const globalVolumeCheckbox = page.getByLabel(globalVolumeLabel, { exact: true });
 			const globalVolumeAmount = page.getByLabel(globalVolumeAmountLabel, { exact: true });
 			await expect(globalVolumeCheckbox).toBeEnabled({ timeout: 15000 });
-			const conflictReason = page.locator(`label:text-is("${globalVolumeLabel}") + span`);
-			await expect(conflictReason).toHaveCount(0);
+			const conflictReason = async () => hoverTooltipText(page, globalVolumeLabel);
+			await expect.poll(conflictReason).not.toMatch(globalVolumeConflictReason);
 			await setCheckbox(page, rememberVolumeLabel, true);
 			// This rendered state is what stops a user creating the volume conflict in the first place.
 			await expect(globalVolumeCheckbox).toBeDisabled();
-			await expect(conflictReason).toHaveText(globalVolumeConflictReason);
+			await expect.poll(conflictReason).toMatch(globalVolumeConflictReason);
 			await expect(globalVolumeAmount).toBeDisabled();
 			await setCheckbox(page, rememberVolumeLabel, false);
 			await expect(globalVolumeCheckbox).toBeEnabled();
-			await expect(conflictReason).toHaveCount(0);
+			await expect.poll(conflictReason).not.toMatch(globalVolumeConflictReason);
 		}
 	);
 });

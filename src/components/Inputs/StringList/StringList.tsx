@@ -7,7 +7,6 @@ export type StringListProps = {
 	addLabel: string;
 	className?: string;
 	disabled?: boolean;
-	disabledReason?: string;
 	itemLabel: string;
 	label: string;
 	max?: number;
@@ -21,7 +20,6 @@ const StringList: React.FC<StringListProps> = ({
 	addLabel,
 	className,
 	disabled = false,
-	disabledReason,
 	itemLabel,
 	label,
 	max,
@@ -133,11 +131,6 @@ const StringList: React.FC<StringListProps> = ({
 						{addLabel}
 					</button>
 				</div>
-				{disabled && disabledReason && (
-					<span className="cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
-						{disabledReason}
-					</span>
-				)}
 			</div>
 		</div>
 	);
