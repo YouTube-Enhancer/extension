@@ -1,9 +1,6 @@
 {
 	"langCode": "he-IL",
 	"langName": "עברית",
-	"messages": {
-		"resumingVideo": "Resuming video at {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

@@ -1,9 +1,6 @@
 {
 	"langCode": "tr-TR",
 	"langName": "Türkçe",
-	"messages": {
-		"resumingVideo": "{{VIDEO_TIME}} tarihinde videoyu devam ettir"
-	},
 	"pages": {
 		"content": {
 			"features": {

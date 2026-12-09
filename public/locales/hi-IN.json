@@ -1,9 +1,6 @@
 {
 	"langCode": "hi-IN",
 	"langName": "Hindi",
-	"messages": {
-		"resumingVideo": "{{VIDEO_TIME}} पर वीडियो पुनः आरंभ किया जा रहा है"
-	},
 	"pages": {
 		"content": {
 			"features": {

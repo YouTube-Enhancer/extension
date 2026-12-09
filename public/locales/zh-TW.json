@@ -1,9 +1,6 @@
 {
 	"langCode": "zh-TW",
 	"langName": "繁體中文 (台灣)",
-	"messages": {
-		"resumingVideo": "從 {{VIDEO_TIME}} 繼續播放"
-	},
 	"pages": {
 		"content": {
 			"features": {

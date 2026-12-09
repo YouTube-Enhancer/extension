@@ -1,9 +1,6 @@
 {
 	"langCode": "es-ES",
 	"langName": "Español",
-	"messages": {
-		"resumingVideo": "Reanudando vídeo en {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

@@ -1,9 +1,6 @@
 {
 	"langCode": "ja-JP",
 	"langName": "日本語",
-	"messages": {
-		"resumingVideo": "{{VIDEO_TIME}} から動画をレジュームする"
-	},
 	"pages": {
 		"content": {
 			"features": {

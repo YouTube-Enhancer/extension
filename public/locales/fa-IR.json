@@ -1,9 +1,6 @@
 {
 	"langCode": "fa-IR",
 	"langName": "فارسی",
-	"messages": {
-		"resumingVideo": "Resuming video at {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

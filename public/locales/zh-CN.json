@@ -1,9 +1,6 @@
 {
 	"langCode": "zh-CN",
 	"langName": "中文 (简体)",
-	"messages": {
-		"resumingVideo": "恢复视频播放时刻于 {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

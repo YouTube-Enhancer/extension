@@ -1,9 +1,6 @@
 {
 	"langCode": "pl-PL",
 	"langName": "Polish",
-	"messages": {
-		"resumingVideo": "Wznowienie wideo za {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

@@ -1,9 +1,6 @@
 {
 	"langCode": "fr-FR",
 	"langName": "Français",
-	"messages": {
-		"resumingVideo": "Reprendre la vidéo à {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

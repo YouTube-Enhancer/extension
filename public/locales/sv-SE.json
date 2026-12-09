@@ -1,9 +1,6 @@
 {
 	"langCode": "sv-SE",
 	"langName": "Svenska (SV)",
-	"messages": {
-		"resumingVideo": "Återupptar video vid {{VIDEO_TIME}}"
-	},
 	"pages": {
 		"content": {
 			"features": {

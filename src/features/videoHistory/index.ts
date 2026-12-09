@@ -13,8 +13,6 @@ import { delay } from "@/src/utils/async";
 import { createStyledElement } from "@/src/utils/dom/elements";
 import { whenReady } from "@/src/utils/dom/readiness";
 import { createTooltip } from "@/src/utils/dom/tooltip";
-import { formatVideoTimestamp } from "@/src/utils/format/time";
-import { browserColorLog } from "@/src/utils/logging";
 import { round } from "@/src/utils/math";
 import { getCurrentVideoId, isWatchPage } from "@/src/utils/url";
 
@@ -140,12 +138,6 @@ function createResumePrompt(
 	}
 	function resumeButtonClickListener() {
 		hidePrompt();
-		browserColorLog(
-			window.i18nextInstance.t((translations) => translations.messages.resumingVideo, {
-				VIDEO_TIME: formatVideoTimestamp(videoHistoryEntry.timestamp)
-			}),
-			"FgGreen"
-		);
 		try {
 			void playerContainer.playVideo?.();
 			void playerContainer.seekTo(videoHistoryEntry.timestamp, true);
