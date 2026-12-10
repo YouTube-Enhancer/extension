@@ -144,7 +144,8 @@ declare module "node_modules/@types/webextension-polyfill/namespaces/manifest.d.
 }
 declare global {
 	interface DocumentEventMap {
-		"yt-navigate-start": CustomEvent<YouTubeNavigateStart>;
+		// The payload is not guaranteed on every navigation build, hence the nullable detail.
+		"yt-navigate-start": CustomEvent<Nullable<YouTubeNavigateStart>>;
 		// Fired by the app once it has applied a navigation's page data.
 		"yt-page-data-updated": CustomEvent;
 		// Fired by the playlist manager whenever it is handed playlist data, its own or the extension's.

@@ -31,8 +31,17 @@ html:not(.yte-mini-player-active) body[yte-maximized] .ytp-cued-thumbnail-overla
 html:not(.yte-mini-player-active) body[yte-maximized] div.ytp-chrome-bottom {
 	width: calc(100vw - 24px) !important;
 }
+
+/*
+ * The negative pull reclaims the space of the hidden masthead; in true fullscreen the player
+ * already fills the screen, so it must not apply. The previous guard named only ytd-watch-flexy,
+ * which the current watch layout (ytd-watch-grid) never marks, so the margin kept applying in
+ * fullscreen on the new layout. ytd-app[fullscreen] is the layout-agnostic signal isFullscreen()
+ * reads, and :fullscreen covers native fullscreen whatever element YouTube asked it on.
+ */
+
 html:not(.yte-mini-player-active)
-	body[yte-maximized]:not(:has(ytd-watch-flexy[fullscreen]))
+	body[yte-maximized]:not(:has(ytd-app[fullscreen])):not(:has(:fullscreen))
 	#full-bleed-container {
 	margin-top: calc(-1 * var(--yte-header-height)) !important;
 }
