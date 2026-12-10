@@ -10,9 +10,9 @@ import {
 	updateFeatureButtonTitle
 } from "@/src/features/buttonController";
 import { getFeatureIcon } from "@/src/icons";
-import { whenReady } from "@/src/utils/dom/readiness";
+import { getPagePlayerElement, whenReady } from "@/src/utils/dom/readiness";
 import { waitForElement } from "@/src/utils/dom/wait";
-import { isNewYouTubeVideoLayout } from "@/src/utils/url";
+import { extractSectionsFromYouTubeURL, isNewYouTubeVideoLayout } from "@/src/utils/url";
 const maximizePlayerButtonStateAPI = registry.getStateAPI("maximizePlayerButton");
 export type PlayerControllerState = {
 	header: HeaderState;
@@ -164,6 +164,19 @@ const headerMouseMoveHandler = (e: MouseEvent) => {
 const handleResize = () => {
 	document.body.style.setProperty("--yte-video-height", `${window.innerHeight}px`);
 };
+/**
+ * Page type for the navigate-start guard when the event carries no payload. Taken from the event's
+ * target URL when it has one, otherwise from the current location: yt-navigate-start fires after
+ * the history update. The page-type cache is deliberately not consulted, this early in a
+ * navigation it can still describe the page being left.
+ */
+function pageTypeFromNavigateEvent(
+	e: CustomEvent<Nullable<YouTubeNavigateStart>>
+): Nullable<string> {
+	const source = e.detail?.url ?? window.location.href;
+	const [firstSection] = extractSectionsFromYouTubeURL(source);
+	return firstSection ?? null;
+}
 function runProgrammaticClick(fn: () => void) {
 	setProgrammaticClick(true);
 	try {
@@ -174,8 +187,15 @@ function runProgrammaticClick(fn: () => void) {
 		}, 100);
 	}
 }
-const navigateStartHandler = (e: CustomEvent<YouTubeNavigateStart>) => {
-	if (e.detail.pageType === "watch") return;
+const navigateStartHandler = (e: CustomEvent<Nullable<YouTubeNavigateStart>>) => {
+	// A missing payload used to throw here (pageType read off a null detail), which skipped the
+	// minimize entirely: maximize state, the hidden masthead and the size-button record stayed on
+	// the body for whatever page came next, and the onDisable path only covers that when the
+	// navigation pipeline can classify the URL. Without a page type, minimize: the pipeline
+	// re-maximizes on the next watch page, while a skipped minimize leaves stale layout state.
+	const pageType = e.detail?.pageType ?? pageTypeFromNavigateEvent(e);
+	// Staying on a video (watch or live) keeps the maximized layout through the transition.
+	if (pageType === "watch" || pageType === "live") return;
 	void minimizePlayer();
 };
 const onKeyDown = (e: KeyboardEvent) => {
@@ -217,10 +237,21 @@ export function makeMaximizeTask(attemptTimeout = 2500): () => Promise<boolean> 
 		return isMaximizeLanded();
 	};
 }
+/**
+ * Maximize and minimize write the same body attributes, CSS variables and listeners, so only one
+ * of them may act at a time. Each action takes the current epoch when it starts and re-checks it
+ * after every await: an action that outlived its navigation (the page-gate disable runs ~100 ms
+ * after yt-navigate-start but waits up to 2.5 s for a player, so it can resolve on the next
+ * video's player) or was superseded by a newer click becomes a no-op instead of overwriting the
+ * newer action's work.
+ */
+let layoutEpoch = 0;
+
 export async function maximizePlayer(timeout = 2500) {
+	const epoch = beginLayoutAction();
 	// Wait for player to be fully loaded
 	const moviePlayer = await whenReady("pagePlayerReady", { timeout });
-	if (!moviePlayer) return;
+	if (!moviePlayer || !isCurrentLayoutAction(epoch)) return;
 	// The video and size button live inside the player, so they are queried from the resolved
 	// root instead of waiting for them through the generic DOM wait (readiness seam: player
 	// presence waits belong to whenReady).
@@ -230,7 +261,7 @@ export async function maximizePlayer(timeout = 2500) {
 	if (!sizeElement) return;
 	// Page chrome, not player-owned: it stays a generic wait by design.
 	const header = await waitForElement<HTMLElement>("#masthead-container", timeout);
-	if (!header) return;
+	if (!header || !isCurrentLayoutAction(epoch)) return;
 	const inTheaterMode =
 		document
 			.querySelector<HTMLButtonElement>(
@@ -272,17 +303,32 @@ export async function maximizePlayer(timeout = 2500) {
 	);
 	attachRuntimeListeners();
 }
+
 export async function minimizePlayer() {
 	// The last action wins: a minimize must supersede a maximize retry that is still waiting out a
 	// player transition (theater re-render, slow readiness), or the retry's next attempt would
-	// re-maximize after the user has already asked for the normal layout back.
+	// re-maximize after the user has already asked for the normal layout back. Both features run a
+	// retry under their own key, so both are cancelled here: the automatic feature's session used
+	// to outlive a minimize started from the navigate handler or Escape and re-maximized anyway.
 	registry.cleanupPlayerRetry("maximizePlayerButton");
+	registry.cleanupPlayerRetry("automaticallyMaximizePlayer");
+	const epoch = beginLayoutAction();
 	const lastState = document.body.getAttribute("yte-size-button-state");
+	// The player this minimize belongs to, captured before the wait: the wait is budgeted 2.5 s and
+	// starts from the page-gate disable (~100 ms after yt-navigate-start), so it can outlive the
+	// navigation and resolve on the next video's player.
+	const startedWithPlayer = getPagePlayerElement();
 	// Same readiness-first pattern as maximizePlayer: the size button lives inside the player, so
 	// the player presence wait replaces the button wait (presence-only budget, as before).
 	const player = await whenReady("pagePlayer", { timeout: 2500 });
+	// A maximize or minimize that started after this one owns the layout now; acting here would
+	// strip the state and the listeners the newer action just applied.
+	if (!isCurrentLayoutAction(epoch)) return;
 	const sizeElement = player?.querySelector<HTMLButtonElement>("button.ytp-size-button");
-	if (lastState === "default" && sizeElement) {
+	// Only the player this minimize started with may take the restoring click: a different element
+	// is a later navigation's player, and the previous page's recorded state would toggle theater
+	// on the wrong video. That click parity is what leaves yte-maximized over a non-theater layout.
+	if (lastState === "default" && sizeElement && player === startedWithPlayer) {
 		const autoTheaterConfig = registry.getConfig("automaticTheaterMode");
 		if (!("enabled" in autoTheaterConfig) || !autoTheaterConfig.enabled)
 			clickAndRestore(sizeElement);
@@ -293,7 +339,6 @@ export async function minimizePlayer() {
 	clearHeaderTimeout();
 	void changeMaximizeButtonState(false);
 }
-
 function adjustPlayer(action: ModifyElementAction) {
 	switch (action) {
 		case "add":
@@ -323,6 +368,14 @@ function attachRuntimeListeners() {
 		...prev,
 		listenersAttached: true
 	}));
+}
+
+function beginLayoutAction(): number {
+	layoutEpoch += 1;
+	return layoutEpoch;
+}
+function isCurrentLayoutAction(epoch: number): boolean {
+	return epoch === layoutEpoch;
 }
 const playerControlButtonsSelector =
 	"button.ytp-size-button, button.ytp-pip-button, button.ytp-miniplayer-button";
