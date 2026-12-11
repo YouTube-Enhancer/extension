@@ -53,7 +53,11 @@ const log = (message: string) => console.log(`[crowdin] ${message}`);
  * second click restores whatever the first one wrote (when logged in), leaving the account
  * as it was.
  */
-export async function captureActionsRow(page: Page, index: MatchIndex): Promise<Capture[]> {
+export async function captureActionsRow(
+	page: Page,
+	index: MatchIndex,
+	seenTitles: Set<string>
+): Promise<Capture[]> {
 	await ensureEvalShim(page);
 	const captures: Capture[] = [];
 	const usedNames = new Set<string>();
@@ -74,6 +78,9 @@ export async function captureActionsRow(page: Page, index: MatchIndex): Promise<
 	// does not reach the handler.
 	const inner = wrapper.locator("button").first();
 	const button = (await inner.isVisible().catch(() => false)) ? inner : wrapper;
+	// Bubble the button now, while its title reads the save label - the flow below swaps
+	// it to the remove label and back, and both strings need a photographable state.
+	captures.push(...(await captureTitleBubbles(page, index, seenTitles)));
 	const tooltip = page.locator("#yte-feature-saveToWatchLaterButton-tooltip");
 	// The result lands as a success snackbar (saved/removed) or, when the request fails, as a
 	// tooltip the failure handler pins to the button - poll for either and return the text.
@@ -147,6 +154,8 @@ export async function captureActionsRow(page: Page, index: MatchIndex): Promise<
 		// photograph the row so removeVideo has a rect to sit in.
 		await page.waitForTimeout(1_500);
 		await addCapture(captures, usedNames, "Watch actions row (saved)", row, index);
+		// Saved state: the same button now carries the remove label.
+		captures.push(...(await captureTitleBubbles(page, index, seenTitles)));
 		// 3) Blocked remove while still saved -> failedToRemove.
 		await blockEdits();
 		await clearStrayTooltips(page);
@@ -282,6 +291,29 @@ export async function captureFeatureMenu(page: Page, index: MatchIndex): Promise
 	const usedNames = new Set<string>();
 	await addCapture(captures, usedNames, "Feature menu", menu, index);
 
+	// A menu taller than its panel scrolls internally; the bottom items would otherwise be
+	// measured outside the frame. Capture a second frame at the bottom scroll position.
+	const scrolled = await page.evaluate(() => {
+		for (const selector of ["#yte-feature-menu", "#yte-panel-menu"]) {
+			const element = document.querySelector(selector);
+			if (element && element.scrollHeight > element.clientHeight + 8) {
+				element.scrollTop = element.scrollHeight;
+				return true;
+			}
+		}
+		return false;
+	});
+	if (scrolled) {
+		await page.waitForTimeout(300);
+		await addCapture(captures, usedNames, "Feature menu (scrolled)", menu, index);
+		await page.evaluate(() => {
+			for (const selector of ["#yte-feature-menu", "#yte-panel-menu"]) {
+				const element = document.querySelector(selector);
+				if (element) element.scrollTop = 0;
+			}
+		});
+	}
+
 	// The menu button's own tooltip carries the featureMenu label; capture it while the menu
 	// still has items (it hides with the last one) before the player pass empties it.
 	await ensurePlayerControlsVisible(page, "watch");
@@ -321,7 +353,8 @@ export async function captureFeatureMenu(page: Page, index: MatchIndex): Promise
 export async function captureFilenameStates(
 	optionsPage: Page,
 	watchPage: Page,
-	index: MatchIndex
+	index: MatchIndex,
+	seenTitles: Set<string>
 ): Promise<Capture[]> {
 	await ensureEvalShim(optionsPage);
 	const captures: Capture[] = [];
@@ -337,6 +370,9 @@ export async function captureFilenameStates(
 			buttonsSection,
 			index
 		);
+		// saveAs is still clipboard here (the clipboard pass set it), so the filename input
+		// is disabled and its save-type reason rides the row's tooltip - bubble it in state.
+		captures.push(...(await captureTitleBubbles(optionsPage, index, seenTitles)));
 		await setOption(watchPage, "screenshotButton.saveAs", "file");
 		await optionsPage.waitForTimeout(800);
 		const input = buttonsSection
@@ -384,10 +420,26 @@ export async function captureHoverTooltips(
 		}
 		return found;
 	});
+	log(`hover candidates: ${targets.length}`);
+	const interesting = [
+		...new Set(
+			targets.filter((text) =>
+				/volume|save type|configure this option|mark as unwatched|watch later|cannot be enabled/i.test(
+					text
+				)
+			)
+		)
+	];
+	if (interesting.length > 0) {
+		log(`hover candidates of interest: ${interesting.join(" || ")}`);
+	}
 	try {
 		for (const [i, text] of targets.entries()) {
 			if (seenTitles.has(text)) continue;
-			if (matchText(index, text).length === 0) continue;
+			if (matchText(index, text).length === 0) {
+				log(`hover title unmatched: ${text.slice(0, 80)}`);
+				continue;
+			}
 			const locator = page.locator(`[data-yte-hover-idx="${i}"]`);
 			// Center the target first: a row parked at the viewport edge flips its tooltip
 			// above, where a static screenshot reads the bubble as the neighbouring row's.
@@ -588,7 +640,14 @@ export async function captureOptionsInteractions(
 				.setInputFiles("tests/test-settings-conflicts-all.json");
 			const dialog = page.locator("div.fixed.inset-0.z-50 > div");
 			await dialog.waitFor({ state: "visible", timeout: 8_000 });
+			// The card scrolls internally (max-h-80vh); grow the viewport so the span from
+			// the title to the buttons fits in one frame instead of hiding Apply/Cancel
+			// below the fold.
+			const viewport = page.viewportSize() ?? { height: 720, width: 1280 };
+			await page.setViewportSize({ height: 1400, width: viewport.width });
+			await page.waitForTimeout(400);
 			await addCapture(captures, usedNames, "Options - conflict resolution", dialog, index);
+			await page.setViewportSize(viewport);
 			const cancel = page.getByRole("button", {
 				name: localeText("pages.options.notifications.error.importConflict.cancel")
 			});
@@ -607,6 +666,16 @@ export async function captureOptionsInteractions(
 				page.locator("div.min-h-screen > div.sticky.bottom-0"),
 				index
 			);
+			// The confirm button only exists in this state, and its title is the string the
+			// footer shot cannot show (icon-only button); hover it for the bubble shot.
+			const confirmBubble = await hoverBubbleCapture(
+				page,
+				index,
+				page.locator("#confirm_button"),
+				"confirm button"
+			);
+			if (confirmBubble) captures.push(confirmBubble);
+			else log("warning: confirm button tooltip did not appear");
 			await addCapture(
 				captures,
 				usedNames,
@@ -746,7 +815,11 @@ export async function capturePlayerButtons(page: Page, index: MatchIndex): Promi
  * failure texts exist nowhere else. Nothing reaches YouTube: the state clicks are routed
  * through a delayed abort, and the reverse toggle is clicked back off.
  */
-export async function capturePlaylistPage(page: Page, index: MatchIndex): Promise<Capture[]> {
+export async function capturePlaylistPage(
+	page: Page,
+	index: MatchIndex,
+	seenTitles: Set<string>
+): Promise<Capture[]> {
 	const captures: Capture[] = [];
 	const usedNames = new Set<string>();
 	try {
@@ -811,6 +884,9 @@ export async function capturePlaylistPage(page: Page, index: MatchIndex): Promis
 		if (await popup.isVisible().catch(() => false)) {
 			await addCapture(captures, usedNames, "Playlist row menu", popup, index);
 		}
+		// The menu unmounts when it closes and the flight tests below swap the buttons'
+		// titles to their processing text; bubble the resting labels while they last.
+		captures.push(...(await captureTitleBubbles(page, index, seenTitles)));
 		// The remove-all button lives outside the row menu; its hover title is the selector.
 		const removeAll = page
 			.locator(
@@ -972,6 +1048,16 @@ export async function capturePopupFooter(
 			page.locator("div.min-h-screen > div.sticky.bottom-0"),
 			index
 		);
+		// The open-in-new-tab button only exists in the popup, and only as an icon; its
+		// title needs the product's own bubble to become a photographable string.
+		const openTab = await hoverBubbleCapture(
+			page,
+			index,
+			page.locator("#openinnewtab_button"),
+			"open-in-new-tab button"
+		);
+		if (openTab) captures.push(openTab);
+		else log("warning: popup open-in-new-tab tooltip did not appear");
 		return captures;
 	} catch (error) {
 		log(
@@ -1077,8 +1163,46 @@ export async function captureSelectOptions(page: Page, index: MatchIndex): Promi
 			await toggle.click({ timeout: 3_000 });
 			await listbox.waitFor({ state: "visible", timeout: 3_000 });
 			// The toggle's id is the select's label (Select.tsx sets id={label}).
-			const label = (await toggle.evaluate((el) => el.id)) || `select ${i + 1}`;
-			await addCapture(captures, usedNames, `Options - ${label} choices`, listbox, index);
+			let label = (await toggle.evaluate((el) => el.id)) || "";
+			if (!label) {
+				// No id: fall back to the section legend so the name still reads.
+				label = await toggle.evaluate(
+					(el) =>
+						el.closest("fieldset")?.querySelector(":scope > legend")?.textContent?.trim() ?? ""
+				);
+			}
+			if (label === "Normal" || label === "Fullscreen") {
+				// The placement selects all share these two generic ids; name them after
+				// their row's button heading so each dropdown reads per button instead of
+				// collapsing onto one base name that uniqueName then numbers (2), (3), ...
+				const heading = await toggle.evaluate(
+					(el) => el.closest("div.mx-2")?.firstElementChild?.textContent?.trim() ?? ""
+				);
+				if (heading) label = `${heading} - ${label}`;
+			}
+			if (!label) label = `select ${i + 1}`;
+			const baseName = `Options - ${label} choices`;
+			await addCapture(captures, usedNames, baseName, listbox, index);
+			// A long option list scrolls internally; tail options would be measured out of
+			// frame. Capture a second frame at the bottom scroll position.
+			const scrolled = await listbox
+				.evaluate((element) => {
+					if (element.scrollHeight > element.clientHeight + 8) {
+						element.scrollTop = element.scrollHeight;
+						return true;
+					}
+					return false;
+				})
+				.catch(() => false);
+			if (scrolled) {
+				await page.waitForTimeout(200);
+				await addCapture(captures, usedNames, `${baseName} (scrolled)`, listbox, index);
+				await listbox
+					.evaluate((element) => {
+						element.scrollTop = 0;
+					})
+					.catch(() => {});
+			}
 			await toggle.click({ timeout: 3_000 });
 			await listbox.waitFor({ state: "hidden", timeout: 3_000 });
 		} catch (error) {
@@ -1194,6 +1318,178 @@ export async function captureSpeedLimits(page: Page, index: MatchIndex): Promise
  * transcript panel, mini player), toggles back what it toggled, and skips buttons whose
  * label did not change, since a non-toggle click only repeats its action.
  */
+/**
+ * Native title tooltips render outside the page and never reach a screenshot. For surfaces
+ * without the options-page hook (playlist rows, the watch actions row, the resume prompt),
+ * scroll each titled element into view, drop a replica of the settings bubble beside it,
+ * and photograph the viewport. Fallback captures: a real text tag elsewhere wins.
+ */
+export async function captureTitleBubbles(
+	page: Page,
+	index: MatchIndex,
+	seenTitles: Set<string>
+): Promise<Capture[]> {
+	await ensureEvalShim(page);
+	const captures: Capture[] = [];
+	// Every attribute the scanner treats as translated copy: native titles on the watch
+	// page, the hook's migrated data-yte-tooltip on options, and the feature buttons'
+	// data-title (the Watch Later buttons carry nothing else).
+	const targets = await page.evaluate(() => {
+		const attrs = ["title", "data-yte-tooltip", "data-title", "placeholder", "aria-label", "alt"];
+		const texts: string[] = [];
+		let order = 0;
+		for (const element of document.querySelectorAll<HTMLElement>(`[${attrs.join("], [")}]`)) {
+			if (element.closest('[class*="monaco"]')) continue;
+			let text = "";
+			for (const attr of attrs) {
+				text = (element.getAttribute(attr) ?? "").trim();
+				if (text) break;
+			}
+			if (!text) continue;
+			element.setAttribute("data-yte-bubble-idx", String(order++));
+			texts.push(text);
+		}
+		return texts;
+	});
+	log(`title bubble candidates: ${targets.length}`);
+	const interesting = [
+		...new Set(
+			targets.filter((text) =>
+				/volume|save type|configure this option|mark as unwatched|watch later|cannot be enabled/i.test(
+					text
+				)
+			)
+		)
+	];
+	if (interesting.length > 0) {
+		log(`title candidates of interest: ${interesting.join(" || ")}`);
+	}
+	const unmatched = new Set<string>();
+	try {
+		for (const [i, text] of targets.entries()) {
+			if (seenTitles.has(text)) continue;
+			if (matchText(index, text).length === 0) {
+				unmatched.add(text);
+				continue;
+			}
+			const locator = page.locator(`[data-yte-bubble-idx="${i}"]`);
+			await locator
+				.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }))
+				.catch(() => {});
+			const placed = await locator
+				.evaluate((element, label) => {
+					const box = element.getBoundingClientRect();
+					const bubble = document.createElement("div");
+					bubble.id = "yte-crowdin-bubble";
+					// Inline styles, not the hook's class stack: those Tailwind utilities only
+					// ship with the options/popup CSS, and on watch pages the class-only bubble
+					// fell back to static positioning at the document's end - in frame only
+					// when the scroll happened to reach it.
+					bubble.style.cssText =
+						"position:fixed;z-index:2147483646;max-width:min(320px,calc(100vw - 16px));" +
+						"border-radius:8px;background:#3c4043;padding:5px 9px;font-size:13px;" +
+						"font-weight:500;line-height:15px;color:#eee;white-space:normal;" +
+						"word-break:break-word;box-shadow:0 1px 3px rgba(0,0,0,0.45);" +
+						"pointer-events:none;visibility:hidden;";
+					bubble.textContent = label;
+					document.body.appendChild(bubble);
+					const bubbleBox = bubble.getBoundingClientRect();
+					const gap = 6;
+					const pad = 8;
+					let { left } = box;
+					let top = box.bottom + gap;
+					if (top + bubbleBox.height > window.innerHeight - pad) {
+						top = box.top - bubbleBox.height - gap;
+					}
+					left = Math.min(
+						Math.max(left, pad),
+						Math.max(pad, window.innerWidth - bubbleBox.width - pad)
+					);
+					top = Math.min(
+						Math.max(top, pad),
+						Math.max(pad, window.innerHeight - bubbleBox.height - pad)
+					);
+					bubble.style.left = `${left}px`;
+					bubble.style.top = `${top}px`;
+					bubble.style.visibility = "visible";
+					return true;
+				}, text)
+				.catch(() => false);
+			if (!placed) {
+				log(`warning: bubble not placed for "${text.slice(0, 60)}"`);
+				continue;
+			}
+			// The hook's own bubble may linger from an earlier hover; keep it out of frame.
+			await page
+				.evaluate(() => {
+					const hook = document.getElementById("yte-hover-tooltip");
+					if (hook) hook.style.visibility = "hidden";
+				})
+				.catch(() => {});
+			const capture = await captureViewport(
+				`Hover - ${text}`,
+				page,
+				index,
+				page.locator("#yte-crowdin-bubble").first()
+			).catch(() => null);
+			if (!capture || (capture.tags.length === 0 && capture.unmatched.length === 0)) {
+				// Before cleanup: the bubble's geometry says why the scan came back empty.
+				const debug = await page
+					.evaluate(() => {
+						const bubbles = document.querySelectorAll("#yte-crowdin-bubble");
+						const [first] = bubbles;
+						const rect = first?.getBoundingClientRect();
+						return {
+							count: bubbles.length,
+							rect: rect
+								? `${Math.round(rect.x)},${Math.round(rect.y)} ${Math.round(rect.width)}x${Math.round(rect.height)}`
+								: "none",
+							text: (first?.textContent ?? "").slice(0, 40),
+							viewport: `${window.innerWidth}x${window.innerHeight}`
+						};
+					})
+					.catch(() => ({ debug: "failed" }));
+				log(`skipped bubble for "${text}": nothing matchable (${JSON.stringify(debug)})`);
+				await page
+					.evaluate(() => {
+						for (const bubble of document.querySelectorAll("#yte-crowdin-bubble")) {
+							bubble.remove();
+						}
+					})
+					.catch(() => {});
+				continue;
+			}
+			await page
+				.evaluate(() => {
+					for (const bubble of document.querySelectorAll("#yte-crowdin-bubble")) {
+						bubble.remove();
+					}
+				})
+				.catch(() => {});
+			captures.push(capture);
+			seenTitles.add(text);
+			log(
+				`"${capture.name}": ${capture.tags.length} tag(s), ${capture.unmatched.length} unmatched text(s)`
+			);
+		}
+		if (unmatched.size > 0) {
+			log(`title unmatched (${unmatched.size}): ${[...unmatched].slice(0, 5).join(" || ")}`);
+		}
+	} finally {
+		await page
+			.evaluate(() => {
+				for (const element of document.querySelectorAll("[data-yte-bubble-idx]")) {
+					element.removeAttribute("data-yte-bubble-idx");
+				}
+				for (const bubble of document.querySelectorAll("#yte-crowdin-bubble")) {
+					bubble.remove();
+				}
+			})
+			.catch(() => {});
+	}
+	return captures;
+}
+
 export async function captureToggledButtons(page: Page, index: MatchIndex): Promise<Capture[]> {
 	await ensureEvalShim(page);
 	const buttons = listFeatureButtons(await loadAllFeatureMetadata());
@@ -1259,7 +1555,8 @@ export async function captureToggledButtons(page: Page, index: MatchIndex): Prom
 export async function captureVariedPlacements(
 	watchPage: Page,
 	optionsPage: Page,
-	index: MatchIndex
+	index: MatchIndex,
+	seenTitles: Set<string>
 ): Promise<Capture[]> {
 	const buttons = listFeatureButtons(await loadAllFeatureMetadata());
 	try {
@@ -1315,6 +1612,10 @@ export async function captureVariedPlacements(
 		}),
 		index
 	);
+	// Both transient states are still active here: remember-volume is off (unlocking the
+	// global-volume amount row's own title) and the menu is empty (the openType select's
+	// "configure at least one button" reason). Bubble them while they exist.
+	captures.push(...(await captureTitleBubbles(optionsPage, index, seenTitles)));
 	return captures;
 }
 
@@ -1402,9 +1703,10 @@ function buildTags(
 	origin: Rect,
 	dpr: number,
 	image: { height: number; width: number }
-): { tags: Capture["tags"]; unmatched: string[] } {
+): { skipped: string[]; tags: Capture["tags"]; unmatched: string[] } {
 	const tags: Capture["tags"] = [];
 	const unmatched: string[] = [];
+	const skipped: string[] = [];
 	const seen = new Set<string>();
 	for (const item of items) {
 		const keys = matchText(index, item.value);
@@ -1417,6 +1719,12 @@ function buildTags(
 		let y = Math.round((item.rect.y - origin.y) * dpr);
 		let width = Math.round(item.rect.width * dpr);
 		let height = Math.round(item.rect.height * dpr);
+		// Fully outside the frame: clamping would pin a phantom tag to the edge (the
+		// scrolled-out item case); only partially visible items are clamped into frame.
+		if (x + width < 0 || x > image.width || y + height < 0 || y > image.height) {
+			skipped.push(normalizeText(item.value));
+			continue;
+		}
 		x = Math.max(0, Math.min(x, Math.max(0, image.width - 4)));
 		y = Math.max(0, Math.min(y, Math.max(0, image.height - 4)));
 		width = Math.max(4, Math.min(width, image.width - x));
@@ -1429,7 +1737,7 @@ function buildTags(
 			tags.push({ key, kind: item.kind, rect });
 		}
 	}
-	return { tags, unmatched };
+	return { skipped, tags, unmatched };
 }
 
 /**
@@ -1442,6 +1750,16 @@ async function captureElement(
 	index: MatchIndex,
 	scanRoots?: Locator[]
 ): Promise<Capture> {
+	// Bubbles left over from the hover pass or an aborted bubble run must not photobomb an
+	// element shot; the hook re-shows its own on the next hover.
+	await imageRoot
+		.evaluate(() => {
+			for (const id of ["yte-hover-tooltip", "yte-crowdin-bubble"]) {
+				const bubble = document.getElementById(id);
+				if (bubble) bubble.style.visibility = "hidden";
+			}
+		})
+		.catch(() => {});
 	// Measure only a still box: a toast caught mid-enter reports the wrong height, and the
 	// tags built from it point at empty pixels in the finished screenshot.
 	await waitForStableBox(imageRoot);
@@ -1456,7 +1774,18 @@ async function captureElement(
 	const image = pngSize(png);
 	warnSizeMismatch(name, image, originScan.root);
 	const items = itemScans.flatMap((scan) => scan.items);
-	const { tags, unmatched } = buildTags(index, items, originScan.root, originScan.dpr, image);
+	const { skipped, tags, unmatched } = buildTags(
+		index,
+		items,
+		originScan.root,
+		originScan.dpr,
+		image
+	);
+	if (skipped.length > 0) {
+		log(
+			`"${name}": skipped ${skipped.length} out-of-frame text(s): ${skipped.slice(0, 3).join(" | ")}`
+		);
+	}
 	return { name, png, tags, unmatched };
 }
 
@@ -1511,6 +1840,55 @@ async function ensureEvalShim(page: Page): Promise<void> {
 /** The settings fieldset whose legend contains `text`. */
 function findSection(page: Page, text: string): Locator {
 	return page.locator("fieldset", { has: page.locator("legend", { hasText: text }) });
+}
+
+/** Hovers a control, waits out the product's own bubble, and photographs the viewport. */
+async function hoverBubbleCapture(
+	page: Page,
+	index: MatchIndex,
+	locator: Locator,
+	label: string
+): Promise<Capture | null> {
+	if (!(await locator.isVisible().catch(() => false))) return null;
+	await locator.scrollIntoViewIfNeeded().catch(() => {});
+	await locator.hover({ timeout: 3_000 }).catch(() => {});
+	// An overlay can swallow the real hover (and disabled controls drop it); the synthetic
+	// over with the element's own coordinates reaches the same listener regardless.
+	await locator
+		.evaluate((element) => {
+			const box = element.getBoundingClientRect();
+			element.dispatchEvent(
+				new MouseEvent("mouseover", {
+					bubbles: true,
+					clientX: box.left + box.width / 2,
+					clientY: box.top + box.height / 2
+				})
+			);
+		})
+		.catch(() => {});
+	const bubble = page.locator("#yte-hover-tooltip");
+	const deadline = Date.now() + 2_000;
+	let matched = false;
+	while (!matched && Date.now() < deadline) {
+		const visible = await bubble.isVisible().catch(() => false);
+		const text = ((await bubble.textContent().catch(() => null)) ?? "").trim();
+		matched = visible && text.length > 0;
+		if (!matched) await page.waitForTimeout(100);
+	}
+	if (!matched) {
+		const visible = await bubble.isVisible().catch(() => false);
+		const text = ((await bubble.textContent().catch(() => null)) ?? "").trim();
+		log(
+			`warning: hover bubble for "${label}" did not appear (visible=${visible}, text=${JSON.stringify(text.slice(0, 40))})`
+		);
+		return null;
+	}
+	const text = ((await bubble.textContent().catch(() => null)) ?? "").trim();
+	const capture = await captureViewport(`Hover - ${text}`, page, index, bubble);
+	await page.mouse.move(5, 5);
+	await page.evaluate(() => document.getElementById("yte-hover-tooltip")?.remove()).catch(() => {});
+	if (!capture || (capture.tags.length === 0 && capture.unmatched.length === 0)) return null;
+	return capture;
 }
 
 function pngSize(png: Buffer): { height: number; width: number } {
