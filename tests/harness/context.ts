@@ -27,8 +27,27 @@ const PROFILE_COPY_SKIP = new Set([
 	"ShaderCache"
 ]);
 
+type CreateExtensionContextOptions = {
+	/**
+	 * Set to `false` to leave the browser's audio audible — demo recordings
+	 * that capture system loopback need the tab to actually render sound.
+	 * Default keeps the suite's muted behavior (see the launch comments).
+	 */
+	muteAudio?: boolean;
+	/**
+	 * Record every page of the context into `dir` (Playwright's `recordVideo`,
+	 * written as WebM when a page closes). Off by default: the E2E suite and
+	 * the crowdin capture never record. The test runner's `use.video` option
+	 * does not reach contexts this factory builds (it calls
+	 * `launchPersistentContext` itself), which is why recording has to be
+	 * passed through here explicitly.
+	 */
+	recordVideo?: { dir: string; size: { height: number; width: number } };
+};
+
 export async function createExtensionContext(
-	browserName: string
+	browserName: string,
+	options: CreateExtensionContextOptions = {}
 ): Promise<{ context: BrowserContext; userDataDir: string }> {
 	const pathToExtension = getExtensionPath(browserName);
 	const baseBrowser = browserName === "firefox" ? firefox : chromium;
@@ -40,23 +59,32 @@ export async function createExtensionContext(
 			recursive: true
 		});
 	}
+	const muteAudio = options.muteAudio !== false;
 	const context = await browserType.launchPersistentContext(userDataDir, {
 		acceptDownloads: true,
+		// Mirrors the suite's chromium project: the screenshot demo runs the
+		// feature's copy-to-clipboard path (`saveAs: "both"`), whose success
+		// tooltip is the demo's visible proof that the click did something.
+		...(browserName === "chromium" ? { permissions: ["clipboard-read", "clipboard-write"] } : {}),
 		// Test browsers run muted: the suite plays real YouTube audio and the maintainer hears every run.
 		// Chromium honours --mute-audio below, but that flag does not exist on Firefox, so the suite came
 		// out of the speakers on every Firefox run. media.volume_scale scales the cubeb output stream
 		// instead, and it is applied only inside AudioStream::SetVolume (plus the Web Audio graph's global
 		// volume), so video.muted and video.volume keep their real values: the specs that mute the player
-		// and then assert it unmutes still see the state they assert on.
-		...(browserName === "firefox" ? { firefoxUserPrefs: { "media.volume_scale": "0" } } : {}),
+		// and then assert it unmutes still see the state they assert on. Both are skipped for
+		// muteAudio: false (demo recordings that capture system loopback need real sound).
+		...(browserName === "firefox" && muteAudio
+			? { firefoxUserPrefs: { "media.volume_scale": "0" } }
+			: {}),
 		args: [
-			"--mute-audio",
+			...(muteAudio ? ["--mute-audio"] : []),
 			...(headless && browserName === "chromium" ? ["--headless=chrome"] : [])
 		],
 		downloadsPath: join(cwd(), "playwright-downloads"),
 		headless: false,
 		// YouTube registers a service worker on the first load; see PROFILE_COPY_SKIP for what it did to navigations.
-		serviceWorkers: "block"
+		serviceWorkers: "block",
+		...(options.recordVideo ? { recordVideo: options.recordVideo } : {})
 	});
 	await context.addInitScript(() => {
 		localStorage.setItem("yt-remote-theme-name", "dark");

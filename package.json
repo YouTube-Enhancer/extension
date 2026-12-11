@@ -32,6 +32,8 @@
     "test": "playwright test",
     "test:auth": "node scripts/auth-setup.mjs",
     "test:unit": "vitest run",
+    "demos": "tsx scripts/record-demos.ts",
+    "demos:emit": "tsx scripts/emit-demo-media.ts",
     "crowdin:screenshots": "tsx scripts/crowdin-screenshots.ts",
     "verify": "pnpm run lint && pnpm run typecheck && pnpm run test:unit && pnpm run build",
     "update:deepdark": "concurrently \"node scripts/updateDeepDarkMaterialCSS.js\" \"tsx scripts/updateDeepDarkPresets.js\"",
