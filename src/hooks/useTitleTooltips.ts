@@ -99,8 +99,12 @@ export default function useTitleTooltips(): void {
 			// never slides under the drawn arrow (screenshots carry no cursor).
 			const belowGap = pointer ? 24 : gap;
 			let left = anchorX;
-			let top = anchorY + belowGap;
-			if (top + box.height > window.innerHeight - pad) top = anchorY - box.height - gap;
+			// Never cover the element the bubble describes: below both the pointer and the
+			// element's own bottom edge, so even a tall row cannot swallow its lower half.
+			let top = Math.max(anchorY + belowGap, rect.bottom + gap);
+			if (top + box.height > window.innerHeight - pad) {
+				top = Math.min(anchorY - box.height - gap, rect.top - box.height - gap);
+			}
 			left = Math.min(Math.max(left, pad), Math.max(pad, window.innerWidth - box.width - pad));
 			top = Math.min(Math.max(top, pad), Math.max(pad, window.innerHeight - box.height - pad));
 			tip.style.left = `${left}px`;
