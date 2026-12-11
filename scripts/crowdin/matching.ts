@@ -44,10 +44,18 @@ export function buildMatchIndex(locale: Map<string, string>): MatchIndex {
 		const normalized = normalizeText(value);
 		if (!normalized) continue;
 		if (normalized.includes("{{")) {
-			const source = normalized
-				.split(/\{\{[^}]+\}\}/)
-				.map(escapeRegExp)
-				.join(".+?");
+			// A placeholder inside quotes ('{{OPTION}}') renders as one quoted token: the
+			// product interpolates plain labels, so `[^']+` keeps a multi-option list
+			// ("'A' or 'B'") from matching a singular template. Bare placeholders keep the
+			// permissive `.+?` - their params legitimately carry the quote characters
+			// ({{OPTIONS}} is pre-joined as "'A' or 'B'").
+			const parts = normalized.split(/\{\{[^}]+\}\}/);
+			let source = escapeRegExp(parts[0]);
+			for (let i = 1; i < parts.length; i++) {
+				const quoted = parts[i - 1].endsWith("'") && parts[i].startsWith("'");
+				source += quoted ? "[^']+" : ".+?";
+				source += escapeRegExp(parts[i]);
+			}
 			patterns.push({ keys: [key], regex: new RegExp(`^${source}$`) });
 		} else {
 			const keys = exact.get(normalized) ?? [];
