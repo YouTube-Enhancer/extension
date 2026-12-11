@@ -42,6 +42,7 @@ import {
 	captureResumePrompt,
 	captureSelectOptions,
 	captureSpeedLimits,
+	captureTitleBubbles,
 	captureToggledButtons,
 	captureVariedPlacements,
 	enableAllFeatures,
@@ -68,13 +69,22 @@ function dropFallbackCaptures(captures: Capture[]): void {
 			if (tag.kind === "text") realTextKeys.add(tag.key);
 		}
 	}
-	const kept = captures.filter(
-		(capture) => !(capture.fallback && capture.tags.some((tag) => realTextKeys.has(tag.key)))
-	);
+	const droppedNames: string[] = [];
+	const kept = captures.filter((capture) => {
+		// Every key must already show as visible text elsewhere: one co-tag with real
+		// text (an embedded fragment such as the "Preferred audio language" label inside
+		// a conflict sentence) must not destroy the image that carries another key's
+		// only text tag - that is how the template and conflict strings lost theirs.
+		const drop = capture.fallback && capture.tags.every((tag) => realTextKeys.has(tag.key));
+		if (drop) droppedNames.push(capture.name);
+		return !drop;
+	});
 	const dropped = captures.length - kept.length;
 	if (dropped > 0) {
 		captures.splice(0, captures.length, ...kept);
-		log(`dropped ${dropped} hover image(s) whose string is already shown as visible text`);
+		log(
+			`dropped ${dropped} hover image(s) whose string is already shown as visible text: ${droppedNames.slice(0, 6).join(" | ")}${droppedNames.length > 6 ? " | ..." : ""}`
+		);
 	}
 }
 
@@ -110,7 +120,8 @@ function dropRedundantControlTags(captures: Capture[]): void {
 		);
 	}
 	if (locationOnly.size > 0) {
-		log(`${locationOnly.size} string(s) still carried by control position alone`);
+		log(`${locationOnly.size} string(s) still carried by control position alone:`);
+		for (const key of [...locationOnly].sort()) console.log(`  ${key}`);
 	}
 }
 
@@ -240,7 +251,9 @@ async function main(): Promise<void> {
 		await pass("feature menu", () => captureFeatureMenu(watchPage, index));
 
 		log("varying two button placements...");
-		await pass("varied placements", () => captureVariedPlacements(watchPage, optionsPage, index));
+		await pass("varied placements", () =>
+			captureVariedPlacements(watchPage, optionsPage, index, hoverSeen)
+		);
 
 		await watchPage.bringToFront();
 		log("capturing player button tooltips...");
@@ -250,7 +263,7 @@ async function main(): Promise<void> {
 		await pass("toggled buttons", () => captureToggledButtons(watchPage, index));
 
 		log("capturing the watch actions row...");
-		await pass("actions row", () => captureActionsRow(watchPage, index));
+		await pass("actions row", () => captureActionsRow(watchPage, index, hoverSeen));
 
 		log("capturing the speed-limit tooltips...");
 		await pass("speed limits", () => captureSpeedLimits(watchPage, index));
@@ -259,13 +272,19 @@ async function main(): Promise<void> {
 		await pass("clipboard copy", () => captureClipboardCopy(watchPage, index));
 
 		log("capturing the save-type reason and filename error...");
-		await pass("filename states", () => captureFilenameStates(optionsPage, watchPage, index));
+		await pass("filename states", () =>
+			captureFilenameStates(optionsPage, watchPage, index, hoverSeen)
+		);
 
 		log("capturing the resume prompt...");
 		await pass("resume prompt", () => captureResumePrompt(watchPage, index));
+		// After the resume reload: the watch actions row's buttons and the prompt's close
+		// button still carry native titles the hook never migrates on this page.
+		await pass("watch tooltips", () => captureTitleBubbles(watchPage, index, hoverSeen));
 
 		log("capturing the playlist page...");
-		await pass("playlist page", () => capturePlaylistPage(watchPage, index));
+		await pass("playlist page", () => capturePlaylistPage(watchPage, index, hoverSeen));
+		await pass("playlist tooltips", () => captureTitleBubbles(watchPage, index, hoverSeen));
 
 		log("capturing the popup footer...");
 		await pass("popup footer", () => capturePopupFooter(context, origin, index));
