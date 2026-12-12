@@ -34,8 +34,9 @@ import { metadata } from "./index.metadata";
 interface YTDPlaylistVideoRenderer extends HTMLElement {
 	data: {
 		setVideoId: string;
+		videoId?: string;
 	};
-	playlistVideoId: string;
+	playlistVideoId?: string;
 }
 
 let playlistUnsubscribeBus: Nullable<UnsubscribeFromDomMutations> = null;
@@ -159,7 +160,9 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 						icon: playlistUndoIcon,
 						iconColor: IsDarkMode() ? "white" : "black",
 						onClick: async () => {
-							const { playlistVideoId: videoId } = item as YTDPlaylistVideoRenderer;
+							const row = item as YTDPlaylistVideoRenderer;
+							const videoId = row.data?.videoId || row.playlistVideoId;
+							if (!videoId) throw new Error("Could not identify the playlist video");
 							await removeFromHistory(videoId);
 							// The count reads the thumbnail overlays, so this row has to lose its
 							// overlay before the recount or the button would still count it. Recount
