@@ -43,13 +43,24 @@ export function performPlaylistEdit({
 		try {
 			const youtube = await getInnertubeClient();
 			if (removing) {
-				// The library's removeVideos resolves the playlist first by browsing `VL${id}`,
-				// and YouTube rejects `VLWL` ("The playlist does not exist") - while the edit
-				// endpoint accepts the bare "WL" alias, which is exactly why addVideos below
-				// works straight through. Send the remove edit directly, the same way
-				// playlistManagementButtons' removeFromPlaylist does.
+				// The by-video-id action predates the current endpoint: every
+				// payload variant around it answers 400 under signed auth
+				// (probed 2026-12-12), and the watch page ships no removal
+				// endpoint at all. Resolve this row's setVideoId from Watch
+				// Later over the API and send the exact payload
+				// removeFromPlaylist proved (ACTION_REMOVE_VIDEO + setVideoId
+				// + params); the raw walk reads the renderer's own fields, so
+				// parse:true would hide the fields behind prototypes, so the walk reads the raw JSON in .data.
+				const response = await youtube.actions.execute("/browse", {
+					browseId: "VLWL"
+				});
+				const setVideoId = findSetVideoId(response.data, videoId);
+				if (!setVideoId) {
+					throw new Error(`video not found in Watch Later (ID: ${videoId})`);
+				}
 				await youtube.actions.execute("/browse/edit_playlist", {
-					actions: [{ action: "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", addedVideoId: videoId }],
+					actions: [{ action: "ACTION_REMOVE_VIDEO", setVideoId }],
+					params: "CAFAAQ%3D%3D",
 					playlistId: "WL"
 				});
 			} else {
@@ -65,6 +76,29 @@ export function performPlaylistEdit({
 			inFlightSaves.delete(videoId);
 		}
 	})();
+}
+
+/**
+ * Finds the row's `setVideoId` in a raw browse response — the renderer's
+ * own fields (`videoId` + `setVideoId`, confirmed on live Watch Later
+ * rows), walked as JSON so no youtubei.js parser shape is assumed.
+ */
+function findSetVideoId(data: unknown, videoId: string): null | string {
+	const stack: unknown[] = [data];
+	while (stack.length > 0) {
+		const node = stack.pop();
+		if (!node || typeof node !== "object") continue;
+		if (Array.isArray(node)) {
+			for (const item of node) stack.push(item);
+			continue;
+		}
+		const record = node as Record<string, unknown>;
+		if (record.videoId === videoId && typeof record.setVideoId === "string") {
+			return record.setVideoId;
+		}
+		for (const value of Object.values(record)) stack.push(value);
+	}
+	return null;
 }
 
 function showSaveError(host: HTMLElement, error: unknown, removing: boolean) {

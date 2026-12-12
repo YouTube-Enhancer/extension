@@ -56,12 +56,26 @@ export async function isVideoInPlaylist(videoId: string, playlistId: string): Pr
 	);
 }
 
+/**
+ * youtubei.js signs its requests from the SAPISID cookie, but SAPISID (and __Secure-1PAPISID) went
+ * httpOnly: `document.cookie` no longer carries them, so every innertube write went out unsigned and
+ * YouTube answered with GFEEDBACK `logged_in: 0` — HTTP 200, no effect (Watch Later removals stopped
+ * committing server-side; probed 2026-12-12). __Secure-3PAPISID keeps the same value and is still
+ * readable from the page, so mirror it under the name the library looks for.
+ */
+function cookieWithSapisid(): string {
+	const { cookie: cookies } = document;
+	if (/(?:^|;\s*)SAPISID=/.test(cookies)) return cookies;
+	const value = cookies.match(/(?:^|;\s*)(?:__Secure-3PAPISID|__Secure-1PAPISID)=([^;]+)/)?.[1];
+	return value ? `${cookies}; SAPISID=${value}` : cookies;
+}
+
 async function createInnertubeClient() {
 	// Same MAIN world as the chunk, so `document.cookie` and the page's own `fetch` keep the exact
 	// semantics the inlined `Innertube.create` call had.
 	const factory = readInnertubeFactory() ?? (await requestInnertubeFactory());
 	return factory.create({
-		cookie: document.cookie,
+		cookie: cookieWithSapisid(),
 		fetch: (...args) => fetch(...args)
 	});
 }
