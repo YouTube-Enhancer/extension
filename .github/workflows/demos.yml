@@ -1,0 +1,69 @@
+name: Demos
+
+# Opt-in recording only: PR CI never records — live
+# YouTube from runner IPs throttles, runners carry no auth profile, and
+# emit needs the real website checkout. This job produces the evidence
+# (mp4/still + poster + manifest entry); the maintainer downloads the
+# artifact and runs `pnpm demos:emit` locally.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Scenario id to record (empty = every CI-safe scenario)
+        required: false
+        type: string
+
+# The same YouTube throttle rule as the E2E suite: one recording at a
+# time, and a manual dispatch is never cancelled out from under itself.
+concurrency:
+  group: demos-${{ inputs.only || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          # Same reasoning as ci.yml: corepack enables pnpm after this step,
+          # so the automatic package-manager cache would break.
+          package-manager-cache: false
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Cache pnpm store
+        uses: actions/cache@v5
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install the Chromium build the harness launches
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Record demo(s)
+        env:
+          ONLY: ${{ inputs.only }}
+          # Headless path the harness already understands (tests/harness/context.ts).
+          PLAYWRIGHT_HEADLESS: "1"
+        # --ci rejects requiresAuth/live ids by name (with --only) and skips
+        # them in a full run; ensureTestCapableDist inside runScenario
+        # rebuilds the test-capable dist when the sources are newer.
+        run: |
+          if [ -n "$ONLY" ]; then
+            pnpm demos -- --ci --only "$ONLY"
+          else
+            pnpm demos -- --ci
+          fi
+      - name: Upload recordings
+        uses: actions/upload-artifact@v4
+        with:
+          name: demos-${{ inputs.only || 'all' }}
+          path: demos/out/
+          if-no-files-found: error
