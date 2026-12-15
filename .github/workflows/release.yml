@@ -16,14 +16,14 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           # Full history: semantic-release needs every commit since the last tag,
           # and the rebase step below needs real ancestry rather than a shallow tip.
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           # semantic-release 26 requires Node >= 26.13, so this pin is newer
           # than ci.yml's Node 24 (that workflow never runs semantic-release)
@@ -40,7 +40,7 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Cache pnpm store
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.local/share/pnpm/store
           key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
