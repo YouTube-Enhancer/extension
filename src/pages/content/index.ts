@@ -16,9 +16,9 @@ import { READY_ATTR, waitForReady } from "@/src/utils/embedded/instanceLiveness"
 
 /**
  * Page-visible extension origin, set unconditionally (dev and prod) from this isolated-world
- * document_start script. Plan 061 removed the page-world `<script src="…/src/pages/embedded/index.js">`
- * tag, which used to expose the same origin through its `src`; the test harness reads this attribute
- * instead of waiting for a tag that no longer exists. Not a new leak: pre-061 the origin was already
+ * document_start script. The page-world `<script src="…/src/pages/embedded/index.js">` tag is
+ * gone; it used to expose the same origin through its `src`, and the test harness reads this
+ * attribute instead of waiting for a tag that no longer exists. Not a new leak: the origin was already
  * page-visible via the web-accessible script tag (same value, same audience).
  */
 document.documentElement.setAttribute("data-yte-extension-origin", browser.runtime.getURL(""));

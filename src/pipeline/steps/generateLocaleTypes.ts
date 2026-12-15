@@ -15,6 +15,6 @@ export default function generateLocaleTypes(): void {
 	execFileSync(
 		process.execPath,
 		[resolve(rootDir, "node_modules/ts-json-as-const/index.js"), source],
-		{ stdio: "inherit" }
+		{ stdio: "inherit", windowsHide: true }
 	);
 }

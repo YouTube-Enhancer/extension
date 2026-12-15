@@ -74,7 +74,8 @@ function buildTestDist(reason: string): void {
 	execSync("pnpm run build", {
 		cwd: cwd(),
 		env: { ...process.env, NODE_ENV: "development" },
-		stdio: "inherit"
+		stdio: "inherit",
+		windowsHide: true
 	});
 }
 

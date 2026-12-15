@@ -20,7 +20,7 @@ import type { FeatureBase, FeatureKeys } from "@/src/features/_registry/types";
  * deleting it would also desync the contract from the code.
  *
  * If a future review wants this gone, the honest cost is: 55 files, a contract doc update, and a
- * decision about where typed `config` lives instead. That is a separate plan, not a cleanup.
+ * decision about where typed `config` lives instead. That is a separate piece of work, not a cleanup.
  */
 export function createFeature<K extends FeatureKeys>(feature: FeatureBase<K>): FeatureBase<K> {
 	return feature;

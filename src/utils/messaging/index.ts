@@ -96,8 +96,8 @@ export const INNERTUBE_CHUNK_SLOT = "__yteInnertube";
  * `request_action` for this type and the background injects at most once per document.
  *
  * Deliberately not a `ContentToBackgroundSendOnlyMessageMappings` entry — that union lives in
- * `src/types`, outside this plan's scope; the relay and the background compare against this
- * constant instead.
+ * `src/types`; extending it is a wider change, so the relay and the background compare against
+ * this constant instead.
  */
 export const INNERTUBE_LOAD_TYPE = "innertube_load";
 /** The window message `sendInnertubeLoadMessage` posts; pinned by `src/utils/messaging/index.test.ts`. */
