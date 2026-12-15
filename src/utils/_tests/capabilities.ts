@@ -153,6 +153,11 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 	dubbedAudio: async (page) => {
 		const readOffer = () =>
 			page.evaluate(async () => {
+				// tsx (esbuild keepNames) injects `__name(...)` around the named
+				// helper below; specs never see this (Playwright's transform
+				// doesn't keep names) but the tsx-run demo driver does — the
+				// identity shim is a no-op wherever __name already resolves.
+				(window as unknown as { __name?: (fn: unknown) => unknown }).__name ??= (fn) => fn;
 				const selector = document.location.pathname.startsWith("/shorts")
 					? "#shorts-player"
 					: "div#movie_player";

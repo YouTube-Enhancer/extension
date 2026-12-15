@@ -14,8 +14,8 @@ import {
 
 const mocks = vi.hoisted(() => ({ removeTooltip: vi.fn() }));
 
-// `removeButton`'s tooltip teardown is the contract under test, so the spy sits on the seam the plan
-// names; the real module would only reach for `document.getElementById`, which the fake below answers.
+// `removeButton`'s tooltip teardown is the contract under test, so the spy sits on the teardown
+// seam; the real module would only reach for `document.getElementById`, which the fake below answers.
 vi.mock("@/src/utils/dom/tooltip", () => ({
 	createTooltip: vi.fn(),
 	removeTooltip: mocks.removeTooltip

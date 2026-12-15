@@ -414,3 +414,6 @@ bun.lock
 
 # zvec-grep workspace index
 .zvec-grep/
+
+# code-stats tooling cache (regenerated locally)
+.code-stats-cache.json

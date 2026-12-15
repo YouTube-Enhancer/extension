@@ -28,12 +28,12 @@ export async function toggleFullscreen(page: Page, fullscreen: boolean): Promise
 }
 
 /**
- * A toggle click carrying the foreground guarantee plan 060 proved Chromium needs: YouTube's
+ * A toggle click carrying the foreground guarantee Chromium needs: YouTube's
  * `requestFullscreen` is denied unless the browser window is OS-active, and every suite worker
  * opens at identical window coordinates, so a parallel navigation can steal the foreground between
  * our click and YouTube's handler — the toggle then never engages and `ytd-app[fullscreen]` never
- * appears (evidence in plan 060's execution record,
- * `plans/060-fullscreen-engage-investigation.md`). So bring the page to front and let the window
+ * appears (reproduced whenever a parallel navigation lands between the click and the handler).
+ * So bring the page to front and let the window
  * settle immediately before each click; if the attribute still has not flipped within ~3 s, restore
  * the foreground and click once more, then let the caller's original assertion decide.
  */

@@ -7,6 +7,9 @@ import { MESSAGE_ORIGIN } from "@/src/utils/messaging";
 /** Reads the extension's stored configuration through the window.postMessage bridge (the "options" request). */
 export async function readStoredOptions(page: Page): Promise<configuration> {
 	return page.evaluate((origin) => {
+		// tsx keepNames wraps `const handler = …` in a page-side __name; the
+		// identity shim keeps it resolvable (capabilities.ts pattern).
+		(window as unknown as { __name?: (fn: unknown) => unknown }).__name ??= (fn) => fn;
 		return new Promise((resolve, reject) => {
 			const timeout = setTimeout(() => {
 				reject(new Error("Timed out waiting for options response"));
@@ -45,6 +48,9 @@ export async function readStoredOptions(page: Page): Promise<configuration> {
 /** Reads the extension's stored feature state through the window.postMessage bridge (the "state" request). */
 export async function readStoredState(page: Page): Promise<Record<string, unknown>> {
 	return page.evaluate((origin) => {
+		// tsx keepNames wraps `const handler = …` in a page-side __name; the
+		// identity shim keeps it resolvable (capabilities.ts pattern).
+		(window as unknown as { __name?: (fn: unknown) => unknown }).__name ??= (fn) => fn;
 		return new Promise((resolve, reject) => {
 			const timeout = setTimeout(() => {
 				reject(new Error("Timed out waiting for state response"));
