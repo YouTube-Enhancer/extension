@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
-import type { PageType } from "@/src/features/_registry/types";
+import type { FeatureKeys, PageType, PrefixedPath } from "@/src/features/_registry/types";
+import type { FixtureCapabilities } from "@/src/utils/_tests/capabilities";
 
 /**
  * Cumulative across runs: `--only` sessions upsert by `id`, so the emit step
@@ -14,6 +15,8 @@ export type DemoManifest = {
 
 /** One recorded scenario in `demos/out/manifest.json`, awaiting encode + emit. */
 export type DemoManifestEntry = {
+	/** Alt text for `kind: "still"` image entries (required at record time). */
+	alt?: string;
 	/** Whether tab audio was recorded (`audioFile` non-null iff true). */
 	audio: boolean;
 	/** Raw audio webm path relative to `demos/out`, when audio was recorded. */
@@ -26,6 +29,12 @@ export type DemoManifestEntry = {
 	caption: string;
 	featureId: string;
 	id: string;
+	/**
+	 * `"video"` or `"still"`; absent = video (manifests written before the
+	 * field existed). Exactly one media file exists per entry: the raw/encoded video,
+	 * or the still PNG (plus a JPG fallback after re-encode).
+	 */
+	kind?: "still" | "video";
 	pageType: PageType;
 	/** ISO timestamp of the recording run. */
 	recordedAt: string;
@@ -37,12 +46,12 @@ export type DemoManifestEntry = {
 	 * up by construction; silent scenarios lead the marker by 300 ms.
 	 */
 	startOffsetMs: number;
-	/** Raw video webm path relative to `demos/out`. */
-	video: string;
+	/** Raw video webm path relative to `demos/out`; absent for stills. */
+	video?: string;
 };
 
 /**
- * One curated demo recording for the website (plan 002).
+ * One curated demo recording for the website.
  *
  * Scenarios are presentations, not tests: they reuse the E2E helpers to drive
  * real features on real pages, but their job is to look deliberate on camera
@@ -52,6 +61,8 @@ export type DemoManifestEntry = {
  * feature did not apply.
  */
 export type DemoScenario = {
+	/** Required for `kind: "still"` — the site's image media demands alt text. */
+	alt?: string;
 	/** Record tab audio through the in-page tap — only where sound matters. */
 	audio?: boolean;
 	/** Caption rendered under the video on the site. */
@@ -60,13 +71,89 @@ export type DemoScenario = {
 	featureId: string;
 	/** Scenario stem: unique across scenarios; working file name in `demos/out`. */
 	id: string;
+	/**
+	 * `"video"` (default) records + encodes a clip; `"still"` takes a
+	 * viewport screenshot instead — no recordVideo, no 4 s floor, validated
+	 * by geometry + a 500 KB budget.
+	 */
+	kind?: "still" | "video";
 	/** Fixture page to stage the demo on. Never `"live"` (see runScenario). */
 	pageType: PageType;
+	/**
+	 * Fixture capability requirements passed to `navigateToPageType`, so the
+	 * driver picks a fixture that demonstrates them (e.g. videoHistory's
+	 * dedicated watch fixture). Empty = first fixture of the page type.
+	 */
+	requirements?: FixtureCapabilities[];
+	/**
+	 * Scenario needs the logged-in profile (`playwright/.auth-profile`).
+	 * `runScenario` fails it by name when the profile is absent; the CI
+	 * dispatch job refuses such inputs (runners never carry the profile).
+	 */
+	requiresAuth?: boolean;
 	/**
 	 * Drive the demo and end on a sanity assertion: a feature that failed to
 	 * apply must fail the run, never produce a video of nothing.
 	 */
 	run(page: Page): Promise<void>;
+	/**
+	 * Optional staging that runs before the trim reference and the fixture
+	 * navigation: account state the demo depends on but must not show
+	 * (e.g. watching a video to the end so YouTube's history holds the entry
+	 * the mark-as-unwatched handler removes). Everything inside `run` lands
+	 * in the 4-30 s encoded clip, so slow account prep belongs here.
+	 */
+	setup?(page: Page): Promise<void>;
 	/** Key in the website's `features.generated.ts`; validated by the emit step. */
 	siteKey: string;
+	/**
+	 * Skip the driver's "player must actually run" check (and its gesture).
+	 * For scenarios whose mechanism runs on synthetic events the feature
+	 * reacts to — shortsAutoScroll dispatches its own timeupdates — a
+	 * paused-but-loaded player is enough, and on the shorts fixture a real
+	 * `play()` never settles (it used to hang the run forever).
+	 */
+	skipPlaybackCheck?: boolean;
 };
+
+/**
+ * All demo clips for ONE extension feature, authored in one file
+ * (maintainer direction: one demo file per feature; a setting that gets
+ * its own demo lives under `settings`, keyed by its exact config path —
+ * the editor suggests valid paths for that feature, so a typo'd or
+ * foreign setting cannot be keyed).
+ */
+export type FeatureDemo<K extends FeatureKeys = FeatureKeys> = {
+	base?: FeatureDemoClip;
+	featureId: K;
+	settings?: Partial<Record<PrefixedPath<K>, FeatureDemoClip>>;
+};
+
+/**
+ * One clip inside a feature's demo file: everything except the feature
+ * id, which the parent {@link FeatureDemo} supplies on flatten.
+ */
+export type FeatureDemoClip = Omit<DemoScenario, "featureId">;
+
+/**
+ * Normalizes the registry list: plain scenarios pass through unchanged;
+ * a feature demo expands to its clips with the feature id stamped on
+ * each (the manifest, emitter, and driver only ever see DemoScenario).
+ */
+export function flattenFeatureDemos(
+	demos: readonly (DemoScenario | FeatureDemo)[]
+): DemoScenario[] {
+	const out: DemoScenario[] = [];
+	for (const demo of demos) {
+		if ("run" in demo) {
+			out.push(demo);
+			continue;
+		}
+		const { base, featureId, settings } = demo;
+		if (base) out.push({ ...base, featureId });
+		if (settings) {
+			for (const clip of Object.values(settings)) out.push({ ...clip, featureId });
+		}
+	}
+	return out;
+}
