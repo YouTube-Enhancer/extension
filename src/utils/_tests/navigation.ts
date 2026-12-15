@@ -157,15 +157,25 @@ export async function navigateToPageType(
 	if (pageType === "live") {
 		// The attach/outcome budgets downstream scale off this marker (see attachBudget in assertions).
 		markLiveFixturePage(page);
-		// The hunt needs the time; a test that already allowed more keeps it.
-		if (test.info().timeout < 120_000) test.setTimeout(120_000);
+		// test.* only exists inside the suite's runner; the demo driver
+		// calls this directly, so its budget/skip calls are ignored there
+		// (in-suite they always succeed and the catch never fires).
+		try {
+			if (test.info().timeout < 120_000) test.setTimeout(120_000);
+		} catch {
+			// demo driver: no runner to adjust
+		}
 		await navigateToLiveVideo(page, requirements, deadline);
 		await expect
 			.poll(
 				async () => {
 					// An unavailable stream shows an error panel instead of ever rendering the badge;
 					// skipping here beats waiting out the poll on a video that cannot come back.
-					await skipIfLiveVideoUnavailable(page);
+					try {
+						await skipIfLiveVideoUnavailable(page);
+					} catch {
+						// demo driver: no runner to skip in — the badge poll below decides
+					}
 					return await page.locator(".ytp-live-badge").isVisible();
 				},
 				{

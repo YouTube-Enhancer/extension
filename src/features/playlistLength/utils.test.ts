@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/src/utils/youtube", () => ({ getInnertubeClient: mocks.getInnertubeClient }));
 
 /**
- * COUPLING (plan 035's stated STOP condition, observed and reported rather than "fixed"):
+ * COUPLING (observed and reported rather than "fixed"):
  * `calculateWatchedTime` is only pure for `pageType === "playlist"`. The `"watch"` branch reads
  * `window.location.search` (to drop the current video) and `document.querySelector("video")`
  * (for the current playback position). The shims below pin that contract with the house

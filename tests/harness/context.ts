@@ -120,8 +120,8 @@ export async function getExtensionOrigin(context: BrowserContext): Promise<strin
 	const page = context.pages()[0] ?? (await context.newPage());
 
 	await page.goto("https://www.youtube.com", { waitUntil: "domcontentloaded" });
-	// The WAR script tag that used to carry the origin is gone (plan 061 injects the embedded
-	// bundle with chrome.scripting.executeScript instead); the content script publishes the same
+	// The WAR script tag that used to carry the origin is gone (the embedded
+	// bundle is injected with chrome.scripting.executeScript instead); the content script publishes the same
 	// origin on <html> at document_start.
 	await page.waitForSelector("html[data-yte-extension-origin]", {
 		state: "attached",
