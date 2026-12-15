@@ -11,14 +11,7 @@ type EditPlaylistResponse = {
 
 /** One row's "Remove from watch history" menu item, as the history page ships it. */
 type HistoryRemoval = {
-	/** Echoed back as `context.clickTracking`, matching the native click's body. */
-	clickTrackingParams?: string;
 	feedbackToken: string;
-};
-
-type InnertubeContext = {
-	clickTracking?: { clickTrackingParams?: string };
-	client?: { clientName?: string; clientVersion?: string; visitorData?: string };
 };
 
 /** The chain from the history page's SSR payload down to a row's sheet menu. */
@@ -52,10 +45,8 @@ type SheetRow = {
 
 /** The innertube command shape under a sheet row's `rendererContext.commandContext.onTap`. */
 type SheetRowTap = {
-	clickTrackingParams?: string;
 	feedbackEndpoint?: { feedbackToken?: string };
 	innertubeCommand?: {
-		clickTrackingParams?: string;
 		feedbackEndpoint?: { feedbackToken?: string };
 	};
 };
@@ -70,10 +61,10 @@ type SheetRowTap = {
  * was broken for all users (probed 2026-12-12; the nudge comes back even
  * with the page's own ytcfg context). The rows do ship in the history
  * page's SSR payload (`ytInitialData`) carrying the per-row "Remove from
- * watch history" feedback token, and a same-origin POST to
- * `/youtubei/v1/feedback` shaped like the native click (ytcfg context +
- * clickTracking + SAPISIDHASH + the x-youtube headers) is accepted — that
- * round trip is what this implements, verified end-to-end.
+ * watch history" feedback token, and posting that token to `/feedback`
+ * through youtubei.js's `actions.execute` (library-signed, session
+ * context injected) is accepted — that round trip is what this
+ * implements, verified end-to-end.
  *
  * First page only: the SSR payload carries no continuation token and the
  * feed issues no pagination request on scroll, so deeper history has no
@@ -206,15 +197,7 @@ function findHistoryRemoval(data: unknown, videoId: string): HistoryRemoval | nu
 	return null;
 }
 
-/** The page's innertube context — the session that minted the token. */
-function innertubeContext(): InnertubeContext {
-	const { ytcfg } = window as unknown as { ytcfg?: { get: (key: string) => unknown } };
-	const context = ytcfg?.get("INNERTUBE_CONTEXT") as InnertubeContext | undefined;
-	if (!context) throw new Error("page exposed no INNERTUBE_CONTEXT");
-	return context;
-}
-
-/** Reads the DELETE item's feedback token (and click tracking) out of one lockup's sheet menu. */
+/** Reads the DELETE item's feedback token out of one lockup's sheet menu. */
 function removalFromLockupMenu(metadata: unknown): HistoryRemoval | null {
 	if (!metadata || typeof metadata !== "object") return null;
 	const chain = (metadata as LockupMetadata).lockupMetadataViewModel?.menuButton?.buttonViewModel;
@@ -235,62 +218,19 @@ function removalFromLockupMenu(metadata: unknown): HistoryRemoval | null {
 			tap?.innertubeCommand?.feedbackEndpoint?.feedbackToken ??
 			tap?.feedbackEndpoint?.feedbackToken;
 		if (!feedbackToken) continue;
-		const clickTrackingParams = tap?.innertubeCommand?.clickTrackingParams;
-		return {
-			...(clickTrackingParams ? { clickTrackingParams } : {}),
-			feedbackToken
-		};
+		return { feedbackToken };
 	}
 	return null;
 }
 
-/**
- * `SAPISIDHASH <ts>_<sha1(ts + " " + sapisid + " " + origin)>` — the
- * signature Google's endpoints expect. SAPISID and __Secure-1PAPISID are
- * httpOnly now; __Secure-3PAPISID carries the same value and is still
- * readable from the page (all three are identical in the jar).
- */
-async function requestSignature(): Promise<string> {
-	const sapisid = document.cookie.match(
-		/(?:^|;\s*)(?:__Secure-1PAPISID|SAPISID|__Secure-3PAPISID)=([^;]+)/
-	)?.[1];
-	if (!sapisid) throw new Error("no APISID cookie to sign the history edit");
-	const timestamp = Math.floor(Date.now() / 1000);
-	const digest = await crypto.subtle.digest(
-		"SHA-1",
-		new TextEncoder().encode(`${timestamp} ${sapisid} ${window.location.origin}`)
-	);
-	const hash = [...new Uint8Array(digest)]
-		.map((byte) => byte.toString(16).padStart(2, "0"))
-		.join("");
-	return `${timestamp}_${hash}`;
-}
-
-/** Posts the removal exactly like the native menu click (same context, signature, and headers). */
+/** Posts the removal through youtubei.js, which signs the request (SAPISID) and injects the session context. */
 async function submitHistoryRemoval(removal: HistoryRemoval): Promise<boolean> {
-	const context = innertubeContext();
-	const client = context.client ?? {};
-	const body = {
-		context: removal.clickTrackingParams
-			? { ...context, clickTracking: { clickTrackingParams: removal.clickTrackingParams } }
-			: context,
+	const youtube = await getInnertubeClient();
+	const response = await youtube.actions.execute("/feedback", {
 		feedbackTokens: [removal.feedbackToken],
 		isFeedbackTokenUnencrypted: false,
 		shouldMerge: false
-	};
-	const response = await fetch("/youtubei/v1/feedback", {
-		body: JSON.stringify(body),
-		headers: {
-			authorization: `SAPISIDHASH ${await requestSignature()}`,
-			"content-type": "application/json",
-			"x-goog-visitor-id": client.visitorData ?? "",
-			"x-youtube-bootstrap-logged-in": "true",
-			"x-youtube-client-name": "1",
-			"x-youtube-client-version": client.clientVersion ?? ""
-		},
-		method: "POST"
 	});
-	if (!response.ok) return false;
-	const data = (await response.json()) as { feedbackResponses?: Array<{ isProcessed?: boolean }> };
+	const data = response.data as { feedbackResponses?: Array<{ isProcessed?: boolean }> };
 	return data.feedbackResponses?.[0]?.isProcessed === true;
 }
