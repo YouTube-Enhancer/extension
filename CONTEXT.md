@@ -6,10 +6,11 @@ Terms used by architecture reviews, AGENTS.md, and feature code. Keep this file 
 
 The single in-page owner of extension configuration for the content/embedded runtime. Implemented by `src/ui/configProvider.ts`.
 
-- **Sole writer:** the store itself — write rules live in AGENTS.md → Config Delivery (`seed` / `reseedForNavigation` / `applyFeatureConfig`; feature modules never call `featureConfigManager.setLast`).
-- **Reads:** `featureConfigManager.getLast` / `getLastOr` per feature; core-slice getters (`getDeepDarkCSSConfig`, `getFeatureMenuConfig`, `getOnScreenDisplayConfig`).
-- **Contract:** `getLast` returns `undefined` when unseeded and never throws; lifecycle callbacks receive `lastConfig ?? feature.defaults`.
-- **Feature config cache:** the per-feature Map of last-applied configs (`featureConfigManager`) — read-only from feature modules, not a second public answer.
+- **Sole writer:** the store itself — write rules live in AGENTS.md → Config Delivery (`seed` / `reseedForNavigation` / `applyFeatureConfig`).
+- **Reads:** `configProvider.getConfig` / `getConfigOr` per feature; core-slice getters (`getDeepDarkCSSConfig`, `getFeatureMenuConfig`, `getOnScreenDisplayConfig`).
+- **Contract:** `getConfig` returns `undefined` when unseeded and never throws; lifecycle callbacks receive `lastConfig ?? feature.defaults`.
+- **Feature config cache:** the per-feature Map of last-applied configs (`featureConfigManager`) — store-internal, imported only by `configProvider`. Never a second public answer.
+- **Observation:** `configProvider.subscribe(fn)` → `{ type: "feature" | "core" | "resync", ... }`, returns an unsubscribe fn; `coreFeatures` rebinds the feature menu from a `core`/`featureMenu` change instead of a hand-rolled notify.
 - **Core config slices:** `deepDarkCSS`, `featureMenu`, `onScreenDisplay` — not registry features; seeded with the snapshot, updated through provider setters that write the same store.
 
 ## Readiness seam
