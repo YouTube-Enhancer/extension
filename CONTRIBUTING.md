@@ -411,6 +411,76 @@ Do not manually manipulate the DOM where utilities exist.
 
 ---
 
+## 🎬 Feature Demo Videos
+
+Every feature ships with a short demo clip on the website. Clips are not screen-captured by hand: each one is a scenario in `scripts/demos/scenarios/` that Playwright records and ffmpeg encodes, with captions burned into the video at record time.
+
+### Where demos live
+
+One scenario file per feature: `scripts/demos/scenarios/<yourFeature>.ts`. The file holds every clip for that feature: the main clip under `base`, plus one clip per setting under `settings`, keyed by the setting's exact config path. Register the file in `scripts/demos/scenarios/index.ts`. Shared capture logic belongs in a sibling `*Helpers.ts` module, which is not registered.
+
+### Clip rules
+
+- The encoder enforces **4-30 s, 1280x720, at most 3 MB**; a clip outside the budget fails by name instead of shipping. Prefer waits the run already spends over adding new dwells.
+- Every visible claim gets an **`expect` gate that can actually fail**. Probe the real DOM before asserting a selector, never guess, and name the probed element in a comment.
+- **Captions are burned in**: `showCaption` / `hideCaption` / `captionFor` narrate inside the clip, `showActionOverlay` labels gestures, and the `caption:` field is the text shown under the video on the site. The house rules (present tense, about 60 characters, at least 2 s on screen, top-center so they never sit under the player controls) live in `scripts/demos/captions.ts`. Changing any of this later means re-recording the clip.
+- Content-dependent clips (feed scans) can fail with a "no subject" reason; that is the documented fallback, not a bug.
+
+### Recording and shipping
+
+1. `pnpm demos -- --only <clipId>` records and encodes just your clip. **`--only` matches the clip id, not the feature name.** Read the `[encode]` line for the duration and size validation.
+2. Clips with `requiresAuth: true` need `pnpm run test:auth` first (a headed Chrome opens for a manual login).
+3. `pnpm demos:emit` copies the media into the sibling `youtube-enhancer-website` checkout and regenerates `src/content/feature-media.generated.ts`. That file is generated; never edit it by hand.
+4. Finish with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:unit`.
+
+Run one Playwright-backed command at a time, never while `pnpm test` is running. Captions and the trim origin are fixed at record time, so editing a scenario after recording makes its clip stale; re-record it.
+
+### Example pattern
+
+```ts
+import { enableFeature } from "@/src/utils/_tests/features";
+import { expect } from "@/tests/harness";
+
+import type { FeatureDemo } from "../types";
+
+import { hideCaption, showCaption } from "../captions";
+
+export const myFeature: FeatureDemo<"myFeature"> = {
+	base: {
+		caption: "My feature", // shown under the video on the site
+		id: "myFeature", // unique clip id, used by --only and file naming
+		pageType: "watch",
+		run: async (page) => {
+			// 1. narrate the before state
+			await showCaption(page, "The toggle is missing");
+			// 2. act (use real pointer input where possible)
+			await enableFeature(page, "myFeature.enabled");
+			// 3. gate on the visible result; the gate must be able to fail
+			await expect.poll(() => readTogglePresent(page), { timeout: 5_000 }).toBe(true);
+			// 4. leave the claim readable on camera, then clear the caption
+			await page.waitForTimeout(2000);
+			await hideCaption(page);
+		},
+		siteKey: "my-feature" // the feature's settings-page slug
+	},
+	featureId: "myFeature",
+	settings: {
+		// one clip per setting, keyed by the setting's exact config path
+		"myFeature.someOption": {
+			caption: "My feature: option clip",
+			id: "myFeatureOption",
+			pageType: "watch",
+			run: async (page) => {
+				/* ... */
+			},
+			siteKey: "my-feature"
+		}
+	}
+};
+```
+
+---
+
 ## 🧩 Architecture Guidelines
 
 - Features must be fully encapsulated
@@ -432,6 +502,7 @@ When creating [Bug Report issues](https://github.com/YouTube-Enhancer/extension/
 - Meaningful, descriptive title — Conventional Commits format is preferred for PR titles, though not strictly enforced
 - Description briefly explains the goal of the PR and the changes it brings to the codebase
 - Follows Feature Contract
+- Ships a demo clip when the feature is demoable, or explains why it cannot be demoed (see Feature Demo Videos)
 - Fully localized (no hardcoded strings)
 - No console errors/warnings
 - Manual testing completed
