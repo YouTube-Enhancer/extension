@@ -6,6 +6,7 @@ import { join } from "path";
 
 import type { PageType } from "@/src/features/_registry/types";
 
+import { hasAuthState } from "@/src/utils/_tests/auth";
 import { navigateToPageType } from "@/src/utils/_tests/navigation";
 import { ensureTestCapableDist } from "@/tests/globalSetup";
 import { createExtensionContext } from "@/tests/harness/context";
@@ -13,12 +14,16 @@ import { assertNoExtensionErrors, watchContextExtensionErrors } from "@/tests/ha
 
 import type { DemoManifest, DemoManifestEntry, DemoScenario } from "./types";
 
+import { detectTrimMarkerEndMs, hideTrimMarker, showTrimMarker } from "./trimMarker";
+
 export const OUT_DIR = join(process.cwd(), "demos", "out");
 const RAW_DIR = join(OUT_DIR, "raw");
 const MANIFEST_PATH = join(OUT_DIR, "manifest.json");
 /** Settled beat between navigation and the marker, so the trim starts on a calm page. */
 const SETTLE_MS = 1500;
-/** Lead before the marker on silent scenarios: shows the pre-action state. */
+/** The trim marker's on-screen time inside the settle window; the rest stays calm after it. */
+const FLASH_MS = 900;
+/** Lead before the run on silent scenarios: shows the pre-action state. */
 const LEAD_MS = 300;
 /** Pages whose demo should show a running player, not a paused frame. */
 const PLAYER_PAGES: PageType[] = ["live", "shorts", "watch"];
@@ -47,33 +52,86 @@ export async function runScenario(
 	scenario: DemoScenario,
 	browserName: "chromium" | "firefox" = "chromium"
 ): Promise<void> {
+	// Configuration errors fail before any browser work.
+	const kind = scenario.kind ?? "video";
+	if (kind === "still" && !scenario.alt) {
+		throw new Error(`${scenario.id}: kind "still" requires alt text`);
+	}
+	if (kind === "still" && scenario.audio) {
+		throw new Error(`${scenario.id}: audio makes no sense on a still`);
+	}
+	if (scenario.requiresAuth && !hasAuthState()) {
+		throw new Error(`${scenario.id}: requires the auth profile — run \`pnpm run test:auth\` first`);
+	}
 	// Synchronous build gate (returns void): rebuilds the test-capable dist when stale.
 	ensureTestCapableDist();
 	await mkdir(RAW_DIR, { recursive: true });
 	const { context } = await createExtensionContext(browserName, {
-		recordVideo: { dir: RAW_DIR, size: { height: 720, width: 1280 } }
+		// Stills need no video pipeline: no recordVideo, no webm to finalize.
+		...(kind === "video"
+			? { recordVideo: { dir: RAW_DIR, size: { height: 720, width: 1280 } } }
+			: {})
 	});
 	// The E2E fixture asserts this for every test; a demo must not record a
 	// feature that threw its way through the run.
 	const extensionErrors = watchContextExtensionErrors(context);
 	try {
 		const page = await context.newPage();
-		const pageCreatedAt = Date.now();
-		await navigateToPageType(page, scenario.pageType);
-		if (PLAYER_PAGES.includes(scenario.pageType)) await ensureVideoPlaying(page);
-		await page.waitForTimeout(SETTLE_MS);
-		const marker = Date.now();
+		// Every capture ships dark (maintainer direction): flip YouTube's
+		// PREF f6 dark bit before the first navigation, as a self-expiring
+		// cookie — the profile returns to its own theme within the hour and
+		// storageState is never rewritten.
+		const jar = await context.cookies("https://www.youtube.com");
+		const existing = jar.find(({ name }) => name === "PREF");
+		const params = new URLSearchParams(existing?.value ?? "");
+		const flags = Number.parseInt(params.get("f6") ?? "0", 16) || 0;
+		if ((flags & 0x400) === 0) {
+			params.set("f6", (flags | 0x400).toString(16));
+			await context.addCookies([
+				{
+					domain: ".youtube.com",
+					expires: Math.floor(Date.now() / 1000) + 3600,
+					name: "PREF",
+					path: "/",
+					value: params.toString()
+				}
+			]);
+		}
+		// Scenario-specific account staging (it must stay
+		// out of the 4-30 s clip — e.g. watchToTheEnd creating a history
+		// entry).
+		if (scenario.setup) await scenario.setup(page);
+		await navigateToPageType(page, scenario.pageType, scenario.requirements);
+		// Scenarios whose mechanism runs on synthetic events (shortsAutoScroll
+		// dispatches its own timeupdates) do not need the player to actually
+		// run — and on the shorts fixture a real play() never settles, which
+		// used to hang the run forever.
+		if (!scenario.skipPlaybackCheck && PLAYER_PAGES.includes(scenario.pageType)) {
+			await ensureVideoPlaying(page);
+		}
+		// Video: flash the trim marker through most of the settle window, then
+		// let the page sit calm for the rest. The trim origin is read back from
+		// the recorded frames afterwards: wall anchors (page creation, settle
+		// marker) drift from the video timeline by the time-to-first-paint,
+		// which used to eat the first second of every clip's opening.
+		let flashOffAt: null | number = null;
+		if (kind === "video") {
+			await showTrimMarker(page);
+			await page.waitForTimeout(FLASH_MS);
+			await hideTrimMarker(page);
+			flashOffAt = Date.now();
+			await page.waitForTimeout(SETTLE_MS - FLASH_MS);
+		} else {
+			await page.waitForTimeout(SETTLE_MS);
+		}
 
 		let audioStartMs: null | number = null;
 		if (scenario.audio) {
 			await installAudioTap(page);
 			audioStartMs = await startAudioRecorder(page);
 		}
-		// Audio: the recorder's start is the shared A/V origin (sync beats
-		// lead). Silent: trim 300 ms before the marker to show the settled
-		// pre-action state.
-		const startOffsetMs = (audioStartMs ?? marker - LEAD_MS) - pageCreatedAt;
 
+		const runStartedAt = Date.now();
 		let failure: unknown = null;
 		try {
 			await scenario.run(page);
@@ -93,38 +151,66 @@ export async function runScenario(
 			}
 		}
 
-		const pageVideo = page.video();
-		if (!pageVideo) throw new Error("page.video() was null: recordVideo never reached the context");
-		await page.close();
-		// The file finalizes with its page; it already lives in RAW_DIR
-		// (recordVideo.dir), so the rename stays on one volume. The rename runs
-		// on the failure path too: a failed scenario's recording is evidence.
-		const recorded = await pageVideo.path();
-		const videoTarget = join(RAW_DIR, `${scenario.id}.video.webm`);
-		if (recorded !== videoTarget) await rename(recorded, videoTarget);
-
-		if (failure !== null) {
-			throw failure instanceof Error
-				? failure
-				: new Error(`scenario failed: ${JSON.stringify(failure)}`);
+		let videoTarget: null | string = null;
+		if (kind === "still") {
+			// Stills have no video to finalize, and a failed run leaves no
+			// artifact behind at all (screenshot happens only on success).
+			if (failure !== null) {
+				throw failure instanceof Error
+					? failure
+					: new Error(`scenario failed: ${JSON.stringify(failure)}`);
+			}
+			await page.screenshot({ path: join(OUT_DIR, `${scenario.id}.still.png`), type: "png" });
+			await page.close();
+		} else {
+			const pageVideo = page.video();
+			if (!pageVideo)
+				throw new Error("page.video() was null: recordVideo never reached the context");
+			await page.close();
+			// The file finalizes with its page; it already lives in RAW_DIR
+			// (recordVideo.dir), so the rename stays on one volume. The rename runs
+			// on the failure path too: a failed scenario's recording is evidence.
+			const recorded = await pageVideo.path();
+			videoTarget = join(RAW_DIR, `${scenario.id}.video.webm`);
+			if (recorded !== videoTarget) await rename(recorded, videoTarget);
+			if (failure !== null) {
+				throw failure instanceof Error
+					? failure
+					: new Error(`scenario failed: ${JSON.stringify(failure)}`);
+			}
 		}
 
 		// A demo of a feature that errored is not a demo: fail before the
 		// manifest records it (the raw webm stays on disk for inspection).
 		assertNoExtensionErrors(extensionErrors, scenario.id);
 
+		// Anchor the trim to the marker frames: origin = flash end plus the wall
+		// time from flash-off to the run, minus the silent lead. Audio keeps the
+		// run-start alignment instead, so the audio file's t0 still lands on the
+		// first video frame of the clip (sync beats lead).
+		let startOffsetMs = 0;
+		if (kind === "video") {
+			if (!videoTarget || flashOffAt === null) {
+				throw new Error(`${scenario.id}: trim marker state missing (flashOffAt/videoTarget)`);
+			}
+			const flashEndMs = detectTrimMarkerEndMs(videoTarget);
+			startOffsetMs = flashEndMs + (runStartedAt - flashOffAt) - (scenario.audio ? 0 : LEAD_MS);
+		}
+
 		await upsertManifestEntry({
+			alt: scenario.alt,
 			audio: scenario.audio === true,
 			audioFile: scenario.audio === true ? `raw/${scenario.id}.audio.webm` : null,
 			audioStartMs,
 			caption: scenario.caption,
 			featureId: scenario.featureId,
 			id: scenario.id,
+			kind,
 			pageType: scenario.pageType,
 			recordedAt: new Date().toISOString(),
 			siteKey: scenario.siteKey,
 			startOffsetMs: Math.max(0, Math.round(startOffsetMs)),
-			video: `raw/${scenario.id}.video.webm`
+			video: kind === "video" ? `raw/${scenario.id}.video.webm` : undefined
 		});
 	} finally {
 		await context.close();
@@ -139,19 +225,39 @@ export async function runScenario(
  */
 async function ensureVideoPlaying(page: Page): Promise<void> {
 	await page.keyboard.press("ShiftLeft");
-	await page.evaluate(async () => {
-		const video =
-			document.querySelector<HTMLVideoElement>("#movie_player video") ??
-			document.querySelector<HTMLVideoElement>("video");
-		if (!video) return;
-		if (video.paused) {
-			try {
-				await video.play();
-			} catch {
-				// retried by the poll below after the gesture lands
+	// evaluate carries no timeout of its own, and a frozen renderer (the
+	// shorts fixture, probed twice: the video never plays and the call
+	// never returns) would hang the run forever — race the play attempt
+	// against a budget and abandon it when the budget wins.
+	const playAttempt = page
+		.evaluate(async () => {
+			const video =
+				document.querySelector<HTMLVideoElement>("#movie_player video") ??
+				document.querySelector<HTMLVideoElement>("video");
+			if (!video) return;
+			if (video.paused) {
+				try {
+					await video.play();
+				} catch {
+					// retried by the poll below after the gesture lands
+				}
 			}
-		}
-	});
+		})
+		.catch(() => undefined);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		await Promise.race([
+			playAttempt,
+			new Promise<never>((_resolve, reject) => {
+				timer = setTimeout(
+					() => reject(new Error("the play attempt never returned — the renderer looks frozen")),
+					15_000
+				);
+			})
+		]);
+	} finally {
+		if (timer) clearTimeout(timer);
+	}
 	await page.waitForFunction(
 		() => {
 			const video =
@@ -164,7 +270,7 @@ async function ensureVideoPlaying(page: Page): Promise<void> {
 }
 
 /**
- * Installs the proven tab-audio tap (plan 002 Step 2): MediaElementSource ->
+ * Installs the proven tab-audio tap: MediaElementSource ->
  * GainNode (synced to `volumechange`, because Chrome taps the element
  * pre-volume) -> MediaStreamDestination. The recorder itself starts in
  * {@link startAudioRecorder} so its t0 is measurable.

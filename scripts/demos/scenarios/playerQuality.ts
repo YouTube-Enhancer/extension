@@ -5,8 +5,10 @@ import { expect } from "@/tests/harness";
 
 import type { DemoScenario } from "../types";
 
+import { hideCaption, showCaption } from "../captions";
+
 /**
- * Automatic quality adjustment (plan 002 Step 8, reworked 2026-12-11): the
+ * Automatic quality adjustment: the
  * demo shows the player's own Quality row changing value. The target is
  * chosen at runtime — enforcing the level Auto already picked (the fixture
  * often sits at Auto 720p) changed nothing on camera, which is exactly the
@@ -19,6 +21,7 @@ export const playerQuality: DemoScenario = {
 	id: "playerQuality",
 	pageType: "watch",
 	run: async (page) => {
+		await showCaption(page, "Keep an eye on the Quality row");
 		// Read the room BEFORE anything else: current level and what the
 		// player actually offers, so the target is guaranteed to differ.
 		const current = await getValueFromYouTubePlayer(page, "getPlaybackQuality", "watch");
@@ -39,8 +42,10 @@ export const playerQuality: DemoScenario = {
 		await page.mouse.move(player.x + player.width * 0.5, player.y + player.height * 0.8, {
 			steps: 12
 		});
-		await page.waitForTimeout(800);
+		await page.waitForTimeout(2000);
 
+		// Caption off before the pointer clicks the settings button.
+		await hideCaption(page);
 		// Beat 1: the settings menu open on the Quality row, as it is now
 		// (e.g. "Auto (720p)").
 		// `:not(#yte-feature-menu)` — the extension's own menu reuses
@@ -48,11 +53,13 @@ export const playerQuality: DemoScenario = {
 		const settingsMenu = page.locator(".ytp-settings-menu:not(#yte-feature-menu)");
 		await page.locator(".ytp-settings-button").click();
 		await expect(settingsMenu).toBeVisible();
-		await page.waitForTimeout(1400);
+		await showCaption(page, "The Quality row reads its current level");
+		await page.waitForTimeout(2000);
 		await page.keyboard.press("Escape");
 
 		await setOption(page, "playerQuality.quality", target);
 		await enableFeature(page, "playerQuality.enabled");
+		await showCaption(page, "Set the quality to a fixed level");
 
 		// Sanity gate: the player must actually report the enforced level.
 		await expect
@@ -62,12 +69,16 @@ export const playerQuality: DemoScenario = {
 			.toBe(target);
 
 		// Beat 2: same row, now reading the fixed target (no "Auto" prefix).
-		await page.waitForTimeout(600);
+		await page.waitForTimeout(2000);
+		// Caption off before the pointer clicks the settings button again.
+		await hideCaption(page);
 		await page.locator(".ytp-settings-button").click();
 		await expect(settingsMenu).toBeVisible();
+		await showCaption(page, "Auto is gone, the row just reads the level");
 		await page.waitForTimeout(1400);
 		await page.keyboard.press("Escape");
 		await page.waitForTimeout(800);
+		await hideCaption(page);
 	},
 	siteKey: "automatic-quality-adjustment"
 };
