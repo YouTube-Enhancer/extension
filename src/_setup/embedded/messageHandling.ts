@@ -23,10 +23,9 @@ export function setupMessageListener(): () => void {
 async function routeMessage(message: ExtensionSendOnlyMessages | Messages["response"]) {
 	switch (message.type) {
 		case "featureMenuOpenTypeChange":
+			// The write notifies; coreFeatures rebinds the menu listeners through its own
+			// subscription to the featureMenu slice, so there is no second call here.
 			setFeatureMenuConfig({ openType: message.data.featureMenuOpenType });
-			coreFeatures.handleConfigChange("featureMenu", {
-				featureMenuOpenType: message.data.featureMenuOpenType
-			});
 			break;
 		case "featureUpdate":
 			// Untrusted page-world payload: reject anything that is not a registered feature with a
