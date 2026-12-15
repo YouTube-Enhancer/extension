@@ -1,10 +1,10 @@
 import type { AllButtonNames, ButtonPlacement, FullscreenPlacement } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import { resolveEnabled } from "@/src/features/_registry/featureRegistryCore";
 import { getFeatureIcon, type GetIconType, isToggleIcon, type ToggleIcon } from "@/src/icons";
+import { getConfig } from "@/src/ui/configProvider";
 import { getButtonColor } from "@/src/utils/deep-dark-theme";
 import { createStyledElement } from "@/src/utils/dom/elements";
 import {
@@ -302,7 +302,7 @@ export function removeButton<Name extends AllButtonNames>(
 		stopPlacementTracking();
 	}
 	if (placement === undefined) {
-		const featureConfig = featureConfigManager.getLast(featureName);
+		const featureConfig = getConfig(featureName);
 		if (featureConfig) {
 			placement = resolveButtonConfig(featureConfig, featureName, buttonName)?.placement;
 		}
@@ -535,7 +535,7 @@ function isButtonStillWanted(buttonName: AllButtonNames): boolean {
 	if (!featureName) return false;
 	// Unseeded means no config was ever written for a feature that is placing buttons; treat that
 	// as "nobody asked" rather than letting a stale closure place a button.
-	const config = featureConfigManager.getLast(featureName);
+	const config = getConfig(featureName);
 	if (!config) return false;
 	// The same predicate the registry uses to decide whether a feature may run.
 	if (!resolveEnabled(config)) return false;

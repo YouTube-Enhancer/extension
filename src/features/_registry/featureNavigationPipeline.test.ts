@@ -4,11 +4,11 @@ import type { NavigationPipelineDeps } from "@/src/features/_registry/featureNav
 import type { AnyFeatureBase, FeatureKeys } from "@/src/features/_registry/types";
 import type { configuration } from "@/src/types";
 
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import {
 	runColdLoadEnablement,
 	runNavigationPipeline
 } from "@/src/features/_registry/featureNavigationPipeline";
+import { applyFeatureConfig } from "@/src/ui/configProvider";
 
 const mocks = vi.hoisted(() => ({
 	placeFeaturesByPriority: vi.fn<(items: unknown) => Promise<unknown>>(),
@@ -17,10 +17,14 @@ const mocks = vi.hoisted(() => ({
 
 // Both are module-level statics the pipeline calls directly: the config reseed talks to the
 // messaging bus and button placement walks the DOM, neither of which exists in this node runner.
+// The store's own read/write seams stay real - only the bus round-trip is replaced.
 vi.mock("@/src/features/buttonController/buttonPlacement", () => ({
 	buttonPlacement: { placeFeaturesByPriority: mocks.placeFeaturesByPriority }
 }));
-vi.mock("@/src/ui/configProvider", () => ({ reseedForNavigation: mocks.reseedForNavigation }));
+vi.mock("@/src/ui/configProvider", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/src/ui/configProvider")>()),
+	reseedForNavigation: mocks.reseedForNavigation
+}));
 
 /** Light-feature ids (defaults are `{ enabled }` plus optional extras) used as fake subjects. */
 const BUTTON_LESS_ID = "automaticallyDisableAutoPlay" as const;
@@ -34,7 +38,7 @@ const makeFeature = (id: FeatureKeys): AnyFeatureBase =>
 
 /** Seeds the previous-config cache the pipeline snapshots at navigation start. */
 const seedConfig = (id: FeatureKeys, config: FakeConfig): FakeConfig => {
-	featureConfigManager.setLast(id, config);
+	applyFeatureConfig(id, config);
 	return config;
 };
 

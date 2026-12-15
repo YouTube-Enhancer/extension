@@ -2,19 +2,19 @@ import { Measure, seconds } from "safe-units";
 
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import {
 	addFeatureButton,
 	getFeatureButton,
 	removeFeatureButton,
 	updateFeatureButtonTitle
 } from "@/src/features/buttonController";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { whenReady } from "@/src/utils/dom/readiness";
 
 import { metadata } from "./index.metadata";
 
 const speedButtonListener = async (direction: "backward" | "forward") => {
-	const { time } = featureConfigManager.getLastOr("forwardRewindButtons", metadata.defaults);
+	const { time } = getConfigOr("forwardRewindButtons", metadata.defaults);
 	// Get the player element
 	const playerContainer = await whenReady("pagePlayer");
 	// If player element is not available, return

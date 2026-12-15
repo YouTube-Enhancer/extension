@@ -2,7 +2,6 @@ import type { ToggleIcon } from "@/src/icons";
 import type { ButtonPlacement, configuration } from "@/src/types";
 
 import { createConfigToggleFeature } from "@/src/features/_registry/createConfigToggleFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import {
 	updateFeatureButtonChecked,
@@ -10,6 +9,7 @@ import {
 	updateFeatureButtonTitle
 } from "@/src/features/buttonController";
 import { getFeatureIcon } from "@/src/icons";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { modifyElementClassList } from "@/src/utils/dom/classList";
 import {
 	getEndScreenCardsButtonIcon,
@@ -33,7 +33,7 @@ export default createConfigToggleFeature(metadata, (config) => {
 	if (!config) return;
 	const {
 		button: { placement }
-	} = featureConfigManager.getLastOr(
+	} = getConfigOr(
 		"hideEndScreenCardsButton",
 		metadataRegistry.get("hideEndScreenCardsButton")
 			?.defaults as configuration["hideEndScreenCardsButton"]
