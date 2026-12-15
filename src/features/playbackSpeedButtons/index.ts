@@ -2,7 +2,6 @@ import type { ButtonPlacement, FullscreenPlacement } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import {
 	addFeatureButton,
 	checkIfFeatureButtonExists,
@@ -10,6 +9,7 @@ import {
 	removeFeatureButton
 } from "@/src/features/buttonController";
 import { setPlayerSpeed } from "@/src/features/playerSpeed";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { whenReady } from "@/src/utils/dom/readiness";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 import { getOSDConfig, showOSD } from "@/src/utils/osd";
@@ -38,7 +38,7 @@ export function updatePlaybackSpeedButtonTooltips(
 	if (buttons.every(({ buttonName }) => !getFeatureButton(buttonName))) return;
 	const {
 		button: { placement }
-	} = featureConfigManager.getLastOr("playbackSpeedButtons", metadata.defaults);
+	} = getConfigOr("playbackSpeedButtons", metadata.defaults);
 	const minSpeed = getMinSpeed(playbackSpeedPerClick);
 	for (const { buttonName, direction } of buttons) {
 		// Resolved after the options request: a relocation or navigation that ran meanwhile has replaced the button.

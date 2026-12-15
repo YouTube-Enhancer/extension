@@ -3,9 +3,9 @@ import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 import "./index.css";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { registry } from "@/src/features/_registry/featureRegistry";
 import { isFullscreen } from "@/src/features/buttonController/placementTransition";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { modifyElementClassList } from "@/src/utils/dom/classList";
 import {
 	subscribeToDomMutations,
@@ -52,7 +52,7 @@ async function applyLiveChatVisibilityTask(): Promise<boolean> {
 }
 
 function applyVisibilityForMode(): void {
-	const { mode } = featureConfigManager.getLastOr("hideLiveStreamChat", metadata.defaults);
+	const { mode } = getConfigOr("hideLiveStreamChat", metadata.defaults);
 	if (!isLiveVideo) {
 		removeLiveChatHide();
 		return;
