@@ -8,8 +8,8 @@ import type { configuration } from "@/src/types";
 
 import { featurePlayerManager } from "@/src/features/_registry/featurePlayerManager";
 import { hasState } from "@/src/features/_registry/featureRegistryCore";
+import { getConfigOr } from "@/src/ui/configProvider";
 
-import type { featureConfigManager } from "./featureConfigManager";
 import type { featureStateManager } from "./featureStateManager";
 
 import { FeatureManagerBase } from "./featureManagerBase";
@@ -24,10 +24,7 @@ export type DisposerName = string;
 const featureDisposers = new Map<DisposerKey, Map<DisposerName, () => void>>();
 
 export class FeatureLifecycleManager extends FeatureManagerBase {
-	constructor(
-		private stateManager: typeof featureStateManager,
-		private configManager: typeof featureConfigManager
-	) {
+	constructor(private stateManager: typeof featureStateManager) {
 		super();
 	}
 
@@ -39,7 +36,7 @@ export class FeatureLifecycleManager extends FeatureManagerBase {
 			async () => {
 				if (hasState(feature))
 					return await feature.onConfigChange(
-						this.configManager.getLast(feature.id) ?? feature.defaults,
+						getConfigOr(feature.id, feature.defaults),
 						this.stateManager.getStateAPI(feature.id)
 					);
 				await feature.onConfigChange(config);
@@ -64,7 +61,7 @@ export class FeatureLifecycleManager extends FeatureManagerBase {
 				async () => {
 					if (hasState(feature))
 						return await feature.onDisable(
-							this.configManager.getLast(feature.id) ?? feature.defaults,
+							getConfigOr(feature.id, feature.defaults),
 							this.stateManager.getStateAPI(feature.id)
 						);
 					await feature.onDisable(config);
@@ -84,7 +81,7 @@ export class FeatureLifecycleManager extends FeatureManagerBase {
 			async () => {
 				if (hasState(feature))
 					return await feature.onEnable(
-						this.configManager.getLast(feature.id) ?? feature.defaults,
+						getConfigOr(feature.id, feature.defaults),
 						this.stateManager.getStateAPI(feature.id)
 					);
 				await feature.onEnable(config);
@@ -101,7 +98,7 @@ export class FeatureLifecycleManager extends FeatureManagerBase {
 			async () => {
 				if (hasState(feature))
 					return await feature.onInit(
-						this.configManager.getLast(feature.id) ?? feature.defaults,
+						getConfigOr(feature.id, feature.defaults),
 						this.stateManager.getStateAPI(feature.id)
 					);
 				await feature.onInit(config);
@@ -136,7 +133,7 @@ export class FeatureLifecycleManager extends FeatureManagerBase {
 			async () => {
 				if (hasState(feature))
 					return await feature.onNavigate(
-						this.configManager.getLast(feature.id) ?? feature.defaults,
+						getConfigOr(feature.id, feature.defaults),
 						this.stateManager.getStateAPI(feature.id),
 						navigationType
 					);

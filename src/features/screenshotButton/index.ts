@@ -1,8 +1,8 @@
 import type { Nullable } from "@/src/types";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { addFeatureButton, getFeatureButton } from "@/src/features/buttonController";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { createTooltip } from "@/src/utils/dom/tooltip";
 import {
 	defaultScreenshotFilenameTemplate,
@@ -34,7 +34,7 @@ async function takeScreenshot(videoElement: HTMLVideoElement) {
 		saveAs,
 		timestampFormat = "auto",
 		timestampSeparator = "auto"
-	} = featureConfigManager.getLastOr("screenshotButton", metadata.defaults);
+	} = getConfigOr("screenshotButton", metadata.defaults);
 
 	const copyToClipboard = async () => {
 		const screenshotButton = getFeatureButton("screenshotButton");

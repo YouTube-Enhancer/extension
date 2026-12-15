@@ -1,8 +1,8 @@
 import type { Nullable } from "@/src/types";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { registry } from "@/src/features/_registry/featureRegistry";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { createStyledElement } from "@/src/utils/dom/elements";
 import { subscribeToDomMutations } from "@/src/utils/dom/observers/domMutationBus";
 
@@ -173,10 +173,7 @@ function attachCommentsAutoMiniPlayer(miniPlayer: MiniPlayerController): void {
 	});
 }
 function getEnabledController(): Nullable<MiniPlayerController> {
-	const { defaultPosition, defaultSize } = featureConfigManager.getLastOr(
-		"miniPlayer",
-		metadata.defaults
-	);
+	const { defaultPosition, defaultSize } = getConfigOr("miniPlayer", metadata.defaults);
 	return ensureController({
 		defaultPosition,
 		defaultSize

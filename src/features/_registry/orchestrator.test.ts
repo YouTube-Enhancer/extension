@@ -6,8 +6,8 @@ import type { AnyFeatureBase, FeatureKeys } from "@/src/features/_registry/types
 import type { PlacementOutcome } from "@/src/features/buttonController/buttonPlacement";
 import type { ButtonPlacement, configuration } from "@/src/types";
 
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { FeatureOrchestrator } from "@/src/features/_registry/featureOrchestrator";
+import { applyFeatureConfig } from "@/src/ui/configProvider";
 
 type PlaceInput = {
 	buttons: unknown[];
@@ -147,14 +147,14 @@ describe("applyButtonPlacement recheck scheduling", () => {
 	test("the recheck re-reads config when it fires instead of reusing the captured one", async () => {
 		const captured = makeConfig({ enabled: true, placement: "feature_menu" });
 		const fresh = makeConfig({ enabled: true, placement: "below_player" });
-		featureConfigManager.setLast(FEATURE_ID, captured);
+		applyFeatureConfig(FEATURE_ID, captured);
 		const { orchestrator } = makeHarness();
 		orchestrator.setFeatureEnabled(FEATURE_ID, true);
 		mocks.placeFeatureButtons.mockResolvedValue([deferred()]);
 
 		await orchestrator.verifyButtonPlacement(FEATURE_ID, captured, true);
 		// A config change lands while the recheck is pending.
-		featureConfigManager.setLast(FEATURE_ID, fresh);
+		applyFeatureConfig(FEATURE_ID, fresh);
 		await vi.advanceTimersByTimeAsync(3000);
 
 		expect(mocks.placeFeatureButtons).toHaveBeenCalledTimes(2);
@@ -168,7 +168,7 @@ describe("reconcileFeature ordering", () => {
 
 	test("config change on an already-enabled feature runs configChange with no enable edge", async () => {
 		const { orchestrator, order } = makeHarness();
-		featureConfigManager.setLast(FEATURE_ID, previous);
+		applyFeatureConfig(FEATURE_ID, previous);
 		orchestrator.setFeatureEnabled(FEATURE_ID, true);
 		mocks.placeFeatureButtons.mockResolvedValue([]);
 
@@ -180,7 +180,7 @@ describe("reconcileFeature ordering", () => {
 
 	test("enable edge runs configChange strictly before enable", async () => {
 		const { orchestrator, order } = makeHarness();
-		featureConfigManager.setLast(FEATURE_ID, previous);
+		applyFeatureConfig(FEATURE_ID, previous);
 		mocks.placeFeatureButtons.mockResolvedValue([]);
 
 		await orchestrator.reconcileFeature(FEATURE_ID, makeConfig({ enabled: true }), true);
@@ -190,7 +190,7 @@ describe("reconcileFeature ordering", () => {
 
 	test("disable edge runs configChange strictly before disable", async () => {
 		const { orchestrator, order } = makeHarness();
-		featureConfigManager.setLast(FEATURE_ID, previous);
+		applyFeatureConfig(FEATURE_ID, previous);
 		orchestrator.setFeatureEnabled(FEATURE_ID, true);
 		mocks.placeFeatureButtons.mockResolvedValue([]);
 

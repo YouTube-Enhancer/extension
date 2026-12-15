@@ -12,7 +12,6 @@ import type {
 } from "@/src/features/_registry/types";
 import type { configuration } from "@/src/types";
 
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import {
 	disposeAllFeatureSessions,
 	type DisposerKey,
@@ -25,6 +24,7 @@ import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegist
 import { featureNavigationManager } from "@/src/features/_registry/featureNavigationManager";
 import { runNavigationPipeline } from "@/src/features/_registry/featureNavigationPipeline";
 import { featurePlayerManager } from "@/src/features/_registry/featurePlayerManager";
+import { getConfigOr as readConfigOr } from "@/src/ui/configProvider";
 
 import type { FeatureButton } from "./types";
 
@@ -40,10 +40,7 @@ import { featureStateManager } from "./featureStateManager";
  */
 export class FeatureRegistry extends FeatureManagerBase {
 	private features = new Map<FeatureKeys, AnyFeatureBase>();
-	private readonly lifecycleManager = new FeatureLifecycleManager(
-		featureStateManager,
-		featureConfigManager
-	);
+	private readonly lifecycleManager = new FeatureLifecycleManager(featureStateManager);
 	private readonly navigationManager = featureNavigationManager;
 	private readonly orchestrator: FeatureOrchestrator;
 	private readonly playerManager = featurePlayerManager;
@@ -91,11 +88,11 @@ export class FeatureRegistry extends FeatureManagerBase {
 		if (!metadata) {
 			throw new Error(`Unknown feature config: ${id}`);
 		}
-		return featureConfigManager.getLastOr(id, metadata.defaults as configuration[K]);
+		return readConfigOr(id, metadata.defaults as configuration[K]);
 	}
 
 	getConfigOr<K extends FeatureKeys>(id: K, fallback: configuration[K]): configuration[K] {
-		return featureConfigManager.getLastOr(id, fallback);
+		return readConfigOr(id, fallback);
 	}
 
 	getFeature<K extends FeatureKeys>(id: K) {
@@ -231,7 +228,7 @@ export class FeatureRegistry extends FeatureManagerBase {
 		}
 		// Late-registered feature (Phase 1/2): enable if registry already initialized
 		if (this.navigationManager.isInitialized()) {
-			const config = featureConfigManager.getLast(feature.id) ?? feature.defaults;
+			const config = readConfigOr(feature.id, feature.defaults);
 			const enabled = resolveEnabled(config);
 			await this.orchestrator.updateFeatureEnabledState(feature.id, enabled, config);
 		}

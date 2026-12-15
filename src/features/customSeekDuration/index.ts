@@ -2,18 +2,15 @@ import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { registry } from "@/src/features/_registry/featureRegistry";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { clamp } from "@/src/utils/math";
 import { getOSDConfig, showOSD } from "@/src/utils/osd";
 
 import { OSD_ACCUMULATION_TIMEOUT } from "./constants";
 import { metadata } from "./index.metadata";
 
-let { jumpBy: jumpByTime } = featureConfigManager.getLastOr(
-	"customSeekDuration",
-	metadata.defaults
-);
+let { jumpBy: jumpByTime } = getConfigOr("customSeekDuration", metadata.defaults);
 
 const { id: customSeekId } = metadata;
 

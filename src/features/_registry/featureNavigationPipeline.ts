@@ -2,11 +2,11 @@ import type { AnyFeatureBase, FeatureButton, FeatureKeys } from "@/src/features/
 import type { PlacementOutcome } from "@/src/features/buttonController/buttonPlacement";
 import type { configuration, Nullable } from "@/src/types";
 
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import { resolveEnabled } from "@/src/features/_registry/featureRegistryCore";
 import { buttonPlacement } from "@/src/features/buttonController/buttonPlacement";
-import { reseedForNavigation } from "@/src/ui/configProvider";
+import { getConfigOr, reseedForNavigation } from "@/src/ui/configProvider";
+import { deepEqual } from "@/src/utils/deepEqual";
 import { refinePageTypeFromPlayer } from "@/src/utils/url";
 import { getNavigationSignature } from "@/src/utils/url/signature";
 
@@ -89,7 +89,7 @@ export async function runColdLoadEnablement(deps: ColdLoadEnablementDeps): Promi
 
 	for (const feature of deps.getFeatures()) {
 		if (deps.isFeatureEnabled(feature.id)) continue;
-		const config = featureConfigManager.getLastOr(feature.id, feature.defaults);
+		const config = getConfigOr(feature.id, feature.defaults);
 		const enabled = resolveEnabled(config);
 		const depsMet = deps.areDependenciesMet(feature);
 		if (!enabled || !depsMet) continue;
@@ -183,7 +183,7 @@ async function applyNavigationForFeature(
 	const canEnable = enabled && depsMet;
 	const wasEnabled = deps.isFeatureEnabled(id);
 	const previousConfig = previousConfigs.get(id);
-	const configChanged = featureConfigManager.hasChanged(previousConfig, config);
+	const configChanged = !deepEqual(previousConfig, config);
 	const stateChanged = canEnable !== wasEnabled;
 
 	if (!canEnable && !wasEnabled && !configChanged) return;
@@ -210,7 +210,7 @@ async function applyNavigationForFeature(
 function capturePreviousConfigs(features: AnyFeatureBase[]): PreviousConfigs {
 	const previousConfigs: PreviousConfigs = new Map();
 	for (const feature of features) {
-		previousConfigs.set(feature.id, featureConfigManager.getLastOr(feature.id, feature.defaults));
+		previousConfigs.set(feature.id, getConfigOr(feature.id, feature.defaults));
 	}
 	return previousConfigs;
 }

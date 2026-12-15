@@ -1,11 +1,10 @@
 import type { FeatureKeys } from "@/src/features/_registry/types";
 
 import eventManager from "@/src/events/EventManager";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { registry } from "@/src/features/_registry/featureRegistry";
 import { getFeatureButtonId } from "@/src/features/buttonController";
-// Documented exception (AGENTS config-delivery rules): the shared controller refreshes the
-// sibling feature's tooltips through its own `featureConfigManager.getLastOr(…)` config read.
+// Documented exception (AGENTS "never import one feature's internals"): the shared controller
+// refreshes the sibling feature's tooltips. The config behind them is a normal store read below.
 import { updatePlaybackSpeedButtonTooltips } from "@/src/features/playbackSpeedButtons";
 import { setPlayerSpeed } from "@/src/features/playerSpeed";
 import {
@@ -16,6 +15,7 @@ import {
 	youtubePlayerMaxSpeed,
 	youtubePlayerMinSpeed
 } from "@/src/types";
+import { getConfig } from "@/src/ui/configProvider";
 import { type ModifyElementAction, modifyElementClassList } from "@/src/utils/dom/classList";
 import { preventScroll } from "@/src/utils/dom/events";
 import { settingsPanelMenuSelector } from "@/src/utils/dom/selectors";
@@ -131,7 +131,7 @@ async function applySpeedSteps(runtime: ControlRuntime, steps: number) {
 	if (!speedConfig) return;
 	const onScreenDisplay = getOSDConfig();
 	if (!onScreenDisplay) return;
-	const playbackSpeedConfig = featureConfigManager.getLast("playbackSpeedButtons");
+	const playbackSpeedConfig = getConfig("playbackSpeedButtons");
 	if (!playbackSpeedConfig) return;
 	const { speed: speedPerClick } = playbackSpeedConfig;
 	const videoElement = document.querySelector<HTMLVideoElement>("video");
@@ -310,10 +310,8 @@ function queueSteps(type: ScrollWheelControlType, wheelSteps: number) {
 }
 
 function rebuildDispatchConfig() {
-	const speedConfig =
-		controlConfigs.speed ?? featureConfigManager.getLast("scrollWheelSpeedControl") ?? null;
-	const volumeConfig =
-		controlConfigs.volume ?? featureConfigManager.getLast("scrollWheelVolumeControl") ?? null;
+	const speedConfig = controlConfigs.speed ?? getConfig("scrollWheelSpeedControl") ?? null;
+	const volumeConfig = controlConfigs.volume ?? getConfig("scrollWheelVolumeControl") ?? null;
 	if (!speedConfig || !volumeConfig) {
 		dispatchConfig = null;
 		return;

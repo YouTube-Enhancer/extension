@@ -6,7 +6,6 @@ import type {
 import type { PlacementOutcome } from "@/src/features/buttonController/buttonPlacement";
 import type { configuration, Nullable } from "@/src/types";
 
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import { featureNavigationManager } from "@/src/features/_registry/featureNavigationManager";
 import { runColdLoadEnablement } from "@/src/features/_registry/featureNavigationPipeline";
@@ -14,7 +13,8 @@ import {
 	buttonPlacement,
 	placementNeedsRecheck
 } from "@/src/features/buttonController/buttonPlacement";
-import { applyFeatureConfig } from "@/src/ui/configProvider";
+import { applyFeatureConfig, getConfig, getConfigOr } from "@/src/ui/configProvider";
+import { deepEqual } from "@/src/utils/deepEqual";
 import {
 	subscribeToDomMutations,
 	type UnsubscribeFromDomMutations
@@ -89,7 +89,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			this.cancelAllPlacementRechecks();
 			for (const feature of this.getFeaturesSortedByPriority()) {
 				const currentEnabled = this.featureEnabledState.get(feature.id) ?? false;
-				const config = featureConfigManager.getLast(feature.id) ?? feature.defaults;
+				const config = getConfigOr(feature.id, feature.defaults);
 				if (!currentEnabled) continue;
 				await this.updateFeatureEnabledState(feature.id, false, config);
 			}
@@ -153,9 +153,9 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	async notifyConfigChange<K extends FeatureKeys>(id: K, config: configuration[K]) {
 		const feature = this.registry.getFeature(id);
 		if (!feature) return;
-		const prevConfig = featureConfigManager.getLast(id);
+		const prevConfig = getConfig(id);
 		applyFeatureConfig(id, config);
-		if (!featureConfigManager.hasChanged(prevConfig, config)) return;
+		if (deepEqual(prevConfig, config)) return;
 		await this.safelyExecute<void>(id, "config:lifecycle", async () => {
 			await this.lifecycle.configChange(feature, config);
 		});
@@ -272,7 +272,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	async updateFeatureOnNavigation<K extends FeatureKeys>(id: K, navigationType: string) {
 		const feature = this.registry.getFeature(id);
 		if (!feature) return;
-		const config = featureConfigManager.getLast(id) ?? (feature.defaults as configuration[K]);
+		const config = getConfigOr(id, feature.defaults as configuration[K]);
 		const isEnabled =
 			this.safelyExecuteSync<boolean>(id, "navigate", () => resolveEnabled(config), {
 				subPhase: "dependencies"
@@ -415,7 +415,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		for (const feature of this.registry.getAll()) {
 			if (this.featureEnabledState.get(feature.id) !== true) continue;
 			if (!this.registry.hasButtons(feature, feature.id)) continue;
-			const config = featureConfigManager.getLast(feature.id) ?? feature.defaults;
+			const config = getConfigOr(feature.id, feature.defaults);
 			await this.applyButtonPlacement(feature, feature.id, config, true);
 		}
 	}
@@ -427,7 +427,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		config: configuration[K]
 	) {
 		const prevEnabled = this.featureEnabledState.get(id) ?? false;
-		const prevConfig = featureConfigManager.getLast(id);
+		const prevConfig = getConfig(id);
 		const depsMet =
 			this.safelyExecuteSync<boolean>(
 				id,
@@ -440,14 +440,9 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		const canEnable = enabled && depsMet;
 		const hasEnabledChanged = prevEnabled !== canEnable;
 		const hasConfigChanged =
-			this.safelyExecuteSync<boolean>(
-				id,
-				"config",
-				() => featureConfigManager.hasChanged(prevConfig, config),
-				{
-					subPhase: "dependencies"
-				}
-			) ?? false;
+			this.safelyExecuteSync<boolean>(id, "config", () => !deepEqual(prevConfig, config), {
+				subPhase: "dependencies"
+			}) ?? false;
 		return { canEnable, hasChanged: hasEnabledChanged || hasConfigChanged, prevEnabled };
 	}
 
@@ -469,7 +464,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			// Re-read the config instead of using the one captured when this recheck was scheduled: a
 			// config change in the meantime (a button placement move, for one) would otherwise be undone
 			// by the stale pass seconds later, and nothing would move the button back.
-			const config = featureConfigManager.getLast(id) ?? (feature.defaults as configuration[K]);
+			const config = getConfigOr(id, feature.defaults as configuration[K]);
 			void this.applyButtonPlacement(feature, id, config, true);
 		}, 3000);
 		this.placementRechecks.set(id, timer);

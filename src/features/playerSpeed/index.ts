@@ -2,15 +2,14 @@ import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import { registry } from "@/src/features/_registry/featureRegistry";
-// Documented exception (AGENTS config-delivery rules): refreshing the sibling feature's
-// speed-button tooltips runs its own `featureConfigManager.getLastOr("playbackSpeedButtons", …)` read.
+// Documented exception (AGENTS "never import one feature's internals"): refreshing the sibling
+// feature's speed-button tooltips. The config behind them is a normal store read further down.
 import { updatePlaybackSpeedButtonTooltips } from "@/src/features/playbackSpeedButtons";
 // Intentional exception (AGENTS.md "shared logic → src/utils/"): metadata is the feature
-// contract's own vocabulary, and this is only the documented cross-feature config read
-// (`featureConfigManager.getLastOr("playbackSpeedButtons", defaults)` needs the sibling's defaults).
+// contract's own vocabulary, and it is only here to supply the sibling's defaults to getConfigOr.
 import { metadata as playbackSpeedButtonsMetadata } from "@/src/features/playbackSpeedButtons/index.metadata";
+import { getConfigOr } from "@/src/ui/configProvider";
 import {
 	subscribeToDomMutations,
 	type UnsubscribeFromDomMutations
@@ -62,7 +61,7 @@ export async function setPlayerSpeed(speed: number) {
 }
 
 function getPlaybackSpeedPerClick() {
-	return featureConfigManager.getLastOr("playbackSpeedButtons", playbackSpeedButtonsDefaults).speed;
+	return getConfigOr("playbackSpeedButtons", playbackSpeedButtonsDefaults).speed;
 }
 /**
  * Returns the video id of the video that the current URL points to, or null when not on watch/shorts.

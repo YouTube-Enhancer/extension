@@ -1,6 +1,5 @@
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
-import { featureConfigManager } from "@/src/features/_registry/featureConfigManager";
 import {
 	addFeatureButton,
 	getFeatureButton,
@@ -8,6 +7,7 @@ import {
 	updateFeatureMenuItemLabel
 } from "@/src/features/buttonController";
 import { getTrackedButtonChecked } from "@/src/features/buttonController/buttonPlacementState";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { getAudioEngine } from "@/src/utils/audioEngine";
 import { whenReady } from "@/src/utils/dom/readiness";
 import { sendContentOnlyMessage } from "@/src/utils/messaging";
@@ -26,7 +26,7 @@ async function handleVolumeBoostScroll(event: WheelEvent) {
 	// Apply modifiers: Shift = 2.5x, Ctrl = 5x
 	if (event.shiftKey) delta *= 2.5;
 	if (event.ctrlKey) delta *= 5;
-	const { amount } = featureConfigManager.getLastOr("volumeBoost", metadata.defaults);
+	const { amount } = getConfigOr("volumeBoost", metadata.defaults);
 	const newValue = clampDb(amount + delta);
 	sendContentOnlyMessage("setVolumeBoostAmount", newValue);
 	const playerContainer = await whenReady("pagePlayer");
@@ -82,10 +82,7 @@ export default createFeature({
 									(t) => t.pages.content.features.volumeBoostButton.button.toggle.off
 								),
 					labelResolver: () => {
-						const { amount: currentAmount } = featureConfigManager.getLastOr(
-							"volumeBoost",
-							metadata.defaults
-						);
+						const { amount: currentAmount } = getConfigOr("volumeBoost", metadata.defaults);
 						return placement === "feature_menu"
 							? window.i18nextInstance.t(
 									(t) => t.pages.content.features.volumeBoostButton.button.label,
@@ -104,7 +101,7 @@ export default createFeature({
 					listener: (checked) => {
 						isVolumeBoostEnabled = !!checked;
 						if (checked) {
-							const { amount } = featureConfigManager.getLastOr("volumeBoost", metadata.defaults);
+							const { amount } = getConfigOr("volumeBoost", metadata.defaults);
 							applyVolumeBoostDb(amount);
 							updateFeatureButtonTitle(
 								"volumeBoostButton",
