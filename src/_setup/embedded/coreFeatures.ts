@@ -11,9 +11,12 @@ import {
 	updateFeatureMenuTitle
 } from "@/src/features/buttonController";
 import { i18nService } from "@/src/i18n";
+import { subscribe } from "@/src/ui/configProvider";
 import { isWatchPage } from "@/src/utils/url";
 
 let cleanupListeners: Nullable<() => void> = null;
+/** Torn down in destroy so a hot-reload instance cannot stack a second listener. */
+let unsubscribeConfig: Nullable<() => void> = null;
 
 export const coreFeatures = {
 	destroy() {
@@ -21,14 +24,22 @@ export const coreFeatures = {
 			cleanupListeners();
 			cleanupListeners = null;
 		}
+		if (unsubscribeConfig) {
+			unsubscribeConfig();
+			unsubscribeConfig = null;
+		}
 	},
 
-	handleConfigChange(_id: string, data: { featureMenuOpenType: "click" | "hover" }) {
+	/**
+	 * Rebinds the menu's open/close listeners to a new openType. Reached through the config
+	 * store's subscription (see register) rather than a hand-rolled notify at the write site.
+	 */
+	handleConfigChange(config: { openType: "click" | "hover" }) {
 		if (cleanupListeners) {
 			cleanupListeners();
 			cleanupListeners = null;
 		}
-		cleanupListeners = bindFeatureMenuEventListeners(data.featureMenuOpenType);
+		cleanupListeners = bindFeatureMenuEventListeners(config.openType);
 		// Menu items lost to a player re-render stay lost until some unrelated config change
 		// re-reconciles their feature; the openType switch is when the menu is being touched, so
 		// re-verify placement for every enabled feature whose buttons live in the menu.
@@ -49,6 +60,10 @@ export const coreFeatures = {
 
 	async register() {
 		await enableFeatureMenu();
+		unsubscribeConfig ??= subscribe((change) => {
+			if (change.type !== "core" || change.slice !== "featureMenu") return;
+			coreFeatures.handleConfigChange(change.config);
+		});
 	}
 };
 
