@@ -162,11 +162,13 @@ Features access configuration through three mechanisms, in order of preference:
 
 1. **Lifecycle callbacks** — `onEnable`/`onDisable`/`onConfigChange` receive config directly; stateful features get `lastConfig ?? feature.defaults`.
 
-2. **`featureConfigManager.getLastOr(id, defaults)`** — synchronous read of any feature's cached config; use in event handlers, click callbacks, and cross-feature reads. `getLast` returns `undefined` when unseeded and never throws; prefer `getLastOr` with defaults when a value is required.
+2. **`configProvider.getConfigOr(id, defaults)`** — synchronous read of any feature's cached config; use in event handlers, click callbacks, and cross-feature reads. `getConfig` returns `undefined` when unseeded and never throws; prefer `getConfigOr` with defaults when a value is required.
 
 3. **Core slices via `configProvider`** — for core features not in the registry (`onScreenDisplay`, `featureMenu`, `deepDarkCSS`); seeded at startup, fed by config change broadcasts (`getOnScreenDisplayConfig()`, `getFeatureMenuConfig()`, `getDeepDarkCSSConfig()`).
 
-**Config store write rule:** `configProvider` is the sole writer. Bootstrap and navigation call `seed` / `reseedForNavigation`; storage broadcasts and orchestrator config changes go through `applyFeatureConfig`. Do not call `featureConfigManager.setLast` from feature modules.
+**Config store write rule:** `configProvider` is the sole writer. Bootstrap and navigation call `seed` / `reseedForNavigation`; storage broadcasts and orchestrator config changes go through `applyFeatureConfig`. The per-feature cache (`featureConfigManager`) is store-internal — only `configProvider` may import it, and feature modules never call `setLast`.
+
+**Config store observation:** `configProvider.subscribe(fn)` reports writes (`feature` per `applyFeatureConfig`, `core` per core-slice setter, `resync` on `seed`/`reseedForNavigation`) and returns an unsubscribe fn. Use it instead of hand-serializing a write plus its follow-up at the call site; `coreFeatures` rebinds the feature menu this way.
 
 **Retry seam:** All retry-shaped work goes through `registry.playerRetry` (`featurePlayerManager`); budgets live on `PlayerRetryConfig` (`interval`, `maxAttempts`, `minIntervalBetweenAttempts`, …). Cancellation is generation supersede + optional `signal` + a lifecycle token aborted by `cancelRetries` before `onDisable`. Do not hand-roll bind-generation counters or click-spacing loops; spacing goes in `minIntervalBetweenAttempts`.
 
