@@ -1,26 +1,42 @@
 # YouTube Enhancer Extension 🚀
 
-Thank you for choosing YouTube Enhancer! This Privacy Policy outlines how we collect, use, and safeguard your information when you use our browser extension.
+Thank you for choosing YouTube Enhancer! This Privacy Policy explains what happens to your information when you use our browser extension.
 
 ## Information We Collect
 
-YouTube Enhancer only collects anonymous usage data related to the features of the extension. This data includes, but is not limited to, the frequency of feature usage, preferences selected within the extension, and general interaction with the extension’s interface.
+YouTube Enhancer does not collect any data about you. There is no analytics, no telemetry, no tracking, no advertising, and no account system. We cannot see which features you use, which settings you choose, or which videos you watch.
+
+The extension does read the YouTube pages you have open, because reading the page is how it applies your settings to the player. That happens inside your browser and is never reported anywhere.
+
+## Where Your Settings Are Stored
+
+Everything the extension stores stays in your browser's extension storage on your own device. That includes your settings, your custom CSS, your blocked keywords, your per-channel playback speeds, and, if you switch those features on, your remembered volume and your video history. None of it is sent to us, and none of it leaves your device unless you export it yourself, for example to back it up or to move it to another browser.
+
+## Network Requests
+
+The extension makes a network request only when a feature needs one:
+
+- To YouTube, so that a feature can do its job, for example looking up a channel or loading a video. These requests go to Google and are covered by Google's own privacy policy.
+- To GitHub, for the images used by some of the built-in themes, such as the Deep Dark theme.
+- To itself: icons and translation files are read from the copy installed in your browser, not from the internet.
+
+The extension does not contact us, and it does not contact any analytics, advertising, or tracking service.
 
 ## How We Use Collected Information
 
-The anonymous usage data collected by YouTube Enhancer is used solely for the purpose of improving the functionality and user experience of the extension. This information helps us understand how our users engage with the features offered by the extension, allowing us to make informed decisions about enhancements and optimizations.
+Nothing is collected, so nothing is used. Decisions about which features to build and improve come from issues, discussions, and pull requests on GitHub, not from anything the extension reports.
 
 ## Data Security
 
-We prioritize the security of your information and have implemented appropriate technical and organizational measures to safeguard it. All collected data is stored securely and is accessible only to authorized personnel who require access to perform their duties related to the improvement and maintenance of the extension.
+There is no collected data for us to secure, store, or lose. Your settings stay in your browser until you change them, clear them, or uninstall the extension.
 
 ## Data Sharing
 
-We do not share, sell, or distribute any collected data to third parties. The anonymous usage data is strictly used for internal purposes to enhance the YouTube Enhancer extension.
+We do not share, sell, or distribute anything about our users, because we never receive it in the first place.
 
 ## Third-Party Services
 
-YouTube Enhancer may integrate with third-party services for analytics and improvement purposes. While these services may collect their own data, they are governed by their respective privacy policies and are not under the control of YouTube Enhancer.
+YouTube Enhancer does not include analytics or advertising services. The only third parties it talks to are the ones listed under "Network Requests" above, and they are governed by their own privacy policies and are not under our control.
 
 ## Children’s Privacy
 
@@ -32,8 +48,8 @@ We reserve the right to update or modify this Privacy Policy at any time. Any ch
 
 ## Contact Us
 
-If you have any questions or concerns about this Privacy Policy or the practices of YouTube Enhancer, please contact us at [support@yt-enhancr.dev](mailto:support@yt-enhancr.dev).
+If you have any questions or concerns about this Privacy Policy or the practices of YouTube Enhancer, please contact us at [support@yt-enhancer.dev](mailto:support@yt-enhancer.dev).
 
 By using YouTube Enhancer, you signify your acceptance of this Privacy Policy. If you do not agree to this Privacy Policy, please do not use the extension.
 
-This Privacy Policy was last updated on March 20th 2024.
+This Privacy Policy was last updated on December 16th 2026.
