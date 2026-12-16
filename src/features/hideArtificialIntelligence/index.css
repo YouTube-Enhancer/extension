@@ -18,6 +18,3 @@ body.yte-hide-ai {
 		display: none !important;
 	}
 }
-body.yte-hide-ai ytd-menu-renderer[has-items] yt-button-shape.ytd-menu-renderer {
-	margin-left: 0 !important;
-}
