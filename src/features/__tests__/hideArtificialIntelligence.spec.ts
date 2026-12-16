@@ -215,7 +215,7 @@ test.describe("hideArtificialIntelligence", () => {
 		// A sibling matching none of the selectors must keep its display, so the rule cannot be hiding the whole subtree.
 		await expectElementsNotHidden(page, [aiControlSelector], { requireMatch: true });
 	});
-	test("collapses the menu button margin when enabled on watch", async ({ page }) => {
+	test("preserves menu button spacing when enabled on watch", async ({ page }) => {
 		await navigateToPageType(page, watch);
 		await disableFeature(page, "hideArtificialIntelligence.enabled");
 		await page.evaluate((hostId) => {
@@ -238,8 +238,8 @@ test.describe("hideArtificialIntelligence", () => {
 		);
 		expect(baselineMargin).not.toBe("0px");
 		await enableFeature(page, "hideArtificialIntelligence.enabled");
-		// The margin rule is a second, separate declaration in the feature CSS and the only non-display effect it has.
-		await expect(menuButton).toHaveCSS("margin-left", "0px");
+		// Hiding AI must not change the spacing of unrelated menu buttons.
+		await expect(menuButton).toHaveCSS("margin-left", baselineMargin);
 	});
 	test("hides the live chat AI summary banner inside the chat iframe on live", async ({ page }) => {
 		await navigateToLiveOrSkip(page);
