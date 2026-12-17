@@ -82,8 +82,10 @@ async function chooseCards(
 	return { control: control!, keyword, target };
 }
 async function expectCardMasked(page: Page, id: string, original: CardSnapshot): Promise<void> {
+	// The observer round trip that flips `blocked` starved a 10s budget under full-suite load;
+	// both helpers of this pair wait on that same round trip, so both take 20s.
 	await expect
-		.poll(async () => (await readCard(page, id))?.blocked, { timeout: 10_000 })
+		.poll(async () => (await readCard(page, id))?.blocked, { timeout: 20_000 })
 		.toBe(true);
 	const masked = (await readCard(page, id))!;
 	expect(masked.title).toBe(MASKED_TITLE);
@@ -103,7 +105,7 @@ async function expectCardMasked(page: Page, id: string, original: CardSnapshot):
 }
 async function expectCardRestored(page: Page, id: string, original: CardSnapshot): Promise<void> {
 	await expect
-		.poll(async () => (await readCard(page, id))?.blocked, { timeout: 10_000 })
+		.poll(async () => (await readCard(page, id))?.blocked, { timeout: 20_000 })
 		.toBe(false);
 	const restored = (await readCard(page, id))!;
 	expect(restored.title).toBe(original.title);
