@@ -31,9 +31,8 @@ export type ParentType<T, Segments extends readonly PropertyKey[]> = Segments ex
 export type Path<T, Prefix extends string = ""> = T extends Primitive
 	? never
 	: T extends readonly (infer U)[]
-		?
-				| Path<U, Prefix extends "" ? `${number}` : `${Prefix}.${number}`>
-				| (Prefix extends "" ? `${number}` : `${Prefix}.${number}`)
+		? | Path<U, Prefix extends "" ? `${number}` : `${Prefix}.${number}`>
+			| (Prefix extends "" ? `${number}` : `${Prefix}.${number}`)
 		: {
 				[K in Extract<keyof T, string>]: T[K] extends Primitive
 					? Prefix extends ""
