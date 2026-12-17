@@ -87,6 +87,10 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 		{
 			capabilities: ["dubbedAudio"],
 			url: "https://www.youtube.com/shorts/BUJWQiqhWLM"
+		},
+		{
+			capabilities: ["translateComments"],
+			url: "https://www.youtube.com/shorts/ra2ZlK8FB1Q"
 		}
 	],
 	subscriptions: [
@@ -119,6 +123,10 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 		{
 			capabilities: ["endScreenCards"],
 			url: "https://www.youtube.com/watch?v=GBHR9XZazv4"
+		},
+		{
+			capabilities: ["translateComments"],
+			url: "https://www.youtube.com/watch?v=mJRjOt5dxos"
 		}
 	]
 };

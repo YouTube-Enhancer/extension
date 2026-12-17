@@ -30,6 +30,7 @@ export const fixtureCapabilities = [
 	"playlistChipBar",
 	"playlistLength",
 	"timestamps",
+	"translateComments",
 	"videoHistory",
 	"monoAudio"
 ] as const;
@@ -53,6 +54,16 @@ export async function meetsFixtureCapabilities(
 		if ((await runCheck(page, pageType, capability)) !== null) return false;
 	}
 	return true;
+}
+/**
+ * Shorts keep their comments behind the action-bar button, so a real translate button only exists
+ * while the panel is shown. Idempotent: a panel already on screen is left alone.
+ */
+export async function openShortsComments(page: Page): Promise<void> {
+	const openPanel = page.locator("ytd-engagement-panel-section-list-renderer:visible");
+	if ((await openPanel.count()) > 0) return;
+	await page.locator("reel-action-bar-view-model button[aria-label*='comment' i]").first().click();
+	await openPanel.first().waitFor({ state: "visible", timeout: 15_000 });
 }
 
 /** Static adapter: after navigation every requested capability must be demonstrated, or the test skips by name. */
@@ -297,6 +308,31 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 			return null;
 		} catch {
 			return "the description has no timestamp links";
+		}
+	},
+	// The button only exists where the comments are on screen: watch renders them with the section,
+	// shorts keeps them behind the action-bar button. The fixture supplies the language, since only
+	// a comment in another language offers a translate button.
+	translateComments: async (page, pageType) => {
+		if (pageType === "shorts") {
+			try {
+				await openShortsComments(page);
+			} catch {
+				return "the comments panel did not open";
+			}
+		} else {
+			const loadFailure = await loadCommentThreads(page);
+			if (loadFailure !== null) return loadFailure;
+		}
+		try {
+			await expect
+				.poll(() => page.locator("ytd-tri-state-button-view-model.translate-button").count(), {
+					timeout: 20_000
+				})
+				.toBeGreaterThan(0);
+			return null;
+		} catch {
+			return "the loaded comments offer no translate button";
 		}
 	},
 	videoHistory: (page) => playerPlaysVideo(page)
