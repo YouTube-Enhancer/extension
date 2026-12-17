@@ -428,7 +428,7 @@ One scenario file per feature: `scripts/demos/scenarios/<yourFeature>.ts`. The f
 
 ### Recording and shipping
 
-1. `pnpm demos -- --only <clipId>` records and encodes just your clip. **`--only` matches the clip id, not the feature name.** Read the `[encode]` line for the duration and size validation.
+1. `pnpm demos -- --only <clipId>` records and encodes just your clip. **`--only` matches the clip id, not the feature name.** Read the `[encode]` line for the duration and size validation. Prefix the command with `PLAYWRIGHT_HEADLESS=1` to run without browser windows (recommended: nothing on your desktop can interfere with a recording).
 2. Clips with `requiresAuth: true` need `pnpm run test:auth` first (a headed Chrome opens for a manual login).
 3. `pnpm demos:emit` copies the media into the sibling `youtube-enhancer-website` checkout and regenerates `src/content/feature-media.generated.ts`. That file is generated; never edit it by hand.
 4. Finish with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:unit`.
