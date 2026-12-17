@@ -156,9 +156,6 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		const prevConfig = getConfig(id);
 		applyFeatureConfig(id, config);
 		if (deepEqual(prevConfig, config)) return;
-		await this.safelyExecute<void>(id, "config:lifecycle", async () => {
-			await this.lifecycle.configChange(feature, config);
-		});
 		const depsMet =
 			this.safelyExecuteSync<boolean>(
 				id,
@@ -168,6 +165,16 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 					fallback: false
 				}
 			) ?? false;
+		// The page gate covers this lifecycle call like every other path: a config write on a
+		// page the feature does not target must not run onConfigChange there (the config-toggle
+		// factory applies state from it). State stays correct either way - the navigation pass
+		// tears an off-page feature down, and updateFeatureEnabledState below resolves against
+		// this same deps check.
+		if (depsMet) {
+			await this.safelyExecute<void>(id, "config:lifecycle", async () => {
+				await this.lifecycle.configChange(feature, config);
+			});
+		}
 		const resolved =
 			this.safelyExecuteSync<boolean>(id, "config:dependencies", () => resolveEnabled(config), {
 				fallback: false
