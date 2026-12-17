@@ -386,7 +386,7 @@ test.describe("saveToWatchLaterButton", () => {
 			// Same proven cross-file interference as playlistManagementButtons.spec.ts:414-420: these
 			// tests write this account's Watch Later while sibling specs do the same, and no poll can
 			// out-wait an active writer. The suite skips them and the solo lane runs them afterwards:
-			//   YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
+			//   PLAYWRIGHT_WORKERS=1 YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
 			test.skip(
 				!process.env.YTE_SOLO_LANE,
 				"solo lane: cross-file Watch Later writes (run with YTE_SOLO_LANE=1 after the suite)"
@@ -435,7 +435,7 @@ test.describe("saveToWatchLaterButton", () => {
 			// Same proven cross-file interference as playlistManagementButtons.spec.ts:414-420: these
 			// tests write this account's Watch Later while sibling specs do the same, and no poll can
 			// out-wait an active writer. The suite skips them and the solo lane runs them afterwards:
-			//   YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
+			//   PLAYWRIGHT_WORKERS=1 YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
 			test.skip(
 				!process.env.YTE_SOLO_LANE,
 				"solo lane: cross-file Watch Later writes (run with YTE_SOLO_LANE=1 after the suite)"
@@ -513,7 +513,7 @@ test.describe("saveToWatchLaterButton", () => {
 			// Same proven cross-file interference as playlistManagementButtons.spec.ts:414-420: these
 			// tests write this account's Watch Later while sibling specs do the same, and no poll can
 			// out-wait an active writer. The suite skips them and the solo lane runs them afterwards:
-			//   YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
+			//   PLAYWRIGHT_WORKERS=1 YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
 			test.skip(
 				!process.env.YTE_SOLO_LANE,
 				"solo lane: cross-file Watch Later writes (run with YTE_SOLO_LANE=1 after the suite)"
@@ -566,7 +566,7 @@ test.describe("saveToWatchLaterButton", () => {
 			// Same proven cross-file interference as playlistManagementButtons.spec.ts:414-420: these
 			// tests write this account's Watch Later while sibling specs do the same, and no poll can
 			// out-wait an active writer. The suite skips them and the solo lane runs them afterwards:
-			//   YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
+			//   PLAYWRIGHT_WORKERS=1 YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
 			test.skip(
 				!process.env.YTE_SOLO_LANE,
 				"solo lane: cross-file Watch Later writes (run with YTE_SOLO_LANE=1 after the suite)"

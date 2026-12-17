@@ -114,16 +114,16 @@ You don't need all of it on day one. The core battery (1–5) is the minimum for
 
 Some tests are quarantined or on a watch list, and the conventions for both are:
 
-**Solo lane.** `playlistManagementButtons.spec.ts:388` (the save-to-Watch-Later test) times out inside the suite because sibling specs rewrite the same account's Watch Later playlist while it polls. It skips itself unless `YTE_SOLO_LANE` is set, so it runs solo after the suite:
+**Solo lane.** `playlistManagementButtons.spec.ts:420` (the save-to-Watch-Later test) times out inside the suite because sibling specs rewrite the same account's Watch Later playlist while it polls. It skips itself unless `YTE_SOLO_LANE` is set, so it runs solo after the suite:
 
 ```
-YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/playlistManagementButtons.spec.ts:388 --project=chromium
+YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/playlistManagementButtons.spec.ts:420 --project=chromium
 ```
 
-The server-writing `saveToWatchLaterButton.spec.ts` tests (the actions-row toggle, the fallback-client round trip, the already-in-Watch-Later membership read and the home-feed card save) carry the same guard for the same reason — parallel same-account writes starve their icon and membership polls. After the suite:
+The server-writing `saveToWatchLaterButton.spec.ts` tests (the actions-row toggle, the fallback-client round trip, the already-in-Watch-Later membership read and the home-feed card save) carry the same guard for the same reason — parallel same-account writes starve their icon and membership polls. The guarded tests write the same list to each other as well, so the solo run serializes the file through the config's `PLAYWRIGHT_WORKERS` knob instead of letting the four writers race across workers. After the suite:
 
 ```
-YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
+PLAYWRIGHT_WORKERS=1 YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/saveToWatchLaterButton.spec.ts --project=chromium
 ```
 
 Solo means alone in the invocation: batching it with other specs that write the same account's playlists reproduces the failure.
