@@ -469,11 +469,7 @@
 		"systemLanguage",
 		"type"
 	],
-	"canvas": [
-		"preserveAspectRatio",
-		"requiredExtensions",
-		"systemLanguage"
-	],
+	"canvas": ["preserveAspectRatio", "requiredExtensions", "systemLanguage"],
 	"circle": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -625,11 +621,7 @@
 		"word-spacing",
 		"writing-mode"
 	],
-	"color-profile": [
-		"local",
-		"name",
-		"rendering-intent"
-	],
+	"color-profile": ["local", "name", "rendering-intent"],
 	"cursor": [
 		"externalResourcesRequired",
 		"requiredExtensions",
@@ -1300,21 +1292,8 @@
 		"y",
 		"yChannelSelector"
 	],
-	"feDistantLight": [
-		"azimuth",
-		"elevation"
-	],
-	"feDropShadow": [
-		"dx",
-		"dy",
-		"height",
-		"in",
-		"result",
-		"stdDeviation",
-		"width",
-		"x",
-		"y"
-	],
+	"feDistantLight": ["azimuth", "elevation"],
+	"feDropShadow": ["dx", "dy", "height", "in", "result", "stdDeviation", "width", "x", "y"],
 	"feFlood": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -1381,42 +1360,10 @@
 		"x",
 		"y"
 	],
-	"feFuncA": [
-		"amplitude",
-		"exponent",
-		"intercept",
-		"offset",
-		"slope",
-		"tableValues",
-		"type"
-	],
-	"feFuncB": [
-		"amplitude",
-		"exponent",
-		"intercept",
-		"offset",
-		"slope",
-		"tableValues",
-		"type"
-	],
-	"feFuncG": [
-		"amplitude",
-		"exponent",
-		"intercept",
-		"offset",
-		"slope",
-		"tableValues",
-		"type"
-	],
-	"feFuncR": [
-		"amplitude",
-		"exponent",
-		"intercept",
-		"offset",
-		"slope",
-		"tableValues",
-		"type"
-	],
+	"feFuncA": ["amplitude", "exponent", "intercept", "offset", "slope", "tableValues", "type"],
+	"feFuncB": ["amplitude", "exponent", "intercept", "offset", "slope", "tableValues", "type"],
+	"feFuncG": ["amplitude", "exponent", "intercept", "offset", "slope", "tableValues", "type"],
+	"feFuncR": ["amplitude", "exponent", "intercept", "offset", "slope", "tableValues", "type"],
 	"feGaussianBlur": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -1622,9 +1569,7 @@
 		"x",
 		"y"
 	],
-	"feMergeNode": [
-		"in"
-	],
+	"feMergeNode": ["in"],
 	"feMorphology": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -1763,11 +1708,7 @@
 		"x",
 		"y"
 	],
-	"fePointLight": [
-		"x",
-		"y",
-		"z"
-	],
+	"fePointLight": ["x", "y", "z"],
 	"feSpecularLighting": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -2160,16 +2101,10 @@
 		"widths",
 		"x-height"
 	],
-	"font-face-format": [
-		"string"
-	],
-	"font-face-name": [
-		"name"
-	],
+	"font-face-format": ["string"],
+	"font-face-name": ["name"],
 	"font-face-src": [],
-	"font-face-uri": [
-		"externalResourcesRequired"
-	],
+	"font-face-uri": ["externalResourcesRequired"],
 	"foreignObject": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -2471,21 +2406,9 @@
 		"x",
 		"y"
 	],
-	"handler": [
-		"externalResourcesRequired",
-		"type"
-	],
-	"hkern": [
-		"g1",
-		"g2",
-		"k",
-		"u1",
-		"u2"
-	],
-	"iframe": [
-		"requiredExtensions",
-		"systemLanguage"
-	],
+	"handler": ["externalResourcesRequired", "type"],
+	"hkern": ["g1", "g2", "k", "u1", "u2"],
+	"iframe": ["requiredExtensions", "systemLanguage"],
 	"image": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -2729,15 +2652,7 @@
 		"y1",
 		"y2"
 	],
-	"listener": [
-		"defaultAction",
-		"event",
-		"handler",
-		"observer",
-		"phase",
-		"propagate",
-		"target"
-	],
+	"listener": ["defaultAction", "event", "handler", "observer", "phase", "propagate", "target"],
 	"marker": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -2952,10 +2867,7 @@
 		"word-spacing",
 		"writing-mode"
 	],
-	"mpath": [
-		"externalResourcesRequired",
-		"href"
-	],
+	"mpath": ["externalResourcesRequired", "href"],
 	"path": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -3443,12 +3355,7 @@
 		"x",
 		"y"
 	],
-	"script": [
-		"crossorigin",
-		"externalResourcesRequired",
-		"href",
-		"type"
-	],
+	"script": ["crossorigin", "externalResourcesRequired", "href", "type"],
 	"set": [
 		"attributeName",
 		"attributeType",
@@ -3533,11 +3440,7 @@
 		"word-spacing",
 		"writing-mode"
 	],
-	"style": [
-		"media",
-		"title",
-		"type"
-	],
+	"style": ["media", "title", "type"],
 	"svg": [
 		"alignment-baseline",
 		"baseProfile",
@@ -4142,10 +4045,7 @@
 		"x",
 		"y"
 	],
-	"unknown": [
-		"requiredExtensions",
-		"systemLanguage"
-	],
+	"unknown": ["requiredExtensions", "systemLanguage"],
 	"use": [
 		"alignment-baseline",
 		"baseline-shift",
@@ -4280,11 +4180,5 @@
 		"viewTarget",
 		"zoomAndPan"
 	],
-	"vkern": [
-		"g1",
-		"g2",
-		"k",
-		"u1",
-		"u2"
-	]
+	"vkern": ["g1", "g2", "k", "u1", "u2"]
 }

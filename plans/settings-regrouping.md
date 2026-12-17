@@ -40,11 +40,11 @@ each get their own tiny section; `rememberVolume`, `defaultToOriginalAudioTrack`
 
 ## Title strategy
 
-| Section | Header source |
-|---|---|
-| playback, audio, buttons, automation, hide, appearance (new) | **New locale keys** `settings.sections.<id>.title` added to `en-US.json` ("Playback settings", "Audio settings", "Buttons settings", "Automation settings", "Hide settings", "Appearance settings") plus the same key with **English placeholder text** in the other 22 locales (precedent: `1476c4e7` put English `"Video seeking settings"` into de-DE). Crowdin translates them later. |
-| customFontFamily | Existing key `settings.sections.customFontFamily.title` ("Custom font family settings"), finally wired up. This key is **already orphaned today**; wiring it uses it. |
-| keywordBlocklist, videoHistory, miniPlayer, playlistLength, deepDarkCSS, customCSS, miscellaneous | Unchanged |
+| Section                                                                                           | Header source                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| playback, audio, buttons, automation, hide, appearance (new)                                      | **New locale keys** `settings.sections.<id>.title` added to `en-US.json` ("Playback settings", "Audio settings", "Buttons settings", "Automation settings", "Hide settings", "Appearance settings") plus the same key with **English placeholder text** in the other 22 locales (precedent: `1476c4e7` put English `"Video seeking settings"` into de-DE). Crowdin translates them later. |
+| customFontFamily                                                                                  | Existing key `settings.sections.customFontFamily.title` ("Custom font family settings"), finally wired up. This key is **already orphaned today**; wiring it uses it.                                                                                                                                                                                                                     |
+| keywordBlocklist, videoHistory, miniPlayer, playlistLength, deepDarkCSS, customCSS, miscellaneous | Unchanged                                                                                                                                                                                                                                                                                                                                                                                 |
 
 New keys start untranslated; that does not affect approval of any existing string.
 Existing translated strings are neither moved nor edited (constraint 2).
@@ -58,13 +58,13 @@ Existing translated strings are neither moved nor edited (constraint 2).
 
 **Remove** (12 orphaned section-level `title` keys, after metadata re-pointing):
 
-| Dissolving section | Orphaned key |
-|---|---|
-| audio absorbs | `volumeBoost.title`, `globalVolume.title`, `scrollWheelVolumeControl.title` |
-| playback absorbs | `playerSpeed.title`, `playerQuality.title`, `videoSeeking.title`, `scrollWheelSpeedControl.title` |
-| buttons absorbs | `screenshotButton.title`, `playlistManagementButtons.title` |
-| hide absorbs | `hideShorts.title`, `hideLiveStreamChat.title` |
-| appearance absorbs | `videosPerRow.title` |
+| Dissolving section | Orphaned key                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| audio absorbs      | `volumeBoost.title`, `globalVolume.title`, `scrollWheelVolumeControl.title`                       |
+| playback absorbs   | `playerSpeed.title`, `playerQuality.title`, `videoSeeking.title`, `scrollWheelSpeedControl.title` |
+| buttons absorbs    | `screenshotButton.title`, `playlistManagementButtons.title`                                       |
+| hide absorbs       | `hideShorts.title`, `hideLiveStreamChat.title`                                                    |
+| appearance absorbs | `videosPerRow.title`                                                                              |
 
 Removal precision: delete only the **direct** `title` child of the section object. Never
 touch `enable`, `settings.*` subtrees, or setting-level titles such as
@@ -78,17 +78,17 @@ translations; a Crowdin-coordinated re-path could follow later if ever desired.
 
 ## Taxonomy
 
-| Section (ID) | Features (from misc unless noted) |
-|---|---|
-| **playback** | playerSpeed + playbackSpeedButtons + playbackSpeedBoostGesture (dissolve playerSpeed), playerQuality (dissolve), videoSeeking = customSeekDuration + forwardRewindButtons (dissolve), scrollWheelSpeedControl (dissolve), blockNumberKeySeeking, timestampPeek, skipContinueWatching |
-| **audio** | volumeBoost + globalVolume + scrollWheelVolumeControl (all three dissolve), rememberVolume, defaultToOriginalAudioTrack, monoToStereoButton |
-| **buttons** | loopButton, copyTimestampUrlButton, maximizePlayerButton, openTranscriptButton, playlistReverseButton, saveToWatchLaterButton, flipVideoButtons, hideEndScreenCardsButton, screenshotButton + playlistManagementButtons (both dissolve) |
-| **automation** | automaticTheaterMode, automaticallyMaximizePlayer, automaticallyDisableAutoPlay, automaticallyDisableAmbientMode, automaticallyDisableClosedCaptions, automaticallyEnableClosedCaptions, automaticallyShowMoreVideosOnEndScreen, autoTransferFocus, shortsAutoScroll, pauseBackgroundPlayers (autonomous actions only; trigger-based interaction tweaks live in miscellaneous) |
-| **hide** | All `hide*` features **except** hideEndScreenCardsButton (buttons) and hideScrollBar (appearance), **including** hideShorts + hideLiveStreamChat (both dissolve). ~18 features |
-| **appearance** | sharpCorners, hideScrollBar, videosPerRow (dissolves; its `sectionTitle` re-pointed) |
-| **customFontFamily** | customFontFamily only (wired to its existing key) |
-| **kept as-is** | miniPlayer, playlistLength, keywordBlocklist, videoHistory, deepDarkCSS, customCSS |
-| **miscellaneous** | removeRedirect, shareShortener, remainingTime (player time readout), openYouTubeSettingsOnHover (hover interaction), restoreFullscreenScrolling (fullscreen scroll patch) - standalone tweaks with no thematic home (E2E test requires misc to stay non-empty; it does) |
+| Section (ID)         | Features (from misc unless noted)                                                                                                                                                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **playback**         | playerSpeed + playbackSpeedButtons + playbackSpeedBoostGesture (dissolve playerSpeed), playerQuality (dissolve), videoSeeking = customSeekDuration + forwardRewindButtons (dissolve), scrollWheelSpeedControl (dissolve), blockNumberKeySeeking, timestampPeek, skipContinueWatching                                                                                           |
+| **audio**            | volumeBoost + globalVolume + scrollWheelVolumeControl (all three dissolve), rememberVolume, defaultToOriginalAudioTrack, monoToStereoButton                                                                                                                                                                                                                                    |
+| **buttons**          | loopButton, copyTimestampUrlButton, maximizePlayerButton, openTranscriptButton, playlistReverseButton, saveToWatchLaterButton, flipVideoButtons, hideEndScreenCardsButton, screenshotButton + playlistManagementButtons (both dissolve)                                                                                                                                        |
+| **automation**       | automaticTheaterMode, automaticallyMaximizePlayer, automaticallyDisableAutoPlay, automaticallyDisableAmbientMode, automaticallyDisableClosedCaptions, automaticallyEnableClosedCaptions, automaticallyShowMoreVideosOnEndScreen, autoTransferFocus, shortsAutoScroll, pauseBackgroundPlayers (autonomous actions only; trigger-based interaction tweaks live in miscellaneous) |
+| **hide**             | All `hide*` features **except** hideEndScreenCardsButton (buttons) and hideScrollBar (appearance), **including** hideShorts + hideLiveStreamChat (both dissolve). ~18 features                                                                                                                                                                                                 |
+| **appearance**       | sharpCorners, hideScrollBar, videosPerRow (dissolves; its `sectionTitle` re-pointed)                                                                                                                                                                                                                                                                                           |
+| **customFontFamily** | customFontFamily only (wired to its existing key)                                                                                                                                                                                                                                                                                                                              |
+| **kept as-is**       | miniPlayer, playlistLength, keywordBlocklist, videoHistory, deepDarkCSS, customCSS                                                                                                                                                                                                                                                                                             |
+| **miscellaneous**    | removeRedirect, shareShortener, remainingTime (player time readout), openYouTubeSettingsOnHover (hover interaction), restoreFullscreenScrolling (fullscreen scroll patch) - standalone tweaks with no thematic home (E2E test requires misc to stay non-empty; it does)                                                                                                        |
 
 Not created: a Shorts section (would need another new locale key; folding hideShorts into
 Hide is cleaner).
@@ -140,15 +140,15 @@ before the generator and are unaffected.
    a new section that currently declares a title must be re-pointed or the header comes
    out wrong:
 
-   | Action | Features |
-   |---|---|
-   | re-point to `playback.title` | playerSpeed, playbackSpeedBoostGesture, playerQuality, scrollWheelSpeedControl, customSeekDuration, forwardRewindButtons (was `playerSpeed.title` / `playerQuality.title` / `scrollWheelSpeedControl.title` / `videoSeeking.title`) |
-   | re-point to `audio.title` | volumeBoost, globalVolume, scrollWheelVolumeControl |
-   | re-point to `buttons.title` | playlistManagementButtons, screenshotButton |
-   | re-point to `hide.title` | hideShorts, hideLiveStreamChat |
-   | re-point to `appearance.title` | videosPerRow |
-   | **add** `automation.title` | one member, e.g. automaticallyMaximizePlayer (no member has a title today; without one the section header renders empty) |
-   | **add** `customFontFamily.title` + `section: "customFontFamily"` | customFontFamily (both setting nodes) |
+   | Action                                                           | Features                                                                                                                                                                                                                            |
+   | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | re-point to `playback.title`                                     | playerSpeed, playbackSpeedBoostGesture, playerQuality, scrollWheelSpeedControl, customSeekDuration, forwardRewindButtons (was `playerSpeed.title` / `playerQuality.title` / `scrollWheelSpeedControl.title` / `videoSeeking.title`) |
+   | re-point to `audio.title`                                        | volumeBoost, globalVolume, scrollWheelVolumeControl                                                                                                                                                                                 |
+   | re-point to `buttons.title`                                      | playlistManagementButtons, screenshotButton                                                                                                                                                                                         |
+   | re-point to `hide.title`                                         | hideShorts, hideLiveStreamChat                                                                                                                                                                                                      |
+   | re-point to `appearance.title`                                   | videosPerRow                                                                                                                                                                                                                        |
+   | **add** `automation.title`                                       | one member, e.g. automaticallyMaximizePlayer (no member has a title today; without one the section header renders empty)                                                                                                            |
+   | **add** `customFontFamily.title` + `section: "customFontFamily"` | customFontFamily (both setting nodes)                                                                                                                                                                                               |
 
    Kept sections re-point nothing: customCSS, deepDarkCSS, keywordBlocklist, miniPlayer,
    playlistLength, videoHistory.
