@@ -425,7 +425,7 @@ test.describe("playlistManagementButtons", () => {
 			// the full suite, because sibling specs write this same account's Watch Later while the poll
 			// runs - no budget can out-wait an active writer. The standard suite therefore skips it and
 			// the solo lane runs it afterwards:
-			//   YTE_SOLO_LANE=1 pnpm exec playwright test playlistManagementButtons.spec.ts:408 --project=chromium
+			//   YTE_SOLO_LANE=1 pnpm exec playwright test playlistManagementButtons.spec.ts:420 --project=chromium
 			test.skip(
 				!process.env.YTE_SOLO_LANE,
 				"solo lane: cross-file Watch Later interference (run with YTE_SOLO_LANE=1 after the suite)"
