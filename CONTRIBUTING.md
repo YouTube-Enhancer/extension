@@ -270,13 +270,13 @@ export default createFeature({
 
 ## ⚙️ Lifecycle Methods
 
-| Method           | When it runs                        | Purpose                 | Notes                                           |
-| ---------------- | ----------------------------------- | ----------------------- | ----------------------------------------------- |
+| Method           | When it runs                                                                                                | Purpose                 | Notes                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------ |
 | `onInit`         | Once, in the post-registration enable pass (before onEnable; only for features that pass is still enabling) | Initial setup           | Startup work for a normally-loaded feature belongs in onEnable — see AGENTS.md |
-| `onEnable`       | When feature is enabled             | Activate behavior       | Must be idempotent                              |
-| `onDisable`      | When feature is disabled            | Cleanup                 | Remove DOM, listeners, timers, observers        |
-| `onConfigChange` | When settings change                | React to config updates | Prefer incremental updates                      |
-| `onNavigate`     | YouTube SPA navigation              | Re-sync behavior        | DOM resets on navigation                        |
+| `onEnable`       | When feature is enabled                                                                                     | Activate behavior       | Must be idempotent                                                             |
+| `onDisable`      | When feature is disabled                                                                                    | Cleanup                 | Remove DOM, listeners, timers, observers                                       |
+| `onConfigChange` | When settings change                                                                                        | React to config updates | Prefer incremental updates                                                     |
+| `onNavigate`     | YouTube SPA navigation                                                                                      | Re-sync behavior        | DOM resets on navigation                                                       |
 
 ---
 
