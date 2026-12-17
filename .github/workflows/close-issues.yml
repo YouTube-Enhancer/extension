@@ -62,15 +62,34 @@ jobs:
             async function collectCommits() {
               if (before && !ZERO.test(before)) {
                 try {
-                  const compared = await github.paginate(
-                    github.rest.repos.compareCommits,
-                    { owner, repo, base: before, head: after, per_page: 100 }
-                  );
-                  return compared.map((c) => ({
-                    sha: c.sha,
-                    url: c.html_url,
-                    message: c.commit.message
-                  }));
+                  // Not github.paginate(): with the octokit github-script ships,
+                  // paginating the compare route yields one element per response
+                  // (the whole compare body, whose `commits` is an array) instead
+                  // of one per commit, so `c.commit.message` threw and every run
+                  // quietly fell back to the push payload. The compare list
+                  // paginates itself: 100 per page, capped at 250 by the API.
+                  const compared = [];
+                  for (let page = 1; page <= 3; page += 1) {
+                    const { data } = await github.rest.repos.compareCommits({
+                      owner,
+                      repo,
+                      base: before,
+                      head: after,
+                      per_page: 100,
+                      page
+                    });
+                    const batch = data.commits || [];
+                    compared.push(
+                      ...batch.map((c) => ({
+                        sha: c.sha,
+                        url: c.html_url,
+                        message: c.commit.message
+                      }))
+                    );
+                    if (batch.length < 100) break;
+                  }
+                  if (compared.length > 0) return compared;
+                  console.log(`compare ${before}...${after} returned no commits.`);
                 } catch (error) {
                   console.log(`compare ${before}...${after} failed: ${error.message}`);
                 }
