@@ -139,7 +139,6 @@ async function injectAiMarkup(page: Page): Promise<void> {
 		{ glyph: aiButtonGlyph, hostId: aiHostId }
 	);
 }
-
 /**
  * Appends the probe banner to the live chat document and reads back, in the same round trip, the display the chat
  * document computes for it. The live chat app strips foreign nodes out of its body within a few hundred ms, so a
@@ -180,6 +179,43 @@ async function measureChatBannerDisplay(
 		// The chat frame can be between documents, which detaches the body handle; the next poll retries.
 		return null;
 	}
+}
+/** True when every element of the snapshot still carries the display it had when it was taken. */
+async function selectorsRestoredToSnapshot(page: Page): Promise<boolean> {
+	return page.evaluate(() => {
+		const { __yteSelectorBaseline: baseline } = window as unknown as {
+			__yteSelectorBaseline?: Map<HTMLElement, string>;
+		};
+		if (!baseline) return false;
+		for (const [element, display] of baseline) {
+			// A node YouTube recycled out of the document has nothing left to restore.
+			if (!element.isConnected) continue;
+			if (getComputedStyle(element).display !== display) return false;
+		}
+		return true;
+	});
+}
+
+/**
+ * Records each currently matching element and its display on the page itself, for the restore check in the
+ * toggle-cycle test. Comments keep rendering while that test runs, so a flat array snapshot fails on elements
+ * that arrive after it instead of on a restore failure; keyed by element identity, newcomers do not count
+ * and a baseline element left hidden still does.
+ */
+async function snapshotSelectorDisplays(page: Page): Promise<void> {
+	await page.evaluate(
+		(list) => {
+			const matches = list.flatMap((selector) =>
+				Array.from(document.querySelectorAll<HTMLElement>(selector))
+			);
+			(
+				window as unknown as { __yteSelectorBaseline?: Map<HTMLElement, string> }
+			).__yteSelectorBaseline = new Map(
+				matches.map((element) => [element, getComputedStyle(element).display])
+			);
+		},
+		[...selectors]
+	);
 }
 
 test.describe("hideArtificialIntelligence", () => {
@@ -288,13 +324,28 @@ test.describe("hideArtificialIntelligence", () => {
 	});
 	test("re-applies after disable then re-enable on watch", async ({ page }) => {
 		await navigateToPageType(page, watch);
-		const baselineDisplays = await getSelectorDisplays(page);
+		// The restore check compares against this snapshot, so the elements it measures have to exist
+		// first: captured before YouTube renders them, the snapshot is empty and the check asserts
+		// nothing. Comments keep rendering during the test, so the snapshot is kept per element on the
+		// page rather than as a flat array - a newcomer between the steps is not a restore failure.
+		// A page that never matches the selectors has nothing to restore and skips instead.
+		let baselineDisplays = await getSelectorDisplays(page);
+		const baselineDeadline = Date.now() + 20_000;
+		while (!baselineDisplays.length && Date.now() < baselineDeadline) {
+			await page.waitForTimeout(500);
+			baselineDisplays = await getSelectorDisplays(page);
+		}
+		test.skip(
+			!baselineDisplays.length,
+			"no element on this watch page matches the feature selectors, so there is no baseline to restore"
+		);
+		await snapshotSelectorDisplays(page);
 		await enableFeature(page, "hideArtificialIntelligence.enabled");
 		await expectBodyWithClass(page, bodyClass);
 		await expectElementsHidden(page, selectors);
 		await disableFeature(page, "hideArtificialIntelligence.enabled");
 		await expectBodyWithoutClass(page, bodyClass);
-		await expect.poll(() => getSelectorDisplays(page)).toEqual(baselineDisplays);
+		await expect.poll(() => selectorsRestoredToSnapshot(page)).toBe(true);
 		await enableFeature(page, "hideArtificialIntelligence.enabled");
 		await expectBodyWithClass(page, bodyClass);
 		await expectElementsHidden(page, selectors);
