@@ -6,7 +6,11 @@ import {
 	CHIP_BAR_VIEW_MODEL_HEADER_SELECTOR,
 	PLAYLIST_ITEM_SELECTOR
 } from "@/src/features/playlistManagementButtons/constants";
-import { hasAmbientModeMenuItem, readSettledShortsAmbientState } from "@/src/utils/_tests/ambient";
+import {
+	describeShortsSheet,
+	hasAmbientModeMenuItem,
+	readSettledShortsAmbientState
+} from "@/src/utils/_tests/ambient";
 import { reloadPage } from "@/src/utils/_tests/navigation";
 import { ensurePlayerControlsVisible } from "@/src/utils/_tests/pageSetup";
 import { ensureCaptionsState, getCaptionsState } from "@/src/utils/_tests/player";
@@ -74,17 +78,14 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 		if (pageType === "shorts") {
 			// Shorts has no ytp settings panel; the row lives in the reel's "more" sheet. false/true
 			// means the row exists (the test body establishes ON itself), so only "no row" denies the
-			// offer — and the settled read reports that by starving its not-to-null poll: expect.poll
-			// raises that starvation instead of resolving null, so it is read as the reason here. The
-			// sheet's own container wait fails under a different matcher and still surfaces as a
-			// failure, the way ambient.ts means it to.
-			let state: boolean | null = null;
-			try {
-				state = await readSettledShortsAmbientState(page);
-			} catch (error) {
-				if (!(error instanceof Error) || !error.message.includes("not.toBeNull()")) throw error;
-			}
-			return state === null ? "the reel's sheet has no ambient mode row" : null;
+			// offer: the settled read resolves null after its budget, and the reason carries the page's
+			// sheet inventory so the skip says what the page actually held. A container still hidden
+			// after its own budget means no sheet can be seen at all; that keeps surfacing as a
+			// failure from openShortsSheet instead of becoming a quiet skip.
+			const state = await readSettledShortsAmbientState(page);
+			return state === null
+				? `the reel's sheet has no ambient mode row (${await describeShortsSheet(page)})`
+				: null;
 		}
 		return (await hasAmbientModeMenuItem(page))
 			? null

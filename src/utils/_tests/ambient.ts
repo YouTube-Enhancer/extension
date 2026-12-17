@@ -122,22 +122,22 @@ export async function hasAmbientModeMenuItem(page: Page, timeout = 4000): Promis
 }
 
 /**
- * The sheet's ambient mode answer once it has stopped flaking: polled for ~15 s until the row exists and its
+ * The sheet's ambient mode answer once it has stopped flaking: re-read for ~15 s until the row exists and its
  * switch reads, the way the assertions in the specs poll, so that one starved read under suite load cannot decide
- * a skip on its own.
+ * a skip on its own. Starvation resolves null, which the capability layer and the specs read as "no row", while
+ * openShortsSheet's container wait keeps throwing, so a page where no sheet can be seen at all stays a failure
+ * instead of becoming a quiet skip. A manual loop rather than expect.poll: a poll timeout carries no matcher
+ * name in current Playwright, so callers cannot tell the two apart by message text.
  */
 export async function readSettledShortsAmbientState(page: Page): Promise<boolean | null> {
+	const deadline = Date.now() + 15_000;
 	let settled: boolean | null = null;
-	await expect
-		.poll(
-			async () => {
-				settled = await readShortsAmbientState(page);
-				return settled;
-			},
-			{ intervals: [1500], timeout: 15_000 }
-		)
-		.not.toBeNull();
-	return settled;
+	do {
+		settled = await readShortsAmbientState(page);
+		if (settled !== null) return settled;
+		await page.waitForTimeout(1500);
+	} while (Date.now() < deadline);
+	return null;
 }
 
 /**
