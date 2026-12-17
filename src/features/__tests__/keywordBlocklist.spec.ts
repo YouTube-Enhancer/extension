@@ -187,7 +187,9 @@ async function injectVideoWallCard(page: Page): Promise<string> {
 	// before Playwright's next round-trip lands.
 	return await page.evaluate((html) => {
 		const container = document.createElement("div");
-		container.innerHTML = html;
+		// Raw innerHTML is a Trusted Types sink on YouTube's documents; the fixture writer
+		// (installed by injectMarkup above) is the sanctioned path.
+		setFixtureHTML(container, html);
 		return container.textContent ?? "";
 	}, INJECTED_TITLE_HTML);
 }
