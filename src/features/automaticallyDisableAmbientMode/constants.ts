@@ -24,8 +24,13 @@ export const shortsAmbientModeItemSelector = Object.values(ambientModePathSelect
 );
 /** The switch inside that row: YouTube's current switch button, or the toggle of the older sheet. */
 export const shortsAmbientSwitchSelector = "button[role='switch'], tp-yt-paper-toggle-button";
-/** The "more" button of the shorts player, which opens the sheet. */
-export const shortsMenuButtonSelector = "div#menu-button button";
+/**
+ * The "more" button of the shorts player, which opens the sheet (was div#menu-button; YouTube moved it into
+ * the controls' right cluster, where the captions and fullscreen buttons share the container, so the button is
+ * pinned by its icon).
+ */
+export const shortsMenuButtonSelector =
+	"ytd-shorts-player-controls div#right-controls button:has(svg path[d='M12 4a2 2 0 100 4 2 2 0 000-4Zm0 6a2 2 0 100 4 2 2 0 000-4Zm0 6a2 2 0 100 4 2 2 0 000-4Z'])";
 /** A sheet that is open, and the rows YouTube fills it with a moment after the button is pressed. */
 export const shortsOpenSheetSelector =
 	"ytd-popup-container tp-yt-iron-dropdown:not([aria-hidden='true']):not([style*='display: none'])";
