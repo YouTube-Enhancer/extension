@@ -8,6 +8,7 @@ import {
 	expectElementsNotHidden
 } from "@/src/utils/_tests/assertions";
 import { hasAuthState } from "@/src/utils/_tests/auth";
+import { openShortsComments } from "@/src/utils/_tests/capabilities";
 import { pageTypeRecord } from "@/src/utils/_tests/constants";
 import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { installFixtureHTML } from "@/src/utils/_tests/fixtureHtml";
@@ -62,19 +63,30 @@ async function injectTranslateButton(page: Page): Promise<void> {
 }
 
 test.describe("hideTranslateComment", () => {
+	/** Shorts keep their comments behind the action-bar button; open them so the element checks see real buttons. */
+	const bringCommentsOnScreen = async (page: Page) => {
+		if (new URL(page.url()).pathname.startsWith("/shorts/")) await openShortsComments(page);
+	};
 	const assertOn = async (page: Page) => {
+		await bringCommentsOnScreen(page);
 		await expectBodyWithClass(page, bodyClass, { timeout: 15000 });
+		// The feature's rule targets every match, so all of them go display:none while it is on;
+		// YouTube's own hiding of some real buttons cannot contradict that.
 		await expectElementsHidden(page, selectors);
 	};
 	const assertOff = async (page: Page) => {
 		await expectBodyWithoutClass(page, bodyClass);
-		await expectElementsNotHidden(page, selectors);
+		if ((await page.locator(selectors.join(", ")).count()) > 0) {
+			// YouTube hides some translate buttons for its own reasons, so with real buttons on the
+			// page only one visible is owed; with none loaded the class check is the whole assertion.
+			await expectElementsNotHidden(page, selectors, { mode: "any" });
+		}
 	};
 	const subject = { assertOff, assertOn };
 
 	for (const pageType of testPages) {
 		test(`hides translate comment button on ${pageType}`, async ({ page }) => {
-			await navigateToPageType(page, pageType);
+			await navigateToPageType(page, pageType, ["translateComments"]);
 			await enableFeature(page, "hideTranslateComment.enabled");
 			await expectBodyWithClass(page, bodyClass);
 			await injectTranslateButton(page);
@@ -90,20 +102,39 @@ test.describe("hideTranslateComment", () => {
 				requireMatch: true
 			});
 		});
+		test(`hides the real translate comment button on ${pageType}`, async ({ page }) => {
+			await navigateToPageType(page, pageType, ["translateComments"]);
+			// The capability check put the comments on screen, so a real button is on the page to
+			// assert on. YouTube hides some translate buttons for its own reasons, so the visible
+			// sides owe one button while the hidden side owes all of them.
+			await expectElementsNotHidden(page, selectors, { mode: "any", requireMatch: true });
+			await enableFeature(page, "hideTranslateComment.enabled");
+			await expectBodyWithClass(page, bodyClass);
+			await expectElementsHidden(page, selectors, { requireMatch: true });
+			await disableFeature(page, "hideTranslateComment.enabled");
+			await expectBodyWithoutClass(page, bodyClass);
+			await expectElementsNotHidden(page, selectors, { mode: "any", requireMatch: true });
+		});
 		test(`hides translate comment after navigation on ${pageType}`, async ({ page }) => {
 			await verifyNavigationPersistence(
 				page,
 				pageType,
 				"hideTranslateComment",
-				subject,
+				{ ...subject, requirements: ["translateComments"] },
 				(navPage) => spaNavigateToRelatedVideo(navPage)
 			);
 		});
 		test(`persists hide after full page reload on ${pageType}`, async ({ page }) => {
-			await verifyReloadPersistence(page, pageType, "hideTranslateComment", subject);
+			await verifyReloadPersistence(page, pageType, "hideTranslateComment", {
+				...subject,
+				requirements: ["translateComments"]
+			});
 		});
 		test(`re-applies after disable then re-enable on ${pageType}`, async ({ page }) => {
-			await verifyReEnableCycle(page, pageType, "hideTranslateComment", subject);
+			await verifyReEnableCycle(page, pageType, "hideTranslateComment", {
+				...subject,
+				requirements: ["translateComments"]
+			});
 		});
 	}
 
