@@ -243,6 +243,13 @@ class ButtonPlacementManager extends FeatureManagerBase {
 		);
 
 		if (!isActive) {
+			// The feature and its config still want this button; only the shouldRender condition
+			// said no, and that condition can become true later (the transcript section renders
+			// after the placement pass). Defer so the 3s recheck retries instead of giving up
+			// until the next navigation or config change. A disabled feature or button config
+			// stays terminal "removed".
+			const wanted = canEnable && (nextBtnCfg?.enabled ?? true);
+			if (wanted) return { detail: "deferred", landed: false, name: btn.name };
 			return { detail: "removed", landed: false, name: btn.name };
 		}
 		const landed = !!getFeatureButton(btn.name);
