@@ -323,11 +323,31 @@ export async function spaNavigateToHome(page: Page): Promise<void> {
 	await pageSetup(page);
 }
 /**
- * Performs a genuine single-page navigation from a watch page to another video by clicking a related video in
- * the sidebar, so YouTube fires yt-navigate-start/finish and the extension's onNavigate hooks run.
- * Resolves once the video id in the URL has changed and the player is ready again.
+ * Performs a genuine single-page navigation to another video, so YouTube fires yt-navigate-start/finish and
+ * the extension's onNavigate hooks run. From a watch page that means clicking a related video in the sidebar;
+ * from a shorts page it means stepping to the next reel through YouTube's own control, since shorts have
+ * neither a sidebar nor a v= param to wait on.
+ * Resolves once the URL points at the new video and the player is ready again.
  */
 export async function spaNavigateToRelatedVideo(page: Page): Promise<void> {
+	if (new URL(page.url()).pathname.startsWith("/shorts/")) {
+		// The reel's own next control, the same one the scroll-wheel spec uses to move between reels.
+		const previousUrl = page.url();
+		const next = page
+			.locator("#navigation-button-down button, button[aria-label='Next video']")
+			.first();
+		await expect(next).toBeVisible({ timeout: 15_000 });
+		await next.click();
+		await page.waitForURL(
+			(url) => url.toString() !== previousUrl && url.pathname.startsWith("/shorts/"),
+			{ timeout: 30_000 }
+		);
+		await waitForExtensionReady(page);
+		await waitForYoutubePlayerReady(page, "shorts");
+		await page.waitForTimeout(1000);
+		await pageSetup(page);
+		return;
+	}
 	const before = new URL(page.url()).searchParams.get("v");
 	// The sidebar renders an aria-hidden thumbnail anchor ahead of the visible one for some lockups, and clicking
 	// that never resolves, so only links that can actually be clicked qualify; live streams and promoted videos are skipped (NOT_LIVE_OR_AD).
