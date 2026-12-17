@@ -14,6 +14,12 @@ name: Close referenced issues
 # nearly every PR here targets `dev`, so it records a "referenced" event and closes
 # nothing. `push` always yields a write token, so this works for same-repo, fork and
 # Dependabot PRs alike.
+#
+# Commit messages are only half of the picture: this repo squashes with
+# `squash_merge_commit_message: COMMIT_MESSAGES` and merges with
+# `merge_commit_message: PR_TITLE`, so a PR's `Closes #123` never lands in a commit
+# message. The pushed commits are therefore also mapped back to their merged PRs,
+# whose title and body are scanned with the same reference rules.
 
 on:
   push:
@@ -61,6 +67,7 @@ jobs:
                     { owner, repo, base: before, head: after, per_page: 100 }
                   );
                   return compared.map((c) => ({
+                    sha: c.sha,
                     url: c.html_url,
                     message: c.commit.message
                   }));
@@ -71,6 +78,7 @@ jobs:
               // New branch, force push, or compare unavailable: fall back to the
               // push payload, which GitHub caps at 20 commits.
               return (payloadCommits || []).map((c) => ({
+                sha: c.id,
                 url: `${context.serverUrl}/${owner}/${repo}/commit/${c.id}`,
                 message: c.message
               }));
@@ -79,17 +87,67 @@ jobs:
             const commits = await collectCommits();
             console.log(`Scanning ${commits.length} commit(s) on ${context.ref}.`);
 
-            // issue number -> commit that first referenced it
+            // A squash or merge commit carries none of the PR's prose under this
+            // repo's merge settings, so walk back from each pushed commit to the
+            // merged PRs it belongs to and scan their title and body too. One call
+            // per commit is enough for the usual single-commit squash; the cap only
+            // bites on unusually large pushes, where the newest commits (the ones
+            // that produced this push) are the ones worth looking at.
+            const MAX_PULL_LOOKUPS = 20;
+
+            async function collectPullRequests() {
+              const shas = [...new Set(commits.map((c) => c.sha).filter(Boolean))];
+              const lookup = shas.slice(0, MAX_PULL_LOOKUPS);
+              if (lookup.length < shas.length) {
+                console.log(
+                  `Looking up PRs for the newest ${lookup.length} of ${shas.length} commit(s).`
+                );
+              }
+
+              const merged = new Map();
+              for (const sha of lookup) {
+                try {
+                  const pulls = await github.paginate(
+                    github.rest.repos.listPullRequestsAssociatedWithCommit,
+                    { owner, repo, commit_sha: sha, per_page: 100 }
+                  );
+                  for (const pr of pulls) {
+                    // An open PR can share a commit with the branch; only merged work counts.
+                    if (pr.merged_at && !merged.has(pr.number)) merged.set(pr.number, pr);
+                  }
+                } catch (error) {
+                  console.log(`PR lookup for ${sha.slice(0, 7)} failed: ${error.message}`);
+                }
+              }
+              return [...merged.values()];
+            }
+
+            const pulls = await collectPullRequests();
+            if (pulls.length > 0) {
+              console.log(
+                `Merged PRs found: ${pulls.map((pr) => `#${pr.number}`).join(", ")}.`
+              );
+            }
+
+            // issue number -> source (commit or PR) that first referenced it
             const wanted = new Map();
-            for (const { url, message } of commits) {
+
+            function scanText(text, url) {
               REFERENCE.lastIndex = 0;
               let match;
-              while ((match = REFERENCE.exec(message)) !== null) {
+              while ((match = REFERENCE.exec(text)) !== null) {
                 const issueNumber = Number(match[0].slice(1));
                 if (!wanted.has(issueNumber)) {
                   wanted.set(issueNumber, { url });
                 }
               }
+            }
+
+            for (const { url, message } of commits) {
+              scanText(message, url);
+            }
+            for (const pr of pulls) {
+              scanText(`${pr.title}\n${pr.body ?? ""}`, pr.html_url);
             }
 
             if (wanted.size === 0) {
@@ -181,8 +239,8 @@ jobs:
                   repo,
                   issue_number: issueNumber,
                   body: onMain
-                    ? `Released: merged to main in ${source.url}.`
-                    : `Complete but unreleased: landed on dev in ${source.url}.`
+                    ? `Released: merged to main via ${source.url}.`
+                    : `Complete but unreleased: landed on dev via ${source.url}.`
                 });
               } catch (error) {
                 // The state change already succeeded; a missing comment must not fail the run.
