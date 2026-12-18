@@ -799,6 +799,12 @@
 							"title": "短视频播完后，自动下滑播放下一个"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "跳过\"视频已暂停。继续观看吗？\"",

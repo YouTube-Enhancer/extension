@@ -35,7 +35,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 84 features
+## 🎛️ Features • 85 features
 
 <details>
 <summary>Playback • 11 features (11 settings)</summary>
@@ -167,10 +167,11 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Appearance • 3 features (1 settings)</summary>
+<summary>Appearance • 4 features (1 settings)</summary>
 
 - **Hide Scrollbar**: Hides the page scrollbar
 - **Sharp Corners**: Removes border-radius from YouTube elements for a sharp corners look
+- **Show Full Chapter Title On Hover**: Shows the full chapter title on hover and hides the duplicate SponsorBlock adds
 - **Videos Per Row**: Changes the number of videos displayed per row on YouTube feeds
 - **Number Of Videos Per Row**: The number of videos to show per row on the subscription, home, and channel video pages
 </details>

@@ -799,6 +799,12 @@
 							"title": "次のショートを自動にスクロールする"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "「動画が一時停止されました。続きを視聴しますか？」を抜かする",

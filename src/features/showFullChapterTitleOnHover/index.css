@@ -1,0 +1,44 @@
+/*
+ * SponsorBlock adds a second, full-width chapter title above YouTube's own
+ * progress-bar tooltip row, so hovering a chapter shows the same title twice.
+ * The stashed selector targeted ytd-macro-markers-list-item-renderer
+ * .chapter-title, which matches nothing on current YouTube; the duplication
+ * lives in the tooltip.
+ *
+ * SponsorBlock's line is the one hidden, not YouTube's: YouTube's row carries
+ * the hovered timestamp (24:24) and SponsorBlock's does not, so dropping
+ * YouTube's would lose the time.
+ *
+ * YouTube's row is clipped by the tooltip's 300px cap. Fitting the whole title on one line by
+ * lifting the caps instead pushed the pill past the tooltip and, near either edge of the screen,
+ * off the viewport: the box is pinned by YouTube's own left/right positioning, so nothing wider
+ * than it can be kept on screen by widening anything. Wrapping shows the whole title inside the
+ * box rather than letting the screen edge cut it off.
+ */
+body.yte-show-full-chapter-title-on-hover {
+	.ytp-tooltip-title.sponsorCategoryTooltip {
+		display: none !important;
+	}
+	.ytp-tooltip-progress-bar-pill-title {
+		white-space: normal !important;
+	}
+	/*
+	 * SponsorBlock lifts the tooltip and drops this wrapper by the same ~13px to make room for its
+	 * own title line. Hiding that line removes the text but not the shift, which is what left a
+	 * 23px gap under the thumbnail where YouTube normally leaves 9px. With the line gone there is
+	 * nothing to make room for, so the offsets go back to YouTube's.
+	 *
+	 * Both selectors carry the full tooltip class chain on purpose: SponsorBlock's own rule is more
+	 * specific than a bare `body.yte-* .ytp-tooltip-text-wrapper`, so `!important` on its own lost
+	 * and the transform stayed applied.
+	 */
+	.ytp-tooltip.ytp-tooltip-progress-bar-style.sponsorCategoryTooltipVisible {
+		transform: none !important;
+	}
+	/* Scoped through #movie_player: SponsorBlock's rule is not in document.styleSheets (it is
+	   injected via adoptedStyleSheets), so its specificity cannot be read and is out-ranked
+	   structurally instead of guessed at. */
+	#movie_player .ytp-tooltip.ytp-tooltip-progress-bar-style .ytp-tooltip-text-wrapper {
+		transform: none !important;
+	}
+}

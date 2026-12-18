@@ -4,6 +4,7 @@ import { test as base } from "@playwright/test";
 import { rm } from "fs/promises";
 
 import { stopErrorWatcher } from "@/src/utils/_tests/errorWatcher";
+import { ensureSponsorBlock } from "@/src/utils/_tests/sponsorBlock";
 
 import { createExtensionContext, getExtensionOrigin, getPrimaryPage } from "./context";
 import {
@@ -22,6 +23,7 @@ export * from "./lifecycle";
 type ContextOptions = {
 	ignoreExtensionErrors: boolean;
 	label: string;
+	sponsorBlock: boolean;
 	titlePath: string;
 	trackExtraPages: boolean;
 };
@@ -29,6 +31,12 @@ type ContextOptions = {
 type Fixtures = {
 	context: BrowserContext;
 	page: Page;
+	/**
+	 * Load SponsorBlock alongside our extension. Test-scoped so `test.use({ sponsorBlock: true })`
+	 * reaches one describe only: worker scope would leave it loaded for every later test in the same
+	 * worker, changing YouTube's DOM under assertions that never asked for it.
+	 */
+	sponsorBlock: boolean;
 };
 
 type OptionsFixtures = Fixtures & {
@@ -48,7 +56,10 @@ async function useExtensionContext(
 	options: ContextOptions,
 	use: (context: BrowserContext) => Promise<void>
 ): Promise<void> {
-	const { context, userDataDir } = await createExtensionContext(browserName);
+	// Resolved before launch: extensions reach the browser as command-line arguments, so the
+	// directory has to exist by the time the context is created.
+	const extraExtensions = options.sponsorBlock ? [await ensureSponsorBlock()] : [];
+	const { context, userDataDir } = await createExtensionContext(browserName, { extraExtensions });
 	const closeExtraPages = options.trackExtraPages
 		? recordExtraPages(context, options.label)
 		: async () => {};
@@ -66,12 +77,13 @@ async function useExtensionContext(
 }
 
 export const test = base.extend<Fixtures, { ignoreExtensionErrors: boolean }>({
-	context: async ({ browserName, ignoreExtensionErrors }, use, testInfo) => {
+	context: async ({ browserName, ignoreExtensionErrors, sponsorBlock }, use, testInfo) => {
 		await useExtensionContext(
 			browserName,
 			{
 				ignoreExtensionErrors,
 				label: `${testInfo.testId}-${testInfo.retry}`,
+				sponsorBlock,
 				titlePath: testInfo.titlePath.join(" > "),
 				trackExtraPages: true
 			},
@@ -86,7 +98,8 @@ export const test = base.extend<Fixtures, { ignoreExtensionErrors: boolean }>({
 		await use(page);
 		await saveCoverage(page, `${testInfo.testId}-${testInfo.retry}`);
 		stopErrorWatcher(page);
-	}
+	},
+	sponsorBlock: [false, { option: true }]
 });
 
 export const optionsTest = base.extend<OptionsFixtures, { ignoreExtensionErrors: boolean }>({
@@ -96,6 +109,7 @@ export const optionsTest = base.extend<OptionsFixtures, { ignoreExtensionErrors:
 			{
 				ignoreExtensionErrors,
 				label: `${testInfo.testId}-${testInfo.retry}`,
+				sponsorBlock: false,
 				titlePath: testInfo.titlePath.join(" > "),
 				trackExtraPages: false
 			},
@@ -132,7 +146,9 @@ export const optionsTest = base.extend<OptionsFixtures, { ignoreExtensionErrors:
 		await use(page);
 		await saveCoverage(page, `${testInfo.testId}-${testInfo.retry}`);
 		stopErrorWatcher(page);
-	}
+	},
+	// Declared so OptionsFixtures satisfies Fixtures; the options page never needs SponsorBlock.
+	sponsorBlock: [false, { option: true }]
 });
 
 export const { describe, expect } = test;
