@@ -409,6 +409,7 @@ bun.lock
 /playwright/.auth-profile/
 /playwright-data/
 /playwright-downloads/
+/playwright-extensions/
 /playwright-screenshots/
 .VSCodeCounter/
 

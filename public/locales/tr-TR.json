@@ -799,6 +799,12 @@
 							"title": "Bir sonraki kısa videoya otomatik kaydır"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "\"Video durdu. Hala orda mısın?\"ı Atla",

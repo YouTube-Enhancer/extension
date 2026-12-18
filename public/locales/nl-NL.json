@@ -799,6 +799,12 @@
 							"title": "Scrollt automatisch naar de volgende short"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "Sla \"video is gepauzeerd. Hervatten?\" over",
