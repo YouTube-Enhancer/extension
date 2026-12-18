@@ -331,6 +331,9 @@ export const featureLightManifest = {
 		shortsAutoScroll: {
 			enabled: false
 		},
+		showFullChapterTitleOnHover: {
+			enabled: false
+		},
 		skipContinueWatching: {
 			enabled: false
 		},
@@ -422,6 +425,7 @@ export const featureLightManifest = {
 		"shareShortener",
 		"sharpCorners",
 		"shortsAutoScroll",
+		"showFullChapterTitleOnHover",
 		"skipContinueWatching",
 		"timestampPeek",
 		"videoHistory",

@@ -21,6 +21,7 @@ export const fixtureCapabilities = [
 	"ambientMode",
 	"autoPlay",
 	"captions",
+	"chapters",
 	// Top comments that carry timestamp links.
 	"commentTimestamps",
 	"dubbedAudio",
@@ -121,6 +122,22 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 		if (!(await ensureCaptionsState(page, true))) return "the player offers no caption track";
 		if (!(await ensureCaptionsState(page, false))) return "captions could not be restored to off";
 		return null;
+	},
+	// Video chapters, deliberately distinct from "timestamps", which only counts links in the
+	// description: a fixture can offer those with no chapters at all (probe 2026-12-17:
+	// yk4I80XVuk4 had 4 timestamp links and 0 chapter markers). Chapter markers are what the
+	// hover tooltip this feature fixes is built from.
+	chapters: async (page) => {
+		try {
+			await expect
+				.poll(() => page.locator("ytd-macro-markers-list-item-renderer").count(), {
+					timeout: 10_000
+				})
+				.toBeGreaterThan(0);
+			return null;
+		} catch {
+			return "the video has no chapter markers";
+		}
 	},
 	commentTimestamps: async (page, pageType) => {
 		// YouTube loads comments when the section scrolls into view, and a section the page scrolled

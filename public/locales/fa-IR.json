@@ -799,6 +799,12 @@
 							"title": "Automatically scrolls to the next short"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "Skip \"Video is paused. Continue watching?\"",

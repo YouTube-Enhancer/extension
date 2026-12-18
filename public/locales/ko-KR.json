@@ -799,6 +799,12 @@
 							"title": "재생이 완료되면 다음 쇼츠로 넘어갑니다."
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "'동영상이 일시중지되었습니다. 이어서 시청하시겠어요?' 팝업 스킵",

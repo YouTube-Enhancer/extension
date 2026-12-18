@@ -799,6 +799,12 @@
 							"title": "自動滾動到下一段 Short"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "跳過「影片已暫停，繼續觀看？」",

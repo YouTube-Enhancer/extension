@@ -127,6 +127,10 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 		{
 			capabilities: ["translateComments"],
 			url: "https://www.youtube.com/watch?v=mJRjOt5dxos"
+		},
+		{
+			capabilities: ["chapters"],
+			url: "https://www.youtube.com/watch?v=s04JsvJJpFw"
 		}
 	]
 };

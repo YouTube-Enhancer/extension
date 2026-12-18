@@ -16,6 +16,7 @@
     "build:client": "tsx src/pipeline/steps/buildContentScripts.ts",
     "build:locales": "node node_modules/ts-json-as-const/index.js public/locales/en-US.json",
     "build:svg-types": "node scripts/generateSvgElementTypes.mjs",
+    "sponsorblock:fetch": "tsx scripts/fetch-sponsorblock.ts",
     "lint:i18n": "oxlint --fix src/i18n/constants.ts && oxfmt --write src/i18n/constants.ts",
     "build:post": "tsx src/pipeline/build.ts post",
     "build:pre": "tsx src/pipeline/build.ts pre",

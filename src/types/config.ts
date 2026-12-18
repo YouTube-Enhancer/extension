@@ -311,6 +311,7 @@ export type configuration = {
 	shareShortener: { enabled: boolean };
 	sharpCorners: { enabled: boolean };
 	shortsAutoScroll: { enabled: boolean };
+	showFullChapterTitleOnHover: { enabled: boolean };
 	skipContinueWatching: { enabled: boolean };
 	timestampPeek: { enabled: boolean };
 	videoHistory: { enabled: boolean; resumeType: VideoHistoryResumeType };

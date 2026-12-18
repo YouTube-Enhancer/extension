@@ -799,6 +799,12 @@
 							"title": "Rullar automatiskt till nästa shorts"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "Hoppa över \"Videon är pausad. Fortsätt titta?\"",

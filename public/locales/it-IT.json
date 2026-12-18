@@ -799,6 +799,12 @@
 							"title": "Scorri automaticamente al prossimo blocco"
 						}
 					},
+					"showFullChapterTitleOnHover": {
+						"enable": {
+							"label": "Show full chapter title on hover",
+							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "Salta \"Video in pausa. Continuare a guardare?\"",

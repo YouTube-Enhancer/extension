@@ -29,6 +29,11 @@ const PROFILE_COPY_SKIP = new Set([
 
 type CreateExtensionContextOptions = {
 	/**
+	 * Extra unpacked extensions loaded alongside ours. Used by specs that need a third-party
+	 * extension's real DOM (SponsorBlock) instead of a stub of it.
+	 */
+	extraExtensions?: string[];
+	/**
 	 * Set to `false` to leave the browser's audio audible — demo recordings
 	 * that capture system loopback need the tab to actually render sound.
 	 * Default keeps the suite's muted behavior (see the launch comments).
@@ -51,7 +56,13 @@ export async function createExtensionContext(
 ): Promise<{ context: BrowserContext; userDataDir: string }> {
 	const pathToExtension = getExtensionPath(browserName);
 	const baseBrowser = browserName === "firefox" ? firefox : chromium;
-	const browserType = withExtension(baseBrowser, pathToExtension);
+	// withExtension takes a single path or a list. A list is only built when a test opts into more
+	// than our own extension, so the default launch is unchanged for every other spec.
+	const extraExtensions = options.extraExtensions ?? [];
+	const browserType = withExtension(
+		baseBrowser,
+		extraExtensions.length > 0 ? [pathToExtension, ...extraExtensions] : pathToExtension
+	);
 	const userDataDir = await mkdtemp(join(tmpdir(), `pw-${browserName}-`));
 	if (existsSync(AUTH_PROFILE)) {
 		await cp(AUTH_PROFILE, userDataDir, {
