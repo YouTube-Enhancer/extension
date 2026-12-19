@@ -151,6 +151,25 @@ export async function placeButton(
 	}
 }
 
+/**
+ * Re-arm the placement observers for a below-player container that survived an SPA navigation.
+ *
+ * Navigation stops them (`yt-navigate-start` → `placementTransition.deactivate`) and the only
+ * re-arm path is `placeButton`, which a surviving container never reaches: its buttons resolve
+ * as "unchanged" and the add is skipped. Without this call the observers stay dead for the rest
+ * of the page session - a mini player exit never re-syncs the container geometry and a theater
+ * toggle never re-homes the container (#1535). Called from `buttonPlacement.invalidateCache`,
+ * the one invalidation path every navigation pass runs.
+ */
+export function resumeContainerTracking(): void {
+	const container = document.getElementById(buttonContainerId);
+	// An empty leftover (every below-player button moved elsewhere) has nothing to keep
+	// aligned; `placeButton` arms tracking when the next below_player button lands.
+	if (!container?.querySelector("button")) return;
+	placementTransition.activateContainerTracking();
+	placementTransition.ensureContainerPosition();
+}
+
 export function startPlacementTracking(onFullscreenChange: () => void) {
 	if (!placementTransition.isFullscreenTrackingActive()) {
 		placementTransition.activateFullscreenTracking(onFullscreenChange);
