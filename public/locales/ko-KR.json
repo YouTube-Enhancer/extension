@@ -817,6 +817,24 @@
 							"title": "Shows the full chapter title on hover and hides the duplicate SponsorBlock adds"
 						}
 					},
+					"stableVolume": {
+						"enable": {
+							"label": "Automatically set stable volume",
+							"title": "Forces YouTube's Stable Volume setting to the chosen state when you load a video"
+						},
+						"settings": {
+							"mode": {
+								"select": {
+									"label": "Stable volume state",
+									"title": "Choose whether stable volume is forced off or on",
+									"options": {
+										"off": "Off",
+										"on": "On"
+									}
+								}
+							}
+						}
+					},
 					"skipContinueWatching": {
 						"enable": {
 							"label": "'동영상이 일시중지되었습니다. 이어서 시청하시겠어요?' 팝업 스킵",

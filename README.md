@@ -35,7 +35,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 86 features
+## 🎛️ Features • 90 features
 
 <details>
 <summary>Playback • 11 features (11 settings)</summary>
@@ -122,7 +122,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Automation • 10 features</summary>
+<summary>Automation • 11 features (1 settings)</summary>
 
 - **Auto Transfer Focus To Play/pause Button**: After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again
 - **Automatic Theater Mode**: Automatically enables theater mode when you load a video
@@ -134,10 +134,13 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Automatically Show More Videos On End Screen**: Automatically shows more videos on end screen when you load a video
 - **Pause Background Players**: Pauses video players in background tabs when you start a new player in the foreground tab
 - **Shorts Auto Scroll**: Automatically scrolls to the next short
+- **Automatically Set Stable Volume**: Forces YouTube's Stable Volume setting to the chosen state when you load a video
+- **Stable Volume State**: Choose whether stable volume is forced off or on
+  - Options: Off, On
 </details>
 
 <details>
-<summary>Hide • 23 features (1 settings)</summary>
+<summary>Hide • 24 features (1 settings)</summary>
 
 - **Hide AI**: Hides AI-powered features, such as video summaries and Ask AI
 - **Hide Autoplay Button**: Hides the autoplay toggle button from the player controls
@@ -146,6 +149,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Hide Fullscreen Button**: Hides the fullscreen button from the player controls
 - **Hide Live Stream Chat**: Hides the live stream chat
 - **Hide Member-only Videos**: Hides videos that only members can watch
+- **Hide New Badge**: Hides the 'New' badge on recommended videos in the watch page sidebar
 - **Hide Next Button**: Hides the next video button from the player controls
 - **Hide Official Artist Videos**: Hides official artist videos from the home page
 - **Hide Paid Promotion Banner**: Hides the banner that appears when you watch a video that has a paid promotion
@@ -167,12 +171,15 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Appearance • 4 features (1 settings)</summary>
+<summary>Appearance • 6 features (2 settings)</summary>
 
 - **Hide Scrollbar**: Hides the page scrollbar
+- **Seek Bar Height**: Makes the video progress bar taller so it is easier to aim at
+- **Hide The Scrubber Dot**: Removes the round scrubber dot from the seek bar
 - **Sharp Corners**: Removes border-radius from YouTube elements for a sharp corners look
 - **Show Full Chapter Title On Hover**: Shows the full chapter title on hover and hides the duplicate SponsorBlock adds
 - **Videos Per Row**: Changes the number of videos displayed per row on YouTube feeds
+- **Bar Height (px)**: The height of the seek bar in pixels, from the native 6px up to 60px (default 30)
 - **Number Of Videos Per Row**: The number of videos to show per row on the subscription, home, and channel video pages
 </details>
 

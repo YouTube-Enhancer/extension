@@ -14,6 +14,7 @@ import type {
 	PlaylistWatchTimeGetMethod
 } from "@/src/features/playlistLength/types";
 import type { ScreenshotFormat, ScreenshotType } from "@/src/features/screenshotButton/types";
+import type { StableVolumeMode } from "@/src/features/stableVolume/types";
 import type { VideoHistoryResumeType } from "@/src/features/videoHistory/types";
 import type { VolumeBoostMode } from "@/src/features/volumeBoost/types";
 import type { i18nInstanceType } from "@/src/i18n";
@@ -316,6 +317,7 @@ export type configuration = {
 	showExactUploadDate: { enabled: boolean };
 	showFullChapterTitleOnHover: { enabled: boolean };
 	skipContinueWatching: { enabled: boolean };
+	stableVolume: { enabled: boolean; mode: StableVolumeMode };
 	timestampPeek: { enabled: boolean };
 	videoHistory: { enabled: boolean; resumeType: VideoHistoryResumeType };
 	videosPerRow: { enabled: boolean; videosPerRow: number };

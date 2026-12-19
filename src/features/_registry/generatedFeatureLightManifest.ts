@@ -130,6 +130,9 @@ export const featureLightManifest = {
 		hideMembersOnlyVideos: {
 			enabled: false
 		},
+		hideNewBadge: {
+			enabled: false
+		},
 		hideNextButton: {
 			enabled: false
 		},
@@ -322,6 +325,11 @@ export const featureLightManifest = {
 			modifierKey: "ctrlKey",
 			steps: 5
 		},
+		seekbarHeight: {
+			enabled: false,
+			height: 30,
+			hideThumb: true
+		},
 		shareShortener: {
 			enabled: false
 		},
@@ -339,6 +347,10 @@ export const featureLightManifest = {
 		},
 		skipContinueWatching: {
 			enabled: false
+		},
+		stableVolume: {
+			enabled: false,
+			mode: "off"
 		},
 		timestampPeek: {
 			enabled: false
@@ -388,6 +400,7 @@ export const featureLightManifest = {
 		"hideFullscreenButton",
 		"hideLiveStreamChat",
 		"hideMembersOnlyVideos",
+		"hideNewBadge",
 		"hideNextButton",
 		"hideOfficialArtistVideosFromHomePage",
 		"hidePaidPromotionBanner",
@@ -425,12 +438,14 @@ export const featureLightManifest = {
 		"screenshotButton",
 		"scrollWheelSpeedControl",
 		"scrollWheelVolumeControl",
+		"seekbarHeight",
 		"shareShortener",
 		"sharpCorners",
 		"shortsAutoScroll",
 		"showExactUploadDate",
 		"showFullChapterTitleOnHover",
 		"skipContinueWatching",
+		"stableVolume",
 		"timestampPeek",
 		"videoHistory",
 		"videosPerRow",
