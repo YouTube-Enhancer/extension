@@ -793,6 +793,12 @@
 							"title": "Verkürzt den YouTube Video Link (youtu.be) indem si/Feature-Parameter entfernt wird"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Shorts automatisch scrollen",

@@ -793,6 +793,12 @@
 							"title": "si/feature 매개 변수를 제거하여 유튜브 동영상 공유 링크를 단축(youtu.be)"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "쇼츠 동영상 자동 스크롤",

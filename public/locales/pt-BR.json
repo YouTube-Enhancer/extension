@@ -793,6 +793,12 @@
 							"title": "Encurta os links de compartilhamento de vídeo do YouTube (youtu.be) removendo os parâmetros si/features"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Rolar automaticamente pelos Shorts",

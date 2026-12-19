@@ -793,6 +793,12 @@
 							"title": "分享Youtube视频(youtu.be)时，删除si/feature 参数以缩短链接"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "短视频自动下滑",

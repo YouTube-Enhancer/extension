@@ -242,6 +242,7 @@ export type FeatureState = {
 	"state:playerSpeed": { playbackSpeed: number };
 	"state:playlistReverseButton": { isReversed: boolean };
 	"state:rememberVolume": RememberedVolumes;
+	"state:showExactUploadDate": { storage: Record<string, string> };
 	"state:videoHistory": { storage: VideoHistoryStorage };
 };
 

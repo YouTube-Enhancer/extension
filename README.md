@@ -35,7 +35,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 85 features
+## 🎛️ Features • 86 features
 
 <details>
 <summary>Playback • 11 features (11 settings)</summary>
@@ -235,13 +235,14 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Miscellaneous • 5 features</summary>
+<summary>Miscellaneous • 6 features</summary>
 
 - **Open You Tube Settings On Hover**: Opens the YouTube settings menu when you hover over the settings button
 - **Remaining Time**: Shows the remaining time of the video you're watching
 - **Remove You Tube /redirect URLs**: Replaces YouTube redirect URLs with actual URLs, skipping the redirect warning dialogue
 - **Restore Fullscreen Scrolling**: Restores scrolling in fullscreen mode
 - **Shorten You Tube Video Share Link**: Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it
+- **Show Exact Upload Date**: Shows the exact upload date instead of the relative time on video info and cards
 </details>
 
 <details>
