@@ -1,0 +1,39 @@
+/* The native bar measures 6px on today's player (probed on watch and live). The body class is
+   the feature's on/off switch; the custom property carries the configured pixel height, so the
+   stylesheet never depends on the bar existing when the lifecycle ran. */
+body.yte-seekbar-height {
+	& .ytp-progress-bar {
+		height: var(--yte-seekbar-height, 30px) !important;
+	}
+}
+
+/* With the dot kept (hideThumb off) it has to fit the taller bar instead of staying the native
+   12px. Diameter d = min(2 * height, 30px): the native ratio (a 12px dot on the native 6px bar)
+   holds until the knob exactly fills the issue's default 30px bar, then caps at 30px so the 60px
+   maximum gets a 30px knob rather than a 120px ball. YouTube anchors the dot with hard-coded
+   native math (container top: -3px = (6 - 12) / 2, left: -6px = -12 / 2, thumb in flow at the
+   container origin); the two declarations below are that same math parameterized by height and
+   diameter, so the dot stays vertically centered in the bar and centered on the progress point
+   at any height - at height 6 they evaluate to the native -3px / -6px exactly. Probed: layout
+   centerYDelta is 0 at heights 6, 30 and 60, and clicking the bar still seeks with the dot at
+   30px. */
+body.yte-seekbar-height:not(.yte-seekbar-height-hide-thumb) {
+	& .ytp-progress-bar .ytp-scrubber-container {
+		left: calc(-1 * min(var(--yte-seekbar-height, 30px), 15px)) !important;
+		top: calc((var(--yte-seekbar-height, 30px) - min(2 * var(--yte-seekbar-height, 30px), 30px)) / 2) !important;
+	}
+	& .ytp-progress-bar .ytp-scrubber-button {
+		border-radius: 50% !important;
+		height: min(2 * var(--yte-seekbar-height, 30px), 30px) !important;
+		width: min(2 * var(--yte-seekbar-height, 30px), 30px) !important;
+	}
+}
+
+/* The reporter's script zeroes the scrubber thumb; kept on its own class so the tall bar and the
+   dot can be chosen independently (hideThumb). */
+body.yte-seekbar-height-hide-thumb {
+	& .ytp-progress-bar .ytp-scrubber-button {
+		height: 0 !important;
+		width: 0 !important;
+	}
+}

@@ -1184,6 +1184,22 @@
 					}
 				}
 			},
+			"seekbarHeight": {
+				"enable": {
+					"label": "Seek bar height",
+					"title": "Makes the video progress bar taller so it is easier to aim at"
+				},
+				"settings": {
+					"height": {
+						"label": "Bar height (px)",
+						"title": "The height of the seek bar in pixels, from the native 6px up to 60px (default 30)"
+					},
+					"hideThumb": {
+						"label": "Hide the scrubber dot",
+						"title": "Removes the round scrubber dot from the seek bar"
+					}
+				}
+			},
 			"videoHistory": {
 				"enable": {
 					"label": "Sledovat zhlédnuté videa",

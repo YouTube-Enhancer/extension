@@ -309,6 +309,7 @@ export type configuration = {
 		modifierKey: ModifierKey;
 		steps: number;
 	};
+	seekbarHeight: { enabled: boolean; height: number; hideThumb: boolean };
 	shareShortener: { enabled: boolean };
 	sharpCorners: { enabled: boolean };
 	shortsAutoScroll: { enabled: boolean };
