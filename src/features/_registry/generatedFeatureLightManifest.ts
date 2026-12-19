@@ -331,6 +331,9 @@ export const featureLightManifest = {
 		shortsAutoScroll: {
 			enabled: false
 		},
+		showExactUploadDate: {
+			enabled: false
+		},
 		showFullChapterTitleOnHover: {
 			enabled: false
 		},
@@ -425,6 +428,7 @@ export const featureLightManifest = {
 		"shareShortener",
 		"sharpCorners",
 		"shortsAutoScroll",
+		"showExactUploadDate",
 		"showFullChapterTitleOnHover",
 		"skipContinueWatching",
 		"timestampPeek",
@@ -438,6 +442,7 @@ export const featureLightManifest = {
 		"playerSpeed",
 		"playlistReverseButton",
 		"rememberVolume",
+		"showExactUploadDate",
 		"videoHistory"
 	]
 } as const satisfies FeatureLightManifest;
