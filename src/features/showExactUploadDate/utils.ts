@@ -1,6 +1,8 @@
 import type { FeatureStateAPI } from "@/src/features/_registry/types";
 import type { Nullable } from "@/src/types";
+import type { UnsubscribeFromDomMutations } from "@/src/utils/dom/observers/domMutationBus";
 
+import { subscribeToDomMutations } from "@/src/utils/dom/observers/domMutationBus";
 import { getInnertubeClient } from "@/src/utils/youtube";
 
 import { boundedCacheWrite, isUploadDate } from "./cache";
@@ -93,8 +95,8 @@ type CardStash = {
 };
 
 let applications: Application[] = [];
-let observer: Nullable<MutationObserver> = null;
-let metaObserver: Nullable<MutationObserver> = null;
+/** Unsubscribes the heal pass from the shared mutation bus; null while disabled. */
+let unsubscribeHeal: Nullable<UnsubscribeFromDomMutations> = null;
 /** Bound in onEnable; reads hydrate the persistent date cache, writes persist fetched dates. */
 let stateApi: Nullable<FeatureStateAPI<"showExactUploadDate">> = null;
 const cardStash = new Map<HTMLElement, CardStash>();
@@ -109,18 +111,20 @@ let pipelineBroken = false;
 
 export function setupExactDates(api?: FeatureStateAPI<"showExactUploadDate">): void {
 	if (api) stateApi = api;
-	if (observer) return;
-	if (!document.documentElement) return;
+	if (unsubscribeHeal) return;
 	heal();
-	observer = new MutationObserver(() => heal());
-	observer.observe(document.documentElement, { childList: true, subtree: true });
+	// Wake the heal pass from the shared bus rather than a private documentElement observer.
+	// The delivered elements are never read (heal re-scans the page itself), so this is pure
+	// wake-up parity: shallow "*" matches each added element directly, which is the bus's
+	// cheap path - the docs warn broad selectors must not opt into the O(subtree) deep scan.
+	// Removal-only batches do not wake it (the bus delivers added elements), and the next
+	// addition re-runs the pass, which is when the dead-application prune matters anyway.
+	unsubscribeHeal = subscribeToDomMutations("*", () => heal());
 }
 
 export function teardownExactDates(): void {
-	observer?.disconnect();
-	observer = null;
-	metaObserver?.disconnect();
-	metaObserver = null;
+	unsubscribeHeal?.();
+	unsubscribeHeal = null;
 	for (const app of [...applications]) removeApplication(app);
 	applications = [];
 	restoreCardDates();
@@ -271,7 +275,7 @@ function heal(): void {
  */
 function healCards(): void {
 	// A scan scheduled before teardown must not resurrect anything after disable.
-	if (!observer) return;
+	if (!unsubscribeHeal) return;
 	for (const [el] of cardStash) if (!el.isConnected) cardStash.delete(el);
 	const dates = cachedDates();
 	let enqueued = false;
