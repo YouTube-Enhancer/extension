@@ -5,6 +5,12 @@ import type { AllButtonNames } from "@/src/types";
 import type { FeatureButtonEntry } from "@/src/utils/_tests/metadata";
 
 import {
+	MINI_PLAYER_ACTIVE_CLASS,
+	MINI_PLAYER_CLOSE_ID,
+	MINI_PLAYER_OVERLAY_ID,
+	MINI_PLAYER_SENTINEL_ID
+} from "@/src/features/miniPlayer/constants";
+import {
 	expectFeatureButtonToBeFalsy,
 	expectFeatureButtonToBeIn,
 	expectFeatureButtonToBeTruthy,
@@ -14,13 +20,19 @@ import {
 } from "@/src/utils/_tests/assertions";
 import { pageTypeRecord, placementRecord, placementSelectors } from "@/src/utils/_tests/constants";
 import {
+	clickFeatureButton,
 	clickFeatureMenuItem,
 	disableFeature,
 	enableFeature,
 	setOption
 } from "@/src/utils/_tests/features";
+import { isInTheaterMode } from "@/src/utils/_tests/fullscreen";
 import { listFeatureButtons, loadAllFeatureMetadata } from "@/src/utils/_tests/metadata";
-import { navigateToPageType, waitForExtensionReady } from "@/src/utils/_tests/navigation";
+import {
+	navigateToPageType,
+	spaNavigateToRelatedVideo,
+	waitForExtensionReady
+} from "@/src/utils/_tests/navigation";
 import { ensurePlayerControlsVisible } from "@/src/utils/_tests/pageSetup";
 import { expect, test } from "@/tests/harness";
 
@@ -388,6 +400,64 @@ test.describe("buttonController", () => {
 			await expectFeatureButtonToBeIn(page, "yte-feature-loopButton-button", below);
 			await expect(page.locator("#yte-button-container")).toHaveCount(1);
 		});
+		// #1535: yt-navigate-start stops the placement observers, and the post-navigation placement
+		// pass resolves a surviving container's buttons as "unchanged", so nothing used to re-arm
+		// them - theater toggles and mini player exits went unobserved for the rest of the session.
+		test("container re-homes with the player after an SPA navigation when theater toggles", async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch);
+			await setOption(page, "screenshotButton.button.placement", below);
+			await enableFeature(page, "screenshotButton.button.enabled");
+			await expectFeatureButtonToBeIn(page, "yte-feature-screenshotButton-button", below);
+			await expectContainerToMatchPlayer(page);
+			// A genuine in-page navigation: the container and its button survive it, which is
+			// exactly what used to leave the observers stopped with nobody re-arming them.
+			await spaNavigateToRelatedVideo(page);
+			await expectFeatureButtonToBeIn(page, "yte-feature-screenshotButton-button", below);
+			await setTheaterMode(page, true);
+			await expectContainerToMatchPlayer(page);
+			await setTheaterMode(page, false);
+			await expectContainerToMatchPlayer(page);
+		});
+		test("container geometry stays page-sized while the mini player is active", async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch);
+			await setOption(page, "screenshotButton.button.placement", below);
+			await enableFeature(page, "screenshotButton.button.enabled");
+			await expectFeatureButtonToBeIn(page, "yte-feature-screenshotButton-button", below);
+			await expectContainerToMatchPlayer(page);
+			const before = await readContainerInlineGeometry(page);
+			expect(before.width).not.toBe("");
+			await openExtensionMiniPlayer(page);
+			// The player-move resize fires a geometry sync; a sync that wrote the overlay's rect
+			// would replace the page-sized inline styles with the mini player's (the stale
+			// 400px / margin-left styles in #1535), so the styles must come through unchanged.
+			await page.waitForTimeout(1500);
+			expect(await readContainerInlineGeometry(page)).toEqual(before);
+			await closeExtensionMiniPlayer(page);
+			await expectContainerToMatchPlayer(page);
+		});
+		test("container tracks the player after the mini player closes across an SPA navigation", async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch);
+			await setOption(page, "screenshotButton.button.placement", below);
+			await enableFeature(page, "screenshotButton.button.enabled");
+			await expectFeatureButtonToBeIn(page, "yte-feature-screenshotButton-button", below);
+			await expectContainerToMatchPlayer(page);
+			// The report's sequence: mini player open, then an in-page navigation, then the mini
+			// player closes. The geometry bake-in (open) plus the stopped observers (navigation)
+			// used to leave the container at the mini player's geometry for the rest of the session.
+			await openExtensionMiniPlayer(page);
+			await spaNavigateToRelatedVideo(page);
+			await expect(page.locator("html")).toHaveClass(new RegExp(MINI_PLAYER_ACTIVE_CLASS), {
+				timeout: 15000
+			});
+			await closeExtensionMiniPlayer(page);
+			await expectContainerToMatchPlayer(page);
+		});
 	});
 	test.describe("tooltips", () => {
 		test("hovering a player controls button should show its tooltip inside the player and remove it on pointer out", async ({
@@ -454,6 +524,17 @@ test.describe("buttonController", () => {
 	});
 });
 
+/** Closes it through the overlay's own close button and waits for the player back in the page shell. */
+async function closeExtensionMiniPlayer(page: Page): Promise<void> {
+	await page
+		.locator(`#${MINI_PLAYER_CLOSE_ID}`)
+		.evaluate((el) => (el as HTMLButtonElement).click());
+	await expect(page.locator("html")).not.toHaveClass(new RegExp(MINI_PLAYER_ACTIVE_CLASS), {
+		timeout: 15000
+	});
+	await expect(page.locator(`#${MINI_PLAYER_OVERLAY_ID} div#movie_player`)).not.toBeAttached();
+	await expect(page.locator("ytd-player div#movie_player")).toBeAttached({ timeout: 15000 });
+}
 async function expectContainerToMatchPlayer(page: Page): Promise<void> {
 	await expect
 		.poll(
@@ -483,7 +564,6 @@ async function expectDomOrder(page: Page, rootSelector: string, wanted: string[]
 		.poll(async () => readDomOrder(page, rootSelector, wanted), { timeout: 20000 })
 		.toEqual(wanted);
 }
-
 /** Returns the id of the tooltip's parent element, falling back to its tag name (the body branch of createTooltip). */
 async function getTooltipParent(page: Page, tooltipId: string): Promise<null | string> {
 	return page.evaluate((id) => {
@@ -492,7 +572,6 @@ async function getTooltipParent(page: Page, tooltipId: string): Promise<null | s
 		return parent.id || parent.tagName;
 	}, tooltipId);
 }
-
 /**
  * The named buttons ordered the way their feature metadata declares them: `buttonOrder`, then the
  * feature id, then the button's index within its feature. Derived from the metadata here rather
@@ -519,6 +598,37 @@ async function inDeclaredOrder(names: readonly AllButtonNames[]): Promise<Featur
 		return entry;
 	});
 }
+/** Opens the extension's mini player through its button (manual override): the player moves into the floating overlay. */
+async function openExtensionMiniPlayer(page: Page): Promise<void> {
+	await enableFeature(page, "miniPlayer.enabled");
+	await expect(page.locator(`#${MINI_PLAYER_SENTINEL_ID}`)).toBeAttached({ timeout: 30000 });
+	await enableFeature(page, "miniPlayerButton.button.enabled");
+	await setOption(page, "miniPlayerButton.button.placement", right);
+	await clickFeatureButton(page, watch, "yte-feature-miniPlayerButton-button", right);
+	await expect(page.locator("html")).toHaveClass(new RegExp(MINI_PLAYER_ACTIVE_CLASS), {
+		timeout: 15000
+	});
+	await expect(page.locator(`#${MINI_PLAYER_OVERLAY_ID} div#movie_player`)).toBeAttached({
+		timeout: 15000
+	});
+}
+
+/**
+ * The container's inline geometry - the exact values `syncContainerGeometry` writes and the
+ * ones left stale in #1535. Read from the styles, not the rect, so a page-layout shift while
+ * the mini player is up cannot masquerade as (or hide) a geometry write.
+ */
+async function readContainerInlineGeometry(
+	page: Page
+): Promise<{ marginLeft: string; width: string }> {
+	return page.evaluate(() => {
+		const container = document.getElementById("yte-button-container") as HTMLDivElement | null;
+		return {
+			marginLeft: container?.style.marginLeft ?? "",
+			width: container?.style.width ?? ""
+		};
+	});
+}
 
 /** The ids in `wanted`, in the order they appear under `rootSelector`; ids outside `wanted` are ignored. */
 async function readDomOrder(page: Page, rootSelector: string, wanted: string[]): Promise<string[]> {
@@ -532,6 +642,13 @@ async function readDomOrder(page: Page, rootSelector: string, wanted: string[]):
 		},
 		{ rootSelector, wanted }
 	);
+}
+
+/** Puts the player into (or out of) theater mode through YouTube's own size button. */
+async function setTheaterMode(page: Page, desired: boolean): Promise<void> {
+	if ((await isInTheaterMode(page)) === desired) return;
+	await page.locator("button.ytp-size-button").evaluate((el) => (el as HTMLButtonElement).click());
+	await expect.poll(async () => isInTheaterMode(page), { timeout: 10000 }).toBe(desired);
 }
 
 async function toggleFullscreen(page: Page, fullscreen: boolean): Promise<void> {
