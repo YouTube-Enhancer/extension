@@ -793,6 +793,12 @@
 							"title": "Maakt YouTube video deel links (youtu.be) korter door si en andere feature parameters af te knippen"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Shorts autoscroll",

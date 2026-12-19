@@ -793,6 +793,12 @@
 							"title": "Zkrátí YouTube odkaz pro sdílení videa (youtu.be) odstraněním parametrů si/feature parametrů"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Zkratky automatického posouvání",

@@ -793,6 +793,12 @@
 							"title": "Raccourcit le lien de partage de vidéo YouTube (youtu.be) en supprimant les paramètres si/feature"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Défilement automatique des Shorts",

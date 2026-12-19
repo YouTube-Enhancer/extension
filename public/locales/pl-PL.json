@@ -793,6 +793,12 @@
 							"title": "Skróć łącze udostępniania wideo z YouTube (youtu.be), usuwając z niego parametry si/funkcji"
 						}
 					},
+					"showExactUploadDate": {
+						"enable": {
+							"label": "Show exact upload date",
+							"title": "Shows the exact upload date instead of the relative time on video info and cards"
+						}
+					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Auto przewijanie skrótów",

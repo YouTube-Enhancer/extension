@@ -1,0 +1,5 @@
+/* Hide the YouTube date element our inserted span replaces. The attribute is only ever set
+   while the feature is enabled, so this rule is inert when the feature is off. */
+[data-yte-upload-date-hidden] {
+	display: none !important;
+}
