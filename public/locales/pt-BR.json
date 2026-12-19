@@ -673,6 +673,12 @@
 							"title": "Starts every video with the conversion already on, so you don't have to click the button. The button still turns it off for the current video."
 						}
 					},
+					"hideNewBadge": {
+						"enable": {
+							"label": "Hide new badge",
+							"title": "Hides the 'New' badge on recommended videos in the watch page sidebar"
+						}
+					},
 					"hideOfficialArtistVideosFromHomePage": {
 						"enable": {
 							"label": "Ocultar Vídeos Oficiais do Artista",

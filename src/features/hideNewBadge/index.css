@@ -1,0 +1,5 @@
+body.yte-hide-new-badge {
+	& [id="related"] ytd-watch-next-secondary-results-renderer [id="items"] ytd-item-section-renderer [id="contents"] yt-lockup-view-model.ytd-item-section-renderer a yt-thumbnail-view-model yt-thumbnail-overlay-badge-view-model:has(yt-thumbnail-badge-view-model) {
+		display: none !important;
+	}
+}

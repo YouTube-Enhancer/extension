@@ -173,6 +173,7 @@ export type configuration = {
 	hideFullscreenButton: { enabled: boolean };
 	hideLiveStreamChat: { enabled: boolean; mode: "always" | "fullscreen" };
 	hideMembersOnlyVideos: { enabled: boolean };
+	hideNewBadge: { enabled: boolean };
 	hideNextButton: { enabled: boolean };
 	hideOfficialArtistVideosFromHomePage: { enabled: boolean };
 	hidePaidPromotionBanner: { enabled: boolean };
