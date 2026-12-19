@@ -195,6 +195,7 @@ Features access configuration through three mechanisms, in order of preference:
 - `pnpm run typecheck` - Regenerate the locale type definitions, then TypeScript type check (`tsc --noEmit -p tsconfig.json`)
 - `pnpm run format` - Format code with oxfmt
 - `pnpm run test` - Run the Playwright E2E suite (chromium project; development build required, stop `pnpm run dev` first, one Playwright command at a time — full run rules in `tests/README.md`)
+- **Full suite requires explicit permission**: never run the entire suite (`pnpm exec playwright test --project=chromium`) without asking the user first. It takes about an hour and stresses YouTube's rate limits. Default to targeted spec files instead: `pnpm exec playwright test <spec file> --project=chromium --workers=1`.
 - `pnpm run test:unit` - Run unit tests (pure logic; no browser)
 - `pnpm run verify` - Run lint, typecheck and build (the full local gate; not behavioral verification)
 - `pnpm demos` - Record and encode the website's feature demos (`tsx scripts/record-demos.ts`): `--only <clipId>` (repeatable) narrows to clip ids, `--encode-only` re-encodes from the manifest without recording, `--no-encode` records without encoding. One run at a time (never concurrent with `pnpm test`); clips flagged `requiresAuth` need `pnpm run test:auth` first
