@@ -19,6 +19,13 @@ import { buttonContainerId } from "./buttonPlacementState";
 /** Watch-page layout attributes that can move the button container. */
 const WATCH_LAYOUT_ATTRIBUTE_FILTER = ["theater", "is-collapsed", "is-two-columns"] as const;
 
+/**
+ * Hosts that dock the player into a floating window: YouTube's native mini player and the
+ * extension's own overlay. While the player lives in one of these its rect is the floating
+ * window's, not the page layout's.
+ */
+const MINI_PLAYER_DOCK_SELECTORS = "ytd-miniplayer, .yte-mini-player";
+
 class PlacementTransition {
 	private containerGeometryResizeHandler: Nullable<() => void> = null;
 	// Container geometry
@@ -34,7 +41,6 @@ class PlacementTransition {
 	// Theater mode
 	private observedPlayerElement: Nullable<HTMLDivElement> = null;
 	private theaterModeUnsubscribes: UnsubscribeFromDomMutations[] = [];
-	private theaterNavigationHandler: Nullable<() => void> = null;
 
 	// ─── Public lifecycle ───────────────────────────────────────────
 
@@ -105,6 +111,11 @@ class PlacementTransition {
 			this.containerGeometryResizeObserver.observe(player);
 			this.observedPlayerElement = player;
 		}
+		// Writing the mini-docked player's rect would bake the floating window's geometry into
+		// the page container (the stale 400px / margin-left styles in #1535). Skip instead: the
+		// container keeps its page geometry, and the restore resize re-fires this sync with the
+		// page player's rect.
+		if (player.closest(MINI_PLAYER_DOCK_SELECTORS)) return;
 		const playerRect = player.getBoundingClientRect();
 		if (playerRect.width === 0) return;
 		container.style.width = `${playerRect.width}px`;
@@ -211,10 +222,10 @@ class PlacementTransition {
 	}
 
 	private stopTheaterModeObserver() {
-		if (this.theaterNavigationHandler) {
-			document.removeEventListener("yt-navigate-start", this.theaterNavigationHandler);
-			this.theaterNavigationHandler = null;
-		}
+		// `onNavigationStart` is a stable arrow property, so the listener needs no handle to
+		// remove. (The field this used to consult was never assigned, which left the listener
+		// attached past every stop.)
+		document.removeEventListener("yt-navigate-start", this.onNavigationStart);
 		for (const unsubscribe of this.theaterModeUnsubscribes) unsubscribe();
 		this.theaterModeUnsubscribes = [];
 	}

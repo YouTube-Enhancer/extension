@@ -34,6 +34,7 @@ import {
 	updateTrackedButtonConfig,
 	updateTrackedButtonLabelResolver
 } from "@/src/features/buttonController/buttonPlacementState";
+import { resumeContainerTracking } from "@/src/features/buttonController/containerTracking";
 import { enableFeatureMenuButton } from "@/src/features/buttonController/featureMenu";
 import { resolveButtonConfig } from "@/src/features/buttonController/resolveButtonConfig";
 
@@ -88,12 +89,18 @@ class ButtonPlacementManager extends FeatureManagerBase {
 	}
 
 	invalidateCache() {
-		// One invalidation path for navigation: container geometry + next-place readiness.
+		// One invalidation path for navigation: container nodes + next-place readiness.
 		clearContainerNodes();
 		this.readinessPromise = null;
 		// Deferrals armed against the page being left must not fire into the next one; placement
 		// is re-run from scratch there and arms its own.
 		cancelDeferredPlacements();
+		// Navigation also stopped the placement observers (yt-navigate-start → deactivate), and
+		// the placement pass only re-arms them when a below_player button actually re-adds. A
+		// container that survived the re-render resolves as "unchanged" and would keep dead
+		// observers for the rest of the page session: mini player exit never re-syncs geometry,
+		// theater toggles never re-home the container (#1535).
+		resumeContainerTracking();
 	}
 
 	/**
