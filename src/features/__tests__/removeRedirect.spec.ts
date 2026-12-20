@@ -30,6 +30,8 @@ const FRAME_ANCHOR_ID = "yte-test-redirect-frame-anchor";
 const CHAT_ANCHOR_ID = "yte-test-redirect-chat-anchor";
 /** The live chat iframe on a live watch page; the chat links live in its document, not the top one. */
 const CHAT_FRAME_SELECTOR = "ytd-live-chat-frame iframe#chatframe";
+/** Live-filtered search used when the fixture stream's chat is locked (e.g. subscribers-only). */
+const LIVE_SEARCH_URL = "https://www.youtube.com/results?search_query=news+live&sp=EgJAAQ%3D%3D";
 
 async function expectNoRedirects(page: Page): Promise<void> {
 	await expect.poll(async () => (await getRedirectLinks(page)).length, { timeout: 15000 }).toBe(0);
@@ -124,13 +126,18 @@ async function measureChatRedirectAnchor(chatFrame: FrameLocator): Promise<Nulla
 		return await chatFrame.locator("body").evaluate(
 			async (body, { anchorId, url }) => {
 				const { ownerDocument: chatDocument } = body;
+				// The extension only observes the message list inside the chat document: a
+				// document-element observer there breaks the composer (#1536), so real message
+				// links - and this probe - live in #items.
+				const target = chatDocument.querySelector("#items");
+				if (!target) return url; // chat app not booted yet; the poll retries
 				let anchor = chatDocument.getElementById(anchorId) as HTMLAnchorElement | null;
 				if (!anchor) {
 					anchor = chatDocument.createElement("a");
 					anchor.id = anchorId;
 					anchor.setAttribute("href", url);
 					anchor.textContent = "test";
-					body.appendChild(anchor);
+					target.appendChild(anchor);
 				}
 				await new Promise((resolve) => setTimeout(resolve, 0));
 				return anchor.getAttribute("href");
@@ -278,5 +285,144 @@ test.describe("removeRedirect", () => {
 		await expect
 			.poll(async () => measureChatRedirectAnchor(chatFrame), { timeout: 20000 })
 			.toBe(REDIRECT_TARGET);
+	});
+
+	/**
+	 * Regression gate for #1536. The frame subscription this feature arms inside the chat
+	 * document once broke YouTube's composer state pipeline: input events still arrived and the
+	 * text still landed, but `#send-button` never lost its `hidden` attribute, so Enter and Send
+	 * did nothing. Static analysis could not see it (every path the feature takes inside the
+	 * frame is read-only), a build bisect pinned it to the subscription's `documentElement`
+	 * root, and the fix scopes chat documents to `#items` - so this composer round-trip is the
+	 * only automated guard against re-rooting the observer. The send request is intercepted and
+	 * fulfilled with empty JSON, so no message ever reaches the stream.
+	 */
+	test("should keep the live chat composer sendable when enabled (#1536)", async ({ page }) => {
+		test.setTimeout(270_000);
+		await navigateToLiveOrSkip(page);
+		await enableFeature(page, "removeRedirect.enabled");
+		// The reporter's setup: the feature active from load, not toggled on mid-session.
+		await page.reload({ waitUntil: "domcontentloaded" });
+
+		/**
+		 * Whether the current page offers a usable chat composer: opens a collapsed chat
+		 * panel, expands a collapsed input bar, and gives the chat app time to boot. Not bare
+		 * `#input`: the chat document also has an SVG `<g id="input">` icon, and the composer
+		 * carries `contenteditable=""` (empty string, not "true").
+		 */
+		const ensureComposer = async (): Promise<boolean> => {
+			const chatFrameReady = await page
+				.locator(CHAT_FRAME_SELECTOR)
+				.waitFor({ state: "attached", timeout: 15_000 })
+				.then(() => true)
+				.catch(() => false);
+			if (!chatFrameReady) return false;
+			const chat = page.frameLocator(CHAT_FRAME_SELECTOR);
+			const composerSelector = "#input[contenteditable]:visible, input#input:visible";
+			let composer = chat.locator(composerSelector).first();
+			if (!(await composer.isVisible().catch(() => false))) {
+				// Chat can sit collapsed behind the toggle (profile-persisted state).
+				const toggle = page.locator("ytd-live-chat-frame #show-hide-button").first();
+				if (await toggle.isVisible().catch(() => false)) await toggle.click().catch(() => {});
+				composer = chat.locator(composerSelector).first();
+			}
+			let ready = await composer
+				.waitFor({ state: "visible", timeout: 20_000 })
+				.then(() => true)
+				.catch(() => false);
+			if (!ready) {
+				// Some chat layouts render a collapsed input bar that expands when clicked.
+				const inputPanel = chat.locator("#input-panel").first();
+				if (await inputPanel.isVisible().catch(() => false)) {
+					await inputPanel.click().catch(() => {});
+					ready = await composer
+						.waitFor({ state: "visible", timeout: 8_000 })
+						.then(() => true)
+						.catch(() => false);
+				}
+			}
+			return ready;
+		};
+
+		// The fixture stream can lock its chat (the 2026-12-20 run saw "Subscribers-only
+		// mode"), and a locked stream can never produce a composer - fall back to a live
+		// search so the gate still runs whenever any stream has an open composer.
+		if (!(await ensureComposer())) {
+			await page.goto(LIVE_SEARCH_URL, { waitUntil: "domcontentloaded" });
+			await page
+				.waitForSelector("ytd-video-renderer a#video-title", { timeout: 20_000 })
+				.catch(() => {});
+			const ids = await page.evaluate(() => {
+				const found: string[] = [];
+				for (const anchor of document.querySelectorAll<HTMLAnchorElement>("a#video-title")) {
+					const match = (anchor.getAttribute("href") ?? "").match(/watch\?v=([\w-]{11})/);
+					if (match && !found.includes(match[1])) found.push(match[1]);
+				}
+				return found;
+			});
+			for (const id of ids.slice(0, 3)) {
+				await page.goto(`https://www.youtube.com/watch?v=${id}`, { waitUntil: "domcontentloaded" });
+				if (await ensureComposer()) break;
+			}
+		}
+
+		const chat = page.frameLocator(CHAT_FRAME_SELECTOR);
+		const composer = chat.locator("#input[contenteditable]:visible, input#input:visible").first();
+		if (!(await composer.isVisible().catch(() => false))) {
+			// Nothing to verify without a composer; carry the panel state in the skip reason so
+			// a locked chat (subscribers-only, members-only, off) reads as YouTube's schedule,
+			// not a regression.
+			const chatFrame = page.frames().find((frame) => frame.url().includes("live_chat"));
+			const state = await chatFrame
+				?.evaluate(() => ({
+					editables: document.querySelectorAll("#input[contenteditable], input#input").length,
+					panelText: (document.querySelector("#input-panel")?.textContent ?? "")
+						.slice(0, 120)
+						.replace(/\s+/g, " "),
+					text: document.body.innerText.slice(0, 160).replace(/\s+/g, " ")
+				}))
+				.catch(() => null);
+			test.skip(
+				true,
+				`no live stream with an open chat composer was available: ${JSON.stringify(state)}`
+			);
+		}
+
+		const sendRequests: string[] = [];
+		await page.route("**/youtubei/v1/live_chat/send_message*", async (route) => {
+			sendRequests.push(route.request().url());
+			await route.fulfill({ body: "{}", contentType: "application/json", status: 200 });
+		});
+
+		await composer.click();
+		await composer.pressSequentially("yte-1536-regression", { delay: 25 });
+
+		// The send button must enable once text is present - it staying disabled for 10s is
+		// exactly the #1536 symptom. Slow mode disables it for everyone, so check for that
+		// before blaming the feature.
+		const send = chat.locator("#send-button button").first();
+		const deadline = Date.now() + 10_000;
+		let buttonEnabled = await send.isEnabled().catch(() => false);
+		while (!buttonEnabled && Date.now() < deadline) {
+			await page.waitForTimeout(250);
+			buttonEnabled = await send.isEnabled().catch(() => false);
+		}
+		if (!buttonEnabled) {
+			const chatFrame = page.frames().find((frame) => frame.url().includes("live_chat"));
+			const slowMode = await chatFrame
+				?.evaluate(() => /slow.?mode/i.test(document.body.innerText.slice(-1500)))
+				.catch(() => false);
+			test.skip(
+				slowMode === true,
+				"stream is in slow mode; the send button is disabled for everyone"
+			);
+		}
+		expect(
+			buttonEnabled,
+			"send button never enabled after typing - the #1536 composer regression"
+		).toBe(true);
+
+		await composer.press("Enter");
+		await expect.poll(() => sendRequests.length, { timeout: 8_000 }).toBeGreaterThan(0);
 	});
 });
