@@ -73,5 +73,8 @@ export const metadata = createFeatureMetadata({
 			section: "audio",
 			type: "group"
 		}
-	]
+	],
+	// `shouldRender` is `mode === "per_video"`: a settings value decides the gate, so a gated-out
+	// button is terminal (`inactive` / `removed`) and the 3s placement recheck must not retry it.
+	shouldRenderGateKind: "config"
 });

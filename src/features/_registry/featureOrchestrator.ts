@@ -456,7 +456,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	/**
 	 * Placement can lose to the player controls re-rendering right after the button is placed, and a deferred
 	 * placement can fire against a target that then vanishes again. One shared timer per feature; only
-	 * scheduled when placement outcomes include deferred or missing buttons.
+	 * scheduled when placement outcomes include a deferred button.
 	 */
 	private schedulePlacementRecheck<K extends FeatureKeys>(
 		feature: AnyFeatureBase,

@@ -18,5 +18,8 @@ export const metadata = createFeatureMetadata({
 			title: (t) =>
 				t((tr) => tr.settings.sections.miscellaneous.settings.openTranscriptButton.enable.title)
 		}
-	]
+	],
+	// `shouldRender` waits on YouTube's transcript section: page DOM decides the gate, so it can
+	// flip at any time and both the landed and never-landed case keep the deferred 3s recheck.
+	shouldRenderGateKind: "environment"
 });

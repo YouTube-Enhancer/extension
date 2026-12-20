@@ -209,6 +209,20 @@ export type FeatureMetadataBase<K extends FeatureKeys> = {
 	 * Settings metadata for the feature's configuration UI
 	 */
 	settings: FeatureSettingsSection<NoInfer<K>>;
+	/**
+	 * How this feature's button `shouldRender` gate resolves (only meaningful for buttons that
+	 * declare one): `config` when a settings value decides it (volumeBoost.mode), `environment`
+	 * when page/DOM state decides it (openTranscriptButton's transcript section).
+	 * @remarks Placement reads this to choose the outcome for a gated-out button. An environment
+	 * gate keeps the deferred 3s recheck in both the landed and never-landed case - the condition
+	 * can become true later with no config change (and can leave again after the button landed).
+	 * A config gate is terminal: `removed` when it flips off a landed button, `inactive` when it
+	 * never landed, because only a config write can flip it and config writes re-run placement
+	 * themselves - a recheck against it would retry every 3s forever. Defaults to `environment`,
+	 * the safe direction: a wrong environment kind costs a bounded retry, a wrong config kind
+	 * would silently strand a button that could have appeared.
+	 */
+	shouldRenderGateKind?: ShouldRenderGateKind;
 };
 export type FeatureMetadataWithoutState<K extends FeatureKeys> = FeatureMetadataBase<K> & {
 	/**
@@ -378,6 +392,15 @@ export type SettingId<F extends FeatureKeys> = PrefixedPath<F>;
 export type SettingNode<F extends FeatureKeys> = SettingConfig<F>;
 
 export type SettingsSectionId = keyof EnUS["settings"]["sections"];
+
+/**
+ * How a button's `shouldRender` gate resolves: `config` when only a config write can flip it
+ * (volumeBoost.mode), `environment` when page/DOM state can flip it at any time
+ * (openTranscriptButton's transcript section). Declared per feature as
+ * {@link FeatureMetadataBase.shouldRenderGateKind}; placement reads it to decide the outcome
+ * for a gated-out button.
+ */
+export type ShouldRenderGateKind = "config" | "environment";
 
 export type SliderSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & {
 	component: "slider";

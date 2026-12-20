@@ -293,6 +293,26 @@ test.describe("buttonController", () => {
 				});
 			}
 		});
+		test.describe("shouldRender gating", () => {
+			/**
+			 * `volumeBoostButton` is the shipped shouldRender gate: it only exists in per_video mode,
+			 * so `volumeBoost.mode` is the settings toggle that gates it. The placement pass compares
+			 * tracked state and DOM presence, so before the gate became part of that comparison the
+			 * mode flip short-circuited as "unchanged" and left the landed button on the page.
+			 */
+			test("should remove a landed button when its gating setting flips off and re-add it when it flips back", async ({
+				page
+			}) => {
+				await navigateToPageType(page, watch);
+				await setOption(page, "volumeBoost.mode", "per_video");
+				await enableFeature(page, "volumeBoost.enabled");
+				await expectFeatureButtonToBeTruthy(page, "yte-feature-volumeBoostButton-button");
+				await setOption(page, "volumeBoost.mode", "global");
+				await expectFeatureButtonToBeFalsy(page, "yte-feature-volumeBoostButton-button");
+				await setOption(page, "volumeBoost.mode", "per_video");
+				await expectFeatureButtonToBeTruthy(page, "yte-feature-volumeBoostButton-button");
+			});
+		});
 	});
 	test.describe("order", () => {
 		/**
