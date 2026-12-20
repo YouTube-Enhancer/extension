@@ -1,7 +1,8 @@
 import type {
 	FeatureButton,
 	FeatureKeys,
-	FeatureKeysWithState
+	FeatureKeysWithState,
+	ShouldRenderGateKind
 } from "@/src/features/_registry/types";
 import type { ButtonConfigSlice } from "@/src/features/buttonController/resolveButtonConfig";
 import type {
@@ -14,6 +15,7 @@ import type {
 
 import eventManager from "@/src/events/EventManager";
 import { FeatureManagerBase } from "@/src/features/_registry/featureManagerBase";
+import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import {
 	cancelDeferredPlacements,
 	checkIfFeatureButtonExists,
@@ -117,7 +119,7 @@ class ButtonPlacementManager extends FeatureManagerBase {
 	}): Promise<PlacementOutcome[]> {
 		const { buttons, canEnable, config, featureId } = input;
 		if (!buttons.length) return [];
-		if (canEnable && this.allButtonsUnchanged(featureId, buttons, config)) {
+		if (canEnable && (await this.allButtonsUnchanged(featureId, buttons, config))) {
 			return buttons.map((btn) => ({ detail: "unchanged", landed: true, name: btn.name }));
 		}
 		await this.ensureReadiness();
@@ -149,10 +151,16 @@ class ButtonPlacementManager extends FeatureManagerBase {
 			if (byPriority !== 0) return byPriority;
 			return a.featureId < b.featureId ? -1 : a.featureId > b.featureId ? 1 : 0;
 		});
-		const needsWork = ordered.some(
-			(item) =>
-				item.canEnable && !this.allButtonsUnchanged(item.featureId, item.buttons, item.config)
-		);
+		// `.some` cannot await, and the predicate is async now: keep its short-circuit so the
+		// readiness promise is only touched when at least one feature actually has work.
+		let needsWork = false;
+		for (const item of ordered) {
+			if (!item.canEnable) continue;
+			if (!(await this.allButtonsUnchanged(item.featureId, item.buttons, item.config))) {
+				needsWork = true;
+				break;
+			}
+		}
 		if (needsWork) {
 			await this.ensureReadiness();
 		}
@@ -162,7 +170,7 @@ class ButtonPlacementManager extends FeatureManagerBase {
 				results.set(featureId, []);
 				continue;
 			}
-			if (canEnable && this.allButtonsUnchanged(featureId, buttons, config)) {
+			if (canEnable && (await this.allButtonsUnchanged(featureId, buttons, config))) {
 				results.set(
 					featureId,
 					buttons.map((btn) => ({ detail: "unchanged", landed: true, name: btn.name }))
@@ -182,11 +190,23 @@ class ButtonPlacementManager extends FeatureManagerBase {
 		return "buttonPlacement" as FeatureKeys;
 	}
 
-	private allButtonsUnchanged<K extends FeatureKeys>(
+	/**
+	 * True when every button already sits exactly where a pass would leave it: tracked state,
+	 * resolved button config and live DOM presence all match. That is the short-circuit - the
+	 * pass can report `unchanged` without touching readiness, `add` or `remove`.
+	 *
+	 * `shouldRender` is part of "exactly where a pass would leave it" and is the one input no
+	 * tracked state remembers: a settings toggle that gates the button (volumeBoost.mode, ...)
+	 * flips it while everything else stays identical, and without asking it here the predicate
+	 * would strand a button whose condition went false. Evaluated last, and only for a button
+	 * that passed every cheaper check, so a button that needs work never pays for it - it can
+	 * be a bounded DOM wait (openTranscriptButton).
+	 */
+	private async allButtonsUnchanged<K extends FeatureKeys>(
 		featureId: K,
 		buttons: FeatureButton<K>[],
 		config: configuration[K]
-	): boolean {
+	): Promise<boolean> {
 		for (const btn of buttons) {
 			const nextBtnCfg = resolveButtonConfig(config, featureId, btn.name);
 			if (nextBtnCfg?.enabled === false) return false;
@@ -199,6 +219,9 @@ class ButtonPlacementManager extends FeatureManagerBase {
 			const expectedPlacement = nextPlacement ?? "feature_menu";
 			if (!checkIfFeatureButtonExists(btn.name, expectedPlacement)) return false;
 			if (!getFeatureButton(btn.name)) return false;
+			if (typeof btn.shouldRender === "function" && !(await btn.shouldRender(config))) {
+				return false;
+			}
 		}
 		return true;
 	}
@@ -228,6 +251,20 @@ class ButtonPlacementManager extends FeatureManagerBase {
 		return this.readinessPromise;
 	}
 
+	/**
+	 * How this feature's `shouldRender` gate resolves, declared in its feature metadata
+	 * (`shouldRenderGateKind`): `config` when only a config write can flip the gate
+	 * (volumeBoost.mode), `environment` when page/DOM state can flip it at any time
+	 * (openTranscriptButton's transcript section).
+	 *
+	 * Defaults to `environment` - the safe direction for an undeclared gate: a wrong environment
+	 * kind costs a bounded 3s retry, while a wrong config kind silently strands a button that
+	 * could have appeared (the transcript section renders after the placement pass).
+	 */
+	private gateKindFor<K extends FeatureKeys>(featureId: K): ShouldRenderGateKind {
+		return metadataRegistry.get(featureId)?.shouldRenderGateKind ?? "environment";
+	}
+
 	private async placeOneButton<K extends FeatureKeys>(
 		featureId: K,
 		btn: FeatureButton<K>,
@@ -251,12 +288,25 @@ class ButtonPlacementManager extends FeatureManagerBase {
 
 		if (!isActive) {
 			// The feature and its config still want this button; only the shouldRender condition
-			// said no, and that condition can become true later (the transcript section renders
-			// after the placement pass). Defer so the 3s recheck retries instead of giving up
-			// until the next navigation or config change. A disabled feature or button config
-			// stays terminal "removed".
+			// said no. What happens next depends on how that gate resolves (feature metadata,
+			// `shouldRenderGateKind`):
+			// - environment gate (page/DOM-driven): the condition can become true later with no
+			//   config change - the transcript section renders after the pass, and it can leave
+			//   again after the button landed. Defer in BOTH the landed and the never-landed case
+			//   so the 3s recheck keeps the repair path: a landed button losing its condition to
+			//   the DOM is a flip a timer can undo, while a terminal outcome would strand it
+			//   until the next config change or navigation.
+			// - config gate (settings-driven): only a config write can flip it, and every config
+			//   write re-runs placement itself, so no timer can ever change the answer. Was-landed
+			//   is terminal "removed" (the settings toggle flipped the gate off); never-landed is
+			//   terminal "inactive" (volumeBoost's shipped default: mode global, button never
+			//   wanted). Deferring either would re-derive the same answer every 3s forever.
+			// A disabled feature or button config stays terminal "removed".
 			const wanted = canEnable && (nextBtnCfg?.enabled ?? true);
-			if (wanted) return { detail: "deferred", landed: false, name: btn.name };
+			if (wanted && this.gateKindFor(featureId) === "environment") {
+				return { detail: "deferred", landed: false, name: btn.name };
+			}
+			if (wanted && !wasActiveBefore) return { detail: "inactive", landed: false, name: btn.name };
 			return { detail: "removed", landed: false, name: btn.name };
 		}
 		const landed = !!getFeatureButton(btn.name);
@@ -357,8 +407,8 @@ class ButtonPlacementManager extends FeatureManagerBase {
 
 /**
  * True when outcomes include deferred buttons. Callers schedule a deferred
- * recheck; they must not re-encode what each detail value means. Removed,
- * landed and unchanged are terminal outcomes.
+ * recheck; they must not re-encode what each detail value means. Inactive,
+ * landed, removed and unchanged are terminal outcomes.
  */
 export function placementNeedsRecheck(outcomes: PlacementOutcome[]): boolean {
 	if (!outcomes.length) return false;

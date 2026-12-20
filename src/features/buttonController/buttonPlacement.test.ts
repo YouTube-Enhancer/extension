@@ -29,6 +29,7 @@ describe("placementNeedsRecheck", () => {
 	const table: ReadonlyArray<[label: string, outcomes: PlacementOutcome[], expected: boolean]> = [
 		["no outcomes", [], false],
 		["removed is terminal", [outcome("removed", false)], false],
+		["inactive is terminal", [outcome("inactive", false)], false],
 		["deferred needs another pass", [outcome("deferred", false)], true],
 		["landed is terminal", [outcome("landed", true)], false],
 		["unchanged is terminal", [outcome("unchanged", true)], false],

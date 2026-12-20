@@ -55,7 +55,7 @@ type NavigationPipelineDeps = {
 	) => Promise<void>;
 	/**
 	 * Places buttons and returns outcomes. Placement schedules the deferred 3s recheck
-	 * only when an outcome is deferred or not landed.
+	 * only when an outcome is deferred.
 	 */
 	verifyButtonPlacement: (
 		id: FeatureKeys,
@@ -203,7 +203,7 @@ async function applyNavigationForFeature(
 	await deps.navigateFeature(feature, config, deps.signature);
 	// One placement pass per feature per navigation. handleButtonPlacement keeps same-feature
 	// buttons sequential so they stay adjacent. Outcomes are returned; applyButtonPlacement
-	// schedules the deferred 3s recheck only when a button is deferred or missing.
+	// schedules the deferred 3s recheck only when an outcome is deferred.
 	await deps.verifyButtonPlacement(id, config, true);
 }
 
