@@ -18,17 +18,39 @@ const FEATURE_NAME = "removeRedirect";
  */
 const frameLoadHandlers = new Map<HTMLIFrameElement, () => void>();
 /**
- * Per-frame mutation-bus subscriptions, each scoped to its frame's own document. The shared observer
- * watches the top document's `document.body` and cannot see across a frame boundary, so a frame document
- * is only observable through the bus's `parent` option, which gives that subscriber its own root observer
- * inside the frame. The live chat iframe also navigates after its first load (the chat app's hop to its
- * real document), which strands a subscription on the dead document; the frame `load` handler re-arms it
- * on the new one.
+ * Per-frame mutation-bus subscriptions, each scoped to its frame's own message list. The shared
+ * observer watches the top document's `document.body` and cannot see across a frame boundary, so a
+ * frame document is only observable through the bus's `parent` option, which gives that subscriber
+ * its own root observer inside the frame. The live chat iframe also navigates after its first load
+ * (the chat app's hop to its real document), which strands a subscription on the dead document; the
+ * frame `load` handler re-arms it on the new one.
+ *
+ * The chat frame's root is deliberately the message list (`#items`), never its `documentElement`
+ * (#1536): an observer rooted at the chat document's `<html>` breaks YouTube's composer state
+ * pipeline - with it present the input events still arrive and the text still lands, but
+ * `#send-button` never loses its `hidden` attribute and Enter/Send do nothing; removing the
+ * subscription heals the composer in place within ~200 ms (bisect-verified 2026-12-20). Chat
+ * links only ever appear in messages, so the narrow root loses nothing but the composer. Every
+ * other same-origin frame keeps the full-document root: the breakage belongs to YouTube's chat
+ * app, and generic frames (test iframes, embeds) have never shown it.
  */
 const frameSubscriptions = new Map<
 	HTMLIFrameElement,
-	{ document: Document; unsubscribe: UnsubscribeFromDomMutations }
+	{ document: Document; root: Element; unsubscribe: UnsubscribeFromDomMutations }
 >();
+/** Where chat links actually appear: the message list container. */
+const MESSAGE_LIST_SELECTOR = "#items";
+/**
+ * Retries while the chat app boots: the message list only exists after the app renders, which
+ * happens after the frame's `load` event. One loop per frame, bounded so a frame whose app never
+ * boots (chat disabled) does not poll forever.
+ */
+const frameRootRetries = new Map<
+	HTMLIFrameElement,
+	{ attempts: number; timer?: ReturnType<typeof setTimeout> }
+>();
+const ROOT_RETRY_MS = 500;
+const ROOT_RETRY_LIMIT = 60;
 let unsubscribeFramesBus: Nullable<UnsubscribeFromDomMutations> = null;
 
 /**
@@ -50,6 +72,7 @@ export function attachFrameUnwrapping(): void {
 export function detachFrameUnwrapping(): void {
 	unsubscribeFramesBus?.();
 	unsubscribeFramesBus = null;
+	for (const frame of [...frameRootRetries.keys()]) clearRootRetry(frame);
 	for (const { unsubscribe } of frameSubscriptions.values()) unsubscribe();
 	frameSubscriptions.clear();
 	frameLoadHandlers.clear();
@@ -79,7 +102,15 @@ function attachFrame(frame: HTMLIFrameElement): void {
 	processFrameDocument(frame);
 }
 
+function clearRootRetry(frame: HTMLIFrameElement): void {
+	const state = frameRootRetries.get(frame);
+	if (!state) return;
+	clearTimeout(state.timer);
+	frameRootRetries.delete(frame);
+}
+
 function dropFrameSubscription(frame: HTMLIFrameElement): void {
+	clearRootRetry(frame);
 	const existing = frameSubscriptions.get(frame);
 	if (!existing) return;
 	existing.unsubscribe();
@@ -87,16 +118,26 @@ function dropFrameSubscription(frame: HTMLIFrameElement): void {
 }
 
 function ensureFrameSubscription(frame: HTMLIFrameElement, frameDocument: Document): void {
-	const { documentElement: root } = frameDocument;
-	if (!root) return;
 	const existing = frameSubscriptions.get(frame);
-	if (existing?.document === frameDocument) return;
+	// Re-subscribe when the document changed or when the message list was re-stamped under us.
+	if (existing?.document === frameDocument && frameDocument.contains(existing.root)) return;
+	// Chat documents get the composer-safe narrow root (#1536); every other frame observes its
+	// whole document exactly as this feature always has.
+	const root = isChatDocument(frameDocument)
+		? frameDocument.querySelector(MESSAGE_LIST_SELECTOR)
+		: frameDocument.documentElement;
+	if (!root) {
+		// The chat app renders after the frame's load event; poll until the list exists.
+		scheduleRootRetry(frame, frameDocument);
+		return;
+	}
+	clearRootRetry(frame);
 	existing?.unsubscribe();
 	const unsubscribe = subscribeToDomMutations(REDIRECT_LINK_SELECTOR, unwrapRedirectElements, {
 		deep: true,
 		parent: root
 	});
-	frameSubscriptions.set(frame, { document: frameDocument, unsubscribe });
+	frameSubscriptions.set(frame, { document: frameDocument, root, unsubscribe });
 }
 
 function getFrameDocument(frame: HTMLIFrameElement): Nullable<Document> {
@@ -113,6 +154,17 @@ function handleFramesAdded(elements: Element[]): void {
 	for (const element of elements) {
 		if (element instanceof HTMLIFrameElement) attachFrame(element);
 	}
+}
+
+/**
+ * The live chat document and its popout/replay variants - the one document where a
+ * document-element observer breaks the composer (#1536). Read from the document's own URL, not
+ * the iframe's `src` attribute: the docked chat frame reaches its live_chat URL without the
+ * attribute ever carrying it (bisect run 2026-12-20 showed the attribute check missing the
+ * chat frame entirely, which silently restored the document-element root and the bug).
+ */
+function isChatDocument(frameDocument: Document): boolean {
+	return frameDocument.location.href.includes("live_chat");
 }
 
 function processFrameDocument(frame: HTMLIFrameElement): void {
@@ -143,6 +195,34 @@ function pruneFrames(): void {
 function scanFrames(): void {
 	pruneFrames();
 	for (const frame of document.querySelectorAll("iframe")) attachFrame(frame);
+}
+
+function scheduleRootRetry(frame: HTMLIFrameElement, frameDocument: Document): void {
+	if (frameRootRetries.has(frame)) return;
+	const state: { attempts: number; timer?: ReturnType<typeof setTimeout> } = { attempts: 0 };
+	frameRootRetries.set(frame, state);
+	const tick = () => {
+		const current = frameRootRetries.get(frame);
+		if (!current) return;
+		// Stop when the frame left the page or navigated to another document; the frame's own
+		// load handler re-arms against the new document.
+		if (!frame.isConnected || getFrameDocument(frame) !== frameDocument) {
+			clearRootRetry(frame);
+			return;
+		}
+		if (frameDocument.querySelector(MESSAGE_LIST_SELECTOR)) {
+			clearRootRetry(frame);
+			processFrameDocument(frame);
+			return;
+		}
+		current.attempts += 1;
+		if (current.attempts >= ROOT_RETRY_LIMIT) {
+			clearRootRetry(frame);
+			return;
+		}
+		current.timer = setTimeout(tick, ROOT_RETRY_MS);
+	};
+	state.timer = setTimeout(tick, ROOT_RETRY_MS);
 }
 
 function unwrapRedirect(el: Element): void {
