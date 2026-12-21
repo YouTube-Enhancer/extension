@@ -198,7 +198,7 @@ Features access configuration through three mechanisms, in order of preference:
 - **Full suite requires explicit permission**: never run the entire suite (`pnpm exec playwright test --project=chromium`) without asking the user first. It takes about an hour and stresses YouTube's rate limits. Default to targeted spec files instead: `pnpm exec playwright test <spec file> --project=chromium --workers=1`.
 - `pnpm run test:unit` - Run unit tests (pure logic; no browser)
 - `pnpm run verify` - Run lint, typecheck and build (the full local gate; not behavioral verification)
-- `pnpm demos` - Record and encode the website's feature demos (`tsx scripts/record-demos.ts`): `--only <clipId>` (repeatable) narrows to clip ids, `--encode-only` re-encodes from the manifest without recording, `--no-encode` records without encoding. One run at a time (never concurrent with `pnpm test`); clips flagged `requiresAuth` need `pnpm run test:auth` first
+- `pnpm demos` - Record and encode the website's feature demos (`tsx scripts/record-demos.ts`): `--only <clipId>` (repeatable) narrows to clip ids, `--stale` records only scenarios that are new or whose files changed since their recording (content hash against the manifest; a plain run records everything), `--encode-only` re-encodes from the manifest without recording, `--no-encode` records without encoding. One run at a time (never concurrent with `pnpm test`); clips flagged `requiresAuth` need `pnpm run test:auth` first
 - `pnpm demos:emit` - Copy recorded media into the sibling website checkout and regenerate its `feature-media.generated.ts` (generated, never hand-edited)
 
 **Note:** Always use `pnpm run typecheck` instead of calling `tsc` directly. Use `pnpm run lint` and `pnpm run lint:fix` for linting.

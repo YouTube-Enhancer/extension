@@ -38,6 +38,12 @@ export type DemoManifestEntry = {
 	pageType: PageType;
 	/** ISO timestamp of the recording run. */
 	recordedAt: string;
+	/**
+	 * Content hash of the scenario file plus its pixel-relevant imports at
+	 * record time (see `scenarioHash.ts`); what `--stale` compares against.
+	 * Absent on entries recorded before the field existed.
+	 */
+	scenarioHash?: string;
 	/** Key in the website's `features.generated.ts`; validated by the emit step. */
 	siteKey: string;
 	/**
