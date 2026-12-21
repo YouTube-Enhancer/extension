@@ -589,6 +589,12 @@
 							"title": "Her zaman varsayılan olarak orijinal ses parçasına dön"
 						}
 					},
+					"disableVideoPreviews": {
+						"enable": {
+							"label": "Disable video previews",
+							"title": "Disables the muted video preview that plays when you hover over a video thumbnail"
+						}
+					},
 					"hideArtificialIntelligence": {
 						"enable": {
 							"label": "Hide AI",

@@ -589,6 +589,12 @@
 							"title": "Immer standardmäßig auf die ursprüngliche Audiospur"
 						}
 					},
+					"disableVideoPreviews": {
+						"enable": {
+							"label": "Disable video previews",
+							"title": "Disables the muted video preview that plays when you hover over a video thumbnail"
+						}
+					},
 					"hideArtificialIntelligence": {
 						"enable": {
 							"label": "KI verstecken",

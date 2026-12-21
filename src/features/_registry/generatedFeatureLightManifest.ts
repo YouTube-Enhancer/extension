@@ -75,6 +75,9 @@ export const featureLightManifest = {
 		defaultToOriginalAudioTrack: {
 			enabled: false
 		},
+		disableVideoPreviews: {
+			enabled: false
+		},
 		flipVideoButtons: {
 			buttons: {
 				flipVideoHorizontalButton: {
@@ -396,6 +399,7 @@ export const featureLightManifest = {
 		"customSeekDuration",
 		"deepDarkCSS",
 		"defaultToOriginalAudioTrack",
+		"disableVideoPreviews",
 		"flipVideoButtons",
 		"forwardRewindButtons",
 		"globalVolume",
