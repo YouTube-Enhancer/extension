@@ -120,6 +120,14 @@ export type DemoScenario = {
 	 * `play()` never settles (it used to hang the run forever).
 	 */
 	skipPlaybackCheck?: boolean;
+	/**
+	 * Load the real SponsorBlock extension alongside ours for this clip
+	 * (fetched on demand into the gitignored playwright-extensions/, the
+	 * same download-once path the specs' `sponsorBlock` fixture uses). For
+	 * clips that show SponsorBlock's own DOM — today, the duplicate chapter
+	 * line half of showFullChapterTitleOnHover.
+	 */
+	sponsorBlock?: boolean;
 };
 
 /**

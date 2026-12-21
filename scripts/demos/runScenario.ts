@@ -8,6 +8,7 @@ import type { PageType } from "@/src/features/_registry/types";
 
 import { hasAuthState } from "@/src/utils/_tests/auth";
 import { navigateToPageType } from "@/src/utils/_tests/navigation";
+import { ensureSponsorBlock } from "@/src/utils/_tests/sponsorBlock";
 import { ensureTestCapableDist } from "@/tests/globalSetup";
 import { createExtensionContext } from "@/tests/harness/context";
 import { assertNoExtensionErrors, watchContextExtensionErrors } from "@/tests/harness/errors";
@@ -70,6 +71,11 @@ export async function runScenario(
 	ensureTestCapableDist();
 	await mkdir(RAW_DIR, { recursive: true });
 	const { context } = await createExtensionContext(browserName, {
+		// SponsorBlock clips load the real extension alongside ours; resolved
+		// before launch (extensions reach the browser as command-line
+		// arguments), the same download-once path the specs' fixture uses.
+		// An empty list launches single-extension, exactly as before.
+		extraExtensions: scenario.sponsorBlock ? [await ensureSponsorBlock()] : [],
 		// Stills need no video pipeline: no recordVideo, no webm to finalize.
 		...(kind === "video"
 			? { recordVideo: { dir: RAW_DIR, size: { height: 720, width: 1280 } } }
