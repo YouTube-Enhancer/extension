@@ -12,6 +12,7 @@ import { copyTimestampUrlButton } from "./copyTimestampUrlButton";
 import { customFontFamily } from "./customFontFamily";
 import { customSeek } from "./customSeek";
 import { deepDarkCSS } from "./deepDarkCSS";
+import { disableVideoPreviews } from "./disableVideoPreviews";
 import { flipVideoHorizontal } from "./flipVideoHorizontal";
 import { flipVideoVertical } from "./flipVideoVertical";
 import { forwardRewindButtons } from "./forwardRewindButtons";
@@ -205,5 +206,6 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	hidePlayables,
 	// New features (record after release: their siteKeys validate at emit)
 	seekbarHeight,
-	showExactUploadDate
+	showExactUploadDate,
+	disableVideoPreviews
 ]);
