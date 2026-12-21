@@ -1162,6 +1162,18 @@
 					}
 				}
 			},
+			"scrollWheelSpeedButtonControl": {
+				"enable": {
+					"label": "Scroll wheel over speed buttons",
+					"title": "Adjust the playback speed with the mouse scroll wheel while the pointer is over a speed button"
+				},
+				"settings": {
+					"adjustmentSteps": {
+						"label": "Speed change per scroll",
+						"title": "How much one scroll notch over a speed button changes the playback speed (default 0.25)"
+					}
+				}
+			},
 			"scrollWheelSpeedControl": {
 				"enable": {
 					"label": "Controle de velocidade da roda do mouse",
