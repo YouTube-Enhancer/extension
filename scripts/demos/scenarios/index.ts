@@ -67,6 +67,7 @@ import { shareShortener } from "./shareShortener";
 import { sharpCorners } from "./sharpCorners";
 import { shortsAutoScroll } from "./shortsAutoScroll";
 import { showExactUploadDate } from "./showExactUploadDate";
+import { showFullChapterTitleOnHover } from "./showFullChapterTitleOnHover";
 import { timestampPeek } from "./timestampPeek";
 import { videoHistory } from "./videoHistory";
 import { videosPerRow } from "./videosPerRow";
@@ -211,5 +212,6 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	showExactUploadDate,
 	disableVideoPreviews,
 	scrollWheelSpeedButtonControl,
-	hideNewBadge
+	hideNewBadge,
+	showFullChapterTitleOnHover
 ]);
