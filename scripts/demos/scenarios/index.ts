@@ -58,6 +58,7 @@ import { saveToWatchLater } from "./saveToWatchLater";
 import { screenshotButton } from "./screenshotButton";
 import { scrollWheelSpeedControl } from "./scrollWheelSpeedControl";
 import { scrollWheelVolumeControl } from "./scrollWheelVolumeControl";
+import { seekbarHeight } from "./seekbarHeight";
 import { settingsOnHover } from "./settingsOnHover";
 import { shareShortener } from "./shareShortener";
 import { sharpCorners } from "./sharpCorners";
@@ -200,5 +201,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	hideMembersOnlyVideos,
 	hideOfficialArtistVideosFromHomePage,
 	hidePaidPromotionBanner,
-	hidePlayables
+	hidePlayables,
+	// New features (record after release: their siteKeys validate at emit)
+	seekbarHeight
 ]);
