@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "再生速度を{{SPEED}}で上げする"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "音量ブーストボタン",
 							"flipVideoVerticalButton": "ビデオを垂直方向に反転",
 							"flipVideoHorizontalButton": "ビデオを水平方向に反転",
-							"monoToStereoButton": "モノラルからステレオへのボタン"
+							"monoToStereoButton": "モノラルからステレオへのボタン",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "再生ボタン速度",
 							"title": "マウスクリックに速度を変化する量"
 						},
-						"title": "動画の再生速度を上げか下げボタンに追加する"
+						"title": "動画の再生速度を上げか下げボタンに追加する",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "Playback speed boost gesture",

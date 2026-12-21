@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "Збільшити швидкість до {{SPEED}}"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "Кнопка збільшення гучності",
 							"flipVideoVerticalButton": "Віддзеркалити кнопку відео вертикально",
 							"flipVideoHorizontalButton": "Віддзеркалити кнопку відео горизонтально",
-							"monoToStereoButton": "Моно на кнопку Стерео"
+							"monoToStereoButton": "Моно на кнопку Стерео",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "Швидкість відтворення кнопок",
 							"title": "Кількість змін, яку потрібно змінити за один клік"
 						},
-						"title": "Додає кнопки для збільшення або зменшення швидкості відтворення відео, яке ви дивитеся"
+						"title": "Додає кнопки для збільшення або зменшення швидкості відтворення відео, яке ви дивитеся",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "Playback speed boost gesture",

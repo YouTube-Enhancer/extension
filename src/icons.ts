@@ -259,6 +259,28 @@ const increasePlaybackSpeedButtonSVG = () =>
 			fill: "white"
 		})
 	);
+// The increase icon with its needle rotated to point straight up (#661): the gauge reads "normal
+// speed" at 12 o'clock, which is what the reset button returns the player to. The rotation sits on
+// the path, in SVG user space. On the <svg> root it became a CSS transform of the element's border
+// box: the player-controls CSS gives these icons 8px padding and squeezes the viewport to 20x24, so
+// the rotate(-60 12 12) center no longer matched the gauge center and the rotation swung the gauge
+// out of the clipped viewport, leaving only the needle visible as a thin mast (probed live).
+const resetPlaybackSpeedButtonSVG = () =>
+	createSVGElement(
+		"svg",
+		{
+			height: "24px",
+			stroke: "white",
+			"stroke-width": "1",
+			viewBox: "0 0 24 24",
+			width: "24px"
+		},
+		createSVGElement("path", {
+			d: "M12 1c1.44 0 2.87.28 4.21.83a11 11 0 0 1 3.45 2.27l-1.81 1.05A9 9 0 0 0 3 12a9 9 0 0 0 18-.00l-.01-.44a8.99 8.99 0 0 0-.14-1.20l1.81-1.05A11.00 11.00 0 0 1 10.51 22.9 11 11 0 0 1 12 1Zm7.08 6.25-7.96 3.25a1.74 1.74 0 1 0 1.73 2.99l6.8-5.26a.57.57 0 0 0-.56-.98Z",
+			fill: "white",
+			transform: "rotate(-60 12 12)"
+		})
+	);
 const hideEndScreenCardsButtonSVG = () =>
 	createSVGElement(
 		"svg",
@@ -569,6 +591,10 @@ export const featureIcons = {
 	openTranscriptButton: {
 		feature_menu: openTranscriptSVG,
 		shared_icon_position: openTranscriptSVG
+	},
+	resetPlaybackSpeedButton: {
+		feature_menu: resetPlaybackSpeedButtonSVG,
+		shared_icon_position: resetPlaybackSpeedButtonSVG
 	},
 	rewindButton: {
 		feature_menu: rewindButtonSVG,

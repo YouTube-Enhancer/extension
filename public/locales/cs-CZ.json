@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "Zvýšit rychlost na {{SPEED}}"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "Tlačítko Zrychlení hlasitosti",
 							"flipVideoVerticalButton": "Překlopit video svisle tlačítko",
 							"flipVideoHorizontalButton": "Překlopit video vodorovným tlačítkem",
-							"monoToStereoButton": "Mono až Stereo tlačítko"
+							"monoToStereoButton": "Mono až Stereo tlačítko",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "Rychlost přehrávání tlačítek",
 							"title": "Velikost rychlosti, která má být změněna na kliknutí"
 						},
-						"title": "Přidá tlačítka pro zvýšení nebo snížení rychlosti přehrávání videa, které sledujete"
+						"title": "Přidá tlačítka pro zvýšení nebo snížení rychlosti přehrávání videa, které sledujete",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "Playback speed boost gesture",

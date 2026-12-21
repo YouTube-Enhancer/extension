@@ -107,6 +107,7 @@ export const buttonNameToSettingName = {
 	miniPlayerButton: "miniPlayerButton",
 	monoToStereoButton: "monoToStereoButton",
 	openTranscriptButton: "openTranscriptButton",
+	resetPlaybackSpeedButton: "playbackSpeedButtons",
 	rewindButton: "forwardRewindButtons",
 	screenshotButton: "screenshotButton",
 	volumeBoostButton: "volumeBoost"
@@ -258,6 +259,7 @@ export type configuration = {
 			fullscreenPlacement: FullscreenPlacement;
 			placement: ButtonPlacement;
 		};
+		resetButton: { enabled: boolean };
 		speed: number;
 	};
 	playerQuality: {
