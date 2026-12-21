@@ -25,6 +25,7 @@ import { hideEndscreenRecommendedVideos } from "./hideEndscreenRecommendedVideos
 import { hideFullscreenButton } from "./hideFullscreenButton";
 import { hideLiveStreamChat } from "./hideLiveStreamChat";
 import { hideMembersOnlyVideos } from "./hideMembersOnlyVideos";
+import { hideNewBadge } from "./hideNewBadge";
 import { hideNextButton } from "./hideNextButton";
 import { hideOfficialArtistVideosFromHomePage } from "./hideOfficialArtistVideosFromHomePage";
 import { hidePaidPromotionBanner } from "./hidePaidPromotionBanner";
@@ -209,5 +210,6 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	seekbarHeight,
 	showExactUploadDate,
 	disableVideoPreviews,
-	scrollWheelSpeedButtonControl
+	scrollWheelSpeedButtonControl,
+	hideNewBadge
 ]);
