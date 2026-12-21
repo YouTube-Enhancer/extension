@@ -57,6 +57,7 @@ import { removeVideo } from "./removeVideo";
 import { restoreFullscreenScrolling } from "./restoreFullscreenScrolling";
 import { saveToWatchLater } from "./saveToWatchLater";
 import { screenshotButton } from "./screenshotButton";
+import { scrollWheelSpeedButtonControl } from "./scrollWheelSpeedButtonControl";
 import { scrollWheelSpeedControl } from "./scrollWheelSpeedControl";
 import { scrollWheelVolumeControl } from "./scrollWheelVolumeControl";
 import { seekbarHeight } from "./seekbarHeight";
@@ -207,5 +208,6 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	// New features (record after release: their siteKeys validate at emit)
 	seekbarHeight,
 	showExactUploadDate,
-	disableVideoPreviews
+	disableVideoPreviews,
+	scrollWheelSpeedButtonControl
 ]);
