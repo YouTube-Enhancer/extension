@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "Acelerar para {{SPEED}}"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "Botão de Ganho de volume",
 							"flipVideoVerticalButton": "Botão de Inverter o vídeo verticalmente",
 							"flipVideoHorizontalButton": "Botão de Inverter o vídeo horizontalmente",
-							"monoToStereoButton": "Botão de Mono para Estéreo"
+							"monoToStereoButton": "Botão de Mono para Estéreo",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "Velocidade dos botões de reprodução",
 							"title": "O quanto de velocidade será alterado por clique"
 						},
-						"title": "Adiciona botões para acelerar ou desacelerar a reprodução do vídeo que está vendo"
+						"title": "Adiciona botões para acelerar ou desacelerar a reprodução do vídeo que está vendo",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "Playback speed boost gesture",

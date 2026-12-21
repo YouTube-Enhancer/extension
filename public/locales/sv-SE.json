@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "Öka hastigheten till {{SPEED}}"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "Volymökningsknapp",
 							"flipVideoVerticalButton": "Knapp för vänd videon vertikalt",
 							"flipVideoHorizontalButton": "Knapp för vänd videon horisontellt",
-							"monoToStereoButton": "Knapp för mono till stereo"
+							"monoToStereoButton": "Knapp för mono till stereo",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "Knapp för uppspelningshastigheten",
 							"title": "Hastighetsändring per klick"
 						},
-						"title": "Lägger till knappar för att öka eller minska uppspelningshastigheten på videon du tittar på"
+						"title": "Lägger till knappar för att öka eller minska uppspelningshastigheten på videon du tittar på",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "Playback speed boost gesture",

@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "재생 속도를 {{SPEED}} 로 변경"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "볼륨 부스트 버튼",
 							"flipVideoVerticalButton": "Flip video vertically button",
 							"flipVideoHorizontalButton": "Flip video horizontally button",
-							"monoToStereoButton": "Mono to stereo button"
+							"monoToStereoButton": "Mono to stereo button",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "재생 속도 버튼",
 							"title": "클릭당 변경되는 속도 단위"
 						},
-						"title": "보고있는 동영상의 재생 속도를 변경하기 위한 버튼 추가"
+						"title": "보고있는 동영상의 재생 속도를 변경하기 위한 버튼 추가",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "Playback speed boost gesture",

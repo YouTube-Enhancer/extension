@@ -44,6 +44,9 @@ const featureButtons = listFeatureButtons(await loadAllFeatureMetadata());
  * `shouldRender` condition, so the few that have one are named here, keyed on the feature so a rename is caught.
  */
 const buttonPreconditions: Partial<Record<FeatureKeys, (page: Page) => Promise<void>>> = {
+	// The reset button's own toggle ships on; pin it so a stale false in storage cannot hide it.
+	playbackSpeedButtons: async (page) =>
+		setOption(page, "playbackSpeedButtons.resetButton.enabled", true),
 	// The volume boost button only exists in per-video mode.
 	volumeBoost: async (page) => setOption(page, "volumeBoost.mode", "per_video")
 };

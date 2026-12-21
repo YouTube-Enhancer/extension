@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "增加播放速度至 {{SPEED}}"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "音量增强按钮",
 							"flipVideoVerticalButton": "垂直翻转视频按钮",
 							"flipVideoHorizontalButton": "水平翻转视频按钮",
-							"monoToStereoButton": "单声道转立体声按钮"
+							"monoToStereoButton": "单声道转立体声按钮",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "播放按钮的速度",
 							"title": "每次点击要更改的速度量"
 						},
-						"title": "添加按钮以增加或降低您观看的视频的播放速度"
+						"title": "添加按钮以增加或降低您观看的视频的播放速度",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "回放速度提升手势",

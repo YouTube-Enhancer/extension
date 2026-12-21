@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "Increase Speed to {{SPEED}}"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -205,6 +208,7 @@
 							"maximizePlayerButton": "Maximize player button",
 							"miniPlayerButton": "Mini Player button",
 							"openTranscriptButton": "Open transcript button",
+							"resetPlaybackSpeedButton": "Reset Speed button",
 							"rewindButton": "Rewind button",
 							"screenshotButton": "Screenshot button",
 							"volumeBoostButton": "Volume boost button",
@@ -1011,6 +1015,10 @@
 				"settings": {
 					"buttons": {
 						"label": "Playback speed buttons",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						},
 						"select": {
 							"label": "Playback buttons speed",
 							"title": "Amount of speed to be changed per click"

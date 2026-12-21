@@ -247,6 +247,9 @@ export const featureLightManifest = {
 				fullscreenPlacement: "same",
 				placement: "player_controls_left"
 			},
+			resetButton: {
+				enabled: true
+			},
 			speed: 0.25
 		},
 		playerQuality: {

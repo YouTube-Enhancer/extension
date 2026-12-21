@@ -99,6 +99,9 @@
 						},
 						"increasePlaybackSpeedButton": {
 							"label": "Hızı {{SPEED}} değerine çıkar"
+						},
+						"resetPlaybackSpeedButton": {
+							"label": "Reset Speed to {{SPEED}}"
 						}
 					},
 					"extras": {
@@ -214,7 +217,8 @@
 							"volumeBoostButton": "Ses güçlendirme düğmesi",
 							"flipVideoVerticalButton": "Videoyu dikey çevirme düğmesi",
 							"flipVideoHorizontalButton": "Videoyu yatay çevirme düğmesi",
-							"monoToStereoButton": "Mono'dan Stereo'ya düğmesi"
+							"monoToStereoButton": "Mono'dan Stereo'ya düğmesi",
+							"resetPlaybackSpeedButton": "Reset Speed button"
 						},
 						"options": {
 							"below_player": {
@@ -1015,7 +1019,11 @@
 							"label": "Oynatma düğmelerinin hızı",
 							"title": "Tıklama başına değiştirilecek hız miktarı"
 						},
-						"title": "İzlediğiniz videonun oynatma hızını artırmak veya azaltmak için düğmeler ekler"
+						"title": "İzlediğiniz videonun oynatma hızını artırmak veya azaltmak için düğmeler ekler",
+						"resetButton": {
+							"label": "Reset speed button",
+							"title": "Adds a button between the speed buttons that resets the playback speed"
+						}
 					},
 					"boostGesture": {
 						"label": "Playback speed boost gesture",
