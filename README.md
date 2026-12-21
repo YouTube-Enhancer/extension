@@ -35,7 +35,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 92 features
+## 🎛️ Features • 93 features
 
 <details>
 <summary>Playback • 13 features (12 settings)</summary>
@@ -143,8 +143,9 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Hide • 24 features (1 settings)</summary>
+<summary>Hide • 25 features (1 settings)</summary>
 
+- **Disable Video Previews**: Disables the muted video preview that plays when you hover over a video thumbnail
 - **Hide AI**: Hides AI-powered features, such as video summaries and Ask AI
 - **Hide Autoplay Button**: Hides the autoplay toggle button from the player controls
 - **Hide End Screen Cards**: Hides the cards at the end of the video

@@ -1,0 +1,40 @@
+body.yte-disable-video-previews {
+	/* The hover-preview overlay: #video-preview hosts ytd-video-preview-loader, which renders
+	   ytd-video-preview (the player lives at #inline-preview-player deep inside it). */
+	#video-preview,
+	ytd-video-preview,
+	#inline-preview-player {
+		display: none !important;
+	}
+	/* The inline player YouTube creates inside the hovered card's thumbnail: those videos never
+	   enter #video-preview, so hiding the overlay alone leaves them visible and playing. */
+	ytd-thumbnail,
+	yt-thumbnail-view-model {
+		ytd-player,
+		video {
+			display: none !important;
+		}
+	}
+	/* Card-level catch-all: a <video> inside a video card can only be a preview (the main
+	   player, theater/miniplayer and masthead players all live under #movie_player outside
+	   these hosts - probed on all four included pages). Same hosts as the pause sweep. */
+	yt-lockup-view-model,
+	ytd-rich-item-renderer,
+	ytd-video-renderer,
+	ytd-compact-video-renderer,
+	ytd-playlist-video-renderer,
+	ytd-list-video-renderer,
+	ytd-playlist-panel-video-renderer {
+		ytd-player,
+		video {
+			display: none !important;
+		}
+	}
+	/* The animated-thumbnail overlay component named by the user's watcher on their Chrome
+	   session (#864): the host is light DOM and its media (image per the bundle's ytCoreImageHost,
+	   canvas, or a shadow-rooted video) renders inside it - hiding the host itself covers all of
+	   them and stops the exact sub-container from mattering. */
+	animated-thumbnail-overlay-view-model {
+		display: none !important;
+	}
+}
