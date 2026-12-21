@@ -35,10 +35,10 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 91 features
+## 🎛️ Features • 92 features
 
 <details>
-<summary>Playback • 12 features (11 settings)</summary>
+<summary>Playback • 13 features (12 settings)</summary>
 
 - **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
 - **Custom Seek Duration**: Customize the video seek duration
@@ -49,6 +49,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Automatic Quality Adjustment**: Automatically adjusts the video quality to the selected level
 - **Prefer Premium Enhanced Bitrate**: Use Premium itags (356/721) when available. Requires YouTube Premium.
 - **Forced Playback Speed**: Sets the video speed to what you choose below
+- **Scroll Wheel Over Speed Buttons**: Adjust the playback speed with the mouse scroll wheel while the pointer is over a speed button
 - **Scroll Wheel Speed Control**: Press a modifier key to enable speed adjustment with the scroll wheel
 - **Skip "Video Is Paused. Continue Watching?"**: Skips the idle dialog that pauses video playback
 - **Timestamp Preview**: Preview the video by hovering over a timestamp. Click the preview to start playback from that moment.
@@ -57,6 +58,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Gesture Speed Increment**: Amount of speed to change for each horizontal drag segment
 - **Playback Buttons Speed**: Amount of speed to be changed per click
 - **Player Speed**: The speed to set the video to
+- **Speed Change Per Scroll**: How much one scroll notch over a speed button changes the playback speed (default 0.25)
 - **Speed Change Per Scroll**: Adjust the speed change per scroll
 - **Player Quality**: The quality to set the video to
   - Options: 4320p, 2880p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p

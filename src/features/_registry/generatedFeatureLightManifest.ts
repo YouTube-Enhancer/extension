@@ -316,6 +316,10 @@ export const featureLightManifest = {
 			timestampFormat: "auto",
 			timestampSeparator: "auto"
 		},
+		scrollWheelSpeedButtonControl: {
+			enabled: false,
+			step: 0.25
+		},
 		scrollWheelSpeedControl: {
 			enabled: false,
 			modifierKey: "altKey",
@@ -439,6 +443,7 @@ export const featureLightManifest = {
 		"restoreFullscreenScrolling",
 		"saveToWatchLaterButton",
 		"screenshotButton",
+		"scrollWheelSpeedButtonControl",
 		"scrollWheelSpeedControl",
 		"scrollWheelVolumeControl",
 		"seekbarHeight",
