@@ -4,6 +4,9 @@
  * (same YouTube throttle rule as the E2E suite).
  *
  *   pnpm demos                                        record + encode every scenario
+ *   pnpm demos -- --stale                             only new or changed scenarios
+ *                                                      (content hash vs the manifest;
+ *                                                      unchanged clips are skipped)
  *   pnpm demos -- --only scrollWheelVolumeControl     one scenario (repeatable)
  *   pnpm demos -- --browser firefox                   record with Firefox
  *   pnpm demos -- --no-encode                         record only
@@ -18,7 +21,8 @@
 import type { DemoScenario } from "./demos/types";
 
 import { encodeAll } from "./demos/encode";
-import { loadManifest, runScenario } from "./demos/runScenario";
+import { loadManifest, runScenario, updateScenarioHashes } from "./demos/runScenario";
+import { computeScenarioHash, newestInputMtimeMs } from "./demos/scenarioHash";
 import { scenarios } from "./demos/scenarios";
 
 const log = (message: string) => console.log(`[demos] ${message}`);
@@ -29,6 +33,7 @@ type CliOptions = {
 	encodeOnly: boolean;
 	noEncode: boolean;
 	only: string[];
+	stale: boolean;
 };
 
 async function main(): Promise<void> {
@@ -56,8 +61,9 @@ async function main(): Promise<void> {
 			);
 		}
 	};
-	const selected =
-		options.only.length > 0
+	const selected = options.stale
+		? await selectStaleScenarios(options.ci)
+		: options.only.length > 0
 			? options.only.map((id) => {
 					const scenario = scenarios.find((candidate) => candidate.id === id);
 					if (!scenario) {
@@ -81,8 +87,15 @@ async function main(): Promise<void> {
 						);
 					})()
 				: scenarios;
-	if (selected.length === 0) {
+	if (scenarios.length === 0) {
 		throw new Error("no scenarios registered — add one to scripts/demos/scenarios/index.ts");
+	}
+	if (selected.length === 0) {
+		if (options.stale) {
+			log("done: nothing new or changed");
+			return;
+		}
+		throw new Error("no scenarios selected");
 	}
 
 	const recorded: string[] = [];
@@ -121,7 +134,8 @@ function parseArgs(argv: string[]): CliOptions {
 		ci: false,
 		encodeOnly: false,
 		noEncode: false,
-		only: []
+		only: [],
+		stale: false
 	};
 	// Queue rather than index mutation: oxlint's prefer-destructuring flags
 	// `const x = argv[i]`, and shift() reads the same way without it.
@@ -142,6 +156,8 @@ function parseArgs(argv: string[]): CliOptions {
 			options.encodeOnly = true;
 		} else if (arg === "--no-encode") {
 			options.noEncode = true;
+		} else if (arg === "--stale") {
+			options.stale = true;
 		} else if (arg === "--ci") {
 			options.ci = true;
 		} else {
@@ -150,7 +166,55 @@ function parseArgs(argv: string[]): CliOptions {
 	}
 	if (options.encodeOnly && options.noEncode)
 		throw new Error("--encode-only and --no-encode conflict");
+	if (options.stale && options.only.length > 0) throw new Error("--stale and --only conflict");
+	if (options.stale && options.encodeOnly) throw new Error("--stale and --encode-only conflict");
 	return options;
+}
+
+/**
+ * `--stale` selection: the clips whose recorded pixels no longer match
+ * their source. New scenarios (missing from the manifest) and entries whose
+ * recorded hash differs are recorded; entries predating the hash field adopt
+ * the current hash when every input file predates the recording (the
+ * recorded pixels provably match the current files), so the field can be
+ * backfilled without a full pass. Any input edited after the recording,
+ * including the shared caption and badge modules (which invalidate every
+ * clip at once), keeps the entry stale.
+ */
+async function selectStaleScenarios(ci: boolean): Promise<DemoScenario[]> {
+	const manifest = await loadManifest();
+	const byId = new Map(manifest.entries.map((entry) => [entry.id, entry]));
+	const stale: DemoScenario[] = [];
+	const fresh: string[] = [];
+	const adoptable = new Map<string, string>();
+	for (const scenario of scenarios) {
+		if (ci && (scenario.requiresAuth || scenario.pageType === "live")) continue;
+		const entry = byId.get(scenario.id);
+		if (!entry) {
+			stale.push(scenario); // never recorded: a new feature
+			continue;
+		}
+		const hash = computeScenarioHash(scenario.id);
+		if (entry.scenarioHash === hash) {
+			fresh.push(scenario.id);
+			continue;
+		}
+		if (!entry.scenarioHash) {
+			const recordedMs = Date.parse(entry.recordedAt);
+			if (Number.isFinite(recordedMs) && newestInputMtimeMs(scenario.id) <= recordedMs) {
+				adoptable.set(scenario.id, hash);
+				fresh.push(scenario.id);
+				continue;
+			}
+		}
+		stale.push(scenario); // changed since the recording
+	}
+	if (adoptable.size > 0) {
+		const adopted = await updateScenarioHashes(adoptable);
+		log(`stale: adopted hashes for ${adopted.length} clip(s) recorded before hashing existed`);
+	}
+	log(`stale: ${stale.length} to record, ${fresh.length} already fresh`);
+	return stale;
 }
 
 main().catch((error) => {

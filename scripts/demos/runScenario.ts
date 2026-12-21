@@ -14,6 +14,7 @@ import { assertNoExtensionErrors, watchContextExtensionErrors } from "@/tests/ha
 
 import type { DemoManifest, DemoManifestEntry, DemoScenario } from "./types";
 
+import { computeScenarioHash } from "./scenarioHash";
 import { detectTrimMarkerEndMs, hideTrimMarker, showTrimMarker } from "./trimMarker";
 
 export const OUT_DIR = join(process.cwd(), "demos", "out");
@@ -63,6 +64,8 @@ export async function runScenario(
 	if (scenario.requiresAuth && !hasAuthState()) {
 		throw new Error(`${scenario.id}: requires the auth profile — run \`pnpm run test:auth\` first`);
 	}
+	// Unresolvable clip ids fail here, before a recording is spent on them.
+	const scenarioHash = computeScenarioHash(scenario.id);
 	// Synchronous build gate (returns void): rebuilds the test-capable dist when stale.
 	ensureTestCapableDist();
 	await mkdir(RAW_DIR, { recursive: true });
@@ -208,6 +211,7 @@ export async function runScenario(
 			kind,
 			pageType: scenario.pageType,
 			recordedAt: new Date().toISOString(),
+			scenarioHash,
 			siteKey: scenario.siteKey,
 			startOffsetMs: Math.max(0, Math.round(startOffsetMs)),
 			video: kind === "video" ? `raw/${scenario.id}.video.webm` : undefined
@@ -215,6 +219,28 @@ export async function runScenario(
 	} finally {
 		await context.close();
 	}
+}
+
+/**
+ * Fills `scenarioHash` for entries that predate the field (the `--stale`
+ * bootstrap): the caller has already decided the recorded pixels match the
+ * current files, so adopting the hash marks those clips fresh without a
+ * re-record. Returns the ids adopted.
+ */
+export async function updateScenarioHashes(
+	updates: ReadonlyMap<string, string>
+): Promise<string[]> {
+	const manifest = await loadManifest();
+	const adopted: string[] = [];
+	for (const entry of manifest.entries) {
+		if (entry.scenarioHash) continue;
+		const hash = updates.get(entry.id);
+		if (!hash) continue;
+		entry.scenarioHash = hash;
+		adopted.push(entry.id);
+	}
+	if (adopted.length > 0) await writeManifest(manifest.entries);
+	return adopted;
 }
 
 /**
@@ -358,7 +384,16 @@ async function stopAudioRecorder(page: Page): Promise<string> {
 async function upsertManifestEntry(entry: DemoManifestEntry): Promise<void> {
 	const manifest = await loadManifest();
 	const rest = manifest.entries.filter((existing) => existing.id !== entry.id);
-	const entries = [...rest, entry].sort((a, b) => a.id.localeCompare(b.id));
+	await writeManifest([...rest, entry]);
+}
+
+/** Sorted, version-stamped write of the whole manifest (the one on-disk format). */
+async function writeManifest(entries: DemoManifestEntry[]): Promise<void> {
+	const sorted = [...entries].sort((a, b) => a.id.localeCompare(b.id));
 	await mkdir(OUT_DIR, { recursive: true });
-	await writeFile(MANIFEST_PATH, `${JSON.stringify({ entries, version: 1 }, null, 2)}\n`, "utf8");
+	await writeFile(
+		MANIFEST_PATH,
+		`${JSON.stringify({ entries: sorted, version: 1 }, null, 2)}\n`,
+		"utf8"
+	);
 }
