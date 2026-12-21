@@ -1175,7 +1175,7 @@
 				},
 				"settings": {
 					"adjustmentSteps": {
-						"label": "Speed change per scroll",
+						"label": "Speed change per scroll over buttons",
 						"title": "How much one scroll notch over a speed button changes the playback speed (default 0.25)"
 					}
 				}

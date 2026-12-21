@@ -58,7 +58,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Gesture Speed Increment**: Amount of speed to change for each horizontal drag segment
 - **Playback Buttons Speed**: Amount of speed to be changed per click
 - **Player Speed**: The speed to set the video to
-- **Speed Change Per Scroll**: How much one scroll notch over a speed button changes the playback speed (default 0.25)
+- **Speed Change Per Scroll Over Buttons**: How much one scroll notch over a speed button changes the playback speed (default 0.25)
 - **Speed Change Per Scroll**: Adjust the speed change per scroll
 - **Player Quality**: The quality to set the video to
   - Options: 4320p, 2880p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p
