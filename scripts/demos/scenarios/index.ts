@@ -68,6 +68,7 @@ import { sharpCorners } from "./sharpCorners";
 import { shortsAutoScroll } from "./shortsAutoScroll";
 import { showExactUploadDate } from "./showExactUploadDate";
 import { showFullChapterTitleOnHover } from "./showFullChapterTitleOnHover";
+import { stableVolume } from "./stableVolume";
 import { timestampPeek } from "./timestampPeek";
 import { videoHistory } from "./videoHistory";
 import { videosPerRow } from "./videosPerRow";
@@ -213,5 +214,6 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	disableVideoPreviews,
 	scrollWheelSpeedButtonControl,
 	hideNewBadge,
-	showFullChapterTitleOnHover
+	showFullChapterTitleOnHover,
+	stableVolume
 ]);
