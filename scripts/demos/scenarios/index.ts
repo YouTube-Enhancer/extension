@@ -63,6 +63,7 @@ import { settingsOnHover } from "./settingsOnHover";
 import { shareShortener } from "./shareShortener";
 import { sharpCorners } from "./sharpCorners";
 import { shortsAutoScroll } from "./shortsAutoScroll";
+import { showExactUploadDate } from "./showExactUploadDate";
 import { timestampPeek } from "./timestampPeek";
 import { videoHistory } from "./videoHistory";
 import { videosPerRow } from "./videosPerRow";
@@ -203,5 +204,6 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	hidePaidPromotionBanner,
 	hidePlayables,
 	// New features (record after release: their siteKeys validate at emit)
-	seekbarHeight
+	seekbarHeight,
+	showExactUploadDate
 ]);
