@@ -1,11 +1,13 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { buttonContainerId } from "@/src/features/buttonController/buttonPlacementState";
 import { resumeContainerTracking } from "@/src/features/buttonController/containerTracking";
 
 const mocks = vi.hoisted(() => ({
 	activateContainerTracking: vi.fn(),
-	ensureContainerPosition: vi.fn()
+	activateFullscreenTracking: vi.fn(),
+	ensureContainerPosition: vi.fn(),
+	isFullscreenTrackingActive: vi.fn()
 }));
 
 /**
@@ -18,7 +20,9 @@ vi.mock("@/src/features/buttonController/placementTransition", () => ({
 	isInTheaterMode: () => false,
 	placementTransition: {
 		activateContainerTracking: mocks.activateContainerTracking,
-		ensureContainerPosition: mocks.ensureContainerPosition
+		activateFullscreenTracking: mocks.activateFullscreenTracking,
+		ensureContainerPosition: mocks.ensureContainerPosition,
+		isFullscreenTrackingActive: mocks.isFullscreenTrackingActive
 	}
 }));
 
@@ -35,7 +39,9 @@ Object.defineProperty(globalThis, "document", {
 afterEach(() => {
 	containers.clear();
 	mocks.activateContainerTracking.mockReset();
+	mocks.activateFullscreenTracking.mockReset();
 	mocks.ensureContainerPosition.mockReset();
+	mocks.isFullscreenTrackingActive.mockReset();
 });
 
 describe("resumeContainerTracking", () => {
@@ -62,5 +68,73 @@ describe("resumeContainerTracking", () => {
 
 		expect(mocks.activateContainerTracking).not.toHaveBeenCalled();
 		expect(mocks.ensureContainerPosition).not.toHaveBeenCalled();
+	});
+});
+
+describe("startPlacementTracking / fullscreen re-arm", () => {
+	/**
+	 * `lastFullscreenChange` is module-scoped state in `containerTracking`, so each test gets a
+	 * fresh instance: a callback stored by one test must not make "never armed" true for the next
+	 * (the same reason `configProvider.test.ts` re-imports its module per test).
+	 */
+	let tracking: typeof import("@/src/features/buttonController/containerTracking");
+
+	beforeEach(async () => {
+		vi.resetModules();
+		tracking = await import("@/src/features/buttonController/containerTracking");
+	});
+
+	test("arms nothing new and does not throw when no button was ever added", () => {
+		tracking.resumeContainerTracking();
+
+		expect(mocks.isFullscreenTrackingActive).not.toHaveBeenCalled();
+		expect(mocks.activateFullscreenTracking).not.toHaveBeenCalled();
+	});
+
+	test("re-arms fullscreen tracking with the stored callback after navigation stopped it", () => {
+		const onFullscreenChange = () => undefined;
+		tracking.startPlacementTracking(onFullscreenChange);
+		expect(mocks.activateFullscreenTracking).toHaveBeenCalledWith(onFullscreenChange);
+		// Navigation's `deactivate()` leaves the observer stopped; resume must arm it again
+		// with the same callback `ButtonController` owns.
+		mocks.isFullscreenTrackingActive.mockReturnValue(false);
+		mocks.activateFullscreenTracking.mockClear();
+		containers.set(buttonContainerId, { querySelector: () => ({ tagName: "BUTTON" }) });
+
+		tracking.resumeContainerTracking();
+
+		expect(mocks.activateFullscreenTracking).toHaveBeenCalledTimes(1);
+		expect(mocks.activateFullscreenTracking).toHaveBeenCalledWith(onFullscreenChange);
+		expect(mocks.activateContainerTracking).toHaveBeenCalledTimes(1);
+		expect(mocks.ensureContainerPosition).toHaveBeenCalledTimes(1);
+	});
+
+	test("re-arms fullscreen tracking even when the container is an empty leftover", () => {
+		const onFullscreenChange = () => undefined;
+		tracking.startPlacementTracking(onFullscreenChange);
+		mocks.isFullscreenTrackingActive.mockReturnValue(false);
+		mocks.activateFullscreenTracking.mockClear();
+		containers.set(buttonContainerId, { querySelector: () => null });
+
+		tracking.resumeContainerTracking();
+
+		// The fullscreen re-arm runs before the container early return, so the ordering
+		// guarantee holds for buttons placed outside the below-player container too.
+		expect(mocks.activateFullscreenTracking).toHaveBeenCalledTimes(1);
+		expect(mocks.activateFullscreenTracking).toHaveBeenCalledWith(onFullscreenChange);
+		expect(mocks.activateContainerTracking).not.toHaveBeenCalled();
+	});
+
+	test("re-arms fullscreen tracking when no container survived the navigation", () => {
+		const onFullscreenChange = () => undefined;
+		tracking.startPlacementTracking(onFullscreenChange);
+		mocks.isFullscreenTrackingActive.mockReturnValue(false);
+		mocks.activateFullscreenTracking.mockClear();
+
+		tracking.resumeContainerTracking();
+
+		expect(mocks.activateFullscreenTracking).toHaveBeenCalledTimes(1);
+		expect(mocks.activateFullscreenTracking).toHaveBeenCalledWith(onFullscreenChange);
+		expect(mocks.activateContainerTracking).not.toHaveBeenCalled();
 	});
 });

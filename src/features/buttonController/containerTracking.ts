@@ -162,6 +162,9 @@ export async function placeButton(
  * the one invalidation path every navigation pass runs.
  */
 export function resumeContainerTracking(): void {
+	// Fullscreen tracking serves buttons everywhere, not just the container: re-arm before the
+	// container check so a controls-only user keeps fullscreen relocation after navigation.
+	if (lastFullscreenChange) startPlacementTracking(lastFullscreenChange);
 	const container = document.getElementById(buttonContainerId);
 	// An empty leftover (every below-player button moved elsewhere) has nothing to keep
 	// aligned; `placeButton` arms tracking when the next below_player button lands.
@@ -170,7 +173,14 @@ export function resumeContainerTracking(): void {
 	placementTransition.ensureContainerPosition();
 }
 
+/**
+ * The fullscreen callback `ButtonController` built. Kept so the navigation resume path can
+ * re-arm fullscreen tracking without reaching into `ButtonController` for a fresh closure.
+ */
+let lastFullscreenChange: Nullable<() => void> = null;
+
 export function startPlacementTracking(onFullscreenChange: () => void) {
+	lastFullscreenChange = onFullscreenChange;
 	if (!placementTransition.isFullscreenTrackingActive()) {
 		placementTransition.activateFullscreenTracking(onFullscreenChange);
 	}
