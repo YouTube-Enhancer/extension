@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { existsSync } from "fs";
-import { mkdir, readFile, rename, writeFile } from "fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "fs/promises";
 import { join } from "path";
 
 import type { PageType } from "@/src/features/_registry/types";
@@ -70,7 +70,7 @@ export async function runScenario(
 	// Synchronous build gate (returns void): rebuilds the test-capable dist when stale.
 	ensureTestCapableDist();
 	await mkdir(RAW_DIR, { recursive: true });
-	const { context } = await createExtensionContext(browserName, {
+	const { context, userDataDir } = await createExtensionContext(browserName, {
 		// SponsorBlock clips load the real extension alongside ours; resolved
 		// before launch (extensions reach the browser as command-line
 		// arguments), the same download-once path the specs' fixture uses.
@@ -224,6 +224,9 @@ export async function runScenario(
 		});
 	} finally {
 		await context.close();
+		// The context got a copy of the auth profile (when present) in a temp dir; a recording run
+		// must not leave session copies behind in %TEMP% (mirrors tests/harness/index.ts).
+		await rm(userDataDir, { force: true, recursive: true });
 	}
 }
 
