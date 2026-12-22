@@ -199,3 +199,81 @@ describe("reconcileFeature ordering", () => {
 		expect(order).toEqual(["configChange", "disableFeature"]);
 	});
 });
+
+describe("updateFeatureEnabledState queue replay", () => {
+	const previous = makeConfig({ enabled: true, placement: "feature_menu" });
+	const inFlightConfig = makeConfig({ enabled: true, placement: "below_player" });
+	const droppedConfig = makeConfig({ enabled: true, placement: "player_controls_left" });
+	const queuedConfig = makeConfig({ enabled: true, placement: "player_controls_right" });
+
+	/** Resolvable promise the in-flight update parks on, so later calls queue behind it. */
+	const makeGate = () => {
+		let release!: () => void;
+		const wait = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		return { release, wait };
+	};
+
+	test("a replayed request does not inherit skipButtons from the in-flight call or the dropped request", async () => {
+		const { lifecycle, orchestrator } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		// Key-based spy (no unbound-method reference): one parked call holds the update in flight.
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => gate.wait);
+
+		// The in-flight call skips its own button pass, so every placement call below is a replay's.
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig, {
+			skipButtons: true
+		});
+		const dropped = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, droppedConfig, {
+			skipButtons: true
+		});
+		const queued = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, queuedConfig);
+		gate.release();
+		await Promise.all([inFlight, dropped, queued]);
+
+		// The replay carries the queued request's own (absent) options: it runs its button pass.
+		expect(mocks.placeFeatureButtons).toHaveBeenCalledTimes(1);
+		expect(mocks.placeFeatureButtons.mock.calls[0][0].config).toBe(queuedConfig);
+	});
+
+	test("a replayed request keeps its own skipButtons", async () => {
+		const { lifecycle, orchestrator } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => gate.wait);
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		const queued = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, queuedConfig, {
+			skipButtons: true
+		});
+		gate.release();
+		await Promise.all([inFlight, queued]);
+
+		// Only the in-flight call's own button pass ran; the replay skips its own.
+		expect(mocks.placeFeatureButtons).toHaveBeenCalledTimes(1);
+		expect(mocks.placeFeatureButtons.mock.calls[0][0].config).toBe(inFlightConfig);
+	});
+
+	test("two queued requests coalesce to one replay with the latest request's config", async () => {
+		const { lifecycle, orchestrator } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => gate.wait);
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		const firstQueued = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, droppedConfig);
+		const secondQueued = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, queuedConfig);
+		gate.release();
+		await Promise.all([inFlight, firstQueued, secondQueued]);
+
+		// One button pass for the in-flight call plus exactly one replay, with the second
+		// queued request's config (the first queued one is dropped entirely).
+		expect(mocks.placeFeatureButtons).toHaveBeenCalledTimes(2);
+		expect(mocks.placeFeatureButtons.mock.calls[1][0].config).toBe(queuedConfig);
+	});
+});
