@@ -26,39 +26,72 @@ When the session exists, tests run against it: the profile lives at `playwright/
 ## Layout
 
 - `src/features/__tests__/<featureId>.spec.ts` — one spec per feature, named after the feature id. This is where you write tests.
-- `src/features/__tests__/base.spec.ts.template` — the spec template. When `playwright.config.ts` loads, `generateMissingFeatureTests()` fills it in for any registered feature that has no spec, or an empty one left from the old empty-template days, so every new feature lands with the bare-minimum contract in place: disabled in the shipped defaults, a clean load on its first target page, and no page-gate leaks. The lifecycle sequence (reload, in-page navigation, disable, re-enable) belongs to the registry-wide sweep from issue #1479, not to each spec; fill in the feature's own effect tests after that.
+- `src/features/__tests__/base.spec.ts.template` — the spec template. When [`tests/globalSetup.ts`](globalSetup.ts) runs (the Playwright `globalSetup` hook), `generateMissingFeatureTests()` fills it in for any registered feature that has no spec, or an empty one left from the old empty-template days, so every new feature lands with the bare-minimum contract in place: disabled in the shipped defaults, a clean load on its first target page, and no page-gate leaks. The lifecycle sequence (reload, in-page navigation, disable, re-enable) belongs to the registry-wide sweep from issue #1479, not to each spec; fill in the feature's own effect tests after that.
 - `src/features/__tests__/__generated__/` — generated selector helpers, not tests. Hide-features get their target selectors here (`hideFeatureSelectors`), so a spec never hardcodes YouTube's class names for things it only hides.
 - `tests/test-settings*.json` — deliberately broken/legacy/conflicting settings files used by `src/pages/options/Options.spec.ts`. Don't "fix" them.
 - `tests/globalSetup.ts` — the build check described above.
 
 ## Writing a spec
 
-Import `test` and `expect` from `playwright.config`, not `@playwright/test`. The standard shape, straight from `hideNextButton.spec.ts`:
+Import `test`, `expect` and the `verify*` battery from `@/tests/harness`; `@playwright/test` is for types only. The standard shape, trimmed from `hideNextButton.spec.ts`:
 
 ```ts
-import { test } from "playwright.config";
+import type { Page } from "@playwright/test";
 
 import { metadata } from "@/src/features/myFeature/index.metadata";
-import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
-import { navigateToPageType } from "@/src/utils/_tests/navigation";
+import { enableFeature } from "@/src/utils/_tests/features";
+import { navigateToPageType, spaNavigateToRelatedVideo } from "@/src/utils/_tests/navigation";
 import { resolveNonTargetPage, resolvePageTypes } from "@/src/utils/_tests/utils";
+import {
+	test,
+	verifyDefaults,
+	verifyNavigationPersistence,
+	verifyNonTargetSilence,
+	verifyReEnableCycle,
+	verifyReloadPersistence
+} from "@/tests/harness";
 
 const testPages = resolvePageTypes(metadata.dependencies?.includePages);
 const nonTargetPage = resolveNonTargetPage(metadata.dependencies);
 
 test.describe("myFeature", () => {
+	const assertOn = async (page: Page) => {
+		// the feature's own DOM or config effect while it is on
+	};
+	const assertOff = async (page: Page) => {
+		// the same observable, absent
+	};
+	const subject = { assertOff, assertOn };
+
 	for (const pageType of testPages) {
 		test(`applies on ${pageType}`, async ({ page }) => {
 			await navigateToPageType(page, pageType);
 			await enableFeature(page, "myFeature.enabled");
-			// assert the feature's own DOM or config effect here
+			await assertOn(page);
+		});
+		test(`does nothing by default on ${pageType}`, async ({ page }) => {
+			await verifyDefaults(page, pageType, subject);
+		});
+		test(`persists after full page reload on ${pageType}`, async ({ page }) => {
+			await verifyReloadPersistence(page, pageType, "myFeature", subject);
+		});
+		test(`re-applies after disable then re-enable on ${pageType}`, async ({ page }) => {
+			await verifyReEnableCycle(page, pageType, "myFeature", subject);
+		});
+		test(`persists after navigation on ${pageType}`, async ({ page }) => {
+			await verifyNavigationPersistence(page, pageType, "myFeature", subject, (navPage) =>
+				spaNavigateToRelatedVideo(navPage)
+			);
 		});
 	}
+
 	test(`does nothing on ${nonTargetPage}`, async ({ page }) => {
-		/* ... */
+		await verifyNonTargetSilence(page, nonTargetPage!, "myFeature", subject);
 	});
 });
 ```
+
+The battery lives in `tests/harness/lifecycle.ts` (re-exported from `@/tests/harness`), and a new spec is expected to run its subject through it instead of hand-rolling the sequences: `verifyShippedDefaults(featureId)` checks the shipped defaults disable the feature; `verifyDefaults(page, pageType, subject)` loads the page and asserts the off-state observable; `verifyLoadsAtDefaults(page, pageType)` loads at defaults and lets the observation window run while the harness asserts no extension errors; `verifyReloadPersistence(page, pageType, featureId, subject)` enables, observes, full-reloads, observes again; `verifyReEnableCycle(page, pageType, featureId, subject)` enables, observes, disables, observes off, re-enables, observes on; `verifyNavigationPersistence(page, pageType, featureId, subject, navigate)` enables and observes before and after an SPA navigation through the spec's chosen helper; `verifyNonTargetSilence(page, nonTargetPage, featureId, subject)` enables on a page the feature does not target and proves it stays quiet; `verifyPersistenceCycle(page, pageType, subject, navigate)` is the full enable, reload, navigate, disable contract the registry-wide sweep exercises per feature.
 
 Deriving `testPages` and `nonTargetPage` from the feature's own `metadata` is deliberate: when someone changes the feature's `includePages`, the spec's scope follows without anyone editing it.
 
