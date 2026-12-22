@@ -418,3 +418,6 @@ bun.lock
 
 # code-stats tooling cache (regenerated locally)
 .code-stats-cache.json
+
+# opencode local session files (local, not in git)
+.opencode/

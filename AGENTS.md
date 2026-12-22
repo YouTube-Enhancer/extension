@@ -2,9 +2,16 @@
 
 YouTube Enhancer is a browser extension that adds features and customizations to the YouTube experience (player behavior, UI, functionality) through a modular feature system.
 
+# Before you start
+
+- **Feature work:** the Feature Contract below; the step-by-step blueprint is CONTRIBUTING.md → The Feature Contract.
+- **Architecture:** terms in `CONTEXT.md`, design story in `docs/ARCHITECTURE.md`.
+- **Testing:** `tests/README.md` (running, auth, writing specs, quarantine).
+- **Demos:** `docs/DEMOS.md`. **Build pipeline:** `docs/BUILD.md`. **Non-obvious findings:** `docs/QUIRKS.md`.
+
 # Architecture Overview
 
-The project is a modular feature system: individual feature modules register with a central `FeatureRegistry`, and the content script, popup, and options page entry points interact with it. Domain vocabulary for architecture work (seams, gates, placement terms) lives in `CONTEXT.md`.
+The project is a modular feature system: individual feature modules register with a central `FeatureRegistry`, and the content script, popup, and options page entry points interact with it. Domain vocabulary for architecture work (seams, gates, placement terms) lives in `CONTEXT.md`; the design story and decision log live in `docs/ARCHITECTURE.md`.
 
 ## Registry System
 
@@ -43,17 +50,10 @@ Only modules that follow this contract qualify as features:
 
 ### Constraints:
 
-- Features must be independently toggleable via settings
+- Features must be independently toggleable via settings (the settings UI toggles each feature alone, so a feature coupled to another cannot be one)
 - Features must implement lifecycle methods if they manage state or DOM changes
 - Features must not directly modify global state without cleanup
-- All features are idempotent - can be enabled/disabled multiple times
-
-# Repository Structure
-
-- `src/features/` - individual feature modules (see Feature Contract)
-- `src/components/`, `src/pages/`, `src/hooks/` - React UI and entry points (content, popup, options)
-- `src/utils/` - shared utilities (see Where to Put Shared Logic)
-- `public/` - static assets including localization files
+- All features are idempotent - can be enabled/disabled multiple times; navigation and config changes re-run lifecycle against an already-applied page
 
 # Feature / Module Development
 
@@ -79,7 +79,7 @@ These modules do not have registration in the feature registry and are not indep
 ### Where to Put Shared Logic:
 
 - General utilities → `src/utils/`; button and feature-menu helpers → `src/features/buttonController/` (the feature menu is infrastructure, not a registered feature).
-- Never import one feature's internals from another feature.
+- Never import one feature's internals from another feature: features enable and disable independently, and cross-feature internals couple their lifecycles.
 
 ## CSS Toggle Features
 
@@ -119,6 +119,8 @@ Button features define a `buttons` array with `add` and optional `remove`/`onRem
 
 **Default remove behavior** (when `remove` is omitted): calls `removeFeatureButton(name, placement)` then `eventManager.removeEventListeners(featureId)`. Most features need no custom remove.
 
+**Button placement:** Orchestrator calls `buttonPlacement` directly (`placeFeatureButtons` / `placeFeaturesByPriority` / `invalidateCache`). Tracked buttons and container nodes live in `buttonPlacementState`. Button config resolves with `resolveButtonConfig(config, featureId, buttonName)` from metadata (`button` vs `buttons` path) — do not probe both shapes at call sites.
+
 ## Feature Teardown (Disposers)
 
 Prefer the disposer API for a feature's **disable-only listener cleanup** instead of removing event listeners by hand in `onDisable`. Register the teardown in `onEnable` with `registry.on(featureId, name, fn)` (usually `name: "events"` and `fn: () => eventManager.removeEventListeners(featureId)`):
@@ -142,20 +144,6 @@ Disposers run **after** `onDisable` — even when `onDisable` throws partway —
 
 Button features need no disposer for their button listeners: the default `remove` behavior already calls `eventManager.removeEventListeners(featureId)`.
 
-## Button Controller APIs
-
-Features should use name-based controller APIs instead of reaching into the DOM directly:
-
-| Prefer                                      | Instead of                                                              |
-| ------------------------------------------- | ----------------------------------------------------------------------- |
-| `updateFeatureButtonIconByName(name, icon)` | `getFeatureButton(name)` → `updateFeatureButtonIcon(el, icon)`          |
-| `updateFeatureMenuItemLabel(name, text)`    | `getFeatureIds(name)` → `document.getElementById(id).textContent = ...` |
-| `getTrackedButtonChecked(name)`             | `getFeatureMenuItem(name)?.ariaChecked === "true"`                      |
-| `updateFeatureButtonChecked(name, checked)` | Direct `setAttribute("aria-checked", ...)`                              |
-| `hasFeaturesInMenu()`                       | `featuresInMenu.size > 0`                                               |
-
-**Button placement:** Orchestrator calls `buttonPlacement` directly (`placeFeatureButtons` / `placeFeaturesByPriority` / `invalidateCache`). Tracked buttons and container nodes live in `buttonPlacementState`. Button config resolves with `resolveButtonConfig(config, featureId, buttonName)` from metadata (`button` vs `buttons` path) — do not probe both shapes at call sites.
-
 # Config Delivery
 
 Features access configuration through three mechanisms, in order of preference:
@@ -166,23 +154,23 @@ Features access configuration through three mechanisms, in order of preference:
 
 3. **Core slices via `configProvider`** — for core features not in the registry (`onScreenDisplay`, `featureMenu`, `deepDarkCSS`); seeded at startup, fed by config change broadcasts (`getOnScreenDisplayConfig()`, `getFeatureMenuConfig()`, `getDeepDarkCSSConfig()`).
 
-**Config store write rule:** `configProvider` is the sole writer. Bootstrap and navigation call `seed` / `reseedForNavigation`; storage broadcasts and orchestrator config changes go through `applyFeatureConfig`. The per-feature cache (`featureConfigManager`) is store-internal — only `configProvider` may import it, and feature modules never call `setLast`.
+**Config store write rule:** `configProvider` is the sole writer (a second writer would race `seed` against `applyFeatureConfig` and desync the per-feature cache). Bootstrap and navigation call `seed` / `reseedForNavigation`; storage broadcasts and orchestrator config changes go through `applyFeatureConfig`. The per-feature cache (`featureConfigManager`) is store-internal — only `configProvider` may import it, and feature modules never call `setLast`.
 
 **Config store observation:** `configProvider.subscribe(fn)` reports writes (`feature` per `applyFeatureConfig`, `core` per core-slice setter, `resync` on `seed`/`reseedForNavigation`) and returns an unsubscribe fn. Use it instead of hand-serializing a write plus its follow-up at the call site; `coreFeatures` rebinds the feature menu this way.
 
-**Retry seam:** All retry-shaped work goes through `registry.playerRetry` (`featurePlayerManager`); budgets live on `PlayerRetryConfig` (`interval`, `maxAttempts`, `minIntervalBetweenAttempts`, …). Cancellation is generation supersede + optional `signal` + a lifecycle token aborted by `cancelRetries` before `onDisable`. Do not hand-roll bind-generation counters or click-spacing loops; spacing goes in `minIntervalBetweenAttempts`.
+**Retry seam:** All retry-shaped work goes through `registry.playerRetry` (`featurePlayerManager`); do not hand-roll bind-generation counters or click-spacing loops (spacing goes in `minIntervalBetweenAttempts`). Details: `CONTEXT.md` → Retry seam.
 
-**Readiness seam:** Player presence is `whenReady(target, options)` from `@/src/utils/dom/readiness` — prefer it over `waitForElement` for `#movie_player` / shorts player / player-ready. `pagePlayer` / `pagePlayerReady` memoize per navigation generation; other targets are one-shot budgets. Generic DOM waits stay in `@/src/utils/dom/wait`. A timed-out memoized wait is cleared so the next call (playerRetry) starts fresh.
+**Readiness seam:** Player presence waits use `whenReady` from `@/src/utils/dom/readiness`, never `waitForElement`; generic DOM waits stay in `@/src/utils/dom/wait`. Details: `CONTEXT.md` → Readiness seam.
 
-**Navigation gate:** Events arriving while a navigation pipeline run is in flight queue and drain after the run. Signature + `VOLATILE_URL_PARAMS` live in `@/src/utils/url/signature`; classify pages with the `is*Page` helpers in `@/src/utils/url`.
+**Navigation gate:** Events arriving while a pipeline run is in flight queue and drain after it; page classification uses the `is*Page` helpers in `@/src/utils/url`. Details: `CONTEXT.md` → Navigation gate.
 
 **Do NOT use `waitForSpecificMessage("options"...)` for feature-internal config access.** It is infrastructure-only (bootstrap, navigation re-reads, locale changes, devtools): a message-bus round-trip with a 30 s timeout, always slower than a synchronous store read. Documented exception: `videoHistory`'s scoped-entry read (`requestStoredVideoEntry`) is a deliberate feature-path bus read — the page-side store only holds the load-time video's entry (`scopeStateForPage`), so per-navigation scoping has no synchronous equivalent; it uses a 500 ms budget and warns loudly on expiry (rationale: the in-code comment in `src/features/videoHistory/utils.ts`).
 
 # Build and Dev Commands
 
 - `pnpm install` - Install dependencies
-- `pnpm run dev` - Watch mode with hot reload (`tsx src/pipeline/dev.ts`): builds write into `dist/Chrome` (`pnpm run dev:firefox` → `dist/Firefox`); embedded-script changes hot-swap inside open YouTube tabs (features re-enable in place), content-script changes re-inject, and background/manifest changes reload the extension; options/popup/devtools pages are served from a Vite dev server with React Fast Refresh. Chrome only; `--no-hmr` reloads pages instead, `--no-hot-reload` disables the channel. Release-only steps are skipped; adding a new locale file needs a restart.
-- `pnpm run build` - Full build in one process (`tsx src/pipeline/build.ts`): pre-build checks, both Vite bundles in parallel, then manifests, output copies, README feature list, locale types and release ZIPs (ZIPs are skipped in development builds)
+- `pnpm run dev` - Watch mode with hot reload (`tsx src/pipeline/dev.ts`), Chrome only: builds write into `dist/Chrome` (`pnpm run dev:firefox` → `dist/Firefox`); reload behavior (embedded hot-swap, content-script re-inject, Vite dev server for options/popup/devtools) and flags (`--no-hmr`, `--no-hot-reload`) in `docs/BUILD.md`
+- `pnpm run build` - Full build in one process (`tsx src/pipeline/build.ts`): pre-build checks, both Vite bundles in parallel, then manifests, output copies, README feature list, locale types and release ZIPs (skipped in development builds); mechanics in `docs/BUILD.md`
 - `pnpm run build:pre` / `pnpm run build:bundle` / `pnpm run build:post` - The three pipeline stages on their own
 - `pnpm run build:main` - Vite build for the extension pages only
 - `pnpm run build:client` - Content and embedded script bundles only (`tsx src/pipeline/steps/buildContentScripts.ts`)
@@ -203,20 +191,28 @@ Features access configuration through three mechanisms, in order of preference:
 
 **Note:** Always use `pnpm run typecheck` instead of calling `tsc` directly. Use `pnpm run lint` and `pnpm run lint:fix` for linting.
 
+# Testing
+
+E2E guide in `tests/README.md` (running, auth, writing a spec, the coverage battery, quarantine and flaky conventions). Rules that matter every time: development build required, stop `pnpm run dev` first, one Playwright command at a time, targeted runs with `--workers=1`, and never the full suite without asking first; the command list above has the details.
+
 # Demo Videos
 
-The website's feature clips are recorded from scenario files by Playwright and encoded with ffmpeg; nothing is screen-captured by hand.
-
-- **One scenario file per feature** in `scripts/demos/scenarios/`: a `FeatureDemo<K>` with `base` (the main clip) and `settings` (one clip per setting, keyed by the setting's exact config path, e.g. `"volumeBoost.mode"`). `scripts/demos/scenarios/index.ts` registers the file and `flattenFeatureDemos()` expands it into clips. Sibling `*Helpers.ts` modules are shared capture code, not registered features.
-- **Clip fields:** `id` (unique clip id; `--only` matches this, not the feature name), `pageType`, `siteKey` (the settings-page slug), `featureId`, `caption` (rendered under the video on the site), `run(page)` (the demo itself), plus optional `setup` (persistent staging kept out of the clip), `requirements`, `requiresAuth`, `audio`, `kind: "still"`, `skipPlaybackCheck`, `sponsorBlock` (loads the real SponsorBlock extension alongside ours for clips that show its DOM).
-- **The encoder validates every clip:** 4-30 s, 1280x720, h264, at most 3 MB; a clip outside the budget fails by name instead of shipping. Prefer waits the run already spends over new dwells, and keep totals well under 30 s.
-- **Gates must be able to fail:** every visible claim is backed by `expect` / `expect.poll`; a gate that cannot fail is the bug this rule exists to prevent. Probe the real DOM before asserting a selector (never guess) and name the probed element in a comment.
-- **Captions and gesture badges are burned in at record time** (`scripts/demos/captions.ts` holds the house rules; badges live in `scripts/demos/actionOverlay.ts`): present tense, about 60 characters, at least 2 s on screen; captions sit top-center, clear of the control bar and of the top-left gesture badge. Changing caption text means re-recording the clip.
-- **Trim comes from the frames:** `scripts/demos/trimMarker.ts` flashes a marker during the settle and the trim origin is read back from the recording itself. Never reintroduce wall-clock trim math; it silently eats the clip's opening.
-- **Recording realities:** set `PLAYWRIGHT_HEADLESS=1` to record with no browser windows at all (recommended for long runs: nothing on the desktop can interfere with a recording; the full pass, fullscreen, audio taps, and clipboard gates all work headless); `requiresAuth` clips need `pnpm run test:auth`; content-dependent subjects (feed scans) may fail with a "no subject" reason, which is the documented fallback rather than a code bug; run one Playwright-backed command at a time (never concurrent with `pnpm test`).
-- **Shipping:** `pnpm demos:emit` copies media into the website checkout and rewrites `feature-media.generated.ts` (generated, never edited by hand); file stems are `<featureId>-<siteKey>` unless the prefix only repeats the site key. After changing scenarios run `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:unit`, and emit when the media ships.
+Recording and encoding guide: `docs/DEMOS.md`. Commands are in Build and Dev Commands above (`pnpm demos`, `pnpm demos:emit`).
 
 # Code Conventions
 
 - TypeScript throughout; component names use PascalCase; match the style of neighboring files.
 - Cross-module imports use the `@/src/...` alias, rooted at the src directory (e.g. `@/src/utils/dom/wait`); files in the same folder import with `./`. Do not use `../` paths.
+- Comments explain why, especially where behavior depends on YouTube's DOM or the extension APIs; those surfaces change without our commits.
+
+# Keeping these files lean
+
+These files load at the start of every session, so they cost context even when the task does not need them. Budgets: `AGENTS.md` ≤ 245 lines, `CONTEXT.md` ≤ 70 lines, a `docs/` guide ≤ 200 lines (then split).
+
+Trim when a file passes its budget, or at the end of a working day:
+
+- One fact, one place: delete copies across files; keep the copy that loads where it is needed.
+- Delete what is done or stale: history is in git, plans record decisions.
+- Compress to the key: the rule, when it applies, its why in a clause. Cut examples that do not change what an agent does.
+- Move task-specific content into that task's doc, leave a pointer.
+- The test: would a fresh agent act the same, without searching, from the trimmed text alone?

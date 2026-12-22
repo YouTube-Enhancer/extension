@@ -413,27 +413,7 @@ Do not manually manipulate the DOM where utilities exist.
 
 ## 🎬 Feature Demo Videos
 
-Every feature ships with a short demo clip on the website. Clips are not screen-captured by hand: each one is a scenario in `scripts/demos/scenarios/` that Playwright records and ffmpeg encodes, with captions burned into the video at record time.
-
-### Where demos live
-
-One scenario file per feature: `scripts/demos/scenarios/<yourFeature>.ts`. The file holds every clip for that feature: the main clip under `base`, plus one clip per setting under `settings`, keyed by the setting's exact config path. Register the file in `scripts/demos/scenarios/index.ts`. Shared capture logic belongs in a sibling `*Helpers.ts` module, which is not registered.
-
-### Clip rules
-
-- The encoder enforces **4-30 s, 1280x720, at most 3 MB**; a clip outside the budget fails by name instead of shipping. Prefer waits the run already spends over adding new dwells.
-- Every visible claim gets an **`expect` gate that can actually fail**. Probe the real DOM before asserting a selector, never guess, and name the probed element in a comment.
-- **Captions are burned in**: `showCaption` / `hideCaption` / `captionFor` narrate inside the clip, `showActionOverlay` labels gestures, and the `caption:` field is the text shown under the video on the site. The house rules (present tense, about 60 characters, at least 2 s on screen, top-center so they never sit under the player controls) live in `scripts/demos/captions.ts`. Changing any of this later means re-recording the clip.
-- Content-dependent clips (feed scans) can fail with a "no subject" reason; that is the documented fallback, not a bug.
-
-### Recording and shipping
-
-1. `pnpm demos -- --only <clipId>` records and encodes just your clip. **`--only` matches the clip id, not the feature name.** Read the `[encode]` line for the duration and size validation. Prefix the command with `PLAYWRIGHT_HEADLESS=1` to run without browser windows (recommended: nothing on your desktop can interfere with a recording). After editing existing clips, `pnpm demos -- --stale` records only the new or changed ones (content hash against the manifest) instead of everything; a plain `pnpm demos` records all of them.
-2. Clips with `requiresAuth: true` need `pnpm run test:auth` first (a headed Chrome opens for a manual login).
-3. `pnpm demos:emit` copies the media into the sibling `youtube-enhancer-website` checkout and regenerates `src/content/feature-media.generated.ts`. That file is generated; never edit it by hand.
-4. Finish with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:unit`.
-
-Run one Playwright-backed command at a time, never while `pnpm test` is running. Captions and the trim origin are fixed at record time, so editing a scenario after recording makes its clip stale; re-record it.
+Every feature ships with a short demo clip on the website. Clips are scenario files in `scripts/demos/scenarios/` that Playwright records and ffmpeg encodes; nothing is screen-captured by hand. The full guide (clip fields, encoder budget, gate rules, captions, recording and shipping): `docs/DEMOS.md`.
 
 ### Example pattern
 
@@ -483,10 +463,9 @@ export const myFeature: FeatureDemo<"myFeature"> = {
 
 ## 🧩 Architecture Guidelines
 
-- Features must be fully encapsulated
-- Shared logic goes in `src/utils/`
-- Always clean up in `onDisable`
-- Follow existing patterns (don’t introduce new ones unnecessarily)
+Project rules live in AGENTS.md: features stay encapsulated (never import one feature's internals from another), shared logic goes in `src/utils/` (Where to Put Shared Logic), and cleanup follows the lifecycle contract (Feature Contract, Feature Teardown). Also:
+
+- Follow existing patterns (don't introduce new ones unnecessarily)
 - Avoid heavy logic in navigation/event loops
 - [DRY principle](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself)
 - [Rule of three](<https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)>)
