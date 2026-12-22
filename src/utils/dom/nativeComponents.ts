@@ -14,6 +14,10 @@ export type ButtonViewModelVariant = {
 	type: string;
 };
 
+export type LockupData = ReturnType<
+	NonNullable<NonNullable<YtLockupViewModelElement["rawProps"]>["data"]>
+>;
+
 // The custom svg must be monochrome.
 export type NativeButtonIcon = NativeIconName | { svg: string };
 
@@ -40,6 +44,11 @@ export interface YtLockupViewModelElement extends HTMLElement {
 		};
 	};
 }
+
+// The lockup's rendered DOM, probed on a signed-in subscriptions feed (2026-12).
+const LOCKUP_HOST_SELECTOR = ".ytLockupViewModelHost";
+const LOCKUP_CONTENT_ID_CLASS_PREFIX = "content-id-";
+const LOCKUP_THUMBNAIL_LINK_SELECTOR = "a.ytLockupViewModelContentImage";
 
 // Innertube buttonViewModel enum values.
 const FALLBACK_VARIANT: ButtonViewModelVariant = {
@@ -111,10 +120,16 @@ export function isNativeButtonComponentAvailable(): boolean {
 	return typeof customElements.get("yt-button-view-model") === "function";
 }
 
-export function readLockupData(lockup: Element) {
+/**
+ * Reads a lockup's content id and type. Older lockups expose their props through `rawProps.data()`. Newer ones
+ * (signal-based, seen 2026-12 on signed-in feeds) leave `rawProps` empty, so the read falls back to the DOM the
+ * lockup renders: the `content-id-<id>` class on its host div and the thumbnail link. Returns null while neither is
+ * readable, since the lockup can hydrate on a later pass.
+ */
+export function readLockupData(lockup: Element): LockupData | null {
 	const { rawProps } = lockup as YtLockupViewModelElement;
-	if (!rawProps || typeof rawProps.data !== "function") return null;
-	return rawProps.data();
+	if (typeof rawProps?.data === "function") return rawProps.data();
+	return readLockupDataFromDom(lockup);
 }
 
 /**
@@ -190,4 +205,21 @@ function pickVariant(source: Partial<ButtonViewModelVariant>): Partial<ButtonVie
 	return Object.fromEntries(
 		Object.entries({ buttonSize, state, style, type }).filter(([, value]) => Boolean(value))
 	);
+}
+
+function readLockupDataFromDom(lockup: Element): LockupData | null {
+	const host = lockup.querySelector(LOCKUP_HOST_SELECTOR);
+	const contentId = [...(host?.classList ?? [])]
+		.find((name) => name.startsWith(LOCKUP_CONTENT_ID_CLASS_PREFIX))
+		?.slice(LOCKUP_CONTENT_ID_CLASS_PREFIX.length);
+	if (!contentId) return null;
+	const href = lockup.querySelector(LOCKUP_THUMBNAIL_LINK_SELECTOR)?.getAttribute("href");
+	if (!href) return { contentId };
+	const url = new URL(href, location.origin);
+	// A mix or playlist link carries a list parameter; a plain video link to /watch does not.
+	const isVideo = url.pathname === "/watch" && !url.searchParams.has("list");
+	return {
+		contentId,
+		contentType: isVideo ? "LOCKUP_CONTENT_TYPE_VIDEO" : "LOCKUP_CONTENT_TYPE_PLAYLIST"
+	};
 }

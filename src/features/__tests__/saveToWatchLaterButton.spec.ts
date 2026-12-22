@@ -87,12 +87,29 @@ async function expectSavedToast(page: Page): Promise<void> {
 async function markCardForVideo(page: Page, videoId: string): Promise<void> {
 	const marked = await page.evaluate(
 		({ buttonClass, containerSelector, lockupSelector, marker, videoId }) => {
+			// Same read as the feature's readLockupData: rawProps first, then the content-id class newer lockups render.
+			const readLockup = (lockup: Element): null | { contentId?: string; contentType?: string } => {
+				const { rawProps } = lockup as YtLockupViewModelElement;
+				if (typeof rawProps?.data === "function") return rawProps.data();
+				const host = lockup.querySelector(".ytLockupViewModelHost");
+				const contentId = [...(host?.classList ?? [])]
+					.find((name) => name.startsWith("content-id-"))
+					?.slice("content-id-".length);
+				if (!contentId) return null;
+				const href = lockup.querySelector("a.ytLockupViewModelContentImage")?.getAttribute("href");
+				if (!href) return { contentId };
+				const url = new URL(href, location.origin);
+				const isVideo = url.pathname === "/watch" && !url.searchParams.has("list");
+				return {
+					contentId,
+					contentType: isVideo ? "LOCKUP_CONTENT_TYPE_VIDEO" : "LOCKUP_CONTENT_TYPE_PLAYLIST"
+				};
+			};
 			const container = document.querySelector(containerSelector);
 			if (!container) return false;
 			for (const lockup of container.querySelectorAll(lockupSelector)) {
 				if (!lockup.querySelector(`.${buttonClass}`)) continue;
-				const { rawProps } = lockup as YtLockupViewModelElement;
-				const contentId = typeof rawProps?.data === "function" ? rawProps.data().contentId : null;
+				const contentId = readLockup(lockup)?.contentId ?? null;
 				if (contentId !== videoId) continue;
 				lockup.setAttribute(marker, "");
 				return true;
@@ -114,14 +131,31 @@ async function markCardForVideo(page: Page, videoId: string): Promise<void> {
 async function readCardVideoIds(page: Page, limit: number): Promise<string[]> {
 	return page.evaluate(
 		({ buttonClass, containerSelector, limit, lockupSelector }) => {
+			// Same read as the feature's readLockupData: rawProps first, then the content-id class newer lockups render.
+			const readLockup = (lockup: Element): null | { contentId?: string; contentType?: string } => {
+				const { rawProps } = lockup as YtLockupViewModelElement;
+				if (typeof rawProps?.data === "function") return rawProps.data();
+				const host = lockup.querySelector(".ytLockupViewModelHost");
+				const contentId = [...(host?.classList ?? [])]
+					.find((name) => name.startsWith("content-id-"))
+					?.slice("content-id-".length);
+				if (!contentId) return null;
+				const href = lockup.querySelector("a.ytLockupViewModelContentImage")?.getAttribute("href");
+				if (!href) return { contentId };
+				const url = new URL(href, location.origin);
+				const isVideo = url.pathname === "/watch" && !url.searchParams.has("list");
+				return {
+					contentId,
+					contentType: isVideo ? "LOCKUP_CONTENT_TYPE_VIDEO" : "LOCKUP_CONTENT_TYPE_PLAYLIST"
+				};
+			};
 			const container = document.querySelector(containerSelector);
 			const ids: string[] = [];
 			if (!container) return ids;
 			for (const lockup of container.querySelectorAll(lockupSelector)) {
 				if (ids.length >= limit) break;
 				if (!lockup.querySelector(`.${buttonClass}`)) continue;
-				const { rawProps } = lockup as YtLockupViewModelElement;
-				const contentId = typeof rawProps?.data === "function" ? rawProps.data().contentId : null;
+				const contentId = readLockup(lockup)?.contentId ?? null;
 				// YouTube video ids have exactly 11 characters, and one video can occupy two cards.
 				if (
 					typeof contentId === "string" &&
@@ -149,13 +183,31 @@ async function readCardVideoIds(page: Page, limit: number): Promise<string[]> {
 async function readLockupStats(page: Page) {
 	return page.evaluate(
 		({ buttonClass, containerSelector, lockupSelector, menuWrapperSelector }) => {
+			// Same read as the feature's readLockupData: rawProps first, then the content-id class newer lockups render.
+			const readLockup = (lockup: Element): null | { contentId?: string; contentType?: string } => {
+				const { rawProps } = lockup as YtLockupViewModelElement;
+				if (typeof rawProps?.data === "function") return rawProps.data();
+				const host = lockup.querySelector(".ytLockupViewModelHost");
+				const contentId = [...(host?.classList ?? [])]
+					.find((name) => name.startsWith("content-id-"))
+					?.slice("content-id-".length);
+				if (!contentId) return null;
+				const href = lockup.querySelector("a.ytLockupViewModelContentImage")?.getAttribute("href");
+				if (!href) return { contentId };
+				const url = new URL(href, location.origin);
+				const isVideo = url.pathname === "/watch" && !url.searchParams.has("list");
+				return {
+					contentId,
+					contentType: isVideo ? "LOCKUP_CONTENT_TYPE_VIDEO" : "LOCKUP_CONTENT_TYPE_PLAYLIST"
+				};
+			};
 			const container = document.querySelector(containerSelector);
 			const lockups = container ? [...container.querySelectorAll(lockupSelector)] : [];
 			const stats = { nonVideo: 0, nonVideoWithButton: 0, saveable: 0, saveableMissingButton: 0 };
 			for (const lockup of lockups) {
-				const { rawProps } = lockup as YtLockupViewModelElement;
-				if (typeof rawProps?.data !== "function") continue;
-				const { contentId, contentType } = rawProps.data();
+				const data = readLockup(lockup);
+				if (!data) continue;
+				const { contentId, contentType } = data;
 				const hasButton = lockup.querySelector(`.${buttonClass}`) !== null;
 				const isSaveable = contentType
 					? contentType === "LOCKUP_CONTENT_TYPE_VIDEO"
