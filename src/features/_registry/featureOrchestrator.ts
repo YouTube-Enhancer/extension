@@ -56,7 +56,12 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	 */
 	private pendingUpdates = new Map<
 		FeatureKeys,
-		{ config: configuration[FeatureKeys]; enabled: boolean }
+		{
+			config: configuration[FeatureKeys];
+			enabled: boolean;
+			/** The queued request's own options; the replay must not inherit the in-flight call's. */
+			options?: UpdateFeatureEnabledStateOptions;
+		}
 	>();
 	/**
 	 * Transitions recorded when lifecycle is deferred (skipLifecycle). A later pass runs only
@@ -218,7 +223,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		const feature = this.registry.getFeature(id);
 		if (!feature) return;
 		if (this.updatingFeatures.has(id)) {
-			this.pendingUpdates.set(id, { config, enabled });
+			this.pendingUpdates.set(id, { config, enabled, options });
 			return;
 		}
 		this.updatingFeatures.add(id);
@@ -270,7 +275,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 					id,
 					pending.enabled,
 					pending.config as configuration[K],
-					options
+					pending.options
 				);
 			}
 		}
