@@ -18,7 +18,7 @@ The single in-page owner of extension configuration for the content/embedded run
 Player-presence waits live in `src/utils/dom/readiness.ts` behind `whenReady(target, options)`. No `pageReadiness` module — call sites import readiness directly.
 
 - **Targets:** `pagePlayer`, `pagePlayerReady`, `moviePlayer`, `belowPlayerRoot`, `playerControls`, `playerShell`.
-- **Memo:** generation-shared for `pagePlayer` / `pagePlayerReady`; other targets are one-shot budget waits.
+- **Memo:** generation-shared for `pagePlayer` / `pagePlayerReady`; other targets are one-shot budget waits; a timed-out memoized wait is cleared so the next call (playerRetry) starts fresh.
 - **Live refine:** `refineLiveFlagFromPlayer` (isLive poll, no URL-classification import); `refinePageTypeFromPlayer` in `utils/url` owns the watch gate + page-type cache write.
 - **Generic waits** (`waitForElement`, `waitForAllElements`) stay in `src/utils/dom/wait` — never for the player; use `whenReady`.
 - **Mutation bus:** detached subscriber parents observed (refcounted roots; `domMutationBusCapabilities.supportsDetachedSubtrees` = true).
@@ -27,7 +27,7 @@ Player-presence waits live in `src/utils/dom/readiness.ts` behind `whenReady(tar
 
 One in-process module for retry-shaped work: `featurePlayerManager` behind `registry.playerRetry`.
 
-- **Interface:** `playerRetry(key, tasks, taskNames, config)` with budget fields (`interval`, `maxAttempts`, `overallTimeout`, `minIntervalBetweenAttempts`, `pageTypes`, `skipPageGate`) and cancellation (`signal`, lifecycle token).
+- **Interface:** `playerRetry(key, tasks, taskNames, config)`; budgets live on `PlayerRetryConfig` (`interval`, `maxAttempts`, `overallTimeout`, `minIntervalBetweenAttempts`, `pageTypes`, `skipPageGate`) and cancellation (`signal`, lifecycle token).
 - **Keys:** feature ids, core features (`featureMenu`), and `"navigation"` for signature retries.
 - **Cancellation:** generation supersede per key; optional caller `AbortSignal`; lifecycle token aborted by `cancelRetries` **before** `onDisable`; `onPlayerStateChange` re-queues check the token.
 - **Not behind this seam:** page-readiness waits (`whenReady`) — see the Readiness seam.
@@ -41,7 +41,7 @@ One in-process module for retry-shaped work: `featurePlayerManager` behind `regi
 
 ## Navigation gate
 
-The navigation manager owns the in-flight gate: events arriving during a pipeline run queue as one pending event, drained in `processNavigation`'s finally (after live-refine re-arm). Signature + `VOLATILE_URL_PARAMS` live in `src/utils/url/signature.ts`, not on the manager.
+The navigation manager owns the in-flight gate: events arriving during a pipeline run queue as one pending event, drained in `processNavigation`'s finally (after live-refine re-arm). Signature + `VOLATILE_URL_PARAMS` live in `src/utils/url/signature.ts`, not on the manager. Page classification uses the `is*Page` helpers in `src/utils/url`.
 
 ## Embedded instance liveness
 
