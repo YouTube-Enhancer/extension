@@ -27,6 +27,8 @@ const CUSTOM_CSS = "customCSS";
  * last regardless of position in the list.
  */
 export function compareSections(a: string, b: string): number {
+	// Sort comparators must be reflexive: without this, ("customCSS", "customCSS") returns 1.
+	if (a === b) return 0;
 	if (a === CUSTOM_CSS) return 1;
 	if (b === CUSTOM_CSS) return -1;
 	const indexA = (SECTION_ORDER as readonly string[]).indexOf(a);
