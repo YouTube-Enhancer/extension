@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { findPreferredTrack, getTrackLanguage } from "@/src/utils/player/audioTrack/tracks";
+import {
+	findPreferredTrack,
+	getTrackLanguage,
+	resolveAudioTrackPreferenceOwner
+} from "@/src/utils/player/audioTrack/tracks";
 
 /** A track shaped like the player's, with the descriptor fields on the object itself. */
 function track(id: string, name: string, { isAutoDubbed = false, isDefault = false } = {}) {
@@ -89,5 +93,43 @@ describe("findPreferredTrack", () => {
 	it("ignores the placeholder track", () => {
 		const list = [track("und", "Default"), ...tracks];
 		expect(pick(["und"], list)).toBe("en-US.4");
+	});
+});
+
+describe("resolveAudioTrackPreferenceOwner", () => {
+	it("hands preferredAudioLanguage the decision when both are enabled", () => {
+		expect(
+			resolveAudioTrackPreferenceOwner({
+				defaultToOriginalAudioTrack: { enabled: true },
+				preferredAudioLanguage: { enabled: true }
+			})
+		).toBe("preferredAudioLanguage");
+	});
+
+	it("hands defaultToOriginalAudioTrack the decision when only it is enabled", () => {
+		expect(
+			resolveAudioTrackPreferenceOwner({
+				defaultToOriginalAudioTrack: { enabled: true },
+				preferredAudioLanguage: { enabled: false }
+			})
+		).toBe("defaultToOriginalAudioTrack");
+	});
+
+	it("hands preferredAudioLanguage the decision when only it is enabled", () => {
+		expect(
+			resolveAudioTrackPreferenceOwner({
+				defaultToOriginalAudioTrack: { enabled: false },
+				preferredAudioLanguage: { enabled: true }
+			})
+		).toBe("preferredAudioLanguage");
+	});
+
+	it("hands nobody the decision when neither is enabled", () => {
+		expect(
+			resolveAudioTrackPreferenceOwner({
+				defaultToOriginalAudioTrack: { enabled: false },
+				preferredAudioLanguage: { enabled: false }
+			})
+		).toBe("none");
 	});
 });

@@ -114,6 +114,20 @@ export function parseAudioTrack(obj: Record<string, unknown>): Nullable<ParsedAu
 }
 
 /**
+ * Which feature owns the audio-track decision right now. preferredAudioLanguage wins when both
+ * are enabled (its metadata declares turnsOff on the other), and this predicate is what makes
+ * that true for config paths the settings UI does not see (imports, migrations, devtools).
+ */
+export function resolveAudioTrackPreferenceOwner(configs: {
+	defaultToOriginalAudioTrack: { enabled: boolean };
+	preferredAudioLanguage: { enabled: boolean };
+}): "defaultToOriginalAudioTrack" | "none" | "preferredAudioLanguage" {
+	if (configs.preferredAudioLanguage.enabled) return "preferredAudioLanguage";
+	if (configs.defaultToOriginalAudioTrack.enabled) return "defaultToOriginalAudioTrack";
+	return "none";
+}
+
+/**
  * YouTube's nested descriptor (Ro.isDefault) is unreliable and inverted on some videos.
  * For example, a game trailer might mark Japanese as default when English original is the
  * actual default.
