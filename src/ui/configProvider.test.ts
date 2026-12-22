@@ -5,6 +5,18 @@ import { getDefaultConfiguration } from "@/src/utils/config/defaults";
 import type { ConfigChange } from "./configProvider";
 
 /**
+ * `reconcileAfterPageLoaded` reads the fresh options over the message bus, which does not exist
+ * in Node; tests hand it the snapshot to reconcile against instead.
+ */
+const mocks = vi.hoisted(() => ({
+	waitForSpecificMessage: vi.fn()
+}));
+
+vi.mock("@/src/utils/messaging", () => ({
+	waitForSpecificMessage: mocks.waitForSpecificMessage
+}));
+
+/**
  * The store keeps its snapshot, its per-feature cache and its listener set in module scope, so
  * every test re-imports a fresh instance. Without this a `seed` in one test would leave every
  * feature written for the next, and a listener left behind would observe a later test's writes.
@@ -169,5 +181,69 @@ describe("configProvider reads", () => {
 				defaults.automaticallyDisableAmbientMode
 			)
 		).toEqual(stored);
+	});
+});
+
+describe("configProvider reconcileAfterPageLoaded", () => {
+	test("reconciles a feature whose config changed while the page was loading", async () => {
+		const defaults = getDefaultConfiguration();
+		const { volumeBoost: applied } = defaults;
+		const fresh = { ...defaults.volumeBoost, enabled: true };
+		provider.applyFeatureConfig("volumeBoost", applied);
+		mocks.waitForSpecificMessage.mockResolvedValue({
+			data: { options: { ...defaults, volumeBoost: fresh } }
+		});
+		const reconcile = vi.fn();
+
+		await provider.reconcileAfterPageLoaded({
+			getAll: () => [{ defaults: defaults.volumeBoost, id: "volumeBoost" }],
+			reconcile
+		});
+
+		// The catch-up is the whole point: the cache held `applied` before the call, and the
+		// fresh read moved past it, so the orchestrator must be asked to reconcile.
+		expect(reconcile).toHaveBeenCalledTimes(1);
+		expect(reconcile).toHaveBeenCalledWith("volumeBoost", fresh, true);
+	});
+
+	test("does not reconcile a feature the orchestrator already applied", async () => {
+		const defaults = getDefaultConfiguration();
+		const applied = { ...defaults.volumeBoost, enabled: true };
+		provider.applyFeatureConfig("volumeBoost", applied);
+		// Value-equal but not reference-equal: the no-op is by value, and it must survive the
+		// seed that rewrites the cache with the fresh read's own objects.
+		mocks.waitForSpecificMessage.mockResolvedValue({
+			data: { options: { ...defaults, volumeBoost: { ...applied } } }
+		});
+		const reconcile = vi.fn();
+
+		await provider.reconcileAfterPageLoaded({
+			getAll: () => [{ defaults: defaults.volumeBoost, id: "volumeBoost" }],
+			reconcile
+		});
+
+		expect(reconcile).not.toHaveBeenCalled();
+	});
+
+	test("reconciles only the changed feature when several were applied", async () => {
+		const defaults = getDefaultConfiguration();
+		const freshLoop = { ...defaults.loopButton, enabled: true };
+		provider.applyFeatureConfig("volumeBoost", defaults.volumeBoost);
+		provider.applyFeatureConfig("loopButton", defaults.loopButton);
+		mocks.waitForSpecificMessage.mockResolvedValue({
+			data: { options: { ...defaults, loopButton: freshLoop } }
+		});
+		const reconcile = vi.fn();
+
+		await provider.reconcileAfterPageLoaded({
+			getAll: () => [
+				{ defaults: defaults.volumeBoost, id: "volumeBoost" },
+				{ defaults: defaults.loopButton, id: "loopButton" }
+			],
+			reconcile
+		});
+
+		expect(reconcile).toHaveBeenCalledTimes(1);
+		expect(reconcile).toHaveBeenCalledWith("loopButton", freshLoop, true);
 	});
 });

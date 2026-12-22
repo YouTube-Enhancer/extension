@@ -126,12 +126,18 @@ export async function reconcileAfterPageLoaded(
 	options: ReconcileAfterPageLoadedOptions
 ): Promise<void> {
 	const currentOptions = await fetchOptions();
+	// Baseline = what the orchestrator last applied, captured BEFORE seed overwrites the cache
+	// with the fresh read; comparing after seed compares the snapshot to itself.
+	const baseline = new Map<string, unknown>();
+	for (const feature of options.getAll()) {
+		baseline.set(feature.id, getConfigOr(feature.id, feature.defaults));
+	}
 	seed(currentOptions);
 	for (const feature of options.getAll()) {
 		const { id } = feature;
 		const { [id]: current } = currentOptions;
 		if (!current) continue;
-		const last = getConfigOr(id, feature.defaults);
+		const last = baseline.get(id);
 		if (deepEqual(last, current)) continue;
 		await options.reconcile(id, current, resolveEnabled(current));
 	}
