@@ -161,14 +161,36 @@ PLAYWRIGHT_WORKERS=1 YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__te
 
 Solo means alone in the invocation: batching it with other specs that write the same account's playlists reproduces the failure.
 
-**Flaky rotation watch list.** Failures in these get rerun alone with `--workers=1` before being treated as regressions (line numbers refer to this tree and drift; the test names are the anchor):
+**Flaky rotation watch list.** Failures in these get rerun alone with `--workers=1` before being treated as regressions (line numbers refer to this tree and drift; the test names are the anchor; all re-verified 2026-12-22 when the 2026-10-30 ledger was folded in):
 
-- `playbackSpeedBoostGesture.spec.ts:108`, "dragging right boosts the speed and releasing reverts it"
-- `hidePlaylistRecommendationsFromHomePage.spec.ts:126`, "drops the hide class when SPA navigating off home and restores it on return"
-- `saveToWatchLaterButton.spec.ts:309`, "save button should be removed when navigating in-page to a non-target page"
-- `saveToWatchLaterButton.spec.ts:463`, "actions row button shows the saved state for a video already in Watch Later"
-- `everyFeature.spec.ts:244`, the live enable/disable sweep
-- `everyFeature.spec.ts:289`, the stripped-page sweep: the hard-failure watch, a 240-second timeout in the live-sweep family
-- `pauseBackgroundPlayers.spec.ts:61`, the live pause test: `expectPlayerState` timeouts on live pages under load; failed once solo as flaky and once in the full suite
+- `automaticallyDisableAmbientMode.spec.ts:408`, "should turn ambient mode off again after a full page reload": shorts menu-button selector under load; failed once 10-15, passed targeted
+- `automaticallyDisableAmbientMode.spec.ts:434`, "should leave the sheet closed and the popups usable after acting": same shorts selector family; failed once 10-15, passed targeted
+- `automaticallyDisableAutoPlay.spec.ts:109`, "persists disable after full page reload": older watch item, clean at the 10-30 runs
+- `everyFeature.spec.ts:209`, the live enable/disable sweep: accepted residual (instrumented 10-17; page-scheduling starvation under load, no fix planned)
+- `everyFeature.spec.ts:253`, the stripped-page sweep: the hard-failure watch, a 240-second timeout in the live-sweep family; the live-stripped case failed once 10-30 (starvation class), watch for a second occurrence before triaging
+- `hideEndscreenRecommendedVideos.spec.ts:111`, "hides endscreen recommended videos on": one-retry survivor; load flake at the 10-30 coverage run (3/3 targeted reruns)
+- `hideLiveStreamChat.spec.ts:175`, "removes the hide when SPA-navigating from a live stream to a VOD": live hunt budget; failed once 10-15, passed targeted
+- `hidePaidPromotionBanner.spec.ts:69`, "removes the hide on in-page navigation away from watch and restores it on return": 10-15 flaky band, one-retry survivor
+- `hidePlaylistRecommendationsFromHomePage.spec.ts:60`, "hides playlist recommendations on": 10-15 flaky band, one-retry survivor
+- `hidePlaylistRecommendationsFromHomePage.spec.ts:133`, "drops the hide class when SPA navigating off home and restores it on return": one-retry survivor
+- `hidePosts.spec.ts:97`, "drops the hide class when SPA navigating off home and restores it on return": 10-15 flaky band, one-retry survivor
+- `hideSidebarRecommendedVideos.spec.ts:70`, "re-applies after disable then re-enable": 10-15 flaky band, one-retry survivor
+- `maximizePlayerButton.spec.ts:397`, "keeps the cued thumbnail overlay above the maximized video on watch": older watch item, clean at the 10-30 runs
+- `miniPlayer.spec.ts:164`, "should create sentinel element after navigation": fixed structurally 10-15; if it returns, check the error-watcher reload path and YouTube 429s first
+- `pauseBackgroundPlayers.spec.ts:60`, the live pause test: `expectPlayerState` timeouts on live pages under load; failed once solo as flaky and once in the full suite
+- `playbackSpeedBoostGesture.spec.ts:123`, "dragging right boosts the speed and releasing reverts it": load flake at the 10-30 coverage run (3/3 targeted reruns)
+- `playerQuality.spec.ts:252`, "restores quality setting after disable on watch": 10-15 flaky band; green with its own guard since the 10-27 retry-seam fix
+- `playlistManagementButtons.spec.ts:349`, "remove all watched videos button removes the fully watched videos from Watch Later": known non-churn (Innertube history propagation delay), not actionable
+- `saveToWatchLaterButton.spec.ts:391`, "save button should be removed when navigating in-page to a non-target page": one-retry survivor
+- `saveToWatchLaterButton.spec.ts:561`, "actions row button shows the saved state for a video already in Watch Later": one-retry survivor; membership poll starved by same-account writes (solo-lane guarded)
+- `saveToWatchLaterButton.spec.ts:709`, "card save button is placed in the lockup menu wrapper and keeps that wrapper visible": 10-15 flaky band, one-retry survivor (its anchor read :546 at that date)
+- `scrollWheelVolumeControl.spec.ts:329`, "keeps adjusting the volume after moving to the next short": shorts next-video; flaked 10-29, retried-passed
+- `shareShortener.spec.ts:98`, "should remove share params when enabled on": 10-15 flaky band (watch and search), one-retry survivor
+- `shareShortener.spec.ts:154`, "should clean the share URL after in-page navigation from search to watch": flaked 10-29, retried-passed
+- `shortsAutoScroll.spec.ts:141`, "should keep auto-scrolling on the next short after an advance": older watch item, clean at the 10-30 runs
+- `timestampPeek.spec.ts:282`, "should seek to timestamp when clicking the preview overlay on a comment timestamp": older watch item, clean at the 10-30 runs
+- `timestampPeek.spec.ts:433`, "should keep the preview time when the timestamp link itself is clicked on watch": 10-15 flaky band, one-retry survivor
+
+Resolved and off this list: the PM:388 save-to-Watch-Later interference handled by the solo lane above, and the 2026-10-30 `test_setConfigValue` merge warning (stale: the handler exists in `src/types/messages.ts` and `windowMessageDispatcher.ts`).
 
 A failure that only shows up under full-suite load is load, not a regression: rerun it alone first.
