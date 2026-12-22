@@ -8,12 +8,18 @@
  * zip dependency: archiver only writes archives, and adding a reader for one fetch would be a worse
  * trade than these few lines.
  */
+import { createHash } from "crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
-import { resolve } from "path";
+import { resolve, sep, win32 } from "path";
 import { inflateRawSync } from "zlib";
 
 /** Pinned so a test cannot silently change behaviour when upstream publishes. */
 export const SPONSORBLOCK_VERSION = "6.1.7";
+/**
+ * SHA-256 of the pinned release asset. Must be recomputed on every SPONSORBLOCK_VERSION bump:
+ * the version pin fixes the URL, not the bytes, and release assets are mutable upstream.
+ */
+const ASSET_SHA256 = "7c8e3dc8b5e560b480ae8efdf28f4f1101fce0cc32434562a336a89e4962eda3";
 const ASSET = `https://github.com/ajayyy/SponsorBlock/releases/download/${SPONSORBLOCK_VERSION}/ChromeExtension.zip`;
 const OUT_DIR = resolve(process.cwd(), "playwright-extensions", "sponsorblock");
 const MARKER = resolve(OUT_DIR, ".sponsorblock-version");
@@ -30,7 +36,16 @@ export async function ensureSponsorBlock(): Promise<string> {
 
 	const response = await fetch(ASSET);
 	if (!response.ok) throw new Error(`download failed: ${response.status} ${ASSET}`);
-	const files = readZip(Buffer.from(await response.arrayBuffer()));
+	const buffer = Buffer.from(await response.arrayBuffer());
+	// Verified on every actual download (the marker gates re-downloads): a replaced upstream
+	// asset must fail here, not while unpacking whatever bytes arrived.
+	const actualSha256 = createHash("sha256").update(buffer).digest("hex");
+	if (actualSha256 !== ASSET_SHA256) {
+		throw new Error(
+			`downloaded archive checksum mismatch: expected ${ASSET_SHA256.slice(0, 12)}, got ${actualSha256.slice(0, 12)} (${ASSET})`
+		);
+	}
+	const files = readZip(buffer);
 	if (!files.has("manifest.json")) {
 		throw new Error("downloaded archive has no manifest.json at its root");
 	}
@@ -38,12 +53,32 @@ export async function ensureSponsorBlock(): Promise<string> {
 	rmSync(OUT_DIR, { force: true, recursive: true });
 	mkdirSync(OUT_DIR, { recursive: true });
 	for (const [name, data] of files) {
-		const target = resolve(OUT_DIR, name);
+		const target = resolveEntryTarget(name);
 		mkdirSync(resolve(target, ".."), { recursive: true });
 		writeFileSync(target, data);
 	}
 	writeFileSync(MARKER, SPONSORBLOCK_VERSION);
 	return OUT_DIR;
+}
+
+/**
+ * Resolves an archive entry's target and rejects names that escape OUT_DIR (zip-slip):
+ * absolute paths, drive/UNC names, and `..` traversal. The archive is upstream-controlled;
+ * a name we did not expect must never write outside the unpack directory.
+ */
+export function resolveEntryTarget(name: string): string {
+	// Absolute-looking names are rejected by shape, not just by `resolve`: a drive or UNC name
+	// is only absolute on Windows, and the same check must hold on POSIX CI.
+	if (win32.isAbsolute(name)) {
+		throw new Error(`refusing to unpack entry outside ${OUT_DIR}: ${name}`);
+	}
+	const target = resolve(OUT_DIR, name);
+	// An entry equal to OUT_DIR targets the unpack root itself; rejected like an escape rather
+	// than writing over the directory.
+	if (target === OUT_DIR || !target.startsWith(OUT_DIR + sep)) {
+		throw new Error(`refusing to unpack entry outside ${OUT_DIR}: ${name}`);
+	}
+	return target;
 }
 
 /**
