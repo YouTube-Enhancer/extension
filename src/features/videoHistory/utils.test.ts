@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { VideoId } from "@/src/types";
 
-import { requestStoredVideoEntry } from "@/src/features/videoHistory/utils";
+import {
+	canSeekToSavedTimestamp,
+	requestStoredVideoEntry
+} from "@/src/features/videoHistory/utils";
 
 const mocks = vi.hoisted(() => ({
 	waitForSpecificMessage: vi.fn()
@@ -69,5 +72,23 @@ describe("requestStoredVideoEntry", () => {
 			undefined,
 			{ timeout: 500 }
 		);
+	});
+});
+
+describe("canSeekToSavedTimestamp", () => {
+	test("allows a saved position before the end", () => {
+		expect(canSeekToSavedTimestamp(12, 60)).toBe(true);
+	});
+
+	test("rejects a saved position exactly at the end", () => {
+		expect(canSeekToSavedTimestamp(60, 60)).toBe(false);
+	});
+
+	test("rejects a saved position past the end", () => {
+		expect(canSeekToSavedTimestamp(90, 60)).toBe(false);
+	});
+
+	test("rejects any position when the duration is unknown (0)", () => {
+		expect(canSeekToSavedTimestamp(12, 0)).toBe(false);
 	});
 });
