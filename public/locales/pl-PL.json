@@ -767,6 +767,12 @@
 							"title": "Zatrzymuje odtwarzacze wideo w zakładkach w tle, gdy uruchomisz nowego odtwarzacza w zakładce"
 						}
 					},
+					"pauseUntilClick": {
+						"enable": {
+							"label": "Pause videos until clicked",
+							"title": "Stops videos from autoplaying when they load; playback starts only when you click play, and each new video starts paused"
+						}
+					},
 					"playlistReverseButton": {
 						"enable": {
 							"label": "Przycisk odtwarzania playlisty od końca",

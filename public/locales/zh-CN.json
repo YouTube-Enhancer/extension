@@ -767,6 +767,12 @@
 							"title": "当您在前台标签中启用一个新播放器时，暂停后台标签中的视频播放器"
 						}
 					},
+					"pauseUntilClick": {
+						"enable": {
+							"label": "Pause videos until clicked",
+							"title": "Stops videos from autoplaying when they load; playback starts only when you click play, and each new video starts paused"
+						}
+					},
 					"playlistReverseButton": {
 						"enable": {
 							"label": "倒序播放列表按钮",

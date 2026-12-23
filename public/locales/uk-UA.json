@@ -767,6 +767,12 @@
 							"title": "Призупиняє відео-плеєри у фонових вкладках при запуску нового плеєра на передньому плані"
 						}
 					},
+					"pauseUntilClick": {
+						"enable": {
+							"label": "Pause videos until clicked",
+							"title": "Stops videos from autoplaying when they load; playback starts only when you click play, and each new video starts paused"
+						}
+					},
 					"playlistReverseButton": {
 						"enable": {
 							"label": "Reverse playlist button",
