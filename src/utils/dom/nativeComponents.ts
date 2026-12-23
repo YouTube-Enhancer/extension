@@ -58,6 +58,23 @@ const FALLBACK_VARIANT: ButtonViewModelVariant = {
 	type: "BUTTON_VIEW_MODEL_TYPE_TEXT"
 };
 
+/**
+ * Classifies a lockup's thumbnail link from the URL alone (the rawProps-less fallback).
+ * A video watched inside a playlist links /watch?v=X&list=Y - the v param is what makes it a
+ * video, not the absence of list. Returns null when the href cannot be parsed or says nothing
+ * conclusive, so the caller can re-evaluate later instead of guessing.
+ */
+export function classifyLockupHref(href: string, origin: string): "playlist" | "video" | null {
+	let url: URL;
+	try {
+		url = new URL(href, origin);
+	} catch {
+		return null;
+	}
+	if (url.pathname === "/watch") return url.searchParams.has("v") ? "video" : null;
+	return "playlist";
+}
+
 export function createNativeButton({
 	accessibilityText,
 	className,
@@ -215,11 +232,10 @@ function readLockupDataFromDom(lockup: Element): LockupData | null {
 	if (!contentId) return null;
 	const href = lockup.querySelector(LOCKUP_THUMBNAIL_LINK_SELECTOR)?.getAttribute("href");
 	if (!href) return { contentId };
-	const url = new URL(href, location.origin);
-	// A mix or playlist link carries a list parameter; a plain video link to /watch does not.
-	const isVideo = url.pathname === "/watch" && !url.searchParams.has("list");
+	const kind = classifyLockupHref(href, location.origin);
+	if (kind === null) return { contentId };
 	return {
 		contentId,
-		contentType: isVideo ? "LOCKUP_CONTENT_TYPE_VIDEO" : "LOCKUP_CONTENT_TYPE_PLAYLIST"
+		contentType: kind === "video" ? "LOCKUP_CONTENT_TYPE_VIDEO" : "LOCKUP_CONTENT_TYPE_PLAYLIST"
 	};
 }
