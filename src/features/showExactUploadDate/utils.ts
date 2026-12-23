@@ -61,6 +61,17 @@ const CARD_HOST_SELECTOR =
 	"yt-lockup-view-model, ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, ytd-playlist-video-renderer, ytd-list-video-renderer, ytd-channel-video-player-renderer";
 /** Parallel getInfo calls: enough to fill a visible feed in seconds, few enough to stay polite. */
 const MAX_CONCURRENT_FETCHES = 3;
+/**
+ * Per-session cap on uncached-card lookups (plan 040 Step 3). Justified by the 2026-12-23
+ * probe: one 60s aggressive home-feed scroll issued 252 player requests / 36.59 MB on a fresh
+ * profile (thresholds 100 / 5 MB) and 142 / 23.48 MB warm. 200 sits between those runs: a warm
+ * minute of scrolling (~142) is never capped, while the fresh worst case runs out after ~48s of
+ * that pace (200 of the measured 252) instead of fetching for as long as the user scrolls.
+ * Past the cap, an uncached card simply keeps YouTube's relative date until the next page load;
+ * cached dates cost nothing and always apply. "Session" means the page load, scoped like
+ * `failedIds` - teardown does not reset it.
+ */
+export const MAX_SESSION_FETCHES = 200;
 
 /** "2mo ago", "18h ago", "5 years ago", "Streamed 4y ago" - YouTube abbreviates units. */
 export const RELATIVE_DATE_PATTERN = /^(?:Streamed\s+)?\d+\s*\S+\s+ago$/i;
@@ -104,6 +115,8 @@ const cardStash = new Map<HTMLElement, CardStash>();
 const inFlight = new Set<string>();
 /** Session-scoped negative cache: a failed video is not retried until the next load. */
 const failedIds = new Set<string>();
+/** Lookups launched this session (page load, like `failedIds`); what spends `MAX_SESSION_FETCHES`. */
+let sessionFetches = 0;
 let fetchQueue: string[] = [];
 /** Membership index for `fetchQueue`: `includes` is O(queue) and runs for every card of every scan. */
 const fetchQueuedIds = new Set<string>();
@@ -126,6 +139,12 @@ let scheduledScans = 0;
 /** Set when the Innertube chunk itself fails; cached dates still apply, nothing new is asked. */
 let pipelineBroken = false;
 
+/** What one card's date handling does this scan; `cached` carries the date it applies. */
+export type CardFetchDecision =
+	| { iso: string; kind: "cached" }
+	| { kind: "fetch" }
+	| { kind: "skip" };
+
 /**
  * The card hosts the delivered elements belong to: the element itself when it already is a
  * host, its nearest host ancestor otherwise; elements outside every host yield nothing.
@@ -146,6 +165,23 @@ export function collectDirtyHosts<T>(
 		if (host !== null) hosts.add(host);
 	}
 	return hosts;
+}
+
+/**
+ * The pure decision behind the card scan's budget gate, pinned without a DOM (the vitest runner
+ * has none): a cached date always applies - the budget gates only new lookups - an uncached one
+ * fetches while the session's committed lookups (launched + queued) are under budget, and keeps
+ * YouTube's relative text past it. `committedFetches` counts launched + queued so one scan
+ * cannot overshoot by queueing faster than the pump launches; `budget` is a parameter so the
+ * tests can reach the edge without manufacturing 200 fetches (production takes the default).
+ */
+export function decideCardFetch(
+	cachedIso: Nullable<string>,
+	committedFetches: number,
+	budget: number = MAX_SESSION_FETCHES
+): CardFetchDecision {
+	if (cachedIso) return { iso: cachedIso, kind: "cached" };
+	return { kind: committedFetches < budget ? "fetch" : "skip" };
 }
 
 export function setupExactDates(api?: FeatureStateAPI<"showExactUploadDate">): void {
@@ -353,10 +389,17 @@ function healCards(): void {
 			// Destructured rather than indexed: the repo's lint rules require object destructuring
 			// here, and the key is per-card anyway.
 			const { [videoId]: iso } = dates;
-			if (iso) {
-				applyCardDate(span, iso);
+			// Committed = launched + queued, so admission cannot overshoot the budget within one
+			// scan (the pump runs after this loop) and the queue never grows past the cap.
+			const decision = decideCardFetch(iso ?? null, sessionFetches + fetchQueue.length);
+			if (decision.kind === "cached") {
+				// A date we already have costs nothing, so the budget never gates it.
+				applyCardDate(span, decision.iso);
 				continue;
 			}
+			// Past the session budget an uncached card keeps YouTube's relative text: no fetch,
+			// no queue entry, nothing new asked for this session (no error either).
+			if (decision.kind === "skip") continue;
 			if (pipelineBroken || failedIds.has(videoId) || inFlight.has(videoId)) continue;
 			// The Set answers membership; the array keeps pump order (a plain `includes` here
 			// was O(queue) per uncached card of every scan).
@@ -404,6 +447,10 @@ function pumpFetchQueue(): void {
 		const videoId = fetchQueue.shift();
 		if (!videoId) break;
 		fetchQueuedIds.delete(videoId);
+		// The launch spends the budget the admission already counted: the queue entry leaves and
+		// the launch arrives in one synchronous step, so committed (launched + queued) is stable
+		// and the session can never launch more than MAX_SESSION_FETCHES lookups.
+		sessionFetches++;
 		activeFetches++;
 		void fetchUploadDate(videoId).finally(() => {
 			activeFetches--;

@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import {
 	collectDirtyHosts,
+	decideCardFetch,
 	dirtyHosts,
+	MAX_SESSION_FETCHES,
 	parseUploadDate,
 	RELATIVE_DATE_PATTERN,
 	teardownExactDates
@@ -97,5 +99,32 @@ describe("dirty-host teardown", () => {
 		expect(dirtyHosts.size).toBe(1);
 		teardownExactDates();
 		expect(dirtyHosts.size).toBe(0);
+	});
+});
+
+// Plan 040 Step 3: the pure budget gate behind healCards' uncached-card admission, from the
+// 2026-12-23 probe (252 requests / 36.59 MB per 60s aggressive home-feed scroll fresh,
+// 142 / 23.48 MB warm). The span-level outcome of a skip (relative text stays) is DOM-shaped
+// and stays in the NOTES list; what is pinned here is the decision that produces it.
+describe("decideCardFetch session budget", () => {
+	test("under budget, an uncached card is fetched", () => {
+		// The cap sits between the probe's warm minute (142 fetches) and fresh minute (252).
+		expect(MAX_SESSION_FETCHES).toBeGreaterThan(142);
+		expect(MAX_SESSION_FETCHES).toBeLessThan(252);
+		expect(decideCardFetch(null, 0)).toEqual({ kind: "fetch" });
+		expect(decideCardFetch(null, MAX_SESSION_FETCHES - 1)).toEqual({ kind: "fetch" });
+	});
+
+	test("at budget, the card is skipped so its relative text is left alone", () => {
+		// "skip" is what stops the scan before both the fetch and the queue entry, so nothing
+		// ever touches the span: YouTube's own "2mo ago" stays on screen for the session.
+		expect(decideCardFetch(null, MAX_SESSION_FETCHES)).toEqual({ kind: "skip" });
+		expect(decideCardFetch(null, MAX_SESSION_FETCHES + 50)).toEqual({ kind: "skip" });
+	});
+
+	test("the budget does not gate a cached date's application", () => {
+		const iso = "2026-09-25T07:35:58-07:00";
+		expect(decideCardFetch(iso, MAX_SESSION_FETCHES)).toEqual({ iso, kind: "cached" });
+		expect(decideCardFetch(iso, 0)).toEqual({ iso, kind: "cached" });
 	});
 });
