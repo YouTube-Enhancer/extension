@@ -212,7 +212,7 @@ Recording and encoding guide: `docs/DEMOS.md`. Commands are in Build and Dev Com
 
 # Keeping these files lean
 
-These files load at the start of every session, so they cost context even when the task does not need them. Budgets: `AGENTS.md` ≤ 245 lines, `CONTEXT.md` ≤ 70 lines, a `docs/` guide ≤ 200 lines (then split).
+These files load at the start of every session, so they cost context even when the task does not need them. Budgets: `AGENTS.md` ≤ 245 lines, `CONTEXT.md` ≤ 70 lines, a `docs/` guide ≤ 200 lines (then split). Guides only: analysis/ledger corpora (`docs/open-*.md`, failure ledgers) are reference material read wholesale and exempt from the guide budget; `CONTRIBUTING.md` is out of scope here (open question).
 
 Trim when a file passes its budget, or at the end of a working day:
 
