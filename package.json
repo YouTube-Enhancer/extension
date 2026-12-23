@@ -67,7 +67,7 @@
     "@playwright/test": "^1.60.0",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
-    "@semantic-release/git": "^11.0.1",
+    "@semantic-release/git": "^12.0.0",
     "@thedutchcoder/postcss-rem-to-px": "^0.0.2",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/archiver": "^8.0.0",
