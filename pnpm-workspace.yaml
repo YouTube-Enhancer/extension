@@ -5,6 +5,12 @@ overrides:
   dompurify: ">=3.4.17"
   handlebars: ">=4.7.10"
   postcss-selector-parser: ">=6.1.5"
+  # Without this pin, dev-flavor (NODE_ENV=development) builds die in vite's import-analysis with
+  # `Parse error @:1:1` (minified builds are fine): rolldown 1.2.15's tab-delimited css prelude
+  # never meets a newline, so its `// \0vite/all-css` comment swallows the whole 26.7KB chunk.
+  # Version matrix: rolldown's version decides (1.2.15 fails, 1.2.12 passes), vite's does not.
+  # Revisit: test rolldown >= 1.2.16 in a dev-flavor build (`pnpm run dev` / NODE_ENV=development)
+  # before removing; the pin is below vite's ~1.2.14 range on purpose.
   rolldown: "1.2.12"
   shell-quote: ">=1.11.0"
   source-map-js: ">=1.2.2"
