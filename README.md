@@ -117,7 +117,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Date Format**: The format used for the {date} placeholder
   - Options: ISO (YYYY-MM-DDTHH-MM-SS-mmmZ), YYYY-MM-DD, YYYY-MM-DD_HH-MM-SS, DD-MM-YYYY
 - **Video Timestamp Format**: The format used for the {video timestamp} placeholder
-  - Options: MM-SS or HH-MM-SS, HH-MM-SS, MM-SS
+  - Options: MM-SS or HH-MM-SS, HH-MM-SS, MM-SS, MM-SS.mmm or HH-MM-SS.mmm
 - **Timestamp Separator**: The separator used in the {video timestamp} placeholder. Colons aren't allowed in file names on Windows, so Auto uses hyphens there.
   - Options: Auto, Colon (MM:SS), Hyphen (MM-SS)
 - **Screenshot Save Type**: The screenshot save type

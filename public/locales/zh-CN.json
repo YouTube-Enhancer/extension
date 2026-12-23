@@ -1162,7 +1162,8 @@
 							"options": {
 								"auto": "分分-秒秒 或 时时-分分-秒秒",
 								"hhmmss": "时时-分分-秒秒",
-								"mmss": "分分-秒秒"
+								"mmss": "分分-秒秒",
+								"milliseconds": "MM-SS.mmm or HH-MM-SS.mmm"
 							},
 							"title": "{video timestamp} 占位符使用的格式"
 						}

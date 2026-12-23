@@ -1,8 +1,9 @@
-export type VideoTimestampFormat = "auto" | "hhmmss" | "mmss";
+export type VideoTimestampFormat = "auto" | "hhmmss" | "milliseconds" | "mmss";
 /**
  * Formats a duration in seconds since the start of the video as a timestamp. "auto" omits hours
  * when the duration is under an hour; "hhmmss" always shows all three units; "mmss" never shows
- * hours. The result is zero-padded per unit, floored to whole seconds, and never negative.
+ * hours; "milliseconds" is "auto" with a three-digit fractional second appended. Each unit is
+ * zero-padded, the whole-second part is floored, and the result is never negative.
  * @param {number} seconds - The number of seconds.
  * @param {VideoTimestampFormat} format - The format to use.
  * @returns {string} The formatted timestamp.
@@ -11,23 +12,29 @@ export function formatVideoTimestamp(
 	seconds: number,
 	format: VideoTimestampFormat = "auto"
 ): string {
-	const totalSeconds = Math.max(0, Math.floor(seconds));
+	const clampedSeconds = Math.max(0, seconds);
+	const totalSeconds = Math.floor(clampedSeconds);
 	const hours = Math.floor(totalSeconds / 3600);
 	const minutes = Math.floor((totalSeconds % 3600) / 60);
 	const secs = totalSeconds % 60;
 	const paddedHours = hours.toString().padStart(2, "0");
 	const paddedMinutes = minutes.toString().padStart(2, "0");
 	const paddedSeconds = secs.toString().padStart(2, "0");
+	let timestamp: string;
 	if (format === "hhmmss") {
-		return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+		timestamp = `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+	} else if (format === "mmss") {
+		timestamp = `${paddedMinutes}:${paddedSeconds}`;
+	} else if (hours > 0) {
+		timestamp = `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+	} else {
+		timestamp = `${paddedMinutes}:${paddedSeconds}`;
 	}
-	if (format === "mmss") {
-		return `${paddedMinutes}:${paddedSeconds}`;
-	}
-	if (hours > 0) {
-		return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
-	}
-	return `${paddedMinutes}:${paddedSeconds}`;
+	if (format !== "milliseconds") return timestamp;
+	// Round the fraction for an accurate millisecond, but cap it at 999 so a value just under the
+	// next second cannot carry over (1.9996 must stay 00:01.999, never 00:02.000).
+	const milliseconds = Math.min(999, Math.round((clampedSeconds % 1) * 1000));
+	return `${timestamp}.${milliseconds.toString().padStart(3, "0")}`;
 }
 /**
  * Converts a time string in the format "HH:MM:SS" to a number of seconds.

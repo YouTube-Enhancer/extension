@@ -1162,7 +1162,8 @@
 							"options": {
 								"auto": "MM-SS or HH-MM-SS",
 								"hhmmss": "HH-MM-SS",
-								"mmss": "MM-SS"
+								"mmss": "MM-SS",
+								"milliseconds": "MM-SS.mmm or HH-MM-SS.mmm"
 							},
 							"title": "The format used for the {video timestamp} placeholder"
 						}
