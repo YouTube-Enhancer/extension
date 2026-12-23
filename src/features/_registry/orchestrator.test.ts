@@ -7,7 +7,7 @@ import type { PlacementOutcome } from "@/src/features/buttonController/buttonPla
 import type { ButtonPlacement, configuration } from "@/src/types";
 
 import { FeatureOrchestrator } from "@/src/features/_registry/featureOrchestrator";
-import { applyFeatureConfig } from "@/src/ui/configProvider";
+import { applyFeatureConfig, getConfig } from "@/src/ui/configProvider";
 
 type PlaceInput = {
 	buttons: unknown[];
@@ -275,5 +275,126 @@ describe("updateFeatureEnabledState queue replay", () => {
 		// queued request's config (the first queued one is dropped entirely).
 		expect(mocks.placeFeatureButtons).toHaveBeenCalledTimes(2);
 		expect(mocks.placeFeatureButtons.mock.calls[1][0].config).toBe(queuedConfig);
+	});
+});
+
+describe("notifyConfigChange serialization", () => {
+	const previous = makeConfig({ enabled: true, placement: "feature_menu" });
+	const inFlightConfig = makeConfig({ enabled: true, placement: "below_player" });
+	const queuedConfig = makeConfig({ enabled: true, placement: "player_controls_right" });
+	/** A real feature id the single-feature harness does not know, for the per-feature lock test. */
+	const OTHER_ID: FeatureKeys = "maximizePlayerButton";
+
+	/** Resolvable promise the in-flight update parks on, so later calls queue behind it. */
+	const makeGate = () => {
+		let release!: () => void;
+		const wait = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		return { release, wait };
+	};
+
+	test("a config write queued behind an in-flight update runs configChange after that update completes", async () => {
+		const { lifecycle, orchestrator, order } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		// Park the update inside its enable edge; the pushing stub keeps the order readable.
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => {
+			order.push("enableFeature");
+			return gate.wait;
+		});
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		const configWrite = orchestrator.notifyConfigChange(FEATURE_ID, queuedConfig);
+		gate.release();
+		await Promise.all([inFlight, configWrite]);
+
+		// Serialized: configChange runs from the update's finally, after the update's own
+		// lifecycle, not interleaved with it (the old unlocked path ran it during the gate).
+		expect(order).toEqual(["enableFeature", "configChange"]);
+		expect(mocks.placeFeatureButtons.mock.calls.map((call) => call[0].config)).toEqual([
+			inFlightConfig,
+			queuedConfig
+		]);
+	});
+
+	test("a config write for one feature completes while a different feature's update is in flight", async () => {
+		const featureA = makeFeature();
+		const featureB = { ...makeFeature(), id: OTHER_ID } as unknown as AnyFeatureBase;
+		const order: string[] = [];
+		const lifecycle = makeLifecycle(order);
+		const registry = {
+			getAll: () => [featureA, featureB],
+			getFeature: (id: FeatureKeys) =>
+				id === featureA.id ? featureA : id === featureB.id ? featureB : undefined,
+			hasButtons: () => true
+		} as unknown as FeatureRegistry;
+		const orchestrator = new FeatureOrchestrator(registry, lifecycle);
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => gate.wait);
+
+		const inFlightA = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		// The lock is per-feature: this must run its lifecycle and placement while A's update is
+		// still parked. A shared lock would queue it instead, and nothing would place B's
+		// buttons before the gate opens.
+		await orchestrator.notifyConfigChange(OTHER_ID, makeConfig({ enabled: true }));
+		expect(mocks.placeFeatureButtons).toHaveBeenCalledWith(
+			expect.objectContaining({ featureId: OTHER_ID })
+		);
+		expect(order).toEqual(["configChange"]);
+
+		gate.release();
+		await inFlightA;
+	});
+
+	test("the store write lands at notifyConfigChange entry even while the lifecycle work is queued", async () => {
+		const { lifecycle, orchestrator, order } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => gate.wait);
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		const configWrite = orchestrator.notifyConfigChange(FEATURE_ID, queuedConfig);
+
+		// The write is synchronous at entry: observable right after the call returns, while the
+		// lifecycle work is still queued behind the parked update (nothing has run yet).
+		expect(getConfig(FEATURE_ID)).toBe(queuedConfig);
+		expect(order).toEqual([]);
+
+		gate.release();
+		await Promise.all([inFlight, configWrite]);
+
+		expect(order).toEqual(["configChange"]);
+		expect(getConfig(FEATURE_ID)).toBe(queuedConfig);
+	});
+
+	test("a reconcile queued behind an in-flight update keeps both its config change and its update", async () => {
+		const { lifecycle, orchestrator, order } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => {
+			order.push("enableFeature");
+			return gate.wait;
+		});
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		const reconcile = orchestrator.reconcileFeature(FEATURE_ID, queuedConfig, true);
+		gate.release();
+		await Promise.all([inFlight, reconcile]);
+
+		// Both queued ops run: the update op queued second must not drop the config-change op
+		// queued first (a single op slot per record would), and configChange stays strictly
+		// before the enable edge reconcile's contract pins.
+		expect(order).toEqual(["enableFeature", "configChange"]);
+		expect(mocks.placeFeatureButtons.mock.calls.map((call) => call[0].config)).toEqual([
+			inFlightConfig,
+			queuedConfig,
+			queuedConfig
+		]);
 	});
 });
