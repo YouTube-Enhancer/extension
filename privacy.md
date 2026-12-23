@@ -10,7 +10,7 @@ The extension does read the YouTube pages you have open, because reading the pag
 
 ## Where Your Settings Are Stored
 
-Everything the extension stores stays in your browser's extension storage on your own device. That includes your settings, your custom CSS, your blocked keywords, your per-channel playback speeds, and, if you switch those features on, your remembered volume and your video history. None of it is sent to us, and none of it leaves your device unless you export it yourself, for example to back it up or to move it to another browser.
+Everything the extension stores stays in your browser's extension storage on your own device. That includes your settings, your custom CSS, your blocked keywords, your per-channel playback speeds, and, if you switch those features on, your remembered volume, your video history, and (for Show Exact Upload Date) a small cache of video ids and upload dates it has already looked up, capped at 2,000 entries. None of it is sent to us, and none of it leaves your device unless you export it yourself, for example to back it up or to move it to another browser.
 
 ## Network Requests
 
