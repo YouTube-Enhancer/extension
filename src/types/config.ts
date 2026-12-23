@@ -319,6 +319,7 @@ export type configuration = {
 	shareShortener: { enabled: boolean };
 	sharpCorners: { enabled: boolean };
 	shortsAutoScroll: { enabled: boolean };
+	showControlsWhileScrubbing: { enabled: boolean };
 	showExactUploadDate: { enabled: boolean };
 	showFullChapterTitleOnHover: { enabled: boolean };
 	skipContinueWatching: { enabled: boolean };

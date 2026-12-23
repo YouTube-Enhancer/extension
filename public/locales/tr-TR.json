@@ -815,6 +815,12 @@
 							"title": "YouTube video paylaşım bağlantısını (youtu.be) si/feature parametrelerini çıkararak kısaltır"
 						}
 					},
+					"showControlsWhileScrubbing": {
+						"enable": {
+							"label": "Show controls while scrubbing",
+							"title": "Keep the player controls visible while you hover or drag the timeline scrubber instead of fading them out"
+						}
+					},
 					"showExactUploadDate": {
 						"enable": {
 							"label": "Show exact upload date",

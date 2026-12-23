@@ -815,6 +815,12 @@
 							"title": "Förkortar YouTube-videons delningslänk (youtu.be) genom att ta bort funktionsparametrar från den"
 						}
 					},
+					"showControlsWhileScrubbing": {
+						"enable": {
+							"label": "Show controls while scrubbing",
+							"title": "Keep the player controls visible while you hover or drag the timeline scrubber instead of fading them out"
+						}
+					},
 					"showExactUploadDate": {
 						"enable": {
 							"label": "Show exact upload date",
