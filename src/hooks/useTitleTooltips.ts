@@ -73,8 +73,37 @@ export default function useTitleTooltips(): void {
 		}
 		const tip = bubble;
 
+		// The anchor the bubble was last shown for. Chromium does not reliably fire mouseout for
+		// a node that gets removed, so an unmounted anchor (gated row, filtered list, section
+		// change) is the one hide trigger no mouse event reports.
+		let anchor: HTMLElement | null = null;
+		let anchorWatcher: MutationObserver | null = null;
+		const stopWatchingAnchor = (): void => {
+			anchorWatcher?.disconnect();
+			anchorWatcher = null;
+			anchor = null;
+		};
+
 		const hide = (): void => {
+			stopWatchingAnchor();
 			tip.style.visibility = "hidden";
+		};
+
+		// Parent-scoped on purpose: an observer rooted at the anchor cannot see its own removal
+		// (the same class of gap as removeRedirect's `#items` root), so the parent's childList is
+		// the only place the anchor's disappearance shows up.
+		const watchAnchor = (element: HTMLElement): void => {
+			// The same anchor re-showing on each mouseover keeps its watcher.
+			if (anchor === element) return;
+			stopWatchingAnchor();
+			anchor = element;
+			const { parentElement } = element;
+			// No parent to observe from: the next mouse event hides the bubble; never poll.
+			if (!parentElement) return;
+			anchorWatcher = new MutationObserver(() => {
+				if (anchor && anchor.isConnected === false) hide();
+			});
+			anchorWatcher.observe(parentElement, { childList: true });
 		};
 
 		const showFor = (element: HTMLElement, pointer?: { x: number; y: number }): void => {
@@ -110,6 +139,8 @@ export default function useTitleTooltips(): void {
 			tip.style.left = `${left}px`;
 			tip.style.top = `${top}px`;
 			tip.style.visibility = "visible";
+			// The bubble is up: the anchor unmounting must hide it (see watchAnchor).
+			watchAnchor(element);
 		};
 
 		const titled = (event: Event): HTMLElement | null => {
@@ -152,6 +183,7 @@ export default function useTitleTooltips(): void {
 
 		return () => {
 			observer.disconnect();
+			stopWatchingAnchor();
 			document.removeEventListener("mouseover", over);
 			document.removeEventListener("mouseout", out);
 			document.removeEventListener("focusin", focusIn);
