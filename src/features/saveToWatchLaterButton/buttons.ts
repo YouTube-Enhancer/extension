@@ -50,7 +50,8 @@ export function addLockupButtons(container: Element) {
 		const data = readLockupData(video);
 		if (!data) continue;
 		if (!isSaveableVideoData(data)) {
-			skippedRows.add(video);
+			// Only a conclusive non-video earns the permanent skip; an inconclusive read can hydrate on a later pass.
+			if (data.contentType) skippedRows.add(video);
 			continue;
 		}
 
