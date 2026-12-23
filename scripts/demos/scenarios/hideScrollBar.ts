@@ -4,6 +4,7 @@ import { expect } from "@/tests/harness";
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 /** Hide scrollbar: the bar takes layout width, so its exit widens the feed. */
 export const hideScrollBar: DemoScenario = {
@@ -19,7 +20,7 @@ export const hideScrollBar: DemoScenario = {
 
 		await expect.poll(scrollbarVisible, { timeout: 15_000 }).toBe(true);
 		await showCaption(page, "Watch the feed widen when the bar goes");
-		await page.mouse.move(640, 360, { steps: 8 });
+		await moveToViewportCenter(page);
 		await page.waitForTimeout(2400);
 
 		await enableFeature(page, "hideScrollBar.enabled");

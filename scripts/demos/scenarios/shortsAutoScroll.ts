@@ -8,6 +8,7 @@ import { expect } from "@/tests/harness";
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 /** The short the feed is currently showing (null when the URL has no /shorts/ id). */
 function getShortId(url: string): Nullable<string> {
@@ -22,7 +23,7 @@ function getShortId(url: string): Nullable<string> {
  * that never came close to the end (spec copy).
  */
 async function simulateProgressThenRestart(page: Page, fraction: number): Promise<void> {
-	await page.mouse.move(500, 300);
+	await moveToViewportCenter(page, 1);
 	await page.evaluate(async (progressFraction) => {
 		// tsx keepNames wraps `const delay = …` in a page-side __name; the
 		// identity shim keeps it resolvable (capabilities.ts pattern).

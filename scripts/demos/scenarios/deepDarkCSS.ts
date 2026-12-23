@@ -5,6 +5,7 @@ import { expect } from "@/tests/harness";
 import type { FeatureDemo } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { parkPointerAtLeftEdge } from "../viewport";
 
 /** A background color unmistakably different from YouTube's near-black default. */
 const CUSTOM_BACKGROUND = "#4a1420";
@@ -22,7 +23,7 @@ export const deepDarkCSS: FeatureDemo<"deepDarkCSS"> = {
 		run: async (page) => {
 			// Clean opening beat: pointer off the player so no controls float over
 			// the "before" state.
-			await page.mouse.move(10, 400, { steps: 8 });
+			await parkPointerAtLeftEdge(page);
 			await showCaption(page, "The page opens on YouTube's default dark theme");
 			await page.waitForTimeout(2400);
 

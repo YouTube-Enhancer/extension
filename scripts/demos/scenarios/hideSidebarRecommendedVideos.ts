@@ -9,6 +9,7 @@ import { enableFeature } from "@/src/utils/_tests/features";
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 const {
 	hideSidebarRecommendedVideos: { bodyClass, selectors }
@@ -30,7 +31,7 @@ export const hideSidebarRecommendedVideos: DemoScenario = {
 		await expectElementsNotHidden(page, selectors, { mode: "any" });
 		// Narration: the rail on camera before the enable.
 		await showCaption(page, "The watch page shows sidebar recommendations");
-		await page.mouse.move(640, 360, { steps: 8 });
+		await moveToViewportCenter(page);
 		await page.waitForTimeout(2000);
 
 		// The enable is the visible change; narration rides through it.

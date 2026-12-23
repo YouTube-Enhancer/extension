@@ -4,6 +4,7 @@ import { expect } from "@/tests/harness";
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { viewportSize } from "../viewport";
 
 /**
  * Shorten YouTube video share link: with the feature on,
@@ -19,7 +20,10 @@ export const shareShortener: DemoScenario = {
 	run: async (page) => {
 		// Config beat: the gate is what the viewer should read in the dialog.
 		await showCaption(page, "The share dialog shows the youtu.be link");
-		await page.mouse.move(640, 620, { steps: 8 });
+		// Low centre: clear of the player's control bar and of the Share
+		// button in the actions row, at whatever size this clip records.
+		const { height, width } = viewportSize(page);
+		await page.mouse.move(width / 2, height - 100, { steps: 8 });
 		await page.waitForTimeout(800);
 
 		await enableFeature(page, "shareShortener.enabled");

@@ -8,6 +8,7 @@ import type { FeatureDemo } from "../types";
 
 import { hideActionOverlay, showActionOverlay } from "../actionOverlay";
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 async function readCurrentVolume(
 	page: Parameters<typeof dispatchWheelNotches>[0]
@@ -285,7 +286,7 @@ export const scrollWheelVolumeControl: FeatureDemo<"scrollWheelVolumeControl"> =
 				// up-gate impossible), otherwise one notch down. One notch
 				// (100 px normalized), no modifier — the plain volume path.
 				const up = before <= 79;
-				await page.mouse.move(640, 400, { steps: 6 });
+				await moveToViewportCenter(page, 6);
 				await page.mouse.wheel(0, up ? -100 : 100);
 				await expect(page.locator("canvas#yte-osd")).toBeVisible({ timeout: 5_000 });
 				// Any movement first (the OSD proved the wheel was consumed),

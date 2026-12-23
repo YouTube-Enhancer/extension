@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 
+import { overlayScale } from "./overlayScale";
+
 /**
  * Keystroke/action overlays for the audience (maintainer direction):
  * demos whose trigger is invisible on camera (a key press, a modifier
@@ -23,32 +25,39 @@ export async function showActionOverlay(page: Page, label: string): Promise<void
 
 /** One write of the page-side badge: label to show, null to hide. */
 async function setBadge(page: Page, label: null | string): Promise<void> {
-	await page.evaluate((text) => {
-		let badge = document.getElementById("yte-demo-action-overlay");
-		if (!badge) {
-			badge = document.createElement("div");
-			badge.id = "yte-demo-action-overlay";
-			badge.style.cssText = [
-				"position:fixed",
-				"left:24px",
-				"top:76px",
-				"z-index:2147483647",
-				"padding:8px 14px",
-				"border-radius:8px",
-				"background:rgba(0,0,0,0.82)",
-				"color:#fff",
-				"font:600 18px/1.2 Roboto, Arial, sans-serif",
-				"letter-spacing:0.04em",
-				"pointer-events:none",
-				"display:none"
-			].join(";");
-			document.body.appendChild(badge);
-		}
-		if (text === null) {
-			badge.style.display = "none";
-			return;
-		}
-		badge.textContent = text;
-		badge.style.display = "block";
-	}, label);
+	// Authored at 1280x720 like the caption; scale to the recording viewport.
+	const scale = overlayScale(page);
+	const px = (value: number) => `${Math.round(value * scale)}px`;
+	const cssText = [
+		"position:fixed",
+		`left:${px(24)}`,
+		`top:${px(76)}`,
+		"z-index:2147483647",
+		`padding:${px(8)} ${px(14)}`,
+		`border-radius:${px(8)}`,
+		"background:rgba(0,0,0,0.82)",
+		"color:#fff",
+		`font:600 ${px(18)}/1.2 Roboto, Arial, sans-serif`,
+		"letter-spacing:0.04em",
+		"pointer-events:none",
+		"display:none"
+	].join(";");
+	await page.evaluate(
+		({ styles, text }) => {
+			let badge = document.getElementById("yte-demo-action-overlay");
+			if (!badge) {
+				badge = document.createElement("div");
+				badge.id = "yte-demo-action-overlay";
+				badge.style.cssText = styles;
+				document.body.appendChild(badge);
+			}
+			if (text === null) {
+				badge.style.display = "none";
+				return;
+			}
+			badge.textContent = text;
+			badge.style.display = "block";
+		},
+		{ styles: cssText, text: label }
+	);
 }
