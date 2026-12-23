@@ -61,8 +61,9 @@ const FALLBACK_VARIANT: ButtonViewModelVariant = {
 /**
  * Classifies a lockup's thumbnail link from the URL alone (the rawProps-less fallback).
  * A video watched inside a playlist links /watch?v=X&list=Y - the v param is what makes it a
- * video, not the absence of list. Returns null when the href cannot be parsed or says nothing
- * conclusive, so the caller can re-evaluate later instead of guessing.
+ * video, not the absence of list; the one exception is a mix (RD) list, which is a non-video.
+ * Returns null when the href cannot be parsed or says nothing conclusive, so the caller can
+ * re-evaluate later instead of guessing.
  */
 export function classifyLockupHref(href: string, origin: string): "playlist" | "video" | null {
 	let url: URL;
@@ -71,7 +72,17 @@ export function classifyLockupHref(href: string, origin: string): "playlist" | "
 	} catch {
 		return null;
 	}
-	if (url.pathname === "/watch") return url.searchParams.has("v") ? "video" : null;
+	if (url.pathname === "/watch") {
+		if (!url.searchParams.has("v")) return null;
+		/**
+		 * A mix lockup links /watch?v=X&list=RD...&start_radio=1 (observed 2026-12 on the home
+		 * feed). RD is YouTube's auto-generated radio/mix list id, so the row is a mix, not a
+		 * video, and the consumer permanently skips this conclusive non-video. Real playlist ids
+		 * (PL, UU, OL, ...) mean a video watched inside a playlist, which must stay "video".
+		 */
+		if (url.searchParams.get("list")?.startsWith("RD")) return "playlist";
+		return "video";
+	}
 	return "playlist";
 }
 
