@@ -43,6 +43,13 @@ const resetButtonId = "yte-feature-resetPlaybackSpeedButton-button";
 /** Steps the stepper reported but the player has not been told about yet, plus the in-flight guard. */
 const queue = { applying: false, pendingSteps: 0 };
 /**
+ * Run generation for the queue drain (the maximizePlayer `layoutEpoch` pattern): bumped on every
+ * disable and re-enable, captured when a drain starts and re-checked after each await. An await
+ * cannot be retracted by `stepper.cancel()`, so this comparison is the only thing that keeps a
+ * drain which outlived its enable from committing anything further.
+ */
+let queueGeneration = 0;
+/**
  * Wheel input over a speed button becomes discrete steps here. Created at module load so the
  * gesture keeps its rate limiting across config changes; `cancel` on disable drops the trailing
  * flush so it can never fire into a disabled feature.
@@ -139,11 +146,16 @@ function queueSteps(wheelSteps: number) {
 	if (queue.applying) return;
 	queue.applying = true;
 	void (async () => {
+		// Captured before the while: the drain commits only while its generation is current.
+		const gen = queueGeneration;
 		try {
 			while (queue.pendingSteps !== 0) {
 				const { pendingSteps: steps } = queue;
 				queue.pendingSteps = 0;
 				await applySpeedDelta(steps);
+				// Teardown or a re-enable landed while this apply was in flight: the rest of the
+				// drain belongs to a disabled (or newer) feature state and must not commit.
+				if (gen !== queueGeneration) return;
 			}
 		} catch (error) {
 			queue.pendingSteps = 0;
@@ -180,11 +192,18 @@ function wheelSpeedButton(event: WheelEvent): boolean {
 export default createFeature({
 	...metadata,
 	onDisable: () => {
-		// Drop the trailing flush and anything queued: neither may fire into a disabled feature.
+		// Drop the trailing flush and anything queued, and bump the generation: the cancel and the
+		// zero retract queued work, but a batch already awaiting applySpeedDelta cannot be
+		// retracted by them - the generation check after that await is what closes the in-flight
+		// window, keeping the drain from committing anything further into a disabled feature.
+		queueGeneration += 1;
 		stepper.cancel();
 		queue.pendingSteps = 0;
 	},
 	onEnable: () => {
+		// Fresh generation for this enable: a drain left over from the previous enable must never
+		// commit into this one's state.
+		queueGeneration += 1;
 		// Window capture runs before the document-level scroll wheel controller, so a wheel over a
 		// speed button is claimed even when the modifier+wheel controls are enabled. eventManager
 		// dedupes the (callback, target, eventName) tuple, so a repeated enable re-attaches nothing.
