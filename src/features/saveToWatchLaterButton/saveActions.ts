@@ -11,6 +11,9 @@ import { getInnertubeClient } from "@/src/utils/youtube";
 // One entry per video with a request in flight. Blocks double-clicks.
 export const inFlightSaves = new Set<string>();
 
+// Paging bound for the removal lookup: the same five-page cap the repo's old playlist walk used.
+export const MAX_WATCH_LATER_PAGES = 5;
+
 export function performPlaylistEdit({
 	host,
 	isCurrent,
@@ -51,12 +54,34 @@ export function performPlaylistEdit({
 				// removeFromPlaylist proved (ACTION_REMOVE_VIDEO + setVideoId
 				// + params); the raw walk reads the renderer's own fields, so
 				// parse:true would hide the fields behind prototypes, so the walk reads the raw JSON in .data.
-				const response = await youtube.actions.execute("/browse", {
-					browseId: "VLWL"
-				});
-				const setVideoId = findSetVideoId(response.data, videoId);
+				// A large Watch Later paginates, so walk the pages until the row turns up.
+				const usedTokens = new Set<string>();
+				let continuation: null | string = null;
+				let pages = 0;
+				let setVideoId: null | string = null;
+				while (pages < MAX_WATCH_LATER_PAGES) {
+					pages++;
+					const response = await youtube.actions.execute(
+						"/browse",
+						continuation ? { continuation } : { browseId: "VLWL" }
+					);
+					const { continuationTokens, setVideoId: onPage } = walkWatchLaterPage(
+						response.data,
+						videoId
+					);
+					if (onPage) {
+						setVideoId = onPage;
+						break;
+					}
+					// A repeated token would spin the loop; only an unused one earns another request.
+					continuation = continuationTokens.find((token) => !usedTokens.has(token)) ?? null;
+					if (!continuation) break;
+					usedTokens.add(continuation);
+				}
 				if (!setVideoId) {
-					throw new Error(`video not found in Watch Later (ID: ${videoId})`);
+					throw new Error(
+						`video not found in Watch Later (ID: ${videoId}) (searched ${pages} page(s))`
+					);
 				}
 				await youtube.actions.execute("/browse/edit_playlist", {
 					actions: [{ action: "ACTION_REMOVE_VIDEO", setVideoId }],
@@ -79,11 +104,17 @@ export function performPlaylistEdit({
 }
 
 /**
- * Finds the row's `setVideoId` in a raw browse response — the renderer's
- * own fields (`videoId` + `setVideoId`, confirmed on live Watch Later
- * rows), walked as JSON so no youtubei.js parser shape is assumed.
+ * Walks one raw browse response for the row's `setVideoId` (the renderer's own fields,
+ * `videoId` + `setVideoId`, confirmed on live Watch Later rows) and for the page's browse
+ * continuation tokens, walked as JSON so no youtubei.js parser shape is assumed. Tokens live on
+ * `continuationCommand.token` or inside a `continuationItemRenderer`, the shapes youtubei.js
+ * parses from these responses (its ContinuationCommand reads data.token).
  */
-function findSetVideoId(data: unknown, videoId: string): null | string {
+export function walkWatchLaterPage(
+	data: unknown,
+	videoId: string
+): { continuationTokens: string[]; setVideoId: null | string } {
+	const tokens = new Set<string>();
 	const stack: unknown[] = [data];
 	while (stack.length > 0) {
 		const node = stack.pop();
@@ -94,11 +125,36 @@ function findSetVideoId(data: unknown, videoId: string): null | string {
 		}
 		const record = node as Record<string, unknown>;
 		if (record.videoId === videoId && typeof record.setVideoId === "string") {
-			return record.setVideoId;
+			return { continuationTokens: [...tokens], setVideoId: record.setVideoId };
+		}
+		const command = record.continuationCommand as Record<string, unknown> | undefined;
+		if (command && typeof command.token === "string") tokens.add(command.token);
+		const { continuationItemRenderer: renderer } = record;
+		// A continuation item can carry its token outside continuationCommand; take any token string inside.
+		if (renderer && typeof renderer === "object") {
+			for (const token of findStringTokens(renderer)) tokens.add(token);
 		}
 		for (const value of Object.values(record)) stack.push(value);
 	}
-	return null;
+	return { continuationTokens: [...tokens], setVideoId: null };
+}
+
+// Every string `token` on any node of a subtree, for the continuation-item shape with no fixed path.
+function findStringTokens(root: unknown): string[] {
+	const found: string[] = [];
+	const stack: unknown[] = [root];
+	while (stack.length > 0) {
+		const node = stack.pop();
+		if (!node || typeof node !== "object") continue;
+		if (Array.isArray(node)) {
+			for (const item of node) stack.push(item);
+			continue;
+		}
+		const record = node as Record<string, unknown>;
+		if (typeof record.token === "string") found.push(record.token);
+		for (const value of Object.values(record)) stack.push(value);
+	}
+	return found;
 }
 
 function showSaveError(host: HTMLElement, error: unknown, removing: boolean) {
