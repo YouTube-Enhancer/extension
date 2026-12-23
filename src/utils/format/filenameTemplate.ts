@@ -45,7 +45,8 @@ export type ScreenshotDateFormat = (typeof screenshotDateFormats)[number];
 export const screenshotTimestampFormats = [
 	"auto",
 	"hhmmss",
-	"mmss"
+	"mmss",
+	"milliseconds"
 ] as const satisfies readonly VideoTimestampFormat[];
 export type ScreenshotTimestampFormat = (typeof screenshotTimestampFormats)[number];
 
@@ -93,6 +94,8 @@ export function formatScreenshotDate(date: Date, format: ScreenshotDateFormat = 
 /**
  * Formats seconds since the start of the video for use in a screenshot file name.
  * @param separator "auto" uses hyphens on Windows (where ":" is invalid in file names) and colons everywhere else.
+ * The decimal point of the "milliseconds" format is always ".", which is a valid file-name character on every
+ * supported platform, so it is deliberately left out of the separator replacement.
  */
 export function formatScreenshotTimestamp(
 	seconds: number,
