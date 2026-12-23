@@ -194,11 +194,14 @@ export default createFeature({
 		 * manual "on" - the next video inherited the conversion. Plan 036 Branch A (per-video
 		 * semantics): the explicit disable makes every video start clean, and with "enable by
 		 * default" on, `applyDefault` re-enables right after, so a manual turn-off still lasts
-		 * exactly until the video changes. Note `disableMonoToStereo` reads the engine through
-		 * `getAudioEngine`, which also builds the unity-gain passthrough engine on a page that
-		 * never wired one (the same create-on-demand the enable path relies on).
+		 * exactly until the video changes. The guard below exists because `disableMonoToStereo`
+		 * reads the engine through `getAudioEngine`, which also BUILDS the unity-gain passthrough
+		 * engine on a page that never wired one: a fresh AudioContext on a document without user
+		 * activation can start suspended (Chrome's autoplay policy) and would silence a media
+		 * element routed through it, so the disable runs only when a conversion is actually on to
+		 * undo - with no engine there is nothing to clean up anyway.
 		 */
-		disableMonoToStereo();
+		if (window.engine?.monoEnabled) disableMonoToStereo();
 		lastEnableByDefault = config.enableByDefault;
 		applyDefault(config);
 		syncToggleUi();
