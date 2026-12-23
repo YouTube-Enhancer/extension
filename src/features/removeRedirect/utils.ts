@@ -36,7 +36,13 @@ const frameLoadHandlers = new Map<HTMLIFrameElement, () => void>();
  */
 const frameSubscriptions = new Map<
 	HTMLIFrameElement,
-	{ document: Document; root: Element; unsubscribe: UnsubscribeFromDomMutations }
+	{
+		document: Document;
+		/** Chat roots only: watches the root's parent so a re-stamped `#items` triggers re-entry. */
+		parentObserver: Nullable<MutationObserver>;
+		root: Element;
+		unsubscribe: UnsubscribeFromDomMutations;
+	}
 >();
 /** Where chat links actually appear: the message list container. */
 const MESSAGE_LIST_SELECTOR = "#items";
@@ -73,7 +79,12 @@ export function detachFrameUnwrapping(): void {
 	unsubscribeFramesBus?.();
 	unsubscribeFramesBus = null;
 	for (const frame of [...frameRootRetries.keys()]) clearRootRetry(frame);
-	for (const { unsubscribe } of frameSubscriptions.values()) unsubscribe();
+	for (const { parentObserver, unsubscribe } of frameSubscriptions.values()) {
+		unsubscribe();
+		// The parent watches die with their subscriptions here too, or a disabled feature
+		// would keep re-arming entries nobody reads anymore.
+		parentObserver?.disconnect();
+	}
 	frameSubscriptions.clear();
 	frameLoadHandlers.clear();
 	eventManager.removeEventListeners(FEATURE_NAME);
@@ -114,6 +125,10 @@ function dropFrameSubscription(frame: HTMLIFrameElement): void {
 	const existing = frameSubscriptions.get(frame);
 	if (!existing) return;
 	existing.unsubscribe();
+	// Teardown stays total: the parent watch goes with the subscription it was armed for,
+	// or a replaced frame's observer would pin its dead document (leaks here are forever).
+	existing.parentObserver?.disconnect();
+	existing.parentObserver = null;
 	frameSubscriptions.delete(frame);
 }
 
@@ -123,7 +138,8 @@ function ensureFrameSubscription(frame: HTMLIFrameElement, frameDocument: Docume
 	if (existing?.document === frameDocument && frameDocument.contains(existing.root)) return;
 	// Chat documents get the composer-safe narrow root (#1536); every other frame observes its
 	// whole document exactly as this feature always has.
-	const root = isChatDocument(frameDocument)
+	const chatRooted = isChatDocument(frameDocument);
+	const root = chatRooted
 		? frameDocument.querySelector(MESSAGE_LIST_SELECTOR)
 		: frameDocument.documentElement;
 	if (!root) {
@@ -133,11 +149,32 @@ function ensureFrameSubscription(frame: HTMLIFrameElement, frameDocument: Docume
 	}
 	clearRootRetry(frame);
 	existing?.unsubscribe();
+	// The previous root's parent watch dies with the subscription it was armed for; the new
+	// one below is armed against the new root's parent.
+	existing?.parentObserver?.disconnect();
 	const unsubscribe = subscribeToDomMutations(REDIRECT_LINK_SELECTOR, unwrapRedirectElements, {
 		deep: true,
 		parent: root
 	});
-	frameSubscriptions.set(frame, { document: frameDocument, root, unsubscribe });
+	/**
+	 * Chat roots only, and only here: an observer rooted at `#items` cannot see `#items` being
+	 * replaced (chat mode switch, reconnect rebuild), so the detached root would go silent with
+	 * no callback to trigger re-entry - watch the root's parent instead. childList without
+	 * subtree: only the list's replacement (a direct child of that parent) counts, so chat
+	 * messages never wake it and this observer never calls `unwrapRedirectElements`; the
+	 * callback only re-runs `ensureFrameSubscription`, whose `frameDocument.contains` check
+	 * then fails and re-subscribes to the new `#items` (the unsubscribe/resubscribe path is
+	 * already idempotent). Non-chat frames keep zero extra observers, and a chat root with no
+	 * parent (nothing to watch) falls back to today's behavior - the frame `load` handler and
+	 * the frames bus still re-enter on their own schedule.
+	 */
+	let parentObserver: Nullable<MutationObserver> = null;
+	const { parentElement: parent } = root;
+	if (chatRooted && parent) {
+		parentObserver = new MutationObserver(() => ensureFrameSubscription(frame, frameDocument));
+		parentObserver.observe(parent, { childList: true });
+	}
+	frameSubscriptions.set(frame, { document: frameDocument, parentObserver, root, unsubscribe });
 }
 
 function getFrameDocument(frame: HTMLIFrameElement): Nullable<Document> {
