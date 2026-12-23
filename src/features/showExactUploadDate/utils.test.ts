@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 
-import { parseUploadDate, RELATIVE_DATE_PATTERN } from "./utils";
+import {
+	collectDirtyHosts,
+	dirtyHosts,
+	parseUploadDate,
+	RELATIVE_DATE_PATTERN,
+	teardownExactDates
+} from "./utils";
 
 // Characterization pins for the extraction pipeline's pure decisions. DOM-shaped targets
 // (`readDateText`'s tooltip scan, `extractVideoId`, `findCarrier`, `healCards`, `isVisible`)
@@ -50,5 +56,46 @@ describe("parseUploadDate", () => {
 		// characterization contract; not corrected here.
 		const date = parseUploadDate("2026-02-30");
 		expect([date?.getMonth(), date?.getDate()]).toEqual([2, 2]);
+	});
+});
+
+describe("collectDirtyHosts", () => {
+	// The narrowing rule behind healCards' dirty scan, pinned without a DOM (the vitest
+	// runner has none): predicates are injected, so these cases are exactly what the
+	// subscription wires up for CARD_HOST_SELECTOR - `matches` first, `closest` otherwise.
+	type FakeNode = { host: FakeNode | null; id: string };
+	const host: FakeNode = { host: null, id: "host" };
+	const inside: FakeNode = { host, id: "inside" };
+	const outside: FakeNode = { host: null, id: "outside" };
+	const isHost = (el: FakeNode): boolean => el === host;
+	// Deliberately answers null for the host itself: only the `matches`-first rule can mark a
+	// delivered host, so a closest-first rewrite would fail the "marks itself" case below.
+	const closestHost = (el: FakeNode): FakeNode | null => el.host;
+
+	test("marks the card host a delivered element lives in", () => {
+		expect(collectDirtyHosts([inside], isHost, closestHost)).toEqual(new Set([host]));
+	});
+
+	test("marks a delivered host itself", () => {
+		expect(collectDirtyHosts([host], isHost, closestHost)).toEqual(new Set([host]));
+	});
+
+	test("ignores elements outside any host", () => {
+		expect(collectDirtyHosts([outside], isHost, closestHost).size).toBe(0);
+	});
+
+	test("deduplicates when several delivered elements share a host", () => {
+		expect(collectDirtyHosts([inside, host, inside], isHost, closestHost)).toEqual(new Set([host]));
+	});
+});
+
+describe("dirty-host teardown", () => {
+	test("teardown clears the set so a re-enable cannot scan stale hosts", () => {
+		// Populated directly (the bus callback needs a real DOM to reach it); what is pinned
+		// is teardown's clear, which runs even with no subscription armed.
+		dirtyHosts.add({} as Element);
+		expect(dirtyHosts.size).toBe(1);
+		teardownExactDates();
+		expect(dirtyHosts.size).toBe(0);
 	});
 });

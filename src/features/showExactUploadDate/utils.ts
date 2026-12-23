@@ -104,22 +104,63 @@ const inFlight = new Set<string>();
 /** Session-scoped negative cache: a failed video is not retried until the next load. */
 const failedIds = new Set<string>();
 let fetchQueue: string[] = [];
+/** Membership index for `fetchQueue`: `includes` is O(queue) and runs for every card of every scan. */
+const fetchQueuedIds = new Set<string>();
 let activeFetches = 0;
 let cardScanScheduled = false;
+/**
+ * Card hosts the mutation bus's delivered elements belong to; the next scheduled scan consumes
+ * them. Exported so the characterization tests can pin teardown's clear without a DOM.
+ */
+export const dirtyHosts = new Set<Element>();
+/**
+ * The backstop cadence for the narrowed scan (see `healCards`): every Nth scheduled scan walks
+ * the whole document. The trade is one full O(cards x spans) pass per ~20 frames in exchange
+ * for unknown YouTube layouts - a date span outside every host the bus reports - never silently
+ * going unscanned. This is why the narrowed scan is only MED risk.
+ */
+const FULL_SWEEP_INTERVAL = 20;
+/** Scans scheduled since enable; drives the backstop sweep. */
+let scheduledScans = 0;
 /** Set when the Innertube chunk itself fails; cached dates still apply, nothing new is asked. */
 let pipelineBroken = false;
+
+/**
+ * The card hosts the delivered elements belong to: the element itself when it already is a
+ * host, its nearest host ancestor otherwise; elements outside every host yield nothing.
+ * Predicates are injected so the characterization tests can pin these decisions without a DOM
+ * (the vitest runner has none), and the walk is `closest` (ancestor-only), never the O(subtree)
+ * deep scan the bus docs forbid on broad selectors.
+ */
+export function collectDirtyHosts<T>(
+	elements: Iterable<T>,
+	isHost: (el: T) => boolean,
+	closestHost: (el: T) => Nullable<T>
+): Set<T> {
+	const hosts = new Set<T>();
+	for (const el of elements) {
+		// A delivered element may be a host itself; checked first so that case stays explicit
+		// (`closest` would find it too, but the rule reads better stated this way).
+		const host = isHost(el) ? el : closestHost(el);
+		if (host !== null) hosts.add(host);
+	}
+	return hosts;
+}
 
 export function setupExactDates(api?: FeatureStateAPI<"showExactUploadDate">): void {
 	if (api) stateApi = api;
 	if (unsubscribeHeal) return;
 	heal();
 	// Wake the heal pass from the shared bus rather than a private documentElement observer.
-	// The delivered elements are never read (heal re-scans the page itself), so this is pure
-	// wake-up parity: shallow "*" matches each added element directly, which is the bus's
-	// cheap path - the docs warn broad selectors must not opt into the O(subtree) deep scan.
+	// Shallow "*" matches each added element directly, which is the bus's cheap path - the docs
+	// warn broad selectors must not opt into the O(subtree) deep scan, and this subscription
+	// keeps that contract: the delivered elements are read, but only walked up to their nearest
+	// card host (`closest`, ancestor-only), never scanned as subtrees. That is what lets
+	// healCards narrow its scan to the hosts this mutation touched instead of re-reading every
+	// card on the page each frame.
 	// Removal-only batches do not wake it (the bus delivers added elements), and the next
 	// addition re-runs the pass, which is when the dead-application prune matters anyway.
-	unsubscribeHeal = subscribeToDomMutations("*", () => heal());
+	unsubscribeHeal = subscribeToDomMutations("*", markDirtyHosts);
 }
 
 export function teardownExactDates(): void {
@@ -131,6 +172,10 @@ export function teardownExactDates(): void {
 	// Pending work is dropped; a fetch already in flight lands in the cache on completion,
 	// which is pure benefit for the next enable.
 	fetchQueue = [];
+	fetchQueuedIds.clear();
+	// Same for the scan's dirty hosts: a re-enable starts from a clean slate instead of
+	// scanning hosts marked for a page state that no longer exists.
+	dirtyHosts.clear();
 }
 
 /**
@@ -270,8 +315,9 @@ function heal(): void {
 }
 
 /**
- * Apply cached dates to every visible card date span and queue the rest for fetch. One scan
- * per animation frame at most: the home feed mutates constantly and this runs off every batch.
+ * Apply cached dates to the card hosts the mutation bus marked dirty, queueing the rest for
+ * fetch. One scan per animation frame at most: the home feed mutates constantly and this runs
+ * off every batch. The full-document walk survives only as the documented backstop.
  */
 function healCards(): void {
 	// A scan scheduled before teardown must not resurrect anything after disable.
@@ -279,7 +325,24 @@ function healCards(): void {
 	for (const [el] of cardStash) if (!el.isConnected) cardStash.delete(el);
 	const dates = cachedDates();
 	let enqueued = false;
-	for (const host of document.querySelectorAll(CARD_HOST_SELECTOR)) {
+	// Snapshot the dirty hosts, then clear the set at scan start, so a host marked while this
+	// scan runs is picked up by the next one instead of being lost.
+	const dirty = [...dirtyHosts];
+	dirtyHosts.clear();
+	// Backstop: the dirty set only knows hosts whose elements the bus delivered, so a layout
+	// variant that renders a date span outside every reported host would silently never be
+	// scanned. Every FULL_SWEEP_INTERVAL-th scan walks the whole document as before, and so
+	// does a scan with nothing dirty - that is the fetch-completion scan, which needs the whole
+	// feed re-checked for the date that just arrived. The trade: one full pass per ~20 frames
+	// keeps the safety valve hot for unknown YouTube layouts without paying it every frame.
+	scheduledScans += 1;
+	const hosts =
+		scheduledScans % FULL_SWEEP_INTERVAL === 0 || dirty.length === 0
+			? document.querySelectorAll(CARD_HOST_SELECTOR)
+			: dirty;
+	for (const host of hosts) {
+		// A host the feed dropped between the mutation and this scan renders nothing anyway.
+		if (!host.isConnected) continue;
 		for (const span of host.querySelectorAll<HTMLElement>("span")) {
 			if (span.hasAttribute(CARD_MARKER)) continue;
 			const text = (span.textContent ?? "").trim();
@@ -294,8 +357,11 @@ function healCards(): void {
 				continue;
 			}
 			if (pipelineBroken || failedIds.has(videoId) || inFlight.has(videoId)) continue;
-			if (!fetchQueue.includes(videoId)) {
+			// The Set answers membership; the array keeps pump order (a plain `includes` here
+			// was O(queue) per uncached card of every scan).
+			if (!fetchQueuedIds.has(videoId)) {
 				fetchQueue.push(videoId);
+				fetchQueuedIds.add(videoId);
 				enqueued = true;
 			}
 		}
@@ -305,6 +371,18 @@ function healCards(): void {
 
 function isVisible(el: HTMLElement): boolean {
 	return el.getClientRects().length > 0;
+}
+
+/** Bus callback: mark the card hosts the delivered elements live in, then wake the heal pass. */
+function markDirtyHosts(elements: Element[]): void {
+	for (const host of collectDirtyHosts(
+		elements,
+		(el) => el.matches(CARD_HOST_SELECTOR),
+		(el) => el.closest(CARD_HOST_SELECTOR)
+	)) {
+		dirtyHosts.add(host);
+	}
+	heal();
 }
 
 /**
@@ -324,6 +402,7 @@ function pumpFetchQueue(): void {
 	while (activeFetches < MAX_CONCURRENT_FETCHES && fetchQueue.length > 0) {
 		const videoId = fetchQueue.shift();
 		if (!videoId) break;
+		fetchQueuedIds.delete(videoId);
 		activeFetches++;
 		void fetchUploadDate(videoId).finally(() => {
 			activeFetches--;
