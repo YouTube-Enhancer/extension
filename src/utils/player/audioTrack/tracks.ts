@@ -37,7 +37,8 @@ export function findDefaultTrack(tracks: Record<string, unknown>[]): Nullable<Pa
  *
  * A preference matches a track whose language is exactly that code. A bare language code ("es")
  * also matches its regional tracks ("es-ES", "es-419") when no exact one exists. Among several
- * tracks in one language the original wins, then the first one listed.
+ * tracks in one language the original wins (its corrected default flag first), then the first
+ * one listed.
  */
 export function findPreferredTrack(
 	tracks: Record<string, unknown>[],
@@ -55,7 +56,15 @@ export function findPreferredTrack(
 			exact.length > 0 || wanted.includes("-")
 				? exact
 				: candidates.filter((audio) => getTrackLanguage(audio.id).startsWith(`${wanted}-`));
-		if (matches.length > 0) return matches.find((audio) => audio.isDefault) ?? matches[0];
+		// Rank as the doc comment promises: the original wins (its corrected default flag first),
+		// then the first original listed, then the first listed (an all-dub corner).
+		if (matches.length > 0) {
+			return (
+				matches.find((audio) => audio.isDefault && !audio.isAutoDubbed) ??
+				matches.find((audio) => !audio.isAutoDubbed) ??
+				matches[0]
+			);
+		}
 	}
 	return findOriginalTrack(parsed);
 }
