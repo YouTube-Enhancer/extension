@@ -240,8 +240,8 @@ importers:
         specifier: ^7.1.0
         version: 7.1.0(semantic-release@26.0.2(supports-color@11.0.0))(supports-color@11.0.0)
       '@semantic-release/git':
-        specifier: ^11.0.1
-        version: 11.0.1(semantic-release@26.0.2(supports-color@11.0.0))(supports-color@11.0.0)
+        specifier: ^12.0.0
+        version: 12.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)
       '@thedutchcoder/postcss-rem-to-px':
         specifier: ^0.0.2
         version: 0.0.2(postcss@8.5.35)
@@ -1162,11 +1162,11 @@ packages:
     peerDependencies:
       semantic-release: '>=24.1.0'
 
-  '@semantic-release/git@11.0.1':
-    resolution: {integrity: sha512-Zr8BUYCTZMc8V6wDKN2dpR7nJgewd9I6THL3ydLTnp3OEdTo1/4RBLNYaeRucYMsjMv+BXoCNfXA0NADj1kwhw==}
-    engines: {node: ^22.22.2 || >=24.15}
+  '@semantic-release/git@12.0.0':
+    resolution: {integrity: sha512-cpjgM8FlTlfpr+3xF90gnA08mIRrpk8rZ9Hn5SOmtDgDZOYq2jAoHRDyVdxYiuP+QfRBWdOzxSyNS+8k+nUFHQ==}
+    engines: {node: '>=26.13'}
     peerDependencies:
-      semantic-release: '>=20.1.0'
+      '@semantic-release/core': '>=1.0.0'
 
   '@semantic-release/github@12.0.9':
     resolution: {integrity: sha512-ODIqb0V3QqndipryEEiaBxUQCFjvv7Oese5Dt4omMGa60YRNEW0Sx3K+zri0uac2Y6S9nOlMehciWIzvvRCTGQ==}
@@ -2175,10 +2175,6 @@ packages:
   events@3.3.0:
     resolution: {integrity: sha512-mQw+2fkQbALzQ7V0MY0IqdnXNOeTtP4r0lN9z7AAawCXgqea7bDii20AYrIBrFd/Hx0M2Ocz6S111CaFkUcb0Q==}
     engines: {node: '>=0.8.x'}
-
-  execa@10.0.1:
-    resolution: {integrity: sha512-ge98qjkRK4IB7tL7Ju/6qmm5LHoH1eEMt5FNZrz3f4UIYhF28lggX20z3FaX1sgc67msLEn0N0BscOs29iuwyw==}
-    engines: {node: '>=22'}
 
   execa@10.2.1:
     resolution: {integrity: sha512-/Bofl3ZBh2Q4/PG0W63qFzP5vDAypi8Zc90UWTBzaDNIYiX7apPOd0N6L8hG8CojUdq4V51adu8BObP+iVsSTw==}
@@ -4457,17 +4453,17 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@semantic-release/git@11.0.1(semantic-release@26.0.2(supports-color@11.0.0))(supports-color@11.0.0)':
+  '@semantic-release/git@12.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@11.0.0))(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
+      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@11.0.0))(supports-color@11.0.0)
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.0.0
       debug: 4.4.3(supports-color@11.0.0)
       dir-glob: 3.0.1
-      execa: 10.0.1
+      execa: 10.2.1
       lodash-es: 4.18.1
       micromatch: 4.0.8
       p-reduce: 3.0.0
-      semantic-release: 26.0.2(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -5414,21 +5410,6 @@ snapshots:
       - bare-abort-controller
 
   events@3.3.0: {}
-
-  execa@10.0.1:
-    dependencies:
-      '@sindresorhus/merge-streams': 4.0.0
-      figures: 6.1.0
-      get-stream: 9.0.1
-      human-signals: 8.0.1
-      is-plain-obj: 4.1.0
-      is-stream: 4.0.1
-      npm-run-path: 6.0.0
-      pretty-ms: 9.3.1
-      signal-exit: 4.1.0
-      strip-final-newline: 4.0.0
-      which-command: 0.1.0
-      yoctocolors: 2.2.0
 
   execa@10.2.1:
     dependencies:
