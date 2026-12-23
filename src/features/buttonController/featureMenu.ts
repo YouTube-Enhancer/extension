@@ -219,6 +219,23 @@ export function removeFeatureItemFromMenu(buttonName: AllButtonNames) {
 }
 
 /**
+ * The menu's height and whether the box must be pinned to the player top. The floor keeps at
+ * least one item visible even in a very short player - there it can exceed the space actually
+ * available, because clipping the only item would be worse than a short scroll area - while
+ * the height never exceeds the space whenever that space fits the floor. `pinned` is the pure
+ * projection of that overflow (the runtime pin stays the measured comparison in
+ * `updateMenuSize`, whose caller cannot see the rects from here).
+ */
+export function resolveMenuGeometry(
+	wanted: number,
+	available: number,
+	minHeight: number
+): { height: number; pinned: boolean } {
+	const height = Math.min(wanted, Math.max(available, minHeight));
+	return { height, pinned: height > available };
+}
+
+/**
  * Binds the open/close listeners for `openType`. Returns the teardown, or null when the player
  * chrome is not rendered yet and none of the listeners could be attached; callers retry through
  * {@link bindFeatureMenuEventListeners} instead of leaving the menu dead until the next reload.
@@ -512,17 +529,26 @@ function updateMenuSize(menu: HTMLDivElement, panel: HTMLDivElement) {
 	// items vanish (invisible to users, not just in captures). Cap the height to the
 	// player, scroll what does not fit, and - if the box still lands outside the player
 	// after the cap (its vertical anchor is YouTube's bottom-based CSS) - pin it inside.
+	// The pin is conditional and self-resetting now: every pass writes it in both
+	// directions, so one out-of-bounds measurement (a briefly short player) cannot stick
+	// the menu to the player top for the rest of the session.
 	const available = player ? player.clientHeight - 16 : wanted;
-	const height = Math.max(Math.min(wanted, available), itemHeight + menuPadding);
+	const { height } = resolveMenuGeometry(wanted, available, itemHeight + menuPadding);
 	menu.style.height = `${height}px`;
 	menu.style.overflowY = wanted > available ? "auto" : "";
 	menu.style.width = "fit-content";
 	if (player) {
 		const menuRect = menu.getBoundingClientRect();
 		const playerRect = player.getBoundingClientRect();
-		if (menuRect.top < playerRect.top || menuRect.bottom > playerRect.bottom) {
+		// The pin stays the measured decision: YouTube owns the anchor, and a transient
+		// layout can land the box outside even when the heights fit.
+		const pinned = menuRect.top < playerRect.top || menuRect.bottom > playerRect.bottom;
+		if (pinned) {
 			menu.style.top = "8px";
 			menu.style.bottom = "auto";
+		} else {
+			menu.style.top = "";
+			menu.style.bottom = "";
 		}
 	}
 	window.dispatchEvent(new CustomEvent("yte-feature-menu-resized"));
