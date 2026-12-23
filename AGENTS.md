@@ -175,19 +175,24 @@ Features access configuration through three mechanisms, in order of preference:
 - `pnpm run build:main` - Vite build for the extension pages only
 - `pnpm run build:client` - Content and embedded script bundles only (`tsx src/pipeline/steps/buildContentScripts.ts`)
 - `pnpm run build:locales` - Generate locale type definitions (`node node_modules/ts-json-as-const/index.js public/locales/en-US.json`). The output, `public/locales/en-US.json.d.ts`, is a generated file: it is gitignored and excluded from oxlint and oxfmt, so never edit or lint it by hand. The build regenerates it only when `en-US.json` is newer
+- `pnpm run build:svg-types` - Generate the SVG element type definitions (`node scripts/generateSvgElementTypes.mjs`); `pnpm run lint` and `pnpm run typecheck` run it first
 - `pnpm run lint:readme` - Fails when README.md's feature list is stale; `pnpm run lint` runs it too. Every build regenerates the list, so commit README.md with a feature
 - `pnpm run lint:manifest` - Fails when the generated feature-light manifest is stale; `pnpm run lint` and `pnpm run typecheck` run it too
-- `pnpm run lint` - Run oxlint, then oxfmt `--check` on the code files, then the manifest and README feature-list checks
+- `pnpm run lint` - Regenerate the SVG and locale types, then run oxlint, then oxfmt `--check` on the code files, then the manifest and README feature-list checks
 - `pnpm run lint:fix` - Run oxlint with `--fix` and oxfmt with `--write` on the code files
 - `pnpm run lint:i18n` - Lint i18n constants
-- `pnpm run typecheck` - Regenerate the locale type definitions, then TypeScript type check (`tsc --noEmit -p tsconfig.json`)
+- `pnpm run typecheck` - Regenerate the SVG and locale type definitions, run `lint:manifest`, then TypeScript type check (`tsc --noEmit -p tsconfig.json`)
 - `pnpm run format` - Format code with oxfmt
 - `pnpm run test` - Run the Playwright E2E suite (chromium project; development build required, stop `pnpm run dev` first, one Playwright command at a time — full run rules in `tests/README.md`)
 - **Full suite requires explicit permission**: never run the entire suite (`pnpm exec playwright test --project=chromium`) without asking the user first. It takes about an hour and stresses YouTube's rate limits. Default to targeted spec files instead: `pnpm exec playwright test <spec file> --project=chromium --workers=1`.
 - `pnpm run test:unit` - Run unit tests (pure logic; no browser)
-- `pnpm run verify` - Run lint, typecheck and build (the full local gate; not behavioral verification)
+- `pnpm run sponsorblock:fetch` - Fetch the pinned SponsorBlock build the tests depend on (`tsx scripts/fetch-sponsorblock.ts`)
+- `pnpm run verify` - Run lint, typecheck, unit tests and build (the full local gate; not behavioral verification)
 - `pnpm demos` - Record and encode the website's feature demos (`tsx scripts/record-demos.ts`): `--only <clipId>` (repeatable) narrows to clip ids, `--stale` records only scenarios that are new or whose files changed since their recording (content hash against the manifest; a plain run records everything), `--encode-only` re-encodes from the manifest without recording, `--no-encode` records without encoding. One run at a time (never concurrent with `pnpm test`); clips flagged `requiresAuth` need `pnpm run test:auth` first
 - `pnpm demos:emit` - Copy recorded media into the sibling website checkout and regenerate its `feature-media.generated.ts` (generated, never hand-edited)
+- `pnpm run crowdin:screenshots` - Capture UI context screenshots and upload them to Crowdin with per-string region tags (`tsx scripts/crowdin-screenshots.ts`; needs `CROWDIN_TOKEN`; `--dry-run`, `--list`, `--probe` modes)
+- `pnpm run update:deepdark` / `pnpm run update:deepdark-css` / `pnpm run update:deepdark-presets` - Regenerate `src/deepDarkMaterialCSS.ts` and/or `src/deepDarkPresets.ts` from the upstream DeepDark user.css
+- `pnpm run prepare` - Install the Husky git hooks; pnpm runs it automatically during `pnpm install`
 
 **Note:** Always use `pnpm run typecheck` instead of calling `tsc` directly. Use `pnpm run lint` and `pnpm run lint:fix` for linting.
 
