@@ -11,7 +11,8 @@ export const screenshotFilenamePlaceholders = [
 	"{extension}",
 	"{resolution}",
 	"{video id}",
-	"{video timestamp}"
+	"{video timestamp}",
+	"{video title}"
 ] as const;
 export type ScreenshotFilenameContext = {
 	channelId: string;
@@ -22,6 +23,7 @@ export type ScreenshotFilenameContext = {
 	resolution: string;
 	videoId: string;
 	videoTimestamp: string;
+	videoTitle: string;
 };
 
 export type ScreenshotFilenamePlaceholder = (typeof screenshotFilenamePlaceholders)[number];
@@ -34,10 +36,19 @@ const placeholderToContextKey = {
 	"{extension}": "extension",
 	"{resolution}": "resolution",
 	"{video id}": "videoId",
-	"{video timestamp}": "videoTimestamp"
+	"{video timestamp}": "videoTimestamp",
+	"{video title}": "videoTitle"
 } as const satisfies Record<ScreenshotFilenamePlaceholder, keyof ScreenshotFilenameContext>;
 
 export const defaultScreenshotFilenameTemplate = "Screenshot-{video id}-{date}";
+
+/**
+ * UTF-8 byte budget for the `{video title}` value. YouTube caps its own titles at 100 characters, so
+ * real titles fit and the cap only bounds values that arrive without that limit. It is counted in
+ * bytes because that is what file systems limit (255 bytes per name component on ext4 and APFS, and
+ * Windows paths are tighter still), and it leaves room for the rest of the template inside that limit.
+ */
+export const screenshotVideoTitleMaxBytes = 150;
 
 export const screenshotDateFormats = ["iso", "date", "dateTime", "dayMonthYear"] as const;
 export type ScreenshotDateFormat = (typeof screenshotDateFormats)[number];
@@ -123,7 +134,17 @@ export function resolveFilenameTemplate(
 ): Nullable<string> {
 	let name = template;
 	for (const placeholder of screenshotFilenamePlaceholders) {
-		name = name.split(placeholder).join(context[placeholderToContextKey[placeholder]] ?? "");
+		const value = context[placeholderToContextKey[placeholder]] ?? "";
+		// The title is the only value that arrives free-form and unbounded (long, and full of characters
+		// file names reject), so it goes through the same forbidden-character rules as the rest of the
+		// name plus the byte budget before it is substituted; every other value is already short and
+		// file-name shaped. Without the budget a long title could push the assembled name past the
+		// per-name limit file systems enforce.
+		const resolved =
+			placeholder === "{video title}"
+				? sanitizeFilename(value, screenshotVideoTitleMaxBytes)
+				: value;
+		name = name.split(placeholder).join(resolved);
 	}
 	// Catch-all: drop any remaining placeholder tokens and stray braces (e.g. from legacy or invalid settings)
 	name = removeInvalidPlaceholders(name);
@@ -136,14 +157,17 @@ export function resolveFilenameTemplate(
  * Replaces placeholder characters that are not allowed in file names.
  * Colons are only replaced on Windows, where they're invalid in file names (so the "MM:SS"
  * timestamp separator the user picked survives on platforms that allow it).
+ * @param maxBytes Optionally caps the result to a UTF-8 byte budget, cutting on a code-point boundary
+ * so a multi-byte character is never split in half.
  */
-export function sanitizeFilename(name: string): string {
+export function sanitizeFilename(name: string, maxBytes?: number): string {
 	/* oxlint-disable no-control-regex -- C0 control chars are forbidden in filenames on purpose */
 	const forbidden = isWindowsPlatform()
 		? /[\\/:*?"<>|\u0000-\u001f]/g
 		: /[\\/*?"<>|\u0000-\u001f]/g;
 	/* oxlint-enable no-control-regex */
-	return name.replace(forbidden, "_");
+	const sanitized = name.replace(forbidden, "_");
+	return maxBytes === undefined ? sanitized : truncateToUtf8Bytes(sanitized, maxBytes);
 }
 
 function isWindowsPlatform(): boolean {
@@ -156,4 +180,17 @@ function resolveTimestampSeparator(separator: ScreenshotTimestampSeparator): "-"
 	if (separator === "hyphen") return "-";
 	// "auto": use hyphens on Windows (colons aren't allowed in file names there), colons elsewhere
 	return isWindowsPlatform() ? "-" : ":";
+}
+
+/**
+ * Cuts a string to at most maxBytes UTF-8 bytes. The cut walks back over a partial multi-byte
+ * sequence, so the result always decodes cleanly instead of ending on half a character.
+ */
+function truncateToUtf8Bytes(value: string, maxBytes: number): string {
+	const encoded = new TextEncoder().encode(value);
+	if (encoded.length <= maxBytes) return value;
+	let end = maxBytes;
+	// A continuation byte (0b10xxxxxx) belongs to the sequence that started before it
+	while (end > 0 && (encoded[end] & 0xc0) === 0x80) end--;
+	return new TextDecoder().decode(encoded.subarray(0, end));
 }

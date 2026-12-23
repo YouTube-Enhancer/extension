@@ -34,6 +34,7 @@ type ScreenshotWindow = typeof window & {
 		videoDetails?: {
 			channel?: string;
 			channelId?: string;
+			title?: string;
 			videoId?: string;
 		};
 	};
@@ -46,18 +47,36 @@ export async function buildScreenshotFilenameContext(
 	timestampSeparator: ScreenshotTimestampSeparator = "auto"
 ): Promise<ScreenshotFilenameContext> {
 	const playerResponseData = getPlayerResponseData();
+	const player = document.querySelector<YouTubePlayerDiv>("#movie_player");
 	let channelName = playerResponseData?.videoDetails?.channel ?? "";
-	if (!channelName) {
-		const player = document.querySelector<YouTubePlayerDiv>("#movie_player");
-		if (player) {
+	let videoTitle = "";
+	if (player) {
+		/**
+		 * The live player response reflects the video actually playing and updates on SPA navigation,
+		 * unlike ytInitialPlayerResponse, which is only set for the first video loaded on the page, so
+		 * it is the preferred source for the title.
+		 */
+		try {
+			const liveResponse = player.getPlayerResponse?.() as
+				| undefined
+				| { videoDetails?: { title?: string } };
+			videoTitle = liveResponse?.videoDetails?.title ?? "";
+		} catch {
+			// Title is best-effort; the fallbacks below cover a missing or throwing player
+		}
+		if (!channelName || !videoTitle) {
 			try {
-				const { author } = await player.getVideoData();
-				if (author) channelName = author;
+				const videoData = await player.getVideoData();
+				if (!channelName && videoData.author) channelName = videoData.author;
+				// The same live state under a different API: fills a title the response call did not return
+				if (!videoTitle && videoData.title) videoTitle = videoData.title;
 			} catch {
-				// Channel name is best-effort; fall back when unavailable
+				// Channel name and title are best-effort; fall back when unavailable
 			}
 		}
 	}
+	// The page-load response comes last: it can lag behind an SPA navigation, so it only fills a gap
+	if (!videoTitle) videoTitle = playerResponseData?.videoDetails?.title ?? "";
 	return {
 		channelId: extractChannelId(playerResponseData),
 		channelName,
@@ -67,7 +86,8 @@ export async function buildScreenshotFilenameContext(
 			videoElement.currentTime,
 			timestampFormat,
 			timestampSeparator
-		)
+		),
+		videoTitle
 	};
 }
 
