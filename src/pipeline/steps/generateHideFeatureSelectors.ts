@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "fs";
+import { tmpdir } from "os";
 import { join, resolve } from "path";
 import postcss from "postcss";
 
@@ -9,11 +10,46 @@ interface HideSelectorEntry {
 	selectors: string[];
 }
 
-export default async function generateHideFeatureSelectors(): Promise<void> {
-	const featuresDir = resolve(process.cwd(), "src/features");
-	const outputDir = resolve(featuresDir, "__tests__", "__generated__");
-	const outputFile = resolve(outputDir, "hideFeatureSelectors.ts");
+const featuresDir = resolve(process.cwd(), "src/features");
+const outputDir = resolve(featuresDir, "__tests__", "__generated__");
+const outputFile = resolve(outputDir, "hideFeatureSelectors.ts");
 
+export default async function generateHideFeatureSelectors(): Promise<void> {
+	if (!existsSync(outputDir)) {
+		mkdirSync(outputDir, { recursive: true });
+	}
+
+	const written = await writeFormattedFile(outputFile, emitHideFeatureSelectorsSource());
+	if (written) {
+		console.log(`Generated ${outputFile}`);
+	}
+}
+
+/**
+ * True when the checked-in artifact matches a fresh emit from the hide features' CSS.
+ * The emit is formatted through the same writer path (into a temp buffer) and compared
+ * byte-for-byte, so oxfmt cannot cause a false stale failure. Used by lint / typecheck.
+ */
+export async function isHideFeatureSelectorsUpToDate(): Promise<boolean> {
+	if (!existsSync(outputFile)) return false;
+	const tempFile = join(tmpdir(), `hideFeatureSelectors-${process.pid}-${Date.now()}.ts`);
+	try {
+		await writeFormattedFile(tempFile, emitHideFeatureSelectorsSource());
+		return readFileSync(tempFile, "utf-8") === readFileSync(outputFile, "utf-8");
+	} finally {
+		rmSync(tempFile, { force: true });
+	}
+}
+
+function capitalize(s: string): string {
+	return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * Walks the hide features' index.css files and renders the artifact source (pre-formatting).
+ * Shared by the generator and the staleness probe so both compare the same emit.
+ */
+function emitHideFeatureSelectorsSource(): string {
 	const allEntries: Record<string, HideSelectorEntry> = {};
 
 	const featureDirs = readdirSync(featuresDir).filter(
@@ -67,19 +103,7 @@ export default async function generateHideFeatureSelectors(): Promise<void> {
 		}
 	}
 
-	if (!existsSync(outputDir)) {
-		mkdirSync(outputDir, { recursive: true });
-	}
-
-	const output = generateTypeScriptOutput(allEntries);
-	const written = await writeFormattedFile(outputFile, output);
-	if (written) {
-		console.log(`Generated ${outputFile}`);
-	}
-}
-
-function capitalize(s: string): string {
-	return s.charAt(0).toUpperCase() + s.slice(1);
+	return generateTypeScriptOutput(allEntries);
 }
 
 function extractSection(dirName: string, bodyClass: string): string {
