@@ -6,6 +6,7 @@ import type { DemoScenario } from "../types";
 
 import { hideActionOverlay, showActionOverlay } from "../actionOverlay";
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter, viewportSize } from "../viewport";
 
 /** The two elements the feature's CSS keys on (the spec's own gates). */
 const APP_SELECTOR = "ytd-app";
@@ -37,7 +38,7 @@ export const restoreFullscreenScrolling: DemoScenario = {
 		// again (dismiss), so the exit does not capture a half-open wall.
 		await toggleFullscreen(page, true);
 		await page.waitForTimeout(1200);
-		await page.mouse.move(640, 360, { steps: 8 });
+		await moveToViewportCenter(page);
 		await showActionOverlay(page, "Scroll ↓");
 		for (let i = 0; i < 8; i++) {
 			await page.mouse.wheel(0, 150);
@@ -111,7 +112,11 @@ export const restoreFullscreenScrolling: DemoScenario = {
 		// Wheel over the sidebar: the page scrolls inside fullscreen.
 		await showActionOverlay(page, "Scroll ↓");
 		await showCaption(page, "The wheel scrolls the page inside fullscreen");
-		await page.mouse.move(1150, 400, { steps: 8 });
+		// The sidebar is flush right at any record size (its width does not
+		// scale with the frame), so park the pointer 130 px in from the right
+		// edge: the authored 1150 on the 1280-wide canvas.
+		const { height, width } = viewportSize(page);
+		await page.mouse.move(width - 130, height / 2, { steps: 8 });
 		await page.mouse.wheel(0, 500);
 		await page.waitForTimeout(300);
 		await page.mouse.wheel(0, 500);

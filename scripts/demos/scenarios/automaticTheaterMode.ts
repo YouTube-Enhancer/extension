@@ -4,6 +4,7 @@ import { expect } from "@/tests/harness";
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { parkPointerAtLeftEdge } from "../viewport";
 
 /**
  * Automatic theater mode: the page morphs into theater
@@ -25,7 +26,7 @@ export const automaticTheaterMode: DemoScenario = {
 			});
 
 		await expect.poll(theaterOn, { timeout: 10_000 }).toBe(false);
-		await page.mouse.move(10, 400, { steps: 8 });
+		await parkPointerAtLeftEdge(page);
 		await showCaption(page, "The page starts in the default layout");
 		await page.waitForTimeout(2000);
 

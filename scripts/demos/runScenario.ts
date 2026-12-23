@@ -21,6 +21,14 @@ import { detectTrimMarkerEndMs, hideTrimMarker, showTrimMarker } from "./trimMar
 export const OUT_DIR = join(process.cwd(), "demos", "out");
 const RAW_DIR = join(OUT_DIR, "raw");
 const MANIFEST_PATH = join(OUT_DIR, "manifest.json");
+/**
+ * Recording size for every clip unless the scenario overrides it (maintainer
+ * direction 2026-12-23: all demos at 1080p). The context viewport is set to
+ * the same size: `recordVideo.size` scales the page to itself when the two
+ * differ, and a 720p viewport would keep the 720p grid caps regardless of the
+ * video frame.
+ */
+export const DEFAULT_RECORD_SIZE: { height: number; width: number } = { height: 1080, width: 1920 };
 /** Settled beat between navigation and the marker, so the trim starts on a calm page. */
 const SETTLE_MS = 1500;
 /** The trim marker's on-screen time inside the settle window; the rest stays calm after it. */
@@ -70,6 +78,7 @@ export async function runScenario(
 	// Synchronous build gate (returns void): rebuilds the test-capable dist when stale.
 	ensureTestCapableDist();
 	await mkdir(RAW_DIR, { recursive: true });
+	const recordSize = scenario.recordSize ?? DEFAULT_RECORD_SIZE;
 	const { context, userDataDir } = await createExtensionContext(browserName, {
 		// SponsorBlock clips load the real extension alongside ours; resolved
 		// before launch (extensions reach the browser as command-line
@@ -77,9 +86,8 @@ export async function runScenario(
 		// An empty list launches single-extension, exactly as before.
 		extraExtensions: scenario.sponsorBlock ? [await ensureSponsorBlock()] : [],
 		// Stills need no video pipeline: no recordVideo, no webm to finalize.
-		...(kind === "video"
-			? { recordVideo: { dir: RAW_DIR, size: { height: 720, width: 1280 } } }
-			: {})
+		...(kind === "video" ? { recordVideo: { dir: RAW_DIR, size: recordSize } } : {}),
+		viewport: recordSize
 	});
 	// The E2E fixture asserts this for every test; a demo must not record a
 	// feature that threw its way through the run.
@@ -217,6 +225,7 @@ export async function runScenario(
 			kind,
 			pageType: scenario.pageType,
 			recordedAt: new Date().toISOString(),
+			recordSize,
 			scenarioHash,
 			siteKey: scenario.siteKey,
 			startOffsetMs: Math.max(0, Math.round(startOffsetMs)),

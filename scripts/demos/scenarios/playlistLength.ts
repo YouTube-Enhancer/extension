@@ -5,6 +5,7 @@ import { expect } from "@/tests/harness";
 import type { FeatureDemo } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 export const playlistLength: FeatureDemo<"playlistLength"> = {
 	/**
@@ -18,7 +19,7 @@ export const playlistLength: FeatureDemo<"playlistLength"> = {
 		pageType: "playlist",
 		run: async (page) => {
 			await showCaption(page, "The header shows no length yet");
-			await page.mouse.move(640, 360, { steps: 8 });
+			await moveToViewportCenter(page);
 			await page.waitForTimeout(2000);
 
 			await enableFeature(page, "playlistLength.enabled");

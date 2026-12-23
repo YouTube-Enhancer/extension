@@ -17,6 +17,7 @@ import { navigateToPageType } from "@/src/utils/_tests/navigation";
 import type { FeatureDemoClip } from "../types";
 
 import { hideActionOverlay, showActionOverlay } from "../actionOverlay";
+import { moveToViewportCenter, scaleFrom720 } from "../viewport";
 
 /**
  * Content-dependent hide demos: the subject (a members-only card, an
@@ -66,8 +67,12 @@ export function hideWhenPresentOnHome(options: FeedScanOptions): FeatureDemoClip
 
 			// Back to where the subject was, then re-find it (the fresh feed
 			// can shift by a screen).
-			await page.mouse.move(640, 400, { steps: 6 });
-			await page.evaluate((y) => window.scrollTo(0, Math.max(0, y - 400)), staged);
+			await moveToViewportCenter(page, 6);
+			const headroom = scaleFrom720(page, 400);
+			await page.evaluate(({ above, y }) => window.scrollTo(0, Math.max(0, y - above)), {
+				above: headroom,
+				y: staged
+			});
 			await page.waitForTimeout(500);
 			await showActionOverlay(page, "Scroll ↓");
 			let found = await subjectInViewport(page, selectors);
@@ -88,7 +93,7 @@ export function hideWhenPresentOnHome(options: FeedScanOptions): FeatureDemoClip
 		},
 		setup: async (page) => {
 			await navigateToPageType(page, "home");
-			await page.mouse.move(640, 400, { steps: 6 });
+			await moveToViewportCenter(page, 6);
 			for (let screen = 0; screen <= options.setupScreens; screen++) {
 				if (await subjectInViewport(page, selectors)) {
 					stagedScroll.set(options.id, await page.evaluate(() => window.scrollY));
@@ -104,9 +109,9 @@ export function hideWhenPresentOnHome(options: FeedScanOptions): FeatureDemoClip
 	};
 }
 
-/** One wheel step down the feed, human-paced. */
+/** One wheel step down the feed, human-paced: one screen at this clip's viewport height. */
 export async function scrollOneScreen(page: Page): Promise<void> {
-	await page.mouse.wheel(0, 720);
+	await page.mouse.wheel(0, scaleFrom720(page, 720));
 	await page.waitForTimeout(650);
 }
 

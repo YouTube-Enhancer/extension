@@ -48,6 +48,12 @@ type CreateExtensionContextOptions = {
 	 * passed through here explicitly.
 	 */
 	recordVideo?: { dir: string; size: { height: number; width: number } };
+	/**
+	 * Context viewport. Omitted keeps Playwright's default (1280x720). The demo
+	 * recorder sets it to the same size it records, because `recordVideo.size`
+	 * scales the page to itself when the two differ.
+	 */
+	viewport?: { height: number; width: number };
 };
 
 export async function createExtensionContext(
@@ -95,7 +101,8 @@ export async function createExtensionContext(
 		headless: false,
 		// YouTube registers a service worker on the first load; see PROFILE_COPY_SKIP for what it did to navigations.
 		serviceWorkers: "block",
-		...(options.recordVideo ? { recordVideo: options.recordVideo } : {})
+		...(options.recordVideo ? { recordVideo: options.recordVideo } : {}),
+		...(options.viewport ? { viewport: options.viewport } : {})
 	});
 	await context.addInitScript(() => {
 		localStorage.setItem("yt-remote-theme-name", "dark");

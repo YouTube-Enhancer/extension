@@ -10,6 +10,7 @@ import { enableFeature } from "@/src/utils/_tests/features";
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { scaleFrom720 } from "../viewport";
 
 const POST_SELECTOR = "ytd-rich-section-renderer:has([is-post])";
 
@@ -41,7 +42,7 @@ export const hidePosts: DemoScenario = {
 		const firstPost = page.locator(POST_SELECTOR).first();
 		let screens = 0;
 		while ((await firstPost.count()) === 0 && screens < 14) {
-			await page.mouse.wheel(0, 1300);
+			await page.mouse.wheel(0, scaleFrom720(page, 1300));
 			await page.waitForTimeout(400);
 			screens += 1;
 		}

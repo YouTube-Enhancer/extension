@@ -9,6 +9,7 @@ import { enableFeature } from "@/src/utils/_tests/features";
 import type { FeatureDemo } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 export const hideShorts: FeatureDemo<"hideShorts"> = {
 	featureId: "hideShorts",
@@ -30,7 +31,7 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				await shelf.scrollIntoViewIfNeeded();
 				await expectElementsNotHidden(page, selectors, { mode: "any" });
 				await showCaption(page, "Shorts shelf sits on the channel page");
-				await page.mouse.move(640, 360, { steps: 8 });
+				await moveToViewportCenter(page);
 				await page.waitForTimeout(2400);
 
 				await enableFeature(page, "hideShorts.channel.enabled");
@@ -66,7 +67,7 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				await shelf.scrollIntoViewIfNeeded();
 				await expectElementsNotHidden(page, selectors, { mode: "any" });
 				await showCaption(page, "Shorts shelf sits on the home feed");
-				await page.mouse.move(640, 360, { steps: 8 });
+				await moveToViewportCenter(page);
 				await page.waitForTimeout(2400);
 
 				await enableFeature(page, "hideShorts.home.enabled");
@@ -101,7 +102,7 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				await shelf.scrollIntoViewIfNeeded();
 				await expectElementsNotHidden(page, selectors, { mode: "any" });
 				await showCaption(page, "Search results show a Shorts row");
-				await page.mouse.move(640, 360, { steps: 8 });
+				await moveToViewportCenter(page);
 				await page.waitForTimeout(2400);
 
 				await enableFeature(page, "hideShorts.search.enabled");
@@ -138,7 +139,7 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				// without it would record a demo of nothing.
 				await expectElementsNotHidden(page, selectors, { mode: "any", requireMatch: true });
 				await showCaption(page, "The sidebar still lists Shorts");
-				await page.mouse.move(640, 360, { steps: 8 });
+				await moveToViewportCenter(page);
 				await page.waitForTimeout(2400);
 
 				await enableFeature(page, "hideShorts.sidebar.enabled");
@@ -172,7 +173,7 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				await shelf.scrollIntoViewIfNeeded();
 				await expectElementsNotHidden(page, selectors, { mode: "any" });
 				await showCaption(page, "The subscriptions feed shows a Shorts shelf");
-				await page.mouse.move(640, 360, { steps: 8 });
+				await moveToViewportCenter(page);
 				await page.waitForTimeout(2400);
 
 				await enableFeature(page, "hideShorts.subscriptions.enabled");

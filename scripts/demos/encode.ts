@@ -7,14 +7,22 @@ import type { DemoManifest, DemoManifestEntry } from "./types";
 import { OUT_DIR } from "./runScenario";
 
 const log = (message: string) => console.log(`[encode] ${message}`);
-/** Hard ceiling per file: the screen-recording profile keeps a 30 s worst case near 2.3 MB, so 3 MB only catches a bitrate regression; the site serves these. */
-const MAX_BYTES = 3_000_000;
+/**
+ * Hard ceiling per file. Calibrated at 720p: the screen-recording profile kept a
+ * 30 s worst case near 2.3 MB, so 3 MB only caught a bitrate regression. The
+ * default recording is now 1080p (runScenario's DEFAULT_RECORD_SIZE), 2.25x the
+ * pixels and measured at 1.86-1.89x the bytes on two clips, so the same guard
+ * scales to 7 MB; the site serves these.
+ */
+const MAX_BYTES = 7_000_000;
 /** Stills trade the duration floor for a byte budget. */
 const MAX_STILL_BYTES = 500_000;
 /** Clips run4-30 s: the maintainer relaxed the cap (2026-12-12) — demos may run longer when the story needs it; the floor still rejects a video of nothing. */
 const MIN_SECONDS = 4;
 const MAX_SECONDS = 30;
 const LEVEL_CAP = "loudnorm=I=-18:TP=-2:LRA=11";
+/** Entries recorded before `recordSize` was stored were all 720p. */
+const LEGACY_RECORD_SIZE = { height: 720, width: 1280 };
 
 type FfmpegResult = { ok: boolean; output: string };
 
@@ -94,8 +102,11 @@ export function encodeEntry(entry: DemoManifestEntry): void {
 
 	const { codec, duration, height, width } = probe(target);
 	const { size } = statSync(target);
-	if (codec !== "h264" || width !== 1280 || height !== 720) {
-		throw new Error(`${entry.id}: unexpected geometry/codec (${codec} ${width}x${height})`);
+	const { height: expectedHeight, width: expectedWidth } = entry.recordSize ?? LEGACY_RECORD_SIZE;
+	if (codec !== "h264" || width !== expectedWidth || height !== expectedHeight) {
+		throw new Error(
+			`${entry.id}: unexpected geometry/codec (${codec} ${width}x${height}, expected ${expectedWidth}x${expectedHeight})`
+		);
 	}
 	if (duration < MIN_SECONDS || duration > MAX_SECONDS) {
 		throw new Error(
@@ -132,8 +143,11 @@ function encodeStill(entry: DemoManifestEntry): void {
 		file = jpg;
 	}
 	const { codec, height, width } = probe(file);
-	if (width !== 1280 || height !== 720) {
-		throw new Error(`${entry.id}: unexpected still geometry ${width}x${height}`);
+	const { height: expectedHeight, width: expectedWidth } = entry.recordSize ?? LEGACY_RECORD_SIZE;
+	if (width !== expectedWidth || height !== expectedHeight) {
+		throw new Error(
+			`${entry.id}: unexpected still geometry ${width}x${height}, expected ${expectedWidth}x${expectedHeight}`
+		);
 	}
 	if (!["jpeg", "mjpeg", "png"].includes(codec)) {
 		throw new Error(`${entry.id}: unexpected still codec ${codec}`);

@@ -7,6 +7,7 @@ import type { FeatureDemo } from "../types";
 
 import { hideActionOverlay, showActionOverlay } from "../actionOverlay";
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 /** Current playback rate of the main video. */
 function readRate(page: Page): Promise<number> {
@@ -99,7 +100,7 @@ export const scrollWheelSpeedControl: FeatureDemo<"scrollWheelSpeedControl"> = {
 
 				// One notch (100 px normalized), modifier held.
 				await page.keyboard.down("Control");
-				await page.mouse.move(640, 400, { steps: 6 });
+				await moveToViewportCenter(page, 6);
 				await page.mouse.wheel(0, -100);
 				await expect(page.locator("canvas#yte-osd")).toBeVisible({ timeout: 5_000 });
 				await expect.poll(() => readRate(page), { timeout: 5_000 }).toBeCloseTo(baseline + 0.5, 2);

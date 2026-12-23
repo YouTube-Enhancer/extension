@@ -39,6 +39,11 @@ export type DemoManifestEntry = {
 	/** ISO timestamp of the recording run. */
 	recordedAt: string;
 	/**
+	 * Viewport/recording size of this entry in px. Absent on entries recorded
+	 * before sizes were configurable - those were all 1280x720.
+	 */
+	recordSize?: { height: number; width: number };
+	/**
 	 * Content hash of the scenario file plus its pixel-relevant imports at
 	 * record time (see `scenarioHash.ts`); what `--stale` compares against.
 	 * Absent on entries recorded before the field existed.
@@ -85,6 +90,13 @@ export type DemoScenario = {
 	kind?: "still" | "video";
 	/** Fixture page to stage the demo on. Never `"live"` (see runScenario). */
 	pageType: PageType;
+	/**
+	 * Recording size for this clip: the context viewport and the video frame
+	 * alike. Omitted = 1920x1080 (`DEFAULT_RECORD_SIZE` in runScenario.ts);
+	 * Playwright scales the page into `recordVideo.size` when they differ, so
+	 * the two are always set together.
+	 */
+	recordSize?: { height: number; width: number };
 	/**
 	 * Fixture capability requirements passed to `navigateToPageType`, so the
 	 * driver picks a fixture that demonstrates them (e.g. videoHistory's

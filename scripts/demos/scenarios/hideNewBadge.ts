@@ -10,6 +10,7 @@ import { ensureNewBadgeSubject } from "@/src/utils/_tests/newBadge";
 import type { FeatureDemo } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 const {
 	hideNewBadge: { bodyClass, selectors }
@@ -35,7 +36,7 @@ export const hideNewBadge: FeatureDemo<"hideNewBadge"> = {
 			// Control gate: a badge really is on screen now, so the hide means something.
 			await expectElementsNotHidden(page, selectors, { mode: "any", requireMatch: true });
 			await showCaption(page, "A New badge marks this recommended video");
-			await page.mouse.move(640, 360, { steps: 8 });
+			await moveToViewportCenter(page);
 			await page.waitForTimeout(2000);
 
 			// The enable is the visible change; narration rides through it.

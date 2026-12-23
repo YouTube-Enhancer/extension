@@ -7,6 +7,7 @@ import { expect } from "@/tests/harness";
 import type { FeatureDemo } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { parkPointerAtLeftEdge } from "../viewport";
 
 /** Current playback rate of the main video. */
 function readRate(page: Page): Promise<number> {
@@ -30,7 +31,7 @@ export const playerSpeed: FeatureDemo<"playerSpeed"> = {
 		pageType: "watch",
 		run: async (page) => {
 			await showCaption(page, "The speed is set to 2x for this video");
-			await page.mouse.move(10, 400, { steps: 8 });
+			await parkPointerAtLeftEdge(page);
 			await page.waitForTimeout(2000);
 
 			await setOption(page, "playerSpeed.speed", 2);

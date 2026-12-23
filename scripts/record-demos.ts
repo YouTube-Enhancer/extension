@@ -21,7 +21,12 @@
 import type { DemoScenario } from "./demos/types";
 
 import { encodeAll } from "./demos/encode";
-import { loadManifest, runScenario, updateScenarioHashes } from "./demos/runScenario";
+import {
+	DEFAULT_RECORD_SIZE,
+	loadManifest,
+	runScenario,
+	updateScenarioHashes
+} from "./demos/runScenario";
 import { computeScenarioHash, newestInputMtimeMs } from "./demos/scenarioHash";
 import { scenarios } from "./demos/scenarios";
 
@@ -179,7 +184,9 @@ function parseArgs(argv: string[]): CliOptions {
  * recorded pixels provably match the current files), so the field can be
  * backfilled without a full pass. Any input edited after the recording,
  * including the shared caption and badge modules (which invalidate every
- * clip at once), keeps the entry stale.
+ * clip at once), keeps the entry stale. An entry recorded at another size
+ * (the 720p era, before sizes were stored) is stale on size alone: its
+ * frame is not the frame the current default would record.
  */
 async function selectStaleScenarios(ci: boolean): Promise<DemoScenario[]> {
 	const manifest = await loadManifest();
@@ -192,6 +199,11 @@ async function selectStaleScenarios(ci: boolean): Promise<DemoScenario[]> {
 		const entry = byId.get(scenario.id);
 		if (!entry) {
 			stale.push(scenario); // never recorded: a new feature
+			continue;
+		}
+		const wanted = scenario.recordSize ?? DEFAULT_RECORD_SIZE;
+		if (entry.recordSize?.width !== wanted.width || entry.recordSize?.height !== wanted.height) {
+			stale.push(scenario); // recorded at another size (the 720p era)
 			continue;
 		}
 		const hash = computeScenarioHash(scenario.id);

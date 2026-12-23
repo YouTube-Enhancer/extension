@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 
+import { overlayScale } from "./overlayScale";
+
 /**
  * Subtitle-style narration for the audience (maintainer direction,
  * 2026-12-13): when a demo's story needs words (what is configured, what
@@ -45,35 +47,43 @@ export async function showCaption(page: Page, text: string): Promise<void> {
 
 /** One write of the page-side caption: text to show, null to hide. */
 async function setCaption(page: Page, text: null | string): Promise<void> {
-	await page.evaluate((value) => {
-		let caption = document.getElementById("yte-demo-caption");
-		if (!caption) {
-			caption = document.createElement("div");
-			caption.id = "yte-demo-caption";
-			caption.style.cssText = [
-				"position:fixed",
-				"left:50%",
-				"top:76px",
-				"transform:translateX(-50%)",
-				"z-index:2147483647",
-				"max-width:760px",
-				"padding:7px 16px",
-				"border-radius:8px",
-				"background:rgba(0,0,0,0.82)",
-				"color:#fff",
-				"font:600 17px/1.4 Roboto, Arial, sans-serif",
-				"text-align:center",
-				"letter-spacing:0.02em",
-				"pointer-events:none",
-				"display:none"
-			].join(";");
-			document.body.appendChild(caption);
-		}
-		if (value === null) {
-			caption.style.display = "none";
-			return;
-		}
-		caption.textContent = value;
-		caption.style.display = "block";
-	}, text);
+	// The design is authored at 1280x720; scale it to the recording viewport
+	// so the narration keeps its size relative to the frame at any record size.
+	const scale = overlayScale(page);
+	const px = (value: number) => `${Math.round(value * scale)}px`;
+	const cssText = [
+		"position:fixed",
+		"left:50%",
+		`top:${px(76)}`,
+		"transform:translateX(-50%)",
+		"z-index:2147483647",
+		`max-width:${px(760)}`,
+		`padding:${px(7)} ${px(16)}`,
+		`border-radius:${px(8)}`,
+		"background:rgba(0,0,0,0.82)",
+		"color:#fff",
+		`font:600 ${px(17)}/1.4 Roboto, Arial, sans-serif`,
+		"text-align:center",
+		"letter-spacing:0.02em",
+		"pointer-events:none",
+		"display:none"
+	].join(";");
+	await page.evaluate(
+		({ styles, value }) => {
+			let caption = document.getElementById("yte-demo-caption");
+			if (!caption) {
+				caption = document.createElement("div");
+				caption.id = "yte-demo-caption";
+				caption.style.cssText = styles;
+				document.body.appendChild(caption);
+			}
+			if (value === null) {
+				caption.style.display = "none";
+				return;
+			}
+			caption.textContent = value;
+			caption.style.display = "block";
+		},
+		{ styles: cssText, value: text }
+	);
 }

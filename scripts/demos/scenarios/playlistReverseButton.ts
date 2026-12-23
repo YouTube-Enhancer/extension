@@ -6,6 +6,7 @@ import { expect } from "@/tests/harness";
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+import { moveToViewportCenter } from "../viewport";
 
 /**
  * The watch page's playlist panel order, first to last — scoped exactly
@@ -41,7 +42,7 @@ export const playlistReverseButton: DemoScenario = {
 			throw new Error(`playlist panel too short to show a reversal (${before.length} items)`);
 		}
 
-		await page.mouse.move(640, 360, { steps: 8 });
+		await moveToViewportCenter(page);
 		await page.waitForTimeout(2000);
 
 		await enableFeature(page, "playlistReverseButton.enabled");
