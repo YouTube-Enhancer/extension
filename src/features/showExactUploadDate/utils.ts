@@ -62,7 +62,7 @@ const CARD_HOST_SELECTOR =
 const MAX_CONCURRENT_FETCHES = 3;
 
 /** "2mo ago", "18h ago", "5 years ago", "Streamed 4y ago" - YouTube abbreviates units. */
-const RELATIVE_DATE_PATTERN = /^(?:Streamed\s+)?\d+\s*\S+\s+ago$/i;
+export const RELATIVE_DATE_PATTERN = /^(?:Streamed\s+)?\d+\s*\S+\s+ago$/i;
 const YEAR_PATTERN = /\b\d{4}\b/;
 const BULLET = "\u2022";
 
@@ -380,3 +380,5 @@ function scheduleCardScan(): void {
 		healCards();
 	});
 }
+
+export { parseUploadDate };
