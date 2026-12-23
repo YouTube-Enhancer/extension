@@ -380,7 +380,9 @@ $RECYCLE.BIN/
 /coverage
 
 # demo recording output (plan 002; the generic `out` above also matches, this is explicit)
-/demos/out/
+/demos/out/*
+!/demos/out/
+!/demos/out/manifest.json
 
 # build
 /dist
