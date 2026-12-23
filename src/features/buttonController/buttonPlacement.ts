@@ -152,11 +152,17 @@ class ButtonPlacementManager extends FeatureManagerBase {
 			return a.featureId < b.featureId ? -1 : a.featureId > b.featureId ? 1 : 0;
 		});
 		// `.some` cannot await, and the predicate is async now: keep its short-circuit so the
-		// readiness promise is only touched when at least one feature actually has work.
+		// readiness promise is only touched when at least one feature actually has work. The scan
+		// records each verdict so the placement loop reuses it instead of asking again: the
+		// predicate is pure and its `shouldRender` probe can be a bounded DOM wait, so one
+		// evaluation per feature per pass instead of one per loop.
+		const unchanged = new Map<FeatureKeys, boolean>();
 		let needsWork = false;
 		for (const item of ordered) {
 			if (!item.canEnable) continue;
-			if (!(await this.allButtonsUnchanged(item.featureId, item.buttons, item.config))) {
+			const verdict = await this.allButtonsUnchanged(item.featureId, item.buttons, item.config);
+			unchanged.set(item.featureId, verdict);
+			if (!verdict) {
 				needsWork = true;
 				break;
 			}
@@ -170,7 +176,16 @@ class ButtonPlacementManager extends FeatureManagerBase {
 				results.set(featureId, []);
 				continue;
 			}
-			if (canEnable && (await this.allButtonsUnchanged(featureId, buttons, config))) {
+			// The scan left no verdict only for features it skipped (disabled) or never reached
+			// after its break; those decide here and the map keeps the one-evaluation-per-pass
+			// rule. The `canEnable` guard mirrors the scan's skip so a disabled feature never pays
+			// the probe (it goes straight to placement below).
+			let isUnchanged = unchanged.get(featureId);
+			if (isUnchanged === undefined) {
+				isUnchanged = canEnable && (await this.allButtonsUnchanged(featureId, buttons, config));
+				unchanged.set(featureId, isUnchanged);
+			}
+			if (canEnable && isUnchanged) {
 				results.set(
 					featureId,
 					buttons.map((btn) => ({ detail: "unchanged", landed: true, name: btn.name }))
@@ -201,6 +216,9 @@ class ButtonPlacementManager extends FeatureManagerBase {
 	 * would strand a button whose condition went false. Evaluated last, and only for a button
 	 * that passed every cheaper check, so a button that needs work never pays for it - it can
 	 * be a bounded DOM wait (openTranscriptButton).
+	 *
+	 * Pure predicate: reads only (including the `shouldRender` gates it asks), never mutates, so
+	 * a placement pass may evaluate it once per feature and reuse the verdict.
 	 */
 	private async allButtonsUnchanged<K extends FeatureKeys>(
 		featureId: K,
