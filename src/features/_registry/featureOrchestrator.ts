@@ -27,6 +27,20 @@ import type { FeatureRegistry } from "./featureRegistry";
 import { FeatureManagerBase } from "./featureManagerBase";
 import { resolveEnabled } from "./featureRegistryCore";
 
+/** One queued request per op kind; each slot is last-write-wins on its own. */
+type PendingOps = {
+	configChange?: {
+		config: configuration[FeatureKeys];
+		feature: AnyFeatureBase;
+	};
+	update?: {
+		config: configuration[FeatureKeys];
+		enabled: boolean;
+		/** The queued request's own options; the replay must not inherit the in-flight call's. */
+		options?: UpdateFeatureEnabledStateOptions;
+	};
+};
+
 type PhaseOneTransition = {
 	canEnable: boolean;
 	config: configuration[FeatureKeys];
@@ -51,18 +65,13 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	private controlsRebindUnsubscribe: Nullable<UnsubscribeFromDomMutations> = null;
 	private featureEnabledState = new Map<FeatureKeys, boolean>();
 	/**
-	 * The newest request that arrived for a feature while an update of it was in flight. It runs as soon as the
-	 * update finishes; dropping it lost settings changed while the page, or a navigation, was still being set up.
+	 * The newest request per op kind that arrived for a feature while work on it was in flight.
+	 * Update and config-change ops keep separate slots (last-write-wins within a kind) so
+	 * reconcileFeature's paired queueing - a config change, then an update - cannot let the
+	 * second drop the first. The queued op runs as soon as the in-flight work finishes; dropping
+	 * it lost settings changed while the page, or a navigation, was still being set up.
 	 */
-	private pendingUpdates = new Map<
-		FeatureKeys,
-		{
-			config: configuration[FeatureKeys];
-			enabled: boolean;
-			/** The queued request's own options; the replay must not inherit the in-flight call's. */
-			options?: UpdateFeatureEnabledStateOptions;
-		}
-	>();
+	private pendingUpdates = new Map<FeatureKeys, PendingOps>();
 	/**
 	 * Transitions recorded when lifecycle is deferred (skipLifecycle). A later pass runs only
 	 * the hooks for these so enable/disable is not executed twice.
@@ -72,6 +81,10 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	private placementRechecks = new Map<FeatureKeys, ReturnType<typeof setTimeout>>();
 	private sortedFeaturesCache: Nullable<AnyFeatureBase[]> = null;
 	private sortedFeaturesCacheDirty = true;
+	/**
+	 * Per-feature in-flight flag for lifecycle work. A plain flag, not reentrant: it is always
+	 * released before a queued op replays (see replayPendingOps).
+	 */
 	private updatingFeatures = new Set<FeatureKeys>();
 
 	constructor(
@@ -159,33 +172,12 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		const feature = this.registry.getFeature(id);
 		if (!feature) return;
 		const prevConfig = getConfig(id);
+		// The store write stays synchronous at entry: configProvider is the sole writer and its
+		// broadcast must not be deferred behind a queue waiting on an in-flight update. Only the
+		// lifecycle + placement half below serializes against the per-feature lock.
 		applyFeatureConfig(id, config);
 		if (deepEqual(prevConfig, config)) return;
-		const depsMet =
-			this.safelyExecuteSync<boolean>(
-				id,
-				"config:dependencies",
-				() => featureNavigationManager.areDependenciesMet(feature),
-				{
-					fallback: false
-				}
-			) ?? false;
-		// The page gate covers this lifecycle call like every other path: a config write on a
-		// page the feature does not target must not run onConfigChange there (the config-toggle
-		// factory applies state from it). State stays correct either way - the navigation pass
-		// tears an off-page feature down, and updateFeatureEnabledState below resolves against
-		// this same deps check.
-		if (depsMet) {
-			await this.safelyExecute<void>(id, "config:lifecycle", async () => {
-				await this.lifecycle.configChange(feature, config);
-			});
-		}
-		const resolved =
-			this.safelyExecuteSync<boolean>(id, "config:dependencies", () => resolveEnabled(config), {
-				fallback: false
-			}) ?? false;
-		const canEnable = resolved && depsMet;
-		await this.applyButtonPlacement(feature, id, config, canEnable);
+		await this.enterConfigChange(id, config, feature);
 	}
 
 	async reconcileFeature<K extends FeatureKeys>(id: K, config: configuration[K], enabled: boolean) {
@@ -223,7 +215,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		const feature = this.registry.getFeature(id);
 		if (!feature) return;
 		if (this.updatingFeatures.has(id)) {
-			this.pendingUpdates.set(id, { config, enabled, options });
+			this.queuePendingOps(id, { update: { config, enabled, options } });
 			return;
 		}
 		this.updatingFeatures.add(id);
@@ -268,16 +260,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			// Recheck is outcome-driven in applyButtonPlacement; do not schedule unconditionally here.
 		} finally {
 			this.updatingFeatures.delete(id);
-			const pending = this.pendingUpdates.get(id);
-			if (pending) {
-				this.pendingUpdates.delete(id);
-				await this.updateFeatureEnabledState(
-					id,
-					pending.enabled,
-					pending.config as configuration[K],
-					pending.options
-				);
-			}
+			await this.replayPendingOps(id);
 		}
 	}
 
@@ -394,6 +377,31 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		);
 	}
 
+	/**
+	 * Acquire/queue/release for the config-change work, the same discipline as
+	 * updateFeatureEnabledState: a settings write landing while an update of this feature is in
+	 * flight queues instead of interleating its lifecycle and placement passes with it. Replays
+	 * land here too, never in notifyConfigChange: its deepEqual guard would short-circuit
+	 * against the config that write already put in the store.
+	 */
+	private async enterConfigChange<K extends FeatureKeys>(
+		id: K,
+		config: configuration[K],
+		feature: AnyFeatureBase
+	) {
+		if (this.updatingFeatures.has(id)) {
+			this.queuePendingOps(id, { configChange: { config, feature } });
+			return;
+		}
+		this.updatingFeatures.add(id);
+		try {
+			await this.runConfigChangeWork(id, config, feature);
+		} finally {
+			this.updatingFeatures.delete(id);
+			await this.replayPendingOps(id);
+		}
+	}
+
 	private async executeLifecycleTransition<K extends FeatureKeys>(
 		feature: AnyFeatureBase,
 		id: K,
@@ -423,6 +431,16 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		}
 	}
 
+	/**
+	 * Merge one op kind into the pending record, keeping the other kind's slot: reconcileFeature
+	 * queues a config change and then an update for the same feature while an update is in
+	 * flight, and a single op slot would let the second queueing drop the first.
+	 */
+	private queuePendingOps<K extends FeatureKeys>(id: K, entry: PendingOps): void {
+		const pending = this.pendingUpdates.get(id);
+		this.pendingUpdates.set(id, pending ? { ...pending, ...entry } : entry);
+	}
+
 	private async rebindButtonsAfterControlsRender() {
 		for (const feature of this.registry.getAll()) {
 			if (this.featureEnabledState.get(feature.id) !== true) continue;
@@ -430,6 +448,42 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			const config = getConfigOr(feature.id, feature.defaults);
 			await this.applyButtonPlacement(feature, feature.id, config, true);
 		}
+	}
+
+	/**
+	 * Drain the ops queued for `id` while it was in flight. DEADLOCK RULE: this runs only from a
+	 * `finally`, after `updatingFeatures.delete(id)` - replays re-enter the same entries
+	 * (enterConfigChange / updateFeatureEnabledState), which queue-check before acquiring, so a
+	 * replay never re-acquires the lock while holding it; the lock is a plain flag, not
+	 * reentrant, and a queued op runs here, after release, never inline with the flag still set.
+	 *
+	 * The config-change slot is taken first and the update slot left in the map: the entry the
+	 * config-change replay calls drains that slot in its own finally, so an update queued during
+	 * that run replaces it (last-write-wins) instead of racing behind an older captured one.
+	 */
+	private async replayPendingOps<K extends FeatureKeys>(id: K): Promise<void> {
+		const pending = this.pendingUpdates.get(id);
+		if (!pending) return;
+		const { configChange } = pending;
+		if (configChange) {
+			delete pending.configChange;
+			if (!pending.update) this.pendingUpdates.delete(id);
+			await this.enterConfigChange(
+				id,
+				configChange.config as configuration[K],
+				configChange.feature
+			);
+			return;
+		}
+		const { update } = pending;
+		this.pendingUpdates.delete(id);
+		if (!update) return;
+		await this.updateFeatureEnabledState(
+			id,
+			update.enabled,
+			update.config as configuration[K],
+			update.options
+		);
 	}
 
 	private resolveFeatureState<K extends FeatureKeys>(
@@ -456,6 +510,44 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 				subPhase: "dependencies"
 			}) ?? false;
 		return { canEnable, hasChanged: hasEnabledChanged || hasConfigChanged, prevEnabled };
+	}
+
+	/**
+	 * The lifecycle + placement half of a config change, run under the per-feature lock (first
+	 * run and replay share this path, so a replayed op's parameters are its own). Dependencies
+	 * resolve here, at run time: a replayed op runs after the update it queued behind, and that
+	 * update may have moved the page the gate checks.
+	 */
+	private async runConfigChangeWork<K extends FeatureKeys>(
+		id: K,
+		config: configuration[K],
+		feature: AnyFeatureBase
+	) {
+		const depsMet =
+			this.safelyExecuteSync<boolean>(
+				id,
+				"config:dependencies",
+				() => featureNavigationManager.areDependenciesMet(feature),
+				{
+					fallback: false
+				}
+			) ?? false;
+		// The page gate covers this lifecycle call like every other path: a config write on a
+		// page the feature does not target must not run onConfigChange there (the config-toggle
+		// factory applies state from it). State stays correct either way - the navigation pass
+		// tears an off-page feature down, and updateFeatureEnabledState resolves against this
+		// same deps check.
+		if (depsMet) {
+			await this.safelyExecute<void>(id, "config:lifecycle", async () => {
+				await this.lifecycle.configChange(feature, config);
+			});
+		}
+		const resolved =
+			this.safelyExecuteSync<boolean>(id, "config:dependencies", () => resolveEnabled(config), {
+				fallback: false
+			}) ?? false;
+		const canEnable = resolved && depsMet;
+		await this.applyButtonPlacement(feature, id, config, canEnable);
 	}
 
 	/**
