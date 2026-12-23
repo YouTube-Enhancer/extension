@@ -12,7 +12,10 @@ concurrency:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
-    permissions: write-all
+    permissions:
+      contents: write   # tags, releases, and the release commit push
+      issues: write     # @semantic-release/github comments on resolved issues
+      pull-requests: write  # and on related PRs
 
     steps:
       - name: Checkout code
@@ -54,6 +57,10 @@ jobs:
         env:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           CROWDIN_TOKEN: "${{ secrets.CROWDIN_TOKEN }}"
+
+      - name: Remove Crowdin token file
+        if: always()
+        run: rm -f .env
 
       - name: Configure Git identity
         run: |
