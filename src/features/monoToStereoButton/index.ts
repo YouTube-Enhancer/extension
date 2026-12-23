@@ -187,6 +187,18 @@ export default createFeature({
 	onNavigate: (config) => {
 		// A new video starts from the option's default; the previous video's click does not carry over.
 		stateSource = "none";
+		/**
+		 * SUSPECT (probe 2026-12-23T03:45:55Z): the probe confirmed YouTube reuses the same
+		 * `<video>` element across both navigation legs (watch -> related watch, watch -> home ->
+		 * watch) with the mono graph carried over, so the bookkeeping reset above could not undo a
+		 * manual "on" - the next video inherited the conversion. Plan 036 Branch A (per-video
+		 * semantics): the explicit disable makes every video start clean, and with "enable by
+		 * default" on, `applyDefault` re-enables right after, so a manual turn-off still lasts
+		 * exactly until the video changes. Note `disableMonoToStereo` reads the engine through
+		 * `getAudioEngine`, which also builds the unity-gain passthrough engine on a page that
+		 * never wired one (the same create-on-demand the enable path relies on).
+		 */
+		disableMonoToStereo();
 		lastEnableByDefault = config.enableByDefault;
 		applyDefault(config);
 		syncToggleUi();
