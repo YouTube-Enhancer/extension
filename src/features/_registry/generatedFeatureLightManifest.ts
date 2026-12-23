@@ -240,6 +240,9 @@ export const featureLightManifest = {
 		pauseBackgroundPlayers: {
 			enabled: false
 		},
+		pauseUntilClick: {
+			enabled: false
+		},
 		playbackSpeedBoostGesture: {
 			enabled: false,
 			speed: 0.25
@@ -433,6 +436,7 @@ export const featureLightManifest = {
 		"openTranscriptButton",
 		"openYouTubeSettingsOnHover",
 		"pauseBackgroundPlayers",
+		"pauseUntilClick",
 		"playbackSpeedBoostGesture",
 		"playbackSpeedButtons",
 		"playerQuality",
