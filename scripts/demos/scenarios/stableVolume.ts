@@ -36,6 +36,9 @@ async function ensurePreference(page: Page, desired: 0 | 1): Promise<void> {
 		.poll(
 			async () =>
 				page.evaluate((target) => {
+					// tsx keepNames wraps `const normalize = …` in a page-side __name; the
+					// identity shim keeps it resolvable (videoHistory.ts precedent).
+					(window as unknown as { __name?: (fn: unknown) => unknown }).__name ??= (fn) => fn;
 					const player = document.querySelector("#movie_player");
 					if (!player) return false;
 					const candidate = player as {
