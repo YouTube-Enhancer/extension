@@ -14,6 +14,23 @@ describe("classifyLockupHref", () => {
 		expect(classifyLockupHref("/watch?v=abc&list=PL1", ORIGIN)).toBe("video");
 	});
 
+	test("a mix (radio list) watch link is a non-video", () => {
+		// RD is YouTube's auto-generated mix list id; mix lockups link /watch with one, and the
+		// consumer permanently skips them as conclusive non-videos (no Watch Later button).
+		expect(classifyLockupHref("/watch?v=abc&list=RDabc123", ORIGIN)).toBe("playlist");
+	});
+
+	test("the observed home-feed mix link (RD list with start_radio) is a non-video", () => {
+		// Href shape probed on the signed-in home feed 2026-12-23.
+		const observedMixHref = "/watch?v=MoN9ql6Yymw&list=RDMMMoN9ql6Yymw&start_radio=1";
+		expect(classifyLockupHref(observedMixHref, ORIGIN)).toBe("playlist");
+	});
+
+	test("an uploads-linked watch link stays a video", () => {
+		// UU is a real channel-uploads playlist id, not a radio list: same class as PL.
+		expect(classifyLockupHref("/watch?v=abc&list=UU123", ORIGIN)).toBe("video");
+	});
+
 	test("a playlist link is a playlist", () => {
 		expect(classifyLockupHref("/playlist?list=PL1", ORIGIN)).toBe("playlist");
 	});
