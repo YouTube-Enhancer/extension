@@ -94,6 +94,20 @@ describe("findPreferredTrack", () => {
 		const list = [track("und", "Default"), ...tracks];
 		expect(pick(["und"], list)).toBe("en-US.4");
 	});
+
+	// SUSPECT: correctDefaultFlags promotes the auto-dub to default when its isAutoDubbed is
+	// the only single-true top-level boolean (no caption tracks on the original in this fixture
+	// to outvote it), and findPreferredTrack used to trust that flag blindly.
+	// Characterization was pinned first (current behavior selected the dub, "pt.10"); the
+	// desired assertion below is the doc comment's contract: among several tracks in one
+	// language the original wins.
+	it("keeps the original ahead of an auto-dub when flag correction marks the dub default", () => {
+		const list = [
+			track("pt.3", "Portuguese"),
+			track("pt.10", "Portuguese (auto-dubbed)", { isAutoDubbed: true })
+		];
+		expect(pick(["pt"], list, true)).toBe("pt.3");
+	});
 });
 
 describe("resolveAudioTrackPreferenceOwner", () => {
