@@ -809,12 +809,6 @@
 							"title": "Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it"
 						}
 					},
-					"showExactUploadDate": {
-						"enable": {
-							"label": "Show exact upload date",
-							"title": "Shows the exact upload date instead of the relative time on video info and cards"
-						}
-					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Shorts auto scroll",
@@ -1242,6 +1236,12 @@
 						"label": "Hide the scrubber dot",
 						"title": "Removes the round scrubber dot from the seek bar"
 					}
+				}
+			},
+			"showExactUploadDate": {
+				"enable": {
+					"label": "Show exact upload date",
+					"title": "Shows the exact upload date instead of the relative time on video info and cards"
 				}
 			},
 			"videoHistory": {

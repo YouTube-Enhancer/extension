@@ -175,12 +175,13 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Appearance • 6 features (2 settings)</summary>
+<summary>Appearance • 7 features (2 settings)</summary>
 
 - **Hide Scrollbar**: Hides the page scrollbar
 - **Seek Bar Height**: Makes the video progress bar taller so it is easier to aim at
 - **Hide The Scrubber Dot**: Removes the round scrubber dot from the seek bar
 - **Sharp Corners**: Removes border-radius from YouTube elements for a sharp corners look
+- **Show Exact Upload Date**: Shows the exact upload date instead of the relative time on video info and cards
 - **Show Full Chapter Title On Hover**: Shows the full chapter title on hover and hides the duplicate SponsorBlock adds
 - **Videos Per Row**: Changes the number of videos displayed per row on YouTube feeds
 - **Bar Height (px)**: The height of the seek bar in pixels, from the native 6px up to 60px (default 30)
@@ -246,14 +247,13 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Miscellaneous • 6 features</summary>
+<summary>Miscellaneous • 5 features</summary>
 
 - **Open You Tube Settings On Hover**: Opens the YouTube settings menu when you hover over the settings button
 - **Remaining Time**: Shows the remaining time of the video you're watching
 - **Remove You Tube /redirect URLs**: Replaces YouTube redirect URLs with actual URLs, skipping the redirect warning dialogue
 - **Restore Fullscreen Scrolling**: Restores scrolling in fullscreen mode
 - **Shorten You Tube Video Share Link**: Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it
-- **Show Exact Upload Date**: Shows the exact upload date instead of the relative time on video info and cards
 </details>
 
 <details>

@@ -30,10 +30,9 @@ export const metadata = createFeatureMetadata({
 		{
 			component: "checkbox",
 			id: "showExactUploadDate.enabled",
-			label: (t) =>
-				t((tr) => tr.settings.sections.miscellaneous.settings.showExactUploadDate.enable.label),
-			title: (t) =>
-				t((tr) => tr.settings.sections.miscellaneous.settings.showExactUploadDate.enable.title)
+			label: (t) => t((tr) => tr.settings.sections.showExactUploadDate.enable.label),
+			section: "appearance",
+			title: (t) => t((tr) => tr.settings.sections.showExactUploadDate.enable.title)
 		}
 	],
 	state: {
