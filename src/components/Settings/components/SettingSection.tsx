@@ -2,7 +2,7 @@ import { Children, isValidElement, type ReactNode } from "react";
 
 import { SectionTitleProvider } from "@/src/hooks/useSectionTitle/provider";
 import useSettingsFilter from "@/src/hooks/useSettingsFilter";
-import { textMatcher } from "@/src/utils/string";
+import { textMatcher } from "@/src/utils/string/fuzzy";
 
 type SearchableChildProps = {
 	children?: ReactNode;

@@ -18,7 +18,7 @@ import { resolveEnabled } from "@/src/features/_registry/featureRegistryCore";
 import { updateConfigAtPath } from "@/src/utils/config/utils";
 import { sendDevToolsMessage } from "@/src/utils/messaging/devtools";
 import { getPathValue } from "@/src/utils/misc";
-import { textMatcher } from "@/src/utils/string";
+import { textMatcher } from "@/src/utils/string/fuzzy";
 
 import type { FeatureInfo, FilterType } from "./types";
 

@@ -4,7 +4,7 @@ import { settingActionHandlers } from "@/src/components/Settings/settingActions"
 import { useSettings } from "@/src/components/Settings/Settings";
 import { useNotifications } from "@/src/hooks";
 import useSettingsFilter from "@/src/hooks/useSettingsFilter";
-import { textMatcher } from "@/src/utils/string";
+import { textMatcher } from "@/src/utils/string/fuzzy";
 
 type SettingActionProps = {
 	action: SettingActionId;

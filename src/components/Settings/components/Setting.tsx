@@ -26,7 +26,7 @@ import {
 } from "@/src/components/Inputs";
 import { useSettings } from "@/src/components/Settings/Settings";
 import useSettingsFilter from "@/src/hooks/useSettingsFilter";
-import { textMatcher } from "@/src/utils/string";
+import { textMatcher } from "@/src/utils/string/fuzzy";
 export type parentSetting =
 	| {
 			type: "either" | "plural";
