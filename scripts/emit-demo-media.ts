@@ -2,14 +2,20 @@
  * Emits recorded demos into the website repo.
  *
  * Reads `demos/out/manifest.json` + the encoded files, validates every
- * `siteKey` against the website's `features.generated.ts`, assigns final
- * filenames (the stem is the page's own `siteKey`, see {@link assignStems}),
+ * `siteKey` against the website's feature buckets (see {@link loadReleasedKeys}),
+ * assigns final filenames (the stem is the page's own `siteKey`, see {@link assignStems}),
  * copies the files into `public/feature-media/`, retires superseded
  * `<root>*` files (old featureId stems and any renamed keys), and writes
  * `src/content/feature-media.generated.ts`.
  *
- * Everything validates BEFORE anything is written: a bad siteKey or a stale
- * manifest must abort with the website tree untouched.
+ * A siteKey must land in exactly one bucket: released (the website's
+ * latest-release seed) or upcoming (the website's dev-minus-release seed, or this
+ * checkout's README features block when the work only exists in the working tree).
+ * Unreleased features are accepted on purpose: their media ships ahead of the
+ * feature page and is used when the release lands.
+ *
+ * Everything validates BEFORE anything is written: a siteKey in no bucket (or in
+ * two) or a stale manifest must abort with the website tree untouched.
  *
  *   pnpm demos:emit                       # ../youtube-enhancer-website
  *   YTE_WEBSITE_DIR=C:/path/site pnpm demos:emit
@@ -50,6 +56,7 @@ type WebsitePaths = {
 	mediaDir: string;
 	root: string;
 	seedFile: string;
+	upcomingGenerated: string;
 };
 
 /**
@@ -228,13 +235,86 @@ function extractPosterFrame(
 	return Number.isFinite(yavg) && Number.isFinite(ymax) ? { yavg, ymax } : null;
 }
 
-/** Every `key` the website currently generates feature pages for. */
-async function loadSiteKeys(featuresGenerated: string): Promise<Set<string>> {
+/**
+ * Every key the website's CURRENT media seed carries (the file this emit is
+ * about to overwrite), or null when there is no seed yet. Top-level keys only:
+ * the file is `JSON.stringify(sorted, null, 2)`, so seed keys sit at exactly
+ * two spaces of indent (deeper keys belong to a media object).
+ */
+async function loadPreviousSeedKeys(seedFile: string): Promise<null | Set<string>> {
+	let source: string;
+	try {
+		source = await readFile(seedFile, "utf8");
+	} catch {
+		return null;
+	}
+	const keys = new Set<string>();
+	for (const match of source.matchAll(/^ {2}"([^"]+)":\s*\[/gm)) keys.add(match[1]);
+	return keys;
+}
+
+/** Every `key` the website's released list carries: features.generated.ts, generated from the extension's `main` README (the latest release). */
+async function loadReleasedKeys(featuresGenerated: string): Promise<Set<string>> {
 	const source = await readFile(featuresGenerated, "utf8");
 	const keys = new Set<string>();
 	for (const match of source.matchAll(/"key":\s*"([^"]+)"/g)) keys.add(match[1]);
 	if (keys.size === 0) throw new Error(`no feature keys parsed from ${featuresGenerated}`);
 	return keys;
+}
+
+/** Every `slug` the website's upcoming list carries: upcoming.generated.ts, generated from `dev` minus the release (settings included). */
+async function loadUpcomingKeys(upcomingGenerated: string): Promise<Set<string>> {
+	const source = await readFile(upcomingGenerated, "utf8");
+	const keys = new Set<string>();
+	for (const match of source.matchAll(/"slug":\s*"([^"]+)"/g)) keys.add(match[1]);
+	return keys;
+}
+
+/** The extension README's generated features block markers; START matches by prefix so a reworded trailing description cannot break the read. */
+const README_START = "<!-- YOUTUBE-ENHANCER-FEATURES-LIST:START";
+const README_END = "<!-- YOUTUBE-ENHANCER-FEATURES-LIST:END -->";
+
+/**
+ * Every feature and setting this checkout's README features block declares, keyed the way the
+ * website keys them (slugified item name, duplicate names suffixed in document order). This is
+ * what lets a demo recorded for a feature that exists only in the working tree validate instead
+ * of blocking the emit. Returns null when the block cannot be read, so the caller warns and
+ * falls back to the website's seeds rather than failing an otherwise valid emit.
+ */
+async function loadWorkingTreeKeys(readmePath: string): Promise<null | Set<string>> {
+	/** Mirrors the website's slugify (featurePipeline.ts) so a working-tree key compares equal to the generated one. */
+	const slugify = (name: string): string =>
+		name
+			.normalize("NFKD")
+			// Strip the combining marks NFKD leaves behind, so "café" slugifies to "cafe".
+			.replace(/[̀-ͯ]/g, "")
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, "-")
+			.replace(/^-+|-+$/g, "");
+
+	let readme: string;
+	try {
+		readme = await readFile(readmePath, "utf8");
+	} catch {
+		return null;
+	}
+	const start = readme.indexOf(README_START);
+	const end = readme.indexOf(README_END);
+	if (start === -1 || end === -1 || end < start) return null;
+	const keys = new Set<string>();
+	const occurrences = new Map<string, number>();
+	for (const line of readme.slice(start, end).split(/\r?\n/)) {
+		const match = /^- \*\*(.+?)\*\*/.exec(line);
+		if (!match) continue;
+		// Same cleanup the website applies before slugifying: drop the upstream
+		// translation-gap flag so it cannot leak into the key.
+		const name = match[1].replace(/\s*⚠️\s*\[[^\]]*\]\s*$/, "").trim();
+		const base = slugify(name) || "feature";
+		const seen = (occurrences.get(base) ?? 0) + 1;
+		occurrences.set(base, seen);
+		keys.add(seen > 1 ? `${base}-${seen}` : base);
+	}
+	return keys.size > 0 ? keys : null;
 }
 
 async function main(): Promise<void> {
@@ -243,17 +323,49 @@ async function main(): Promise<void> {
 		throw new Error("manifest is empty — record first (pnpm demos); never emit an empty manifest");
 	}
 	const paths = resolveWebsiteDir();
-	const siteKeys = await loadSiteKeys(paths.featuresGenerated);
-
-	// ---- validate everything before touching the website tree ----
-	const unknown = manifest.entries.filter((entry) => !siteKeys.has(entry.siteKey));
-	if (unknown.length > 0) {
-		throw new Error(
-			`siteKeys not present in features.generated.ts: ${unknown
-				.map((entry) => `${entry.id} -> "${entry.siteKey}"`)
-				.join(", ")} — the README label (and key) changed; renaming media is a maintainer decision`
+	const releasedKeys = await loadReleasedKeys(paths.featuresGenerated);
+	const upcomingKeys = await loadUpcomingKeys(paths.upcomingGenerated);
+	const workingTreeKeys = await loadWorkingTreeKeys(join(process.cwd(), "README.md"));
+	if (workingTreeKeys === null) {
+		log(
+			"warning: could not read this checkout's README features block; validating against the website's seeds only"
 		);
 	}
+
+	// ---- validate everything before touching the website tree ----
+	// Every siteKey must land in exactly one bucket. "released" is the website's
+	// latest-release seed; "upcoming" is the website's dev-minus-release seed, or
+	// this checkout's README features block for work that is not pushed yet.
+	// Unreleased keys are expected here: their media ships ahead of the feature
+	// page and is used when the release lands.
+	const bucketOf = (siteKey: string) => {
+		const released = releasedKeys.has(siteKey);
+		const upcoming =
+			upcomingKeys.has(siteKey) || (!released && (workingTreeKeys?.has(siteKey) ?? false));
+		if (released && upcoming) return "contested";
+		if (released) return "released";
+		return upcoming ? "upcoming" : "none";
+	};
+	const siteKeys = [...new Set(manifest.entries.map((entry) => entry.siteKey))];
+	const contested = siteKeys.filter((siteKey) => bucketOf(siteKey) === "contested");
+	if (contested.length > 0) {
+		throw new Error(
+			`siteKeys claimed by both the released and upcoming buckets (the website's seeds disagree; run \`pnpm generate:features\` there): ${contested.join(", ")}`
+		);
+	}
+	const unknownKeys = siteKeys.filter((siteKey) => bucketOf(siteKey) === "none");
+	if (unknownKeys.length > 0) {
+		const unknown = manifest.entries.filter((entry) => unknownKeys.includes(entry.siteKey));
+		throw new Error(
+			`siteKeys in no bucket (absent from features.generated.ts, upcoming.generated.ts and this checkout's README features block): ${unknown
+				.map((entry) => `${entry.id} -> "${entry.siteKey}"`)
+				.join(", ")} - the README label (and key) changed; renaming media is a maintainer decision`
+		);
+	}
+	const { length: releasedCount } = siteKeys.filter((siteKey) => bucketOf(siteKey) === "released");
+	log(
+		`validated ${siteKeys.length} siteKeys (${releasedCount} released, ${siteKeys.length - releasedCount} upcoming)`
+	);
 	const assignments = assignStems(manifest.entries);
 	const noAlt = assignments.filter(
 		({ entry }) => (entry.kind ?? "video") === "still" && !entry.alt
@@ -277,6 +389,29 @@ async function main(): Promise<void> {
 	if (missing.length > 0) {
 		throw new Error(
 			`encoded files missing (stale manifest — re-record or re-encode):\n${missing.join("\n")}`
+		);
+	}
+
+	// Guard: any key that is still live in the website's CURRENT seed (the file
+	// about to be overwritten) and still a real feature page (released or
+	// upcoming) must appear in this run's assignments, or the emit silently
+	// drops live media (the incident: an incomplete demos/out manifest in the
+	// emitting checkout lost 4 live keys). Keys that left features.generated.ts /
+	// upcoming.generated.ts are removals or renames and pass through.
+	const previousSeedKeys = await loadPreviousSeedKeys(paths.seedFile);
+	if (previousSeedKeys !== null) {
+		const assignmentKeys = new Set(assignments.map(({ entry }) => entry.siteKey));
+		const liveKeys = [...previousSeedKeys].filter(
+			(key) => releasedKeys.has(key) || upcomingKeys.has(key)
+		);
+		const dropped = liveKeys.filter((key) => !assignmentKeys.has(key));
+		if (dropped.length > 0) {
+			throw new Error(
+				`live media keys absent from this run's assignments: ${dropped.join(", ")} — incomplete demos/out manifest in this checkout (record the missing clips, or merge the full manifest into demos/out before emitting)`
+			);
+		}
+		log(
+			`previous seed ${previousSeedKeys.size} keys, assignments ${assignmentKeys.size} keys, all ${liveKeys.length} live keys covered`
 		);
 	}
 
@@ -334,6 +469,7 @@ function resolveWebsiteDir(): WebsitePaths {
 		process.env.YTE_WEBSITE_DIR ?? join(process.cwd(), "..", "youtube-enhancer-website")
 	);
 	const featuresGenerated = join(root, "src", "content", "features.generated.ts");
+	const upcomingGenerated = join(root, "src", "content", "upcoming.generated.ts");
 	if (!existsSync(join(root, "package.json")) || !existsSync(join(root, "src", "content"))) {
 		throw new Error(
 			`YTE_WEBSITE_DIR does not look like the website repo: ${root} (missing package.json or src/content)`
@@ -342,11 +478,17 @@ function resolveWebsiteDir(): WebsitePaths {
 	if (!existsSync(featuresGenerated)) {
 		throw new Error(`cannot validate site keys: ${featuresGenerated} is missing`);
 	}
+	if (!existsSync(upcomingGenerated)) {
+		throw new Error(
+			`cannot validate site keys: ${upcomingGenerated} is missing (run \`pnpm generate:features\` in the website repo)`
+		);
+	}
 	return {
 		featuresGenerated,
 		mediaDir: join(root, "public", "feature-media"),
 		root,
-		seedFile: join(root, "src", "content", "feature-media.generated.ts")
+		seedFile: join(root, "src", "content", "feature-media.generated.ts"),
+		upcomingGenerated
 	};
 }
 
