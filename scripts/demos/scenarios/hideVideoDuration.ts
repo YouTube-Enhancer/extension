@@ -1,6 +1,6 @@
 import type { DemoScenario } from "../types";
 
-import { hideCaption, showCaption } from "../captions";
+import { captioned } from "./captionedHelpers";
 import { hideFeatureVideo } from "./hideVideoHelpers";
 
 const clip = hideFeatureVideo({
@@ -16,10 +16,5 @@ const clip = hideFeatureVideo({
 export const hideVideoDuration: DemoScenario = {
 	...clip,
 	featureId: "hideVideoDuration",
-	// The helper owns the phases, so one caption spans the whole clip.
-	run: async (page) => {
-		await showCaption(page, "Video duration disappears from the home feed");
-		await clip.run(page);
-		await hideCaption(page);
-	}
+	run: captioned(clip, "Video duration disappears from the home feed")
 };

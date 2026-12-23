@@ -1,6 +1,6 @@
 import type { DemoScenario } from "../types";
 
-import { hideCaption, showCaption } from "../captions";
+import { captioned } from "./captionedHelpers";
 import { hideFeatureVideo } from "./hideVideoHelpers";
 
 const clip = hideFeatureVideo({
@@ -17,10 +17,5 @@ const clip = hideFeatureVideo({
 export const hideNextButton: DemoScenario = {
 	...clip,
 	featureId: "hideNextButton",
-	// The helper owns the phases, so one caption spans the whole clip.
-	run: async (page) => {
-		await showCaption(page, "Next button disappears from the control bar");
-		await clip.run(page);
-		await hideCaption(page);
-	}
+	run: captioned(clip, "Next button disappears from the control bar")
 };

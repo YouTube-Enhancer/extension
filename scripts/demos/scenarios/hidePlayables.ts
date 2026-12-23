@@ -1,6 +1,6 @@
 import type { DemoScenario } from "../types";
 
-import { hideCaption, showCaption } from "../captions";
+import { captioned } from "./captionedHelpers";
 import { hideWhenPresentOnHome } from "./feedScanHelpers";
 
 const clip = hideWhenPresentOnHome({
@@ -16,10 +16,5 @@ const clip = hideWhenPresentOnHome({
 export const hidePlayables: DemoScenario = {
 	...clip,
 	featureId: "hidePlayables",
-	// The helper owns the phases, so one caption spans the whole clip.
-	run: async (page) => {
-		await showCaption(page, "The playables shelf disappears from the home feed");
-		await clip.run(page);
-		await hideCaption(page);
-	}
+	run: captioned(clip, "The playables shelf disappears from the home feed")
 };
