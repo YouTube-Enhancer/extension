@@ -6,6 +6,8 @@ const APPLY_INTERVAL_MS = 80;
 const DELTA_PER_STEP = 100;
 const GESTURE_GAP_MS = 250;
 const MAX_STEPS_PER_APPLY = 3;
+/** How close a delta has to be to a whole multiple of the notch to count as several notches. */
+const NOTCH_MULTIPLE_TOLERANCE = 0.05;
 
 export type WheelStepper = {
 	cancel: () => void;
@@ -88,13 +90,29 @@ export function resetWheelCalibration() {
 	notchPixels = null;
 }
 
+/**
+ * Whether `abs` is several notches coalesced into one event rather than a larger notch. A fast
+ * wheel spin arrives as one event whose delta is a whole multiple of the notch, and treating it
+ * as a new notch size would inflate the calibration for the rest of the session: every later
+ * notch would then be a fraction of a step, so the wheel gets slower and slower until it does
+ * nothing. Only a recreated stepper (`resetWheelCalibration`) starts over.
+ */
+function isNotchMultiple(abs: number): boolean {
+	// A 1-unit notch makes every delta a "multiple", which would freeze the calibration at the
+	// first (possibly tiny) trackpad sub-event; below 2 keep the plain >2x correction instead.
+	if (notchPixels === null || notchPixels < 2) return false;
+	const ratio = abs / notchPixels;
+	if (ratio < 2) return false;
+	return Math.abs(ratio - Math.round(ratio)) <= NOTCH_MULTIPLE_TOLERANCE;
+}
+
 function normalizeWheelDelta(event: WheelEvent): number {
 	const { deltaY: raw } = event;
 	if (raw === 0) return 0;
 	const abs = Math.abs(raw);
 	// Calibrate on the first non-zero event so one mouse notch always equals
 	// DELTA_PER_STEP regardless of the browser's deltaMode or lines-per-notch.
-	if (notchPixels === null || abs > notchPixels * 2) {
+	if (notchPixels === null || (abs > notchPixels * 2 && !isNotchMultiple(abs))) {
 		// The >2x guard avoids recalibrating on trackpad sub-events while
 		// still catching the first real notch from any device.
 		notchPixels = abs;
