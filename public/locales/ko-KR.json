@@ -815,6 +815,12 @@
 							"title": "si/feature 매개 변수를 제거하여 유튜브 동영상 공유 링크를 단축(youtu.be)"
 						}
 					},
+					"showControlsWhileScrubbing": {
+						"enable": {
+							"label": "Show controls while scrubbing",
+							"title": "Keep the player controls visible while you hover or drag the timeline scrubber instead of fading them out"
+						}
+					},
 					"showExactUploadDate": {
 						"enable": {
 							"label": "Show exact upload date",

@@ -1,0 +1,20 @@
+/*
+ * YouTube fades the control chrome out whenever the viewer has been idle over the player, and
+ * a scrub does not count as activity fast enough: probed on the current player (issue #1534,
+ * December 2026), an autohidden chrome (opacity 0) is still at opacity 0 at mousedown + 300ms
+ * on the progress bar, and YouTube only starts its ~1s fade-in after that (probe samples:
+ * autohidden op0 -> down+0.3s op0 -> drag+1s visible). The buttons themselves are never
+ * individually hidden, only the `.ytp-chrome-bottom` container's opacity is, so forcing the
+ * container visible is the whole fix.
+ *
+ * Both selectors are needed: `seeking-mode` covers an active drag, `ytp-progress-bar-hover`
+ * covers merely hovering along the timeline before the button is pressed. `!important` beats
+ * the class/inline opacity YouTube applies during the fade, and everything is scoped to the
+ * body class this feature toggles, so disabling the feature restores stock behavior with no
+ * JavaScript involved.
+ */
+body.yte-show-controls-while-scrubbing #movie_player.seeking-mode .ytp-chrome-bottom,
+body.yte-show-controls-while-scrubbing #movie_player.ytp-progress-bar-hover .ytp-chrome-bottom {
+	opacity: 1 !important;
+	visibility: visible !important;
+}

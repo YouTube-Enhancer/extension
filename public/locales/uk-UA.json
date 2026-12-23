@@ -815,6 +815,12 @@
 							"title": "Скорочує посилання для поширення відео на YouTube (youtu.be), скорочуючи параметри si/функцій з неї"
 						}
 					},
+					"showControlsWhileScrubbing": {
+						"enable": {
+							"label": "Show controls while scrubbing",
+							"title": "Keep the player controls visible while you hover or drag the timeline scrubber instead of fading them out"
+						}
+					},
 					"showExactUploadDate": {
 						"enable": {
 							"label": "Show exact upload date",

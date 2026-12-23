@@ -352,6 +352,9 @@ export const featureLightManifest = {
 		shortsAutoScroll: {
 			enabled: false
 		},
+		showControlsWhileScrubbing: {
+			enabled: false
+		},
 		showExactUploadDate: {
 			enabled: false
 		},
@@ -458,6 +461,7 @@ export const featureLightManifest = {
 		"shareShortener",
 		"sharpCorners",
 		"shortsAutoScroll",
+		"showControlsWhileScrubbing",
 		"showExactUploadDate",
 		"showFullChapterTitleOnHover",
 		"skipContinueWatching",

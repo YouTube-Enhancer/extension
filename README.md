@@ -35,10 +35,10 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 94 features
+## 🎛️ Features • 95 features
 
 <details>
-<summary>Playback • 13 features (12 settings)</summary>
+<summary>Playback • 14 features (12 settings)</summary>
 
 - **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
 - **Custom Seek Duration**: Customize the video seek duration
@@ -51,6 +51,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Forced Playback Speed**: Sets the video speed to what you choose below
 - **Scroll Wheel Over Speed Buttons**: Adjust the playback speed with the mouse scroll wheel while the pointer is over a speed button
 - **Scroll Wheel Speed Control**: Press a modifier key to enable speed adjustment with the scroll wheel
+- **Show Controls While Scrubbing**: Keep the player controls visible while you hover or drag the timeline scrubber instead of fading them out
 - **Skip "Video Is Paused. Continue Watching?"**: Skips the idle dialog that pauses video playback
 - **Timestamp Preview**: Preview the video by hovering over a timestamp. Click the preview to start playback from that moment.
 - **Seek Duration**: Time to seek forward or backward
