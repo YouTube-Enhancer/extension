@@ -79,6 +79,7 @@ export const playbackSpeedButtons: FeatureDemo<"playbackSpeedButtons"> = {
 
 			// Reset beat: the reset button sits between the speed buttons, so the
 			// pointer only steps sideways along the control bar.
+			await ensurePlayerControlsVisible(page, "watch");
 			await expectFeatureButtonToBeTruthy(page, "yte-feature-resetPlaybackSpeedButton-button");
 			const reset = page.locator("#yte-feature-resetPlaybackSpeedButton-button");
 			const resetBox = await reset.boundingBox();
@@ -162,6 +163,7 @@ export const playbackSpeedButtons: FeatureDemo<"playbackSpeedButtons"> = {
 				await page.waitForTimeout(2000);
 				await hideCaption(page);
 
+				await ensurePlayerControlsVisible(page, "watch");
 				const reset = page.locator("#yte-feature-resetPlaybackSpeedButton-button");
 				const resetBox = await reset.boundingBox();
 				if (!resetBox) throw new Error("reset-speed button has no bounding box");
