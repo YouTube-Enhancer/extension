@@ -8,9 +8,9 @@ import { getInnertubeClient } from "@/src/utils/youtube";
 import { boundedCacheWrite, isUploadDate } from "./cache";
 
 /**
- * Shows the exact upload date in place of the relative date ("2mo ago") on the watch page's
- * info line and on video cards (home feed, watch sidebar), and restores YouTube's own
- * rendering on disable.
+ * Shows the exact upload date in place of the relative date ("2mo ago") on the watch family's
+ * info line and on video cards across the pages the metadata targets (home, search, channel,
+ * subscriptions, playlists, live/watch), restoring YouTube's own rendering on disable.
  *
  * Why this is built as hide-and-insert rather than a text replacement on the info line:
  *
@@ -36,10 +36,11 @@ import { boundedCacheWrite, isUploadDate } from "./cache";
  * persisted in the feature's state: upload dates never change, so each video is fetched once
  * ever and later visits apply from cache instantly.
  *
- * Scope is the watch family plus home; other grid surfaces (search, channel, subscriptions)
- * expose dates the same way and can join the same pipeline later. Carrier detection matches
- * YouTube's English relative phrasing ("2mo ago"), so a non-English UI leaves the info line
- * alone rather than guessing (card fetches are language-independent and do apply).
+ * New surfaces join through the two detection seams the feature uses: carrier detection,
+ * which matches YouTube's English relative phrasing ("2mo ago") so a non-English UI leaves the
+ * info line alone rather than guessing (card fetches are language-independent and do apply),
+ * and CARD_HOST_SELECTOR, which names the card renderers that carry their relative date the
+ * same way. A surface matching neither is left alone.
  */
 
 /** The info line lives here, on watch and live pages. */
