@@ -6,7 +6,9 @@ import { field } from "@/src/features/_registry/defineConfig";
 export const metadata = createFeatureMetadata({
 	config: {
 		enabled: field(z.boolean(), false),
-		step: field(z.number(), 0.25)
+		// Imports and devtools write configs the settings UI never sees, so the schema carries the
+		// same 0.05-1 bound the number input advertises below (plan 008's runtime-guard principle).
+		step: field(z.number().check(z.refine((value) => value >= 0.05 && value <= 1)), 0.25)
 	},
 	// The buttons this feature hovers are playbackSpeedButtons' (watch-only), so its page gate is
 	// this feature's page gate: on any other page there is nothing to wheel over.
