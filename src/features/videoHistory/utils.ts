@@ -8,6 +8,11 @@ import type { VideoHistoryEntry, VideoHistoryStatus, VideoHistoryStorage } from 
 /** State-bridge round trip for the scoped entry: ms. Loud, not silent, on timeout. */
 const VIDEO_HISTORY_ENTRY_TIMEOUT_MS = 500;
 
+/** A saved position at or past the end cannot be seeked to; the visit is still tracked. */
+export function canSeekToSavedTimestamp(timestamp: number, duration: number): boolean {
+	return timestamp < duration;
+}
+
 export function getVideoHistory(stateAPI: FeatureStateAPI<"videoHistory">): VideoHistoryStorage {
 	return stateAPI.getState()?.storage ?? {};
 }

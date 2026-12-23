@@ -8,7 +8,12 @@ import type { Author, Brand, Nullable, VideoId, YouTubePlayerDiv } from "@/src/t
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
-import { requestStoredVideoEntry, setVideoHistory } from "@/src/features/videoHistory/utils";
+import {
+	canSeekToSavedTimestamp,
+	requestStoredVideoEntry,
+	setVideoHistory
+} from "@/src/features/videoHistory/utils";
+import { getConfigOr } from "@/src/ui/configProvider";
 import { delay } from "@/src/utils/async";
 import { createStyledElement } from "@/src/utils/dom/elements";
 import { whenReady } from "@/src/utils/dom/readiness";
@@ -290,11 +295,24 @@ async function handleVideoChange(resumeType: VideoHistoryResumeType) {
 		video_history_entry.timestamp > 0
 	) {
 		({ timestamp: lastSavedTimestamp } = video_history_entry);
-		if (resumeType === "automatic") {
-			if (video_history_entry.timestamp >= duration) return;
-			try {
-				void playerContainer.seekTo(video_history_entry.timestamp, true);
-			} catch {}
+		// pauseUntilClick holds playback until a user click (probed: the autoplay is paused about
+		// a second after load), so prompt mode's "may I interrupt playback with a jump?" question
+		// has no live playback to interrupt. Land at the saved position immediately instead: the
+		// videoHistory promise ("take the user to the place they were") is fulfilled on load, and
+		// pauseUntilClick's play click is the resume, which starts from the restored position.
+		// Without this, prompt mode over a held video withholds the position until Resume and
+		// drops it entirely when the 15s countdown hides the prompt, so a click on the play
+		// button starts from 0 and the history looks ignored. Cross-feature config read is the
+		// documented seam for this (AGENTS.md, Config Delivery), not feature internals.
+		const { enabled: playbackHeld } = getConfigOr("pauseUntilClick", { enabled: false });
+		if (resumeType === "automatic" || playbackHeld) {
+			// A saved timestamp at or past the duration cannot be seeked to; the visit still gets
+			// tracked below, so only the seek is skipped (the save listeners must always attach).
+			if (canSeekToSavedTimestamp(video_history_entry.timestamp, duration)) {
+				try {
+					void playerContainer.seekTo(video_history_entry.timestamp, true);
+				} catch {}
+			}
 		} else createResumePrompt(video_history_entry, playerContainer);
 	} else if (video_history_entry && video_history_entry.status === "watched") {
 		hasMarkedWatched = true;

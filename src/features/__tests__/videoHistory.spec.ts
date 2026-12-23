@@ -199,6 +199,36 @@ test.describe("videoHistory", () => {
 			.toBeGreaterThan(storedTime - 2);
 		await expect(page.locator("#resume-prompt")).not.toBeAttached();
 	});
+	test("lands at the saved position without resuming while pauseUntilClick holds playback", async ({
+		page
+	}) => {
+		await navigateToPageType(page, watch, ["videoHistory"]);
+		await enableFeature(page, "videoHistory.enabled");
+		await setOption(page, "videoHistory.resumeType", "prompt");
+		await expect(page.locator("div#movie_player video")).toBeAttached();
+		// Seed while pauseUntilClick is still off: the save path needs a video that actually plays.
+		const seekTarget = await seekToQuarterDuration(page);
+		const storedTime = await waitForStoredTimestamp(page, seekTarget - 1);
+		await enableFeature(page, "pauseUntilClick.enabled");
+		await navigateToPageType(page, home);
+		await navigateToPageType(page, watch, ["videoHistory"]);
+		// The conflict this pins: prompt mode over a pauseUntilClick-held video must take the
+		// immediate-seek path instead of withholding the saved position behind the Resume click -
+		// in stock prompt mode currentTime never leaves 0 until Resume is clicked, so this poll
+		// is the assertion that fails without the fix. The prompt must stay away too: with
+		// playback held there is no live playback for it to interrupt.
+		await expect
+			.poll(async () => getCurrentTime(page), { timeout: 20000 })
+			.toBeGreaterThan(storedTime - 2);
+		await expect(page.locator("#resume-prompt")).not.toBeAttached();
+		await expect.poll(async () => isVideoPaused(page), { timeout: 15000 }).toBe(true);
+		// The user's click is the resume, and it must start from the restored position.
+		await page.locator("button.ytp-play-button").click();
+		await expect.poll(async () => isVideoPaused(page), { timeout: 15000 }).toBe(false);
+		await expect
+			.poll(async () => getCurrentTime(page), { timeout: 15000 })
+			.toBeGreaterThan(storedTime - 2);
+	});
 	test("in-page navigation to another video clears the old prompt and tracks the new video", async ({
 		page
 	}) => {
