@@ -25,7 +25,10 @@ export default defineConfig({
 			}
 		}
 	],
-	reporter: [["list"], ["html", { host: "0.0.0.0", open: "on-failure", port: 9323 }]],
+	// No auto-open, passing or failing: agent and background runs must never pop a browser
+	// window (the on-failure default opened the maintainer's Chrome after every red run).
+	// The report is still generated; view it on demand via `pnpm exec playwright show-report`.
+	reporter: [["list"], ["html", { host: "0.0.0.0", open: "never", port: 9323 }]],
 	retries: 1,
 	testDir: ".",
 	// Vitest's unit layer lives in `*.test.ts`; Playwright's default testMatch

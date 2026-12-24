@@ -10,7 +10,7 @@
  *   pnpm crowdin:screenshots -- --dry-run capture and report only; PNGs land in playwright-screenshots/
  *   pnpm crowdin:screenshots -- --list    list the project's existing screenshots and exit (read-only)
  *   pnpm crowdin:screenshots -- --probe   one screenshot through upload/tag/delete as a write check
- *   PLAYWRIGHT_HEADLESS=1 ...             run without opening a browser window
+ *   PLAYWRIGHT_HEADED=1 ...               open a visible window (default runs headless)
  */
 
 import type { BrowserContext, Page } from "@playwright/test";
