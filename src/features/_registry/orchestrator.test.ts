@@ -276,6 +276,94 @@ describe("updateFeatureEnabledState queue replay", () => {
 		expect(mocks.placeFeatureButtons).toHaveBeenCalledTimes(2);
 		expect(mocks.placeFeatureButtons.mock.calls[1][0].config).toBe(queuedConfig);
 	});
+
+	test("a disable->enable pair queued behind an in-flight update replays both legs in order", async () => {
+		const { lifecycle, orchestrator, order } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		// prevEnabled starts false, so the in-flight update takes the enable edge (parked here
+		// while it holds the per-feature lock).
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => {
+			order.push("enableFeature");
+			return gate.wait;
+		});
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		// A feature re-requesting disable then enable while its own config-change work holds the
+		// lock (the playlistLength shape): neither leg may be dropped by the other's queueing.
+		const offConfig = makeConfig({ enabled: false });
+		const onConfig = makeConfig({ enabled: true, placement: "player_controls_left" });
+		const disable = orchestrator.updateFeatureEnabledState(FEATURE_ID, false, offConfig);
+		const enable = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, onConfig);
+		gate.release();
+		await Promise.all([inFlight, disable, enable]);
+
+		// Both lifecycle legs ran, in queue order: the disable the enable used to overwrite,
+		// then the enable itself. Before the direction-preserving queue the replay resolved
+		// "no change" and neither leg ran.
+		expect(order).toEqual(["enableFeature", "disableFeature", "enableFeature"]);
+	});
+
+	test("same-direction double-queue still coalesces to one enable with the latest config", async () => {
+		const { lifecycle, orchestrator, order } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		orchestrator.setFeatureEnabled(FEATURE_ID, true);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		// Park on the disable edge so the coalesced replay lands on a fresh enable edge.
+		vi.spyOn(lifecycle, "disableFeature").mockImplementationOnce(() => {
+			order.push("disableFeature");
+			return gate.wait;
+		});
+		const enableFeature = vi.spyOn(lifecycle, "enableFeature");
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, false, inFlightConfig);
+		const firstQueued = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, droppedConfig);
+		const secondQueued = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, queuedConfig);
+		gate.release();
+		await Promise.all([inFlight, firstQueued, secondQueued]);
+
+		// Same direction: still last-write-wins. One enable leg, and it replays the SECOND
+		// request's config (an append instead of a replace would place a third pass with
+		// droppedConfig first).
+		expect(order).toEqual(["disableFeature", "enableFeature"]);
+		expect(enableFeature).toHaveBeenCalledTimes(1);
+		expect(mocks.placeFeatureButtons).toHaveBeenCalledTimes(2);
+		expect(mocks.placeFeatureButtons.mock.calls[1][0].config).toBe(queuedConfig);
+	});
+
+	test("a config change queued with a disable->enable pair runs configChange first, then both legs in order", async () => {
+		const { lifecycle, orchestrator, order } = makeHarness();
+		applyFeatureConfig(FEATURE_ID, previous);
+		mocks.placeFeatureButtons.mockResolvedValue([landed()]);
+		const gate = makeGate();
+		vi.spyOn(lifecycle, "enableFeature").mockImplementationOnce(() => {
+			order.push("enableFeature");
+			return gate.wait;
+		});
+
+		const configChangeConfig = makeConfig({ enabled: true, placement: "player_controls_left" });
+		const offConfig = makeConfig({ enabled: false });
+		const onConfig = makeConfig({ enabled: true, placement: "player_controls_right" });
+
+		const inFlight = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, inFlightConfig);
+		const configWrite = orchestrator.notifyConfigChange(FEATURE_ID, configChangeConfig);
+		const disable = orchestrator.updateFeatureEnabledState(FEATURE_ID, false, offConfig);
+		const enable = orchestrator.updateFeatureEnabledState(FEATURE_ID, true, onConfig);
+		gate.release();
+		await Promise.all([inFlight, configWrite, disable, enable]);
+
+		// Config-first ordering holds: the queued configChange replays before the update array
+		// it was recorded with, and the two cross-direction updates keep their queue order.
+		expect(order).toEqual(["enableFeature", "configChange", "disableFeature", "enableFeature"]);
+		expect(mocks.placeFeatureButtons.mock.calls.map((call) => call[0].config)).toEqual([
+			inFlightConfig,
+			configChangeConfig,
+			offConfig,
+			onConfig
+		]);
+	});
 });
 
 describe("notifyConfigChange serialization", () => {
