@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-npx lint-staged
+pnpm exec lint-staged
 # run full lint/typecheck when code, JSON/locale, markdown or CSS files changed —
 # those are what lint:readme, lint:manifest and build:locales guard.
 # YAML is deliberately excluded: no guard covers it, so it would only pay the cost.
