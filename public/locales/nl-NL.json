@@ -347,7 +347,10 @@
 						"resolveConflict": "Los alle conflicten op voordat je solliciteert.",
 						"title": "Conflicten import gedetecteerd"
 					},
-					"optionConflict": "Deze optie kan niet worden ingeschakeld terwijl '{{OPTION}}' is ingeschakeld."
+					"optionConflict": "Deze optie kan niet worden ingeschakeld terwijl '{{OPTION}}' is ingeschakeld.",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "Alle opties zijn teruggezet op hun standaardwaarden. Je kan je veranderingen opslaan door op de \"Bevestig\" knop te drukken of ze negeren door deze pagina te sluiten of deze melding te negeren."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "Snelheidsverandering per scroll",
 						"title": "Wijzig de snelheidsverandering per scroll"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

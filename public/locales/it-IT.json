@@ -347,7 +347,10 @@
 						"resolveConflict": "Si prega di risolvere tutti i conflitti prima di applicare.",
 						"title": "Importa Conflitti Rilevati"
 					},
-					"optionConflict": "Questa opzione non può essere abilitata mentre '{{OPTION}}' è abilitato."
+					"optionConflict": "Questa opzione non può essere abilitata mentre '{{OPTION}}' è abilitato.",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "Le opzioni sono state reimpostate ai valori predefiniti.\nPuoi salvare le modifiche cliccando il pulsante \"Conferma\" o scartarle chiudendo la pagina oppure ignorando questa notifica."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "Cambio velocità con scorrimento",
 						"title": "Regola il cambio di velocità tramite scorrimento"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

@@ -347,7 +347,10 @@
 						"resolveConflict": "Please resolve all conflicts before applying",
 						"title": "Import Conflicts Detected"
 					},
-					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled"
+					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "모든 옵션이 기본값으로 재설정되었습니다.\n이제 \"확인\" 버튼를 눌러 변경사항을 저장하거나 이 페이지를 닫아 변경사항을 취소할 수 있습니다."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "스크롤 당 속도 변경",
 						"title": "스크롤에 따라 속도가 조절됩니다."
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

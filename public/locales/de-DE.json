@@ -347,7 +347,10 @@
 						"resolveConflict": "Bitte lösen Sie alle Konflikte, bevor Sie sich bewerben.",
 						"title": "Importkonflikte erkannt"
 					},
-					"optionConflict": "Diese Option kann nicht aktiviert werden, wenn '{{OPTION}}' aktiviert ist."
+					"optionConflict": "Diese Option kann nicht aktiviert werden, wenn '{{OPTION}}' aktiviert ist.",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "Alle Optionen wurden auf ihre Standardwerte zurückgesetzt.\nSie können die Änderungen jetzt speichern, indem Sie auf den \"Bestätigen\"-Button klicken oder diese verwerfen, indem Sie diese Seite schließen oder diese Benachrichtigung ignorieren."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "Geschwindigkeitsänderung durch Mausrad",
 						"title": "Geschwindigkeitsänderung durch Mausrad anpassen"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

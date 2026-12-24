@@ -347,7 +347,10 @@
 						"resolveConflict": "请在应用之前解决所有冲突。",
 						"title": "检测到导入冲突"
 					},
-					"optionConflict": "当 '{{OPTION}}' 启用时，该选项无法启用。"
+					"optionConflict": "当 '{{OPTION}}' 启用时，该选项无法启用。",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "所有选项已重置为默认值。\n现在您可以通过单击“确认”按钮保存更改，或通过关闭此页面或忽略此通知放弃更改。"
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "每轮滚动音量",
 						"title": "调整每轮滚动的音量变化"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

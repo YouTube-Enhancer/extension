@@ -347,7 +347,10 @@
 						"resolveConflict": "Please resolve all conflicts before applying",
 						"title": "Import Conflicts Detected"
 					},
-					"optionConflict": "'{{OPTION}}' etkinken bu seçenek etkinleştirilemez."
+					"optionConflict": "'{{OPTION}}' etkinken bu seçenek etkinleştirilemez.",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "Tüm seçenekler varsayılan değerlerine sıfırlandı.\nArtık \"Onayla\" düğmesine tıklayarak değişiklikleri kaydedebilir veya bu sayfayı kapatarak iptal edebilir veya bu bildirimi göz ardı edebilirsiniz."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "Kaydırma başına hız değişimi",
 						"title": "Kaydırma başına hız değiştirmeyi ayarlar"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

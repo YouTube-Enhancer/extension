@@ -328,6 +328,7 @@ export const featureLightManifest = {
 		},
 		scrollWheelSpeedControl: {
 			enabled: false,
+			holdModifierKey: true,
 			modifierKey: "altKey",
 			steps: 0.25
 		},

@@ -39,6 +39,7 @@ type ControlRuntime = {
 };
 type DispatchConfig = {
 	speedEnabled: boolean;
+	speedHoldModifierKey: boolean;
 	speedModifierKey: ModifierKey;
 	volumeHoldModifierKey: boolean;
 	volumeHoldRightClick: boolean;
@@ -234,17 +235,25 @@ function onWheel(event: WheelEvent) {
 	if (!dispatchConfig) return;
 	const {
 		speedEnabled,
+		speedHoldModifierKey,
 		speedModifierKey,
 		volumeHoldModifierKey,
 		volumeHoldRightClick,
 		volumeModifierKey
 	} = dispatchConfig;
 	let type: Nullable<ScrollWheelControlType> = null;
-	if (speedEnabled && event[speedModifierKey]) {
-		// The volume control always yields to the speed control's modifier.
-		if (!activeControls.has("speed")) return;
-		type = "speed";
-	} else if (
+	// Speed keeps its priority over volume: when its gesture matches (the modifier held, or any wheel
+	// rotation with the modifier optional) it takes the event, so one gesture never drives both controls.
+	if (speedEnabled && (!speedHoldModifierKey || event[speedModifierKey])) {
+		if (activeControls.has("speed")) {
+			type = "speed";
+		} else if (event[speedModifierKey]) {
+			// The volume control always yields to the speed control's modifier.
+			return;
+		}
+	}
+	if (
+		!type &&
 		activeControls.has("volume") &&
 		(!volumeHoldModifierKey || event[volumeModifierKey]) &&
 		(!volumeHoldRightClick || event.buttons === 2)
@@ -318,6 +327,7 @@ function rebuildDispatchConfig() {
 	}
 	dispatchConfig = {
 		speedEnabled: speedConfig.enabled,
+		speedHoldModifierKey: speedConfig.holdModifierKey,
 		speedModifierKey: speedConfig.modifierKey,
 		volumeHoldModifierKey: volumeConfig.holdModifierKey,
 		volumeHoldRightClick: volumeConfig.holdRightClick,
