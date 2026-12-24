@@ -8,13 +8,16 @@ import { OUT_DIR } from "./runScenario";
 
 const log = (message: string) => console.log(`[encode] ${message}`);
 /**
- * Hard ceiling per file. Calibrated at 720p: the screen-recording profile kept a
- * 30 s worst case near 2.3 MB, so 3 MB only caught a bitrate regression. The
- * default recording is now 1080p (runScenario's DEFAULT_RECORD_SIZE), 2.25x the
- * pixels and measured at 1.86-1.89x the bytes on two clips, so the same guard
- * scales to 7 MB; the site serves these.
+ * Hard ceiling per file. Clips record at 1080p (runScenario's
+ * DEFAULT_RECORD_SIZE) for layout truth (a wider viewport fits more grid
+ * columns, captions are authored 1.5x), but the encode downscales to
+ * 1280x720, so the shipped bytes are the old 720p bytes: the
+ * screen-recording profile kept a 30 s worst case near 2.3 MB at 720p,
+ * so 3 MB only catches a bitrate regression. The site serves these.
  */
-const MAX_BYTES = 7_000_000;
+const MAX_BYTES = 3_000_000;
+/** The encode contract: every shipped mp4 is 720p, whatever the recording was. */
+const OUTPUT_SIZE = { height: 720, width: 1280 };
 /** Stills trade the duration floor for a byte budget. */
 const MAX_STILL_BYTES = 500_000;
 /** Clips run4-30 s: the maintainer relaxed the cap (2026-12-12) — demos may run longer when the story needs it; the floor still rejects a video of nothing. */
@@ -51,7 +54,7 @@ export function encodeAll(manifest: DemoManifest, ids?: string[]): void {
 	}
 }
 
-/** Encodes one manifest entry: trimmed WebM -> h264 MP4, validated. */
+/** Encodes one manifest entry: trimmed WebM -> 720p h264 MP4, validated. */
 export function encodeEntry(entry: DemoManifestEntry): void {
 	if ((entry.kind ?? "video") === "still") {
 		encodeStill(entry);
@@ -62,6 +65,16 @@ export function encodeEntry(entry: DemoManifestEntry): void {
 	if (!existsSync(videoFile)) throw new Error(`${entry.id}: raw video missing at ${videoFile}`);
 	const trimSec = entry.startOffsetMs / 1000;
 	const target = join(OUT_DIR, `${entry.id}.mp4`);
+	// The raw is the viewport truth: it must match what the scenario recorded
+	// at (recordSize, or 720p for entries predating the field), before any
+	// scaling can hide a recording-size regression.
+	const raw = probe(videoFile);
+	const { height: expectedHeight, width: expectedWidth } = entry.recordSize ?? LEGACY_RECORD_SIZE;
+	if (raw.width !== expectedWidth || raw.height !== expectedHeight) {
+		throw new Error(
+			`${entry.id}: raw geometry ${raw.width}x${raw.height}, expected ${expectedWidth}x${expectedHeight} (recordSize)`
+		);
+	}
 	const args = ["-ss", String(trimSec), "-i", videoFile];
 	if (entry.audio && entry.audioFile) {
 		const audioFile = join(OUT_DIR, entry.audioFile);
@@ -91,6 +104,13 @@ export function encodeEntry(entry: DemoManifestEntry): void {
 		"-movflags",
 		"+faststart"
 	);
+	// Output contract: always 1280x720. Recording at 1080p buys the layout
+	// (the viewport-relative grid fits more columns, captions are authored
+	// 1.5x), while the shipped library stays 720p: uniform with the clips
+	// already on the site, ~2.25x fewer pixels to encode, and captions land
+	// at their pre-1080p visual size after the 2/3 downscale. 1920x1080 ->
+	// 1280x720 is the exact aspect ratio, so nothing is cropped or padded.
+	args.push("-vf", `scale=${OUTPUT_SIZE.width}:${OUTPUT_SIZE.height}`);
 	if (entry.audio && entry.audioFile) {
 		args.push("-c:a", "aac", "-b:a", "96k", "-af", LEVEL_CAP, "-shortest");
 	} else {
@@ -102,10 +122,11 @@ export function encodeEntry(entry: DemoManifestEntry): void {
 
 	const { codec, duration, height, width } = probe(target);
 	const { size } = statSync(target);
-	const { height: expectedHeight, width: expectedWidth } = entry.recordSize ?? LEGACY_RECORD_SIZE;
-	if (codec !== "h264" || width !== expectedWidth || height !== expectedHeight) {
+	// The output is checked against the encode contract (always 720p), not
+	// against recordSize: the raw check above owns the viewport truth.
+	if (codec !== "h264" || width !== OUTPUT_SIZE.width || height !== OUTPUT_SIZE.height) {
 		throw new Error(
-			`${entry.id}: unexpected geometry/codec (${codec} ${width}x${height}, expected ${expectedWidth}x${expectedHeight})`
+			`${entry.id}: unexpected output geometry/codec (${codec} ${width}x${height}, expected ${OUTPUT_SIZE.width}x${OUTPUT_SIZE.height})`
 		);
 	}
 	if (duration < MIN_SECONDS || duration > MAX_SECONDS) {
