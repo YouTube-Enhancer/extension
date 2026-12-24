@@ -78,7 +78,7 @@ async function getLocalePercentagesFromCrowdin() {
 			method: "get"
 		});
 		const data = await response.text();
-		const json = JSON.parse(data);
+		const json: unknown = JSON.parse(data);
 		const crowdinLanguageProgressResponseParsed =
 			crowdinLanguageProgressResponseSchema.safeParse(json);
 		if (crowdinLanguageProgressResponseParsed.success) {

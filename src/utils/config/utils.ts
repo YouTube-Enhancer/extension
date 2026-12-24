@@ -334,7 +334,7 @@ export function migrateConfiguration(
 export function parseStoredValue(value: string) {
 	try {
 		// Attempt to parse the value as JSON
-		const parsedValue = JSON.parse(value);
+		const parsedValue: unknown = JSON.parse(value);
 		// Check if the parsed value is a boolean or a number
 		if (typeof parsedValue === "boolean" || typeof parsedValue === "number") {
 			return parsedValue; // Return the parsed value;
