@@ -8,8 +8,12 @@ import { basename, join } from "path";
 import { withExtension } from "playwright-webextext";
 import { cwd } from "process";
 
-// PLAYWRIGHT_HEADLESS=1 runs headless locally while keeping the saved login profile.
-const headless = !!process.env.PLAYWRIGHT_HEADLESS;
+// Headless by default: a run that forgets its flag must never open a window (background and
+// agent runs depend on that). Set PLAYWRIGHT_HEADED=1 for a visible window, e.g. debugging;
+// PLAYWRIGHT_HEADLESS=1 is still accepted but now redundant - headless is already the default.
+// The saved login profile keeps working either way (the launch below stays headless: false
+// with an explicit --headless=chrome argument for chromium).
+const headless = !process.env.PLAYWRIGHT_HEADED;
 export const AUTH_PROFILE = join(cwd(), "playwright", ".auth-profile");
 // Left out of every profile copy: caches are worthless in a throwaway copy, and the saved service worker registration
 // is stale by definition. With it in place YouTube's service worker sat in front of every navigation and, under load,

@@ -35,7 +35,7 @@ Crowdin shows a screenshot next to each string so translators can see where it a
 1. Set `CROWDIN_TOKEN` (a token with `project.screenshot` read/write scope) in the environment or `.env`
 2. Run `pnpm crowdin:screenshots` - or `pnpm crowdin:screenshots -- --dry-run` to capture and inspect the PNGs in `playwright-screenshots/` without uploading
 
-The script reuses the E2E harness: it requires a test-capable development build (checked and rebuilt automatically, same as the test suite) and runs a real browser window unless `PLAYWRIGHT_HEADLESS=1` is set. Re-runs replace same-named screenshots, and a coverage report lists any strings that could not be tagged.
+The script reuses the E2E harness: it requires a test-capable development build (checked and rebuilt automatically, same as the test suite) and runs headless by default; set `PLAYWRIGHT_HEADED=1` for a visible window (`PLAYWRIGHT_HEADLESS=1` is accepted but redundant). Re-runs replace same-named screenshots, and a coverage report lists any strings that could not be tagged.
 
 ---
 

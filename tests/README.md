@@ -15,7 +15,7 @@ pnpm exec playwright test src/features/__tests__/removeRedirect.spec.ts --trace 
 
 Iterate on `--workers=1` with one file; the full suite defaults to 5 workers (`PLAYWRIGHT_WORKERS` overrides). Don't push past ~5: YouTube throttles per IP and starts serving "video unavailable" error pages somewhere between five and eight concurrent workers, which corrupts results in ways that look like test bugs. One Playwright command at a time — parallel invocations fight over the same browser profile.
 
-`PLAYWRIGHT_HEADLESS=1` runs headless while keeping the saved login profile.
+Runs are headless by default while keeping the saved login profile; set `PLAYWRIGHT_HEADED=1` for a visible window (`PLAYWRIGHT_HEADLESS=1` still works but is now redundant).
 
 ## Authentication
 
