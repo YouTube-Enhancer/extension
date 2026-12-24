@@ -3,16 +3,20 @@
     {
       "audio": true,
       "audioFile": "raw/audioOriginal.audio.webm",
-      "audioStartMs": 1798001587767.5,
+      "audioStartMs": 1798081897267.5,
       "caption": "Default to original audio track",
       "featureId": "defaultToOriginalAudioTrack",
       "id": "audioOriginal",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:53:17.625Z",
-      "scenarioHash": "90d3eb4bdb8733b0e25e0703d0155a28f881261b58c415690a2f0c6162e7b05b",
+      "recordedAt": "2026-12-24T03:11:47.794Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "72e9760ef6edc97725ab08dd1fc22275b3e8cb6606581258669e8b94377c0f01",
       "siteKey": "default-to-original-audio-track",
-      "startOffsetMs": 3583,
+      "startOffsetMs": 3314,
       "video": "raw/audioOriginal.video.webm"
     },
     {
@@ -24,10 +28,14 @@
       "id": "autoAmbient",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:50:52.058Z",
-      "scenarioHash": "c1de357f9a87c0d14c97e32e2d5979e80711d13844f76afb0616cb819d3a2d9e",
+      "recordedAt": "2026-12-24T03:08:51.687Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "dfe7453316aa23df4b618555cf8d67713ac0cbc31705294b0be0d6c2cc2a6d60",
       "siteKey": "automatically-disable-ambient-mode",
-      "startOffsetMs": 3386,
+      "startOffsetMs": 3741,
       "video": "raw/autoAmbient.video.webm"
     },
     {
@@ -39,10 +47,14 @@
       "id": "autoDisableAutoplay",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:50:08.186Z",
-      "scenarioHash": "d25412d3b68580d0153e20e130913710ba86bb47602763add258c86c699de2b9",
+      "recordedAt": "2026-12-24T03:08:01.259Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "5a3eade1e48f6d04b9a6c719c473f0b3c3e0b396099bbdbb818fd6376975de02",
       "siteKey": "automatically-disable-autoplay",
-      "startOffsetMs": 2545,
+      "startOffsetMs": 2862,
       "video": "raw/autoDisableAutoplay.video.webm"
     },
     {
@@ -54,10 +66,14 @@
       "id": "autoDisableCaptions",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:50:24.364Z",
-      "scenarioHash": "64e87798cbaf17368eabc7837523059548e59eeda1df5c97d2b38692147324b6",
+      "recordedAt": "2026-12-24T03:08:19.774Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "645f93a340bb7fd4f16fc1d9a0183b0977010398148680a1db44a93d7e719487",
       "siteKey": "automatically-disable-closed-captions",
-      "startOffsetMs": 2549,
+      "startOffsetMs": 2911,
       "video": "raw/autoDisableCaptions.video.webm"
     },
     {
@@ -69,10 +85,14 @@
       "id": "autoEnableCaptions",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:50:39.631Z",
-      "scenarioHash": "5994680203369dd0de26c37e6d7d43fcd2a5a18899f6fd582a8aca9418ad87cb",
+      "recordedAt": "2026-12-24T03:08:37.790Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "fa51f60327122c17a8e40baeeaf8acfd179be58b08a55f7848f3be37852761e2",
       "siteKey": "automatically-enable-closed-captions",
-      "startOffsetMs": 3260,
+      "startOffsetMs": 2980,
       "video": "raw/autoEnableCaptions.video.webm"
     },
     {
@@ -84,10 +104,14 @@
       "id": "automaticTheaterMode",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:43:13.897Z",
-      "scenarioHash": "c59f9aef73d5c42ed7a15feb3e3a475d827b589e79ce54b039a05005404e65a8",
+      "recordedAt": "2026-12-24T02:59:57.481Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "805b8c08c63e56b78e20ae3d8a0c5e63f33ef7257f262369beb336174e1701c8",
       "siteKey": "automatic-theater-mode",
-      "startOffsetMs": 26110,
+      "startOffsetMs": 27028,
       "video": "raw/automaticTheaterMode.video.webm"
     },
     {
@@ -99,10 +123,14 @@
       "id": "autoMaximize",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:49:58.316Z",
-      "scenarioHash": "d042f9e12e9b75356a0543d1e4de7aabcd8dfbae63f78e1ba4a5613addb474d7",
+      "recordedAt": "2026-12-24T03:07:49.550Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "c716f4df19485549fe9ca326a798c3d677454dc6dca01ae65d8594c2eda1ed37",
       "siteKey": "automatically-maximize-player",
-      "startOffsetMs": 3420,
+      "startOffsetMs": 2981,
       "video": "raw/autoMaximize.video.webm"
     },
     {
@@ -114,10 +142,14 @@
       "id": "autoTransferFocus",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:57:52.347Z",
-      "scenarioHash": "92daddd69fb3521a3779ba2ed30e657f79bab17be4be69ffb0027b5391cade94",
+      "recordedAt": "2026-12-24T03:18:49.608Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7ed0af718a5695a6766364dcf8ed2b2ea8523ae23cfc507ac8390900c0863988",
       "siteKey": "auto-transfer-focus-to-play-pause-button",
-      "startOffsetMs": 2581,
+      "startOffsetMs": 2944,
       "video": "raw/autoTransferFocus.video.webm"
     },
     {
@@ -129,10 +161,14 @@
       "id": "copyTimestampUrlButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:43:27.005Z",
-      "scenarioHash": "18ffcf53d445089df1505ed58d6de329f75441bbc372796f72948137e66b2bdb",
+      "recordedAt": "2026-12-24T03:00:15.026Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "8c5c00e174bcc70b13d5b970cf3892a103f6383f3108dd9d7d1e235ee0c51bb7",
       "siteKey": "copy-video-url-with-timestamp-button",
-      "startOffsetMs": 3423,
+      "startOffsetMs": 4821,
       "video": "raw/copyTimestampUrlButton.video.webm"
     },
     {
@@ -144,10 +180,14 @@
       "id": "customFontFamily",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:56:22.371Z",
-      "scenarioHash": "1f69334724be95ec48e236d4c13376dc996019282788037b0705d4fecf4f1e11",
+      "recordedAt": "2026-12-24T03:15:47.071Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7b0cd3186564c808e5276b57c890d93717fd9968d72bcb453cf79bd8ca091afc",
       "siteKey": "custom-font-family",
-      "startOffsetMs": 3068,
+      "startOffsetMs": 3741,
       "video": "raw/customFontFamily.video.webm"
     },
     {
@@ -159,10 +199,14 @@
       "id": "customSeek",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:51:36.118Z",
-      "scenarioHash": "347db0f2421ee17b9d552421056f33e29be5745468946f5369a8a31cc3d1f731",
+      "recordedAt": "2026-12-24T03:09:44.758Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "05752f5098ad1e7647c7acab2481ce9006aa219c8abcdcfb8208f8e8ae727b9d",
       "siteKey": "custom-seek-duration",
-      "startOffsetMs": 2709,
+      "startOffsetMs": 4224,
       "video": "raw/customSeek.video.webm"
     },
     {
@@ -174,10 +218,14 @@
       "id": "deepDarkColors",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:41:03.251Z",
-      "scenarioHash": "840daf0b510804105e9d632c706a2ce56b020e8581cb987eee65e5fc262af173",
+      "recordedAt": "2026-12-24T02:57:54.975Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ee8c796a393ade5bb7a5d64fe3b09b5ca028327aa67cd43d022ed7e1ebbd507f",
       "siteKey": "select-theme",
-      "startOffsetMs": 3142,
+      "startOffsetMs": 3221,
       "video": "raw/deepDarkColors.video.webm"
     },
     {
@@ -189,10 +237,14 @@
       "id": "deepDarkCSS",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:40:50.746Z",
-      "scenarioHash": "840daf0b510804105e9d632c706a2ce56b020e8581cb987eee65e5fc262af173",
+      "recordedAt": "2026-12-24T02:57:40.542Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ee8c796a393ade5bb7a5d64fe3b09b5ca028327aa67cd43d022ed7e1ebbd507f",
       "siteKey": "deep-dark-theme",
-      "startOffsetMs": 2501,
+      "startOffsetMs": 2948,
       "video": "raw/deepDarkCSS.video.webm"
     },
     {
@@ -204,10 +256,14 @@
       "id": "disableVideoPreviews",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T05:00:31.703Z",
-      "scenarioHash": "59eaf2dd8aa95f68dea898f3f6c903d44e4924e16ea6f408eb6f09010b2986a7",
+      "recordedAt": "2026-12-24T03:22:03.359Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "62f79ccbc545c2cc6d0c6b767b3684bdfe54bcb03ca436e9013189f339172404",
       "siteKey": "disable-video-previews",
-      "startOffsetMs": 3951,
+      "startOffsetMs": 3185,
       "video": "raw/disableVideoPreviews.video.webm"
     },
     {
@@ -219,10 +275,14 @@
       "id": "endScreenShowMore",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:56:59.468Z",
-      "scenarioHash": "3d17facc4b28c4079ff48547b736d103eaaffb97f91fc7f011c8a4fc7e40653d",
+      "recordedAt": "2026-12-24T03:17:09.044Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "959485d8b5fe503be287361bac5b76bac576ec969ba83521971a8af02b218336",
       "siteKey": "automatically-show-more-videos-on-end-screen",
-      "startOffsetMs": 3703,
+      "startOffsetMs": 42072,
       "video": "raw/endScreenShowMore.video.webm"
     },
     {
@@ -234,10 +294,14 @@
       "id": "flipVideoHorizontal",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:43:38.593Z",
-      "scenarioHash": "f6e3699e1151fe4328e25c6bf14c5205390a978cf7a0510e30cbb54221d6d3ae",
+      "recordedAt": "2026-12-24T03:00:29.114Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "3b7b39a732638ca4f800a92b32a17ab760f12f51413962ba0b9fdb5b7fa29e63",
       "siteKey": "flip-video-horizontally-button",
-      "startOffsetMs": 3740,
+      "startOffsetMs": 3390,
       "video": "raw/flipVideoHorizontal.video.webm"
     },
     {
@@ -249,25 +313,33 @@
       "id": "flipVideoVertical",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:46:52.370Z",
-      "scenarioHash": "f7dcd515f2caae3d00ebd1033b3d422e97877efebe0f2917d55cc92bb1d554d8",
+      "recordedAt": "2026-12-24T03:03:58.652Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "b7dc8ea47a5126a6a90a63593618224f8f2d1ce4d33189529e6033f685c131d9",
       "siteKey": "flip-video-vertically-button",
-      "startOffsetMs": 2540,
+      "startOffsetMs": 3025,
       "video": "raw/flipVideoVertical.video.webm"
     },
     {
       "audio": true,
       "audioFile": "raw/forcedPlaybackSpeed.audio.webm",
-      "audioStartMs": 1798001023873.5,
+      "audioStartMs": 1798081235807.5,
       "caption": "Forced playback speed",
       "featureId": "playerSpeed",
       "id": "forcedPlaybackSpeed",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:43:49.781Z",
-      "scenarioHash": "c12ffc800fe69941819b5a5ac5a095edc9d3be6517c5d2a43b80df5df9dbdeaf",
+      "recordedAt": "2026-12-24T03:00:41.959Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "aebf5a5a25eb18fffedfe6fbac7f89c3cc38654ce324f71bd50618950108812b",
       "siteKey": "forced-playback-speed",
-      "startOffsetMs": 4004,
+      "startOffsetMs": 3282,
       "video": "raw/forcedPlaybackSpeed.video.webm"
     },
     {
@@ -279,10 +351,14 @@
       "id": "forwardRewindButtons",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:44:23.721Z",
-      "scenarioHash": "0765a6e4a7e7efb73a710161a3e63f4251345acdcae5895ded9f8dd370946620",
+      "recordedAt": "2026-12-24T03:01:27.333Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "f094adf0b54077145a40eebcde580108c9983e2c8501086dcc54791d28935a85",
       "siteKey": "forward-rewind-buttons",
-      "startOffsetMs": 2542,
+      "startOffsetMs": 3907,
       "video": "raw/forwardRewindButtons.video.webm"
     },
     {
@@ -294,10 +370,14 @@
       "id": "forwardRewindTime",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:44:35.999Z",
-      "scenarioHash": "0765a6e4a7e7efb73a710161a3e63f4251345acdcae5895ded9f8dd370946620",
+      "recordedAt": "2026-12-24T03:01:42.000Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "f094adf0b54077145a40eebcde580108c9983e2c8501086dcc54791d28935a85",
       "siteKey": "forward-rewind-time",
-      "startOffsetMs": 2624,
+      "startOffsetMs": 3829,
       "video": "raw/forwardRewindTime.video.webm"
     },
     {
@@ -309,10 +389,14 @@
       "id": "gestureSpeedIncrement",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:53:56.959Z",
-      "scenarioHash": "9f03ea0b23aeaf834bce8afb1a92b80dc27bff4fae60f889681cb2453955fdda",
+      "recordedAt": "2026-12-24T03:12:35.821Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "bb6147d72a1a5a556c3f483feb112c81b4cfda89e6833df7b2679c0aa2841f0c",
       "siteKey": "gesture-speed-increment",
-      "startOffsetMs": 4265,
+      "startOffsetMs": 5381,
       "video": "raw/gestureSpeedIncrement.video.webm"
     },
     {
@@ -324,10 +408,14 @@
       "id": "globalVolume",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:51:49.133Z",
-      "scenarioHash": "30f6600afae65cdfa81d66bf3ca5d06e1109c929f1be84678828ddaaa0f92b72",
+      "recordedAt": "2026-12-24T03:10:00.637Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "e89f6b6fad786c27174e48c254dfd6a4d58ce242a9b5b770969fa0f5e0918b09",
       "siteKey": "always-start-videos-with-this-volume",
-      "startOffsetMs": 2830,
+      "startOffsetMs": 3187,
       "video": "raw/globalVolume.video.webm"
     },
     {
@@ -339,10 +427,14 @@
       "id": "hideArtificialIntelligence",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:55:30.157Z",
-      "scenarioHash": "0071a03f3ed02c72d337a33ac3218401dfd036bd2a8f88cbb7acf12be5fddbeb",
+      "recordedAt": "2026-12-24T03:14:30.926Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7ba9757deb86c7a7259a63f1c592045e37a5dbeb1083880c5ac9e2e8dabf264e",
       "siteKey": "hide-ai",
-      "startOffsetMs": 6022,
+      "startOffsetMs": 3464,
       "video": "raw/hideArtificialIntelligence.video.webm"
     },
     {
@@ -354,10 +446,14 @@
       "id": "hideAutoplay",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:54:11.076Z",
-      "scenarioHash": "c48b7540546d674588c299ed13caf9dd165a44649271e5119c159cd56621f9a4",
+      "recordedAt": "2026-12-24T03:12:51.569Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7044569c274e233e10a7a574e0df84242a4ec934b8b29e5eef24b9223aa516b8",
       "siteKey": "hide-autoplay-button",
-      "startOffsetMs": 3308,
+      "startOffsetMs": 3064,
       "video": "raw/hideAutoplay.video.webm"
     },
     {
@@ -369,10 +465,14 @@
       "id": "hideDuration",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:55:02.409Z",
-      "scenarioHash": "96150b46c93e675b8c604cb2b0a02bb7573b0c2a9e1641ec56da2c2931b2f173",
+      "recordedAt": "2026-12-24T03:14:02.116Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "1e6826a20d8c5031e34f2f68a3f02062afa5973a19086fb0d17e6308a10c9da5",
       "siteKey": "hide-video-duration",
-      "startOffsetMs": 3100,
+      "startOffsetMs": 3303,
       "video": "raw/hideDuration.video.webm"
     },
     {
@@ -384,10 +484,14 @@
       "id": "hideEndScreenCards",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:57:10.170Z",
-      "scenarioHash": "1871175e9d7a612faeece9200a43d183c224e0ee57c395ef46c43e41993ca22e",
+      "recordedAt": "2026-12-24T03:17:25.333Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ee3ebfb69d32ff1cf4ec8f918bb18d05306b20719dc03b61f60a15fb0eac3214",
       "siteKey": "hide-end-screen-cards",
-      "startOffsetMs": 2507,
+      "startOffsetMs": 3546,
       "video": "raw/hideEndScreenCards.video.webm"
     },
     {
@@ -399,10 +503,14 @@
       "id": "hideEndScreenCardsButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:57:39.277Z",
-      "scenarioHash": "07148a0109d2ac58f8fc428cb2fbdabe574d62aa344de9add580122a3eae8021",
+      "recordedAt": "2026-12-24T03:18:35.418Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "a7fbe1cfddd6de7e773d8a33af7087408a59582e706c393b678da022d2bcec5b",
       "siteKey": "hide-end-screen-cards-button",
-      "startOffsetMs": 3383,
+      "startOffsetMs": 2704,
       "video": "raw/hideEndScreenCardsButton.video.webm"
     },
     {
@@ -414,10 +522,14 @@
       "id": "hideEndscreenRecommendedVideos",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:57:23.405Z",
-      "scenarioHash": "36f891db651cf341177717ab5d547ea4bff694975fb70616e6556d9c5bc73718",
+      "recordedAt": "2026-12-24T03:18:15.618Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "4522c8ec2ee6037a2a6e38ae32785c967faac2d91c76116d235361c0cd8130c4",
       "siteKey": "hide-recommended-videos-on-endscreen",
-      "startOffsetMs": 2741,
+      "startOffsetMs": 3060,
       "video": "raw/hideEndscreenRecommendedVideos.video.webm"
     },
     {
@@ -429,10 +541,14 @@
       "id": "hideFullscreen",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:54:23.262Z",
-      "scenarioHash": "29ad4d80f08c8194f6baba0d655c53e73af56f98a703791e5c76f70c0e6282d0",
+      "recordedAt": "2026-12-24T03:13:05.598Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "a6f6b1f11a2aab8e353b922fb30171289591eb45a569f4ad25f258fdb3cf2914",
       "siteKey": "hide-fullscreen-button",
-      "startOffsetMs": 2902,
+      "startOffsetMs": 4302,
       "video": "raw/hideFullscreen.video.webm"
     },
     {
@@ -444,10 +560,14 @@
       "id": "hideLiveStreamChat",
       "kind": "video",
       "pageType": "live",
-      "recordedAt": "2026-12-23T04:55:40.654Z",
-      "scenarioHash": "9bd8385b4d236e64d3e38a717d0e10f1a99bcf915f64cf409e0693e1e5c8bbd7",
+      "recordedAt": "2026-12-24T03:14:48.236Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "472779804ea0e1301e48145602cad8d59b3bc095e6888f0f48c320f0cd91f61f",
       "siteKey": "hide-live-stream-chat",
-      "startOffsetMs": 4109,
+      "startOffsetMs": 8706,
       "video": "raw/hideLiveStreamChat.video.webm"
     },
     {
@@ -459,10 +579,14 @@
       "id": "hideNewBadge",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T05:01:10.184Z",
-      "scenarioHash": "ec452ec40aed2d57f18cfb6d33688bad583a385ab5a69957598ec0fec9400b52",
+      "recordedAt": "2026-12-24T03:22:47.041Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "61d835392b71abae9dde25441372dd33e9b03c37d689c560b0ee762397a12618",
       "siteKey": "hide-new-badge",
-      "startOffsetMs": 3300,
+      "startOffsetMs": 3980,
       "video": "raw/hideNewBadge.video.webm"
     },
     {
@@ -474,14 +598,14 @@
       "id": "hideNext",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T23:39:04.016Z",
+      "recordedAt": "2026-12-24T03:13:27.036Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
       "scenarioHash": "a4779bc914c516b352f7be10f6b7125ce0ed8182d0d8c9cd78de1754e6916ded",
       "siteKey": "hide-next-button",
-      "startOffsetMs": 7184,
+      "startOffsetMs": 12067,
       "video": "raw/hideNext.video.webm"
     },
     {
@@ -493,10 +617,14 @@
       "id": "hideOfficialArtistVideos",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:59:20.107Z",
-      "scenarioHash": "dd64c1270b70baf039900187dfb27ef89d02a6c43470d5bb8e28d8f260077297",
+      "recordedAt": "2026-12-24T03:20:33.540Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "94c26f1c5c7a1c81f7e7b3e26f608917bd409dda459ba900cfadc4f5b5497e7b",
       "siteKey": "hide-official-artist-videos",
-      "startOffsetMs": 3861,
+      "startOffsetMs": 4428,
       "video": "raw/hideOfficialArtistVideos.video.webm"
     },
     {
@@ -523,10 +651,14 @@
       "id": "hidePlaylistRecommendations",
       "kind": "video",
       "pageType": "playlist",
-      "recordedAt": "2026-12-23T04:56:09.407Z",
-      "scenarioHash": "61b6b618a22778a0d3762c824f36c3bf212faac39d4deb7ed5ab226e482640cf",
+      "recordedAt": "2026-12-24T03:15:31.124Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "2c000071ed93c89d3d24a4bce26fb2ce74d55a270c332692d6c44f036a5c395b",
       "siteKey": "hide-playlist-recommendations",
-      "startOffsetMs": 2991,
+      "startOffsetMs": 3787,
       "video": "raw/hidePlaylistRecommendations.video.webm"
     },
     {
@@ -538,10 +670,14 @@
       "id": "hideScrollBar",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:41:14.876Z",
-      "scenarioHash": "b71299cc134d0d24082a70c869d67e46223f9962e79b8024f5fb6e5d6b9cc65c",
+      "recordedAt": "2026-12-24T02:58:08.171Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7b5c3cd13d0565736502681d7201e24f3a3bc2fad41f87f2559d29b7e983def8",
       "siteKey": "hide-scrollbar",
-      "startOffsetMs": 4060,
+      "startOffsetMs": 3301,
       "video": "raw/hideScrollBar.video.webm"
     },
     {
@@ -553,10 +689,14 @@
       "id": "hideShortsChannel",
       "kind": "video",
       "pageType": "channel_home",
-      "recordedAt": "2026-12-23T04:41:24.816Z",
-      "scenarioHash": "b223d1e008b875fd95f8c8e35ada7df7af0f7d3218508afd910e3271f24ccc06",
+      "recordedAt": "2026-12-24T02:58:20.493Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "0dbc8d2a8e3a34b55f3d3b5b62318247b22de538471d2d7f05fc9532c17a0292",
       "siteKey": "hide-on-channel-pages",
-      "startOffsetMs": 3151,
+      "startOffsetMs": 3668,
       "video": "raw/hideShortsChannel.video.webm"
     },
     {
@@ -568,10 +708,14 @@
       "id": "hideShortsHome",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:41:35.874Z",
-      "scenarioHash": "b223d1e008b875fd95f8c8e35ada7df7af0f7d3218508afd910e3271f24ccc06",
+      "recordedAt": "2026-12-24T02:58:33.673Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "0dbc8d2a8e3a34b55f3d3b5b62318247b22de538471d2d7f05fc9532c17a0292",
       "siteKey": "hide-on-home-feed",
-      "startOffsetMs": 4191,
+      "startOffsetMs": 3790,
       "video": "raw/hideShortsHome.video.webm"
     },
     {
@@ -583,10 +727,14 @@
       "id": "hideShortsSearch",
       "kind": "video",
       "pageType": "search",
-      "recordedAt": "2026-12-23T04:41:47.550Z",
-      "scenarioHash": "b223d1e008b875fd95f8c8e35ada7df7af0f7d3218508afd910e3271f24ccc06",
+      "recordedAt": "2026-12-24T02:58:47.888Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "0dbc8d2a8e3a34b55f3d3b5b62318247b22de538471d2d7f05fc9532c17a0292",
       "siteKey": "hide-in-search-results",
-      "startOffsetMs": 3141,
+      "startOffsetMs": 3628,
       "video": "raw/hideShortsSearch.video.webm"
     },
     {
@@ -598,11 +746,15 @@
       "id": "hideShortsSidebar",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-14T23:51:35.221Z",
+      "recordedAt": "2026-12-24T02:59:01.344Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "0dbc8d2a8e3a34b55f3d3b5b62318247b22de538471d2d7f05fc9532c17a0292",
       "siteKey": "hide-in-sidebar",
-      "startOffsetMs": 3150,
-      "video": "raw/hideShortsSidebar.video.webm",
-      "scenarioHash": "b223d1e008b875fd95f8c8e35ada7df7af0f7d3218508afd910e3271f24ccc06"
+      "startOffsetMs": 3302,
+      "video": "raw/hideShortsSidebar.video.webm"
     },
     {
       "audio": false,
@@ -613,10 +765,14 @@
       "id": "hideShortsSubscriptions",
       "kind": "video",
       "pageType": "subscriptions",
-      "recordedAt": "2026-12-23T04:42:39.542Z",
-      "scenarioHash": "b223d1e008b875fd95f8c8e35ada7df7af0f7d3218508afd910e3271f24ccc06",
+      "recordedAt": "2026-12-24T02:59:21.208Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "0dbc8d2a8e3a34b55f3d3b5b62318247b22de538471d2d7f05fc9532c17a0292",
       "siteKey": "hide-on-subscriptions-feed",
-      "startOffsetMs": 2911,
+      "startOffsetMs": 4028,
       "video": "raw/hideShortsSubscriptions.video.webm"
     },
     {
@@ -628,10 +784,14 @@
       "id": "hideSidebarRecommendedVideos",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:48:05.046Z",
-      "scenarioHash": "2793199a0a9d6a15d568d2bfcf6c91961b1ae0c934c4e98dc80fbb9c4377990c",
+      "recordedAt": "2026-12-24T03:05:30.309Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "29aaa79f579b116a26bb0d261a640c8b4658e0d5a6a1837f7e78fa1ca0584cbf",
       "siteKey": "hide-recommended-videos",
-      "startOffsetMs": 3873,
+      "startOffsetMs": 2864,
       "video": "raw/hideSidebarRecommendedVideos.video.webm"
     },
     {
@@ -643,10 +803,14 @@
       "id": "hideTranslate",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:54:51.493Z",
-      "scenarioHash": "bc54f612c6d5310d43c04ea3b527d1cb69724cf89ba8a04e69b9af9fa69e9a6e",
+      "recordedAt": "2026-12-24T03:13:48.376Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "a3af298fd6bb3b5c17e82af5e1fabcd3f9f5973462ed8bb38ce42caf4469a34b",
       "siteKey": "hide-translate-comment-button",
-      "startOffsetMs": 2749,
+      "startOffsetMs": 3782,
       "video": "raw/hideTranslate.video.webm"
     },
     {
@@ -658,10 +822,14 @@
       "id": "keywordBlocklist",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:44:49.886Z",
-      "scenarioHash": "0ab28cddb229a343b135d15a9cbc0e2f94697bdd0048a5639ddd96cfd796e28a",
+      "recordedAt": "2026-12-24T03:01:58.370Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "d72528c3bc0ac2dbf071cff5006633b5c31b7c0b6c3a02eb35a1d92173904f4c",
       "siteKey": "enable-keyword-blocklist",
-      "startOffsetMs": 3949,
+      "startOffsetMs": 4707,
       "video": "raw/keywordBlocklist.video.webm"
     },
     {
@@ -673,14 +841,14 @@
       "id": "loopButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T22:20:59.747Z",
+      "recordedAt": "2026-12-24T03:03:30.574Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
       "scenarioHash": "1dc8adbe1b058430e9a9a49693dc3ccfbd26e5036f30d1f7cb8355f04c0c0d48",
       "siteKey": "loop-button",
-      "startOffsetMs": 7394,
+      "startOffsetMs": 2901,
       "video": "raw/loopButton.video.webm"
     },
     {
@@ -707,10 +875,14 @@
       "id": "maximizePlayerButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:45:00.802Z",
-      "scenarioHash": "3ec6f647a7aba5d25df5ad298e388ea0e87568a1da5f9efa0c3d0b94807efac3",
+      "recordedAt": "2026-12-24T03:02:10.635Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "bcbd582eec179c6e352486eb8f7a8339df3d0f6da6dfaea9fd13cc8800cbefa7",
       "siteKey": "maximize-player-button",
-      "startOffsetMs": 2580,
+      "startOffsetMs": 3022,
       "video": "raw/maximizePlayerButton.video.webm"
     },
     {
@@ -752,10 +924,14 @@
       "id": "miniPlayerButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:53:03.023Z",
-      "scenarioHash": "6366a40a594801cbc037d67d46252a7adad8adb6dec8d9b0cd8992d65fbdfd05",
+      "recordedAt": "2026-12-24T03:11:30.164Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "5d9e1129066e5e0219b60996f18f3e7a0c04cd3b7b199aff641f5f29c0ac393b",
       "siteKey": "mini-player-button",
-      "startOffsetMs": 2660,
+      "startOffsetMs": 3102,
       "video": "raw/miniPlayerButton.video.webm"
     },
     {
@@ -767,10 +943,14 @@
       "id": "miniPlayerComments",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:52:25.514Z",
-      "scenarioHash": "6eb437ea26d51fe6e55ed3be21ac668e45c0420d9c2d8fa5fd0e74ff04a294a5",
+      "recordedAt": "2026-12-24T03:10:45.478Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "10a79c3d0ed47bb57c60f0be1042124f143886e54325c34d32d8ba292588e421",
       "siteKey": "open-mini-player-when-viewing-comments",
-      "startOffsetMs": 6782,
+      "startOffsetMs": 4231,
       "video": "raw/miniPlayerComments.video.webm"
     },
     {
@@ -782,10 +962,14 @@
       "id": "miniPosition",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:52:37.584Z",
-      "scenarioHash": "6eb437ea26d51fe6e55ed3be21ac668e45c0420d9c2d8fa5fd0e74ff04a294a5",
+      "recordedAt": "2026-12-24T03:10:59.833Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "10a79c3d0ed47bb57c60f0be1042124f143886e54325c34d32d8ba292588e421",
       "siteKey": "default-mini-player-position",
-      "startOffsetMs": 2621,
+      "startOffsetMs": 3151,
       "video": "raw/miniPosition.video.webm"
     },
     {
@@ -797,10 +981,14 @@
       "id": "miniSize",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:52:51.587Z",
-      "scenarioHash": "6eb437ea26d51fe6e55ed3be21ac668e45c0420d9c2d8fa5fd0e74ff04a294a5",
+      "recordedAt": "2026-12-24T03:11:16.862Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "10a79c3d0ed47bb57c60f0be1042124f143886e54325c34d32d8ba292588e421",
       "siteKey": "default-mini-player-size",
-      "startOffsetMs": 2703,
+      "startOffsetMs": 2981,
       "video": "raw/miniSize.video.webm"
     },
     {
@@ -812,10 +1000,14 @@
       "id": "monoToStereo",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:53:29.660Z",
-      "scenarioHash": "b5c65ed728700cda1a72571f2ebf143ea1c02a628484c93463c753fc483f725f",
+      "recordedAt": "2026-12-24T03:12:02.300Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "bf99af424a8a3eea4afd7b5d87164f9a8fb2243879336a6a51bd69d2b144cd4d",
       "siteKey": "mono-to-stereo-button",
-      "startOffsetMs": 2428,
+      "startOffsetMs": 3100,
       "video": "raw/monoToStereo.video.webm"
     },
     {
@@ -827,10 +1019,14 @@
       "id": "openTranscript",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:51:04.336Z",
-      "scenarioHash": "deec243cd18cc937bdb7387ae8135f31fd42fb3db245f0649e9cce77fcfa050a",
+      "recordedAt": "2026-12-24T03:09:06.064Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "5a12403045a4ccd85856fe951c9152addd60722d9b91a7097acfc5222cc2e19d",
       "siteKey": "open-transcript-button",
-      "startOffsetMs": 2663,
+      "startOffsetMs": 3155,
       "video": "raw/openTranscript.video.webm"
     },
     {
@@ -842,10 +1038,14 @@
       "id": "pauseBackgroundPlayers",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:58:47.769Z",
-      "scenarioHash": "778df42e38d3d35d363bbd243a2149ba43d47d38758243b1425021ebe5e37dc5",
+      "recordedAt": "2026-12-24T03:19:53.104Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "299d175c076447a107140708f720e871913919ac5b38d3ef5278c8f66e35d421",
       "siteKey": "pause-background-players",
-      "startOffsetMs": 6903,
+      "startOffsetMs": 6431,
       "video": "raw/pauseBackgroundPlayers.video.webm"
     },
     {
@@ -857,10 +1057,14 @@
       "id": "perChannelSpeed",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:44:01.507Z",
-      "scenarioHash": "c12ffc800fe69941819b5a5ac5a095edc9d3be6517c5d2a43b80df5df9dbdeaf",
+      "recordedAt": "2026-12-24T03:00:57.264Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "aebf5a5a25eb18fffedfe6fbac7f89c3cc38654ce324f71bd50618950108812b",
       "siteKey": "per-channel-playback-speed",
-      "startOffsetMs": 2741,
+      "startOffsetMs": 4460,
       "video": "raw/perChannelSpeed.video.webm"
     },
     {
@@ -872,10 +1076,14 @@
       "id": "playbackButtonsSpeed",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:47:29.346Z",
-      "scenarioHash": "719276d64ed4264af0eb3a959ab544e5999ac4ec00841cab314940b1932c0429",
+      "recordedAt": "2026-12-24T03:04:51.577Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ca859530acb57cc928cb19d79566127bf0461dd103d9c7a3c00bb55f1797fd84",
       "siteKey": "playback-buttons-speed",
-      "startOffsetMs": 3302,
+      "startOffsetMs": 3861,
       "video": "raw/playbackButtonsSpeed.video.webm"
     },
     {
@@ -887,10 +1095,14 @@
       "id": "playbackResetButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T21:59:55.728Z",
-      "scenarioHash": "9613583ae89243b214c7c61e5c2a29ccc1fe5aeb946d1feea4e1b1d5dcb069a3",
+      "recordedAt": "2026-12-24T03:04:37.389Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ca859530acb57cc928cb19d79566127bf0461dd103d9c7a3c00bb55f1797fd84",
       "siteKey": "reset-speed-button",
-      "startOffsetMs": 2340,
+      "startOffsetMs": 2942,
       "video": "raw/playbackResetButton.video.webm"
     },
     {
@@ -902,10 +1114,14 @@
       "id": "playbackSpeedButtons",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T21:59:38.767Z",
-      "scenarioHash": "9613583ae89243b214c7c61e5c2a29ccc1fe5aeb946d1feea4e1b1d5dcb069a3",
+      "recordedAt": "2026-12-24T03:04:17.534Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ca859530acb57cc928cb19d79566127bf0461dd103d9c7a3c00bb55f1797fd84",
       "siteKey": "playback-speed-buttons",
-      "startOffsetMs": 6224,
+      "startOffsetMs": 3945,
       "video": "raw/playbackSpeedButtons.video.webm"
     },
     {
@@ -917,10 +1133,14 @@
       "id": "playerQuality",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:40:40.449Z",
-      "scenarioHash": "422fbd17a857658396729107c8124fd46815f12f7f1318ce1cf2ca839829ac90",
+      "recordedAt": "2026-12-24T02:57:28.143Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "90bd47f8cbfbd47939e923549d5788ac80828a42a85e9f8498d21d3922e1e610",
       "siteKey": "automatic-quality-adjustment",
-      "startOffsetMs": 2661,
+      "startOffsetMs": 3107,
       "video": "raw/playerQuality.video.webm"
     },
     {
@@ -932,10 +1152,14 @@
       "id": "playerSpeedSlow",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:44:12.518Z",
-      "scenarioHash": "c12ffc800fe69941819b5a5ac5a095edc9d3be6517c5d2a43b80df5df9dbdeaf",
+      "recordedAt": "2026-12-24T03:01:12.637Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "aebf5a5a25eb18fffedfe6fbac7f89c3cc38654ce324f71bd50618950108812b",
       "siteKey": "player-speed",
-      "startOffsetMs": 3661,
+      "startOffsetMs": 4587,
       "video": "raw/playerSpeedSlow.video.webm"
     },
     {
@@ -947,10 +1171,14 @@
       "id": "playlistLength",
       "kind": "video",
       "pageType": "playlist",
-      "recordedAt": "2026-12-23T04:45:12.626Z",
-      "scenarioHash": "94ff030ac84540d23588156cf25c57ac7f35fbb9d4731d3637d30e753e974d0a",
+      "recordedAt": "2026-12-24T03:02:24.912Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "3eba04d8009e2ec1edf8f2c84f5cfe74cf68e10ae5b3168aac2ffe3c772f27c2",
       "siteKey": "display-playlist-length-information",
-      "startOffsetMs": 3822,
+      "startOffsetMs": 3987,
       "video": "raw/playlistLength.video.webm"
     },
     {
@@ -962,10 +1190,14 @@
       "id": "playlistReverseButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:46:39.527Z",
-      "scenarioHash": "c1bed5f826b2704a888235554c8ede6c2c6134ea5820c088badf0e07175b4290",
+      "recordedAt": "2026-12-24T03:03:44.425Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "b6c3c4d5e24bb314d747fb45aefa018ed8b2f28c5c389ddccef02e02013ed74a",
       "siteKey": "reverse-playlist-button",
-      "startOffsetMs": 3904,
+      "startOffsetMs": 4914,
       "video": "raw/playlistReverseButton.video.webm"
     },
     {
@@ -977,10 +1209,14 @@
       "id": "remainingTime",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:56:35.590Z",
-      "scenarioHash": "58f05a6cdcdefdaa0fe9f66438fc541893cad25b8b42f9b483cf5884a21d739b",
+      "recordedAt": "2026-12-24T03:16:01.937Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "cdc8db26dfbb44c2b1e789e37e42b778cde7081aab0c6e46060935ca27cc80df",
       "siteKey": "remaining-time",
-      "startOffsetMs": 3345,
+      "startOffsetMs": 3901,
       "video": "raw/remainingTime.video.webm"
     },
     {
@@ -992,10 +1228,14 @@
       "id": "rememberVolume",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:58:08.667Z",
-      "scenarioHash": "9aad5b7768438fec076191832fdb0c41d42a674bd73b23bcaba6f58cd08bd6b7",
+      "recordedAt": "2026-12-24T03:19:08.298Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "a4935c72cbb3cab3cba95e12e3315125e1f98d2ce74c2991311c70f21518e502",
       "siteKey": "remember-last-volume",
-      "startOffsetMs": 2503,
+      "startOffsetMs": 2867,
       "video": "raw/rememberVolume.video.webm"
     },
     {
@@ -1007,10 +1247,14 @@
       "id": "removeVideo",
       "kind": "video",
       "pageType": "playlist",
-      "recordedAt": "2026-12-23T04:49:20.740Z",
-      "scenarioHash": "1ef7d54bacb215e461eebc2cfa735214da53da7292a6c3285be23062a0f75eb8",
+      "recordedAt": "2026-12-24T03:07:05.354Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "cbd1155b77f32bc7dc18456753a40c7822dbd8d2fa09960c248b324fc2ebd5f6",
       "siteKey": "remove-video-button",
-      "startOffsetMs": 2836,
+      "startOffsetMs": 3949,
       "video": "raw/removeVideo.video.webm"
     },
     {
@@ -1022,10 +1266,14 @@
       "id": "restoreFullscreenScrolling",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:58:29.851Z",
-      "scenarioHash": "f4c550ab811b7418cdaa60fb4285f99dd5e8cc14ff5efbcc143226c726e87a2b",
+      "recordedAt": "2026-12-24T03:19:32.036Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "e11e7ad9656a46126735bd2ffd27fafb200889ef8a4615476e70a08d1078a1f5",
       "siteKey": "restore-fullscreen-scrolling",
-      "startOffsetMs": 3306,
+      "startOffsetMs": 2741,
       "video": "raw/restoreFullscreenScrolling.video.webm"
     },
     {
@@ -1037,10 +1285,14 @@
       "id": "resumeTypeAutomatic",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:49:48.786Z",
-      "scenarioHash": "d2fdfa47c7330d1f83da7c4f7eb66a6096495f36e613a9c273a64058c2c7d8de",
+      "recordedAt": "2026-12-24T03:07:38.176Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "fefbb9318af5619ed932ffc6a1e9bc4075639e507f71cd94d02e1947a8d26170",
       "siteKey": "resume-type",
-      "startOffsetMs": 3902,
+      "startOffsetMs": 2662,
       "video": "raw/resumeTypeAutomatic.video.webm"
     },
     {
@@ -1052,10 +1304,14 @@
       "id": "saveToWatchLater",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:48:21.487Z",
-      "scenarioHash": "6ad2abf506ad7553576dd01b8cdea65e4cfabdcc04974be9d10dceead0b5931e",
+      "recordedAt": "2026-12-24T03:05:50.657Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "f317dc35a9cdd4777486c3aac58426235d33992e33dd3d3772a568dfdb4c5092",
       "siteKey": "enable-save-to-watch-later-button",
-      "startOffsetMs": 3663,
+      "startOffsetMs": 3860,
       "video": "raw/saveToWatchLater.video.webm"
     },
     {
@@ -1067,10 +1323,14 @@
       "id": "screenshotButton",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:40:14.685Z",
-      "scenarioHash": "70e975bc9e4d8e5729e619cfbde653a8664252d4184748bf62c7217eb1901623",
+      "recordedAt": "2026-12-24T02:56:56.141Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "3bd708655b373f7497d7abddba0389b4a463dbb9d788fc301fdcf72cc4a9a0ad",
       "siteKey": "screenshot-button",
-      "startOffsetMs": 3546,
+      "startOffsetMs": 3274,
       "video": "raw/screenshotButton.video.webm"
     },
     {
@@ -1082,40 +1342,52 @@
       "id": "screenshotSaveType",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:40:26.179Z",
-      "scenarioHash": "70e975bc9e4d8e5729e619cfbde653a8664252d4184748bf62c7217eb1901623",
+      "recordedAt": "2026-12-24T02:57:11.560Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "3bd708655b373f7497d7abddba0389b4a463dbb9d788fc301fdcf72cc4a9a0ad",
       "siteKey": "screenshot-save-type",
-      "startOffsetMs": 2507,
+      "startOffsetMs": 2822,
       "video": "raw/screenshotSaveType.video.webm"
     },
     {
       "audio": true,
       "audioFile": "raw/scrollWheelSpeedButtonControl.audio.webm",
-      "audioStartMs": 1798002037142,
+      "audioStartMs": 1798082529691,
       "caption": "Scroll wheel over speed buttons",
       "featureId": "scrollWheelSpeedButtonControl",
       "id": "scrollWheelSpeedButtonControl",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T05:00:47.024Z",
-      "scenarioHash": "be16f0dcebf8187aec5ffd3097e5b02b74d0e4443e077a5cbe318d66969ebbea",
+      "recordedAt": "2026-12-24T03:22:20.339Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "542c5ff3f88af9e1ea8bf94ad87002361f302ce0648098a8e026363f75ff95be",
       "siteKey": "scroll-wheel-over-speed-buttons",
-      "startOffsetMs": 4239,
+      "startOffsetMs": 3250,
       "video": "raw/scrollWheelSpeedButtonControl.video.webm"
     },
     {
       "audio": true,
       "audioFile": "raw/scrollWheelSpeedControl.audio.webm",
-      "audioStartMs": 1798000783503.5,
+      "audioStartMs": 1798080979255.5,
       "caption": "Scroll wheel speed control",
       "featureId": "scrollWheelSpeedControl",
       "id": "scrollWheelSpeedControl",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:39:51.658Z",
-      "scenarioHash": "a80c447ba4ce0f0413582688d93f1235130c46408aa0b667aa5143c324dc6fd7",
+      "recordedAt": "2026-12-24T02:56:27.867Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "9ca507971436e2c0761774d5d2838796236ac87dead9e57f03af17568fa848a6",
       "siteKey": "scroll-wheel-speed-control",
-      "startOffsetMs": 3843,
+      "startOffsetMs": 4062,
       "video": "raw/scrollWheelSpeedControl.video.webm"
     },
     {
@@ -1127,10 +1399,14 @@
       "id": "seekbarBarHeight",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:59:55.776Z",
-      "scenarioHash": "c2db184037f00d1f45cdb161f6b5292569bc5b5d4a7f7b0db9c4a4d712afce9c",
+      "recordedAt": "2026-12-24T03:21:18.989Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "666eae0633fd6676676bd95eb2b673c3e27957f5d92bb6839510332251021ebf",
       "siteKey": "bar-height-px",
-      "startOffsetMs": 2551,
+      "startOffsetMs": 3622,
       "video": "raw/seekbarBarHeight.video.webm"
     },
     {
@@ -1142,10 +1418,14 @@
       "id": "seekbarHeight",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:59:45.847Z",
-      "scenarioHash": "c2db184037f00d1f45cdb161f6b5292569bc5b5d4a7f7b0db9c4a4d712afce9c",
+      "recordedAt": "2026-12-24T03:21:06.773Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "666eae0633fd6676676bd95eb2b673c3e27957f5d92bb6839510332251021ebf",
       "siteKey": "seek-bar-height",
-      "startOffsetMs": 2580,
+      "startOffsetMs": 4627,
       "video": "raw/seekbarHeight.video.webm"
     },
     {
@@ -1157,10 +1437,14 @@
       "id": "seekbarHideThumb",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T05:00:07.832Z",
-      "scenarioHash": "c2db184037f00d1f45cdb161f6b5292569bc5b5d4a7f7b0db9c4a4d712afce9c",
+      "recordedAt": "2026-12-24T03:21:33.984Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "666eae0633fd6676676bd95eb2b673c3e27957f5d92bb6839510332251021ebf",
       "siteKey": "hide-the-scrubber-dot",
-      "startOffsetMs": 3340,
+      "startOffsetMs": 4382,
       "video": "raw/seekbarHideThumb.video.webm"
     },
     {
@@ -1172,10 +1456,14 @@
       "id": "settingsOnHover",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:51:15.285Z",
-      "scenarioHash": "84069e1764ca61ba01fe88272416c8bb5c41973f91c44f4a666a4d3b022b0d94",
+      "recordedAt": "2026-12-24T03:09:18.704Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "da04a2fb03ebe71b520a692b894a81390e7b406a51172dd80131c81ac8635edf",
       "siteKey": "open-you-tube-settings-on-hover",
-      "startOffsetMs": 3460,
+      "startOffsetMs": 4383,
       "video": "raw/settingsOnHover.video.webm"
     },
     {
@@ -1187,10 +1475,14 @@
       "id": "shareShortener",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:47:53.726Z",
-      "scenarioHash": "882c58abf0523d510f454ed42e41f911de356cebc3b6819fdcf74e2dd9543ec9",
+      "recordedAt": "2026-12-24T03:05:18.001Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "c6184999dafe77d3554a4df568b63c5bbdc6f015cb45051dc8f5667b87b262c1",
       "siteKey": "shorten-you-tube-video-share-link",
-      "startOffsetMs": 4381,
+      "startOffsetMs": 2662,
       "video": "raw/shareShortener.video.webm"
     },
     {
@@ -1202,10 +1494,14 @@
       "id": "sharpCorners",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-23T04:56:46.462Z",
-      "scenarioHash": "13bb45002319c8ef4308fd81e2d0d3db8882f2a374a3f1cc69c94bbc6b136f49",
+      "recordedAt": "2026-12-24T03:16:15.502Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "61682b3400724f41a9ea7e7aa8ff23a103d27d85a7b643866f02df1f5c16466f",
       "siteKey": "sharp-corners",
-      "startOffsetMs": 2820,
+      "startOffsetMs": 4828,
       "video": "raw/sharpCorners.video.webm"
     },
     {
@@ -1217,10 +1513,14 @@
       "id": "shortsAutoScroll",
       "kind": "video",
       "pageType": "shorts",
-      "recordedAt": "2026-12-23T04:58:58.631Z",
-      "scenarioHash": "42b13be56f707054f53ea7a70aaa1c0b6f00bf2edbcda3bf7c27164c64082977",
+      "recordedAt": "2026-12-24T03:20:07.087Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "b0b6fe59519ea8f81855c7f4cae718a316b2ff92ef40a2b1f1a2d23f6dc4803e",
       "siteKey": "shorts-auto-scroll",
-      "startOffsetMs": 3313,
+      "startOffsetMs": 3589,
       "video": "raw/shortsAutoScroll.video.webm"
     },
     {
@@ -1232,10 +1532,14 @@
       "id": "showExactUploadDate",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T05:00:17.722Z",
-      "scenarioHash": "f14d55829e9af6946d8557b16eb101dd4be23cddf1e42e7c2421aaa225161675",
+      "recordedAt": "2026-12-24T03:21:47.039Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7fedfd948a29771464dcf3c58a532ddfd2363792d8b7778736e46715cfd4bdea",
       "siteKey": "show-exact-upload-date",
-      "startOffsetMs": 2461,
+      "startOffsetMs": 3341,
       "video": "raw/showExactUploadDate.video.webm"
     },
     {
@@ -1247,10 +1551,14 @@
       "id": "showFullChapterTitleOnHover",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T05:01:20.235Z",
-      "scenarioHash": "c5b4728c5f4e8a070550e07515527de1f4ea63fb969588cb1b0e5b9385d6a511",
+      "recordedAt": "2026-12-24T03:23:02.893Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "3ccf094dcbf014f5765bd5a0009b4c1646356410656c10711994f23b5632ad65",
       "siteKey": "show-full-chapter-title-on-hover",
-      "startOffsetMs": 3182,
+      "startOffsetMs": 6794,
       "video": "raw/showFullChapterTitleOnHover.video.webm"
     },
     {
@@ -1262,10 +1570,14 @@
       "id": "showFullChapterTitleSb",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T05:01:33.248Z",
-      "scenarioHash": "c5b4728c5f4e8a070550e07515527de1f4ea63fb969588cb1b0e5b9385d6a511",
+      "recordedAt": "2026-12-24T03:23:18.024Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "3ccf094dcbf014f5765bd5a0009b4c1646356410656c10711994f23b5632ad65",
       "siteKey": "show-full-chapter-title-on-hover",
-      "startOffsetMs": 3507,
+      "startOffsetMs": 4435,
       "video": "raw/showFullChapterTitleSb.video.webm"
     },
     {
@@ -1277,10 +1589,14 @@
       "id": "speedBoostGesture",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:53:42.843Z",
-      "scenarioHash": "9f03ea0b23aeaf834bce8afb1a92b80dc27bff4fae60f889681cb2453955fdda",
+      "recordedAt": "2026-12-24T03:12:17.004Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "bb6147d72a1a5a556c3f483feb112c81b4cfda89e6833df7b2679c0aa2841f0c",
       "siteKey": "playback-speed-boost-gesture",
-      "startOffsetMs": 3382,
+      "startOffsetMs": 4223,
       "video": "raw/speedBoostGesture.video.webm"
     },
     {
@@ -1292,10 +1608,14 @@
       "id": "speedScrollStep",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:40:02.238Z",
-      "scenarioHash": "a80c447ba4ce0f0413582688d93f1235130c46408aa0b667aa5143c324dc6fd7",
+      "recordedAt": "2026-12-24T02:56:40.543Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "9ca507971436e2c0761774d5d2838796236ac87dead9e57f03af17568fa848a6",
       "siteKey": "speed-change-per-scroll",
-      "startOffsetMs": 3342,
+      "startOffsetMs": 2825,
       "video": "raw/speedScrollStep.video.webm"
     },
     {
@@ -1307,10 +1627,14 @@
       "id": "stableVolume",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T11:27:23.150Z",
-      "scenarioHash": "737f0dbd379e66324c274529da9d4301791ffe428e4ba59d5a3665c178392e4b",
+      "recordedAt": "2026-12-24T03:23:32.591Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "999a103f89da324e02064145f921d0cebc9122aec99416beec56b04dd597716a",
       "siteKey": "automatically-set-stable-volume",
-      "startOffsetMs": 5068,
+      "startOffsetMs": 2388,
       "video": "raw/stableVolume.video.webm"
     },
     {
@@ -1322,10 +1646,14 @@
       "id": "stableVolumeMode",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T11:27:38.382Z",
-      "scenarioHash": "737f0dbd379e66324c274529da9d4301791ffe428e4ba59d5a3665c178392e4b",
+      "recordedAt": "2026-12-24T03:23:47.155Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "999a103f89da324e02064145f921d0cebc9122aec99416beec56b04dd597716a",
       "siteKey": "stable-volume-state",
-      "startOffsetMs": 4909,
+      "startOffsetMs": 3665,
       "video": "raw/stableVolumeMode.video.webm"
     },
     {
@@ -1337,10 +1665,14 @@
       "id": "swsbSpeedStep",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T05:00:59.301Z",
-      "scenarioHash": "be16f0dcebf8187aec5ffd3097e5b02b74d0e4443e077a5cbe318d66969ebbea",
+      "recordedAt": "2026-12-24T03:22:34.157Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "542c5ff3f88af9e1ea8bf94ad87002361f302ce0648098a8e026363f75ff95be",
       "siteKey": "speed-change-per-scroll-over-buttons",
-      "startOffsetMs": 3261,
+      "startOffsetMs": 2909,
       "video": "raw/swsbSpeedStep.video.webm"
     },
     {
@@ -1352,10 +1684,14 @@
       "id": "timestampPeek",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:51:25.282Z",
-      "scenarioHash": "788b6d1499ba2f31c6082c44d36227ec6da7fc9e355637e997896b54eea69cf5",
+      "recordedAt": "2026-12-24T03:09:30.863Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "a272ef525470c87602deb221c20f3190cd0d8f57fafe85f8c12b9e3a7b519ca9",
       "siteKey": "timestamp-preview",
-      "startOffsetMs": 3062,
+      "startOffsetMs": 4103,
       "video": "raw/timestampPeek.video.webm"
     },
     {
@@ -1367,10 +1703,14 @@
       "id": "videoHistory",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:49:33.055Z",
-      "scenarioHash": "d2fdfa47c7330d1f83da7c4f7eb66a6096495f36e613a9c273a64058c2c7d8de",
+      "recordedAt": "2026-12-24T03:07:21.212Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "fefbb9318af5619ed932ffc6a1e9bc4075639e507f71cd94d02e1947a8d26170",
       "siteKey": "track-watched-videos",
-      "startOffsetMs": 2463,
+      "startOffsetMs": 2716,
       "video": "raw/videoHistory.video.webm"
     },
     {
@@ -1382,14 +1722,14 @@
       "id": "videosPerRow",
       "kind": "video",
       "pageType": "channel_videos",
-      "recordedAt": "2026-12-23T23:38:48.249Z",
+      "recordedAt": "2026-12-24T03:05:05.186Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
       "scenarioHash": "9227296742d4b36d9b4a2a4546ae1e6e6a980e48cf304f0a8cfadcc6f65fcf52",
       "siteKey": "videos-per-row",
-      "startOffsetMs": 3507,
+      "startOffsetMs": 3475,
       "video": "raw/videosPerRow.video.webm"
     },
     {
@@ -1401,10 +1741,14 @@
       "id": "volumeBoost",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:52:00.658Z",
-      "scenarioHash": "10f388f374296b5a6bf1c26a5f76aa514bc75e9c118b8a1dac5965677ec7decb",
+      "recordedAt": "2026-12-24T03:10:17.993Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7f6dca80da7cf10f5189b5cf635bf706f64d86475a9dc792e8e893ccd012ef1d",
       "siteKey": "volume-boost",
-      "startOffsetMs": 2465,
+      "startOffsetMs": 7022,
       "video": "raw/volumeBoost.video.webm"
     },
     {
@@ -1416,10 +1760,14 @@
       "id": "volumeBoostMode",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:52:11.499Z",
-      "scenarioHash": "10f388f374296b5a6bf1c26a5f76aa514bc75e9c118b8a1dac5965677ec7decb",
+      "recordedAt": "2026-12-24T03:10:31.312Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7f6dca80da7cf10f5189b5cf635bf706f64d86475a9dc792e8e893ccd012ef1d",
       "siteKey": "volume-boost-mode",
-      "startOffsetMs": 3551,
+      "startOffsetMs": 3500,
       "video": "raw/volumeBoostMode.video.webm"
     },
     {
@@ -1431,55 +1779,71 @@
       "id": "volumeScrollStep",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:39:38.316Z",
-      "scenarioHash": "c48664b14bcdef5633dc3be6ffc50baf30713cff24bd63c4b1d821f69d5ec212",
+      "recordedAt": "2026-12-24T02:56:12.567Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ee34928f039569e5fc05445531c684b5a69fb0d8d4dd5b99fb51d5b824d87c4e",
       "siteKey": "volume-change-per-scroll",
-      "startOffsetMs": 4341,
+      "startOffsetMs": 3584,
       "video": "raw/volumeScrollStep.video.webm"
     },
     {
       "audio": true,
       "audioFile": "raw/wheelHoldModifier.audio.webm",
-      "audioStartMs": 1798000735049.5,
+      "audioStartMs": 1798080928016,
       "caption": "Scroll wheel volume while holding the modifier key",
       "featureId": "scrollWheelVolumeControl",
       "id": "wheelHoldModifier",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:39:06.431Z",
-      "scenarioHash": "c48664b14bcdef5633dc3be6ffc50baf30713cff24bd63c4b1d821f69d5ec212",
+      "recordedAt": "2026-12-24T02:55:39.871Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ee34928f039569e5fc05445531c684b5a69fb0d8d4dd5b99fb51d5b824d87c4e",
       "siteKey": "when-holding-modifier-key",
-      "startOffsetMs": 3845,
+      "startOffsetMs": 3247,
       "video": "raw/wheelHoldModifier.video.webm"
     },
     {
       "audio": true,
       "audioFile": "raw/wheelHoldRightClick.audio.webm",
-      "audioStartMs": 1798000753837,
+      "audioStartMs": 1798080946792,
       "caption": "Scroll wheel volume while holding the right button",
       "featureId": "scrollWheelVolumeControl",
       "id": "wheelHoldRightClick",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:39:25.348Z",
-      "scenarioHash": "c48664b14bcdef5633dc3be6ffc50baf30713cff24bd63c4b1d821f69d5ec212",
+      "recordedAt": "2026-12-24T02:55:58.378Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ee34928f039569e5fc05445531c684b5a69fb0d8d4dd5b99fb51d5b824d87c4e",
       "siteKey": "when-holding-right-click",
-      "startOffsetMs": 5888,
+      "startOffsetMs": 3039,
       "video": "raw/wheelHoldRightClick.video.webm"
     },
     {
       "audio": true,
       "audioFile": "raw/wheelVolumePlain.audio.webm",
-      "audioStartMs": 1798000721016.5,
+      "audioStartMs": 1798080911917,
       "caption": "Scroll wheel volume control",
       "featureId": "scrollWheelVolumeControl",
       "id": "wheelVolumePlain",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-23T04:38:49.689Z",
-      "scenarioHash": "c48664b14bcdef5633dc3be6ffc50baf30713cff24bd63c4b1d821f69d5ec212",
+      "recordedAt": "2026-12-24T02:55:21.028Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "ee34928f039569e5fc05445531c684b5a69fb0d8d4dd5b99fb51d5b824d87c4e",
       "siteKey": "scroll-wheel-volume-control",
-      "startOffsetMs": 6545,
+      "startOffsetMs": 6432,
       "video": "raw/wheelVolumePlain.video.webm"
     },
     {
@@ -1491,10 +1855,14 @@
       "id": "whenToHide",
       "kind": "video",
       "pageType": "live",
-      "recordedAt": "2026-12-23T04:55:51.515Z",
-      "scenarioHash": "9bd8385b4d236e64d3e38a717d0e10f1a99bcf915f64cf409e0693e1e5c8bbd7",
+      "recordedAt": "2026-12-24T03:15:03.535Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "472779804ea0e1301e48145602cad8d59b3bc095e6888f0f48c320f0cd91f61f",
       "siteKey": "when-to-hide",
-      "startOffsetMs": 4545,
+      "startOffsetMs": 6548,
       "video": "raw/whenToHide.video.webm"
     }
   ],
