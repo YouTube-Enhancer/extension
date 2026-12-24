@@ -27,18 +27,25 @@ import type { FeatureRegistry } from "./featureRegistry";
 import { FeatureManagerBase } from "./featureManagerBase";
 import { resolveEnabled } from "./featureRegistryCore";
 
-/** One queued request per op kind; each slot is last-write-wins on its own. */
+/** One queued request per op kind; the config-change slot is last-write-wins on its own. */
 type PendingOps = {
 	configChange?: {
 		config: configuration[FeatureKeys];
 		feature: AnyFeatureBase;
 	};
+	/**
+	 * Ordered, not last-write-wins as a whole: a request for the same `enabled` value replaces
+	 * the newest entry (a config-only re-request stays single-slot), while a flip appends so
+	 * neither leg of a disable->enable pair is dropped. Overwriting the slot dropped the first
+	 * leg, the replay resolved "no change", and neither onDisable nor onEnable ran - the
+	 * playlistLength failure mode that f8793a4b works around per feature.
+	 */
 	update?: {
 		config: configuration[FeatureKeys];
 		enabled: boolean;
 		/** The queued request's own options; the replay must not inherit the in-flight call's. */
 		options?: UpdateFeatureEnabledStateOptions;
-	};
+	}[];
 };
 
 type PhaseOneTransition = {
@@ -66,10 +73,13 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	private featureEnabledState = new Map<FeatureKeys, boolean>();
 	/**
 	 * The newest request per op kind that arrived for a feature while work on it was in flight.
-	 * Update and config-change ops keep separate slots (last-write-wins within a kind) so
-	 * reconcileFeature's paired queueing - a config change, then an update - cannot let the
-	 * second drop the first. The queued op runs as soon as the in-flight work finishes; dropping
-	 * it lost settings changed while the page, or a navigation, was still being set up.
+	 * Update and config-change ops keep separate slots so reconcileFeature's paired queueing - a
+	 * config change, then an update - cannot let the second drop the first. The config-change
+	 * slot is last-write-wins; the update slot is an ordered array whose entries coalesce only
+	 * in the same direction (see PendingOps.update), so a disable->enable flip queued behind an
+	 * in-flight update replays both legs in order instead of the enable silently dropping the
+	 * disable. The queued op runs as soon as the in-flight work finishes; dropping it lost
+	 * settings changed while the page, or a navigation, was still being set up.
 	 */
 	private pendingUpdates = new Map<FeatureKeys, PendingOps>();
 	/**
@@ -215,7 +225,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		const feature = this.registry.getFeature(id);
 		if (!feature) return;
 		if (this.updatingFeatures.has(id)) {
-			this.queuePendingOps(id, { update: { config, enabled, options } });
+			this.queuePendingOps(id, { update: [{ config, enabled, options }] });
 			return;
 		}
 		this.updatingFeatures.add(id);
@@ -434,11 +444,29 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	/**
 	 * Merge one op kind into the pending record, keeping the other kind's slot: reconcileFeature
 	 * queues a config change and then an update for the same feature while an update is in
-	 * flight, and a single op slot would let the second queueing drop the first.
+	 * flight, and a single op slot would let the second queueing drop the first. Within the
+	 * update slot the merge is direction-aware: a request for the same `enabled` replaces the
+	 * newest entry (preserving last-write-wins for config-only re-requests), while a flip
+	 * appends. Dropping the flip's first leg is the playlistLength failure mode - the replay
+	 * then resolved "no change" and ran neither lifecycle leg.
 	 */
 	private queuePendingOps<K extends FeatureKeys>(id: K, entry: PendingOps): void {
 		const pending = this.pendingUpdates.get(id);
-		this.pendingUpdates.set(id, pending ? { ...pending, ...entry } : entry);
+		if (!pending) {
+			this.pendingUpdates.set(id, entry);
+			return;
+		}
+		if (entry.configChange) pending.configChange = entry.configChange;
+		for (const update of entry.update ?? []) {
+			const updates = pending.update ?? [];
+			const last = updates.at(-1);
+			if (last && last.enabled === update.enabled) {
+				updates[updates.length - 1] = update;
+			} else {
+				updates.push(update);
+			}
+			pending.update = updates;
+		}
 	}
 
 	private async rebindButtonsAfterControlsRender() {
@@ -457,9 +485,13 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	 * replay never re-acquires the lock while holding it; the lock is a plain flag, not
 	 * reentrant, and a queued op runs here, after release, never inline with the flag still set.
 	 *
-	 * The config-change slot is taken first and the update slot left in the map: the entry the
-	 * config-change replay calls drains that slot in its own finally, so an update queued during
-	 * that run replaces it (last-write-wins) instead of racing behind an older captured one.
+	 * The config-change slot is taken first and the update array left in the map: the entry the
+	 * config-change replay calls drains that array in its own finally, so requests queued during
+	 * that run merge into it (queuePendingOps' direction rule) and replay in order instead of
+	 * racing behind an older captured one. The update loop keeps that same shape - one entry is
+	 * shifted and replayed while the rest stay in the map, so requests queued during that replay
+	 * append behind them, and each shifted entry is consumed by exactly one replay because the
+	 * shift lands before the await.
 	 */
 	private async replayPendingOps<K extends FeatureKeys>(id: K): Promise<void> {
 		const pending = this.pendingUpdates.get(id);
@@ -467,7 +499,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		const { configChange } = pending;
 		if (configChange) {
 			delete pending.configChange;
-			if (!pending.update) this.pendingUpdates.delete(id);
+			if (!pending.update?.length) this.pendingUpdates.delete(id);
 			await this.enterConfigChange(
 				id,
 				configChange.config as configuration[K],
@@ -475,15 +507,18 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			);
 			return;
 		}
-		const { update } = pending;
-		this.pendingUpdates.delete(id);
-		if (!update) return;
-		await this.updateFeatureEnabledState(
-			id,
-			update.enabled,
-			update.config as configuration[K],
-			update.options
-		);
+		const { update: updates } = pending;
+		while (updates?.length) {
+			const update = updates.shift();
+			if (!update) break;
+			if (!updates.length) this.pendingUpdates.delete(id);
+			await this.updateFeatureEnabledState(
+				id,
+				update.enabled,
+				update.config as configuration[K],
+				update.options
+			);
+		}
 	}
 
 	private resolveFeatureState<K extends FeatureKeys>(
