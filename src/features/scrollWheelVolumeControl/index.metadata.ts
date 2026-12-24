@@ -21,6 +21,17 @@ export const metadata = createFeatureMetadata({
 			children: [
 				{
 					component: "checkbox",
+					// A bare-scroll speed control and a bare-scroll volume control would fight over the same
+					// wheel gesture, so one of them has to keep requiring its modifier key.
+					disabledReason: (t) =>
+						t((tr) => tr.pages.options.notifications.error.scrollWheelConflict.noModifier),
+					disabledWhen: [
+						{
+							equals: false,
+							feature: "scrollWheelSpeedControl",
+							setting: "scrollWheelSpeedControl.holdModifierKey"
+						}
+					],
 					id: "scrollWheelVolumeControl.enabled",
 					label: (t) => t((tr) => tr.settings.sections.scrollWheelVolumeControl.enable.label),
 					title: (t) => t((tr) => tr.settings.sections.scrollWheelVolumeControl.enable.title)

@@ -347,7 +347,10 @@
 						"resolveConflict": "Please resolve all conflicts before applying",
 						"title": "Import Conflicts Detected"
 					},
-					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled"
+					"optionConflict": "This option cannot be enabled while '{{OPTION}}' is enabled",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "All options have been reset to their default values.\nYou can now save the changes by clicking the \"Confirm\" button, or discard them by closing this page, or ignore this notification."
@@ -1190,7 +1193,7 @@
 			"scrollWheelSpeedControl": {
 				"enable": {
 					"label": "Scroll wheel speed control",
-					"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
+					"title": "Lets you use the scroll wheel to adjust the speed of the video you're watching"
 				},
 				"extras": {
 					"optionLabel": "{{KEY}} key"
@@ -1199,6 +1202,10 @@
 					"adjustmentSteps": {
 						"label": "Speed change per scroll",
 						"title": "Adjust the speed change per scroll"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

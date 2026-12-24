@@ -347,7 +347,10 @@
 						"resolveConflict": "Por favor, resolva todos os conflitos antes de aplicar",
 						"title": "Conflitos de importação detectados"
 					},
-					"optionConflict": "Esta opção não pode ser ativada enquanto '{{OPTION}}' estiver habilitada"
+					"optionConflict": "Esta opção não pode ser ativada enquanto '{{OPTION}}' estiver habilitada",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "Todas as opções foram redefinidas para seus valores padrão. \nSalve as alterações clicando em \"Confirmar\", ou descarte-as fechando a página ou esta notificação."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "Mudança de velocidade por rolagem",
 						"title": "Ajusta a mudança de velocidade por rolagem"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

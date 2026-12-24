@@ -347,7 +347,10 @@
 						"resolveConflict": "Před podáním žádosti vyřešte všechny konflikty.",
 						"title": "Zjištěny konflikty importu"
 					},
-					"optionConflict": "Tuto možnost nelze povolit, pokud je '{{OPTION}}' povoleno."
+					"optionConflict": "Tuto možnost nelze povolit, pokud je '{{OPTION}}' povoleno.",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "Všechny možnosti byly resetovány na jejich výchozí hodnoty.\nNyní můžete uložit změny kliknutím na tlačítko \"Potvrdit\" nebo je zahodit zavřením této stránky nebo ignorováním tohoto oznámení."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "Změna rychlosti za posun",
 						"title": "Upravte změnu rychlosti na posun"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {

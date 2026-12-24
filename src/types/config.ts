@@ -307,7 +307,12 @@ export type configuration = {
 		timestampSeparator: ScreenshotTimestampSeparator;
 	};
 	scrollWheelSpeedButtonControl: { enabled: boolean; step: number };
-	scrollWheelSpeedControl: { enabled: boolean; modifierKey: ModifierKey; steps: number };
+	scrollWheelSpeedControl: {
+		enabled: boolean;
+		holdModifierKey: boolean;
+		modifierKey: ModifierKey;
+		steps: number;
+	};
 	scrollWheelVolumeControl: {
 		enabled: boolean;
 		holdModifierKey: boolean;

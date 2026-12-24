@@ -347,7 +347,10 @@
 						"resolveConflict": "Будь ласка, виправте всі конфлікти перед застосуванням.",
 						"title": "Виявлено конфлікт імпорту"
 					},
-					"optionConflict": "Ця опція не може бути ввімкнена доки увімкнено '{{OPTION}}."
+					"optionConflict": "Ця опція не може бути ввімкнена доки увімкнено '{{OPTION}}.",
+					"scrollWheelConflict": {
+						"noModifier": "Scroll wheel speed control and scroll wheel volume control cannot both be enabled unless one of them uses a modifier key."
+					}
 				},
 				"info": {
 					"reset": "Всі параметри були скинуті до значень за замовчуванням.\nТепер ви можете зберегти зміни, натиснувши кнопку \"Підтвердити\" або відхилити їх, закривши цю сторінку або проігнорувавши це повідомлення."
@@ -1205,6 +1208,10 @@
 					"adjustmentSteps": {
 						"label": "Зміна швидкості за прокрутку",
 						"title": "Налаштування зміни швидкості за прокрутку"
+					},
+					"holdModifierKey": {
+						"label": "When holding modifier key",
+						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {
