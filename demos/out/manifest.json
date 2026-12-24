@@ -860,10 +860,14 @@
       "id": "markUnwatched",
       "kind": "video",
       "pageType": "playlist",
-      "recordedAt": "2026-12-23T04:48:58.345Z",
-      "scenarioHash": "01162512ca5c79222d9e79587ba5097d79d398fbd29e9d21da981dc7882a11a0",
+      "recordedAt": "2026-12-24T04:57:40.906Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "6f6310769390a56486a7a6b4ea566dbf951709941c1d48b2e1f81356692394f0",
       "siteKey": "mark-as-unwatched-button",
-      "startOffsetMs": 20154,
+      "startOffsetMs": 26708,
       "video": "raw/markUnwatched.video.webm"
     },
     {
