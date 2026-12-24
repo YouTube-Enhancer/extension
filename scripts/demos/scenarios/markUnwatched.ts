@@ -8,6 +8,7 @@ import {
 } from "@/src/features/playlistManagementButtons/constants";
 import { enableFeature } from "@/src/utils/_tests/features";
 import { navigateToPage, waitForExtensionReady } from "@/src/utils/_tests/navigation";
+import { pageSetup } from "@/src/utils/_tests/pageSetup";
 import { ensureInWatchLater, watchToTheEnd } from "@/src/utils/_tests/watchLater";
 import { THUMBNAIL_PROGRESS_BAR_SELECTORS } from "@/src/utils/video";
 import { expect } from "@/tests/harness";
@@ -73,6 +74,29 @@ export const markUnwatched: DemoScenario = {
 		await page.waitForTimeout(2000);
 		await enableFeature(page, "playlistManagementButtons.resetButton.enabled");
 
+		// Watch Later builds its list in batches: only the first ~100 of its rows
+		// are in the DOM up front, and the staged row sits near the end of the
+		// list (measured at index 107 of 111), so the list is scrolled to the end
+		// until the batch that holds it renders — the locator below waits for a
+		// button on a row that was never built, and toBeAttached cannot scroll
+		// for an element that does not exist yet. The scroll has to live in `run`:
+		// the navigation before it resets any scroll the setup could have made.
+		await expect
+			.poll(
+				async () =>
+					page.evaluate(
+						({ itemSel, target }) => {
+							window.scrollTo(0, document.documentElement.scrollHeight);
+							return Array.from(document.querySelectorAll(itemSel)).filter(
+								(item) => !!item.querySelector(`a[href*="v=${target}"]`)
+							).length;
+						},
+						{ itemSel: PLAYLIST_ITEM_SELECTOR, target: TARGET }
+					),
+				{ intervals: [500], timeout: 15_000 }
+			)
+			.toBeGreaterThan(0);
+
 		// The staged row: in Watch Later with progress (the feature only
 		// renders its reset button on rows that still have watch progress).
 		const row = page
@@ -111,6 +135,12 @@ export const markUnwatched: DemoScenario = {
 		// clip regardless of rate caps) so YouTube records it as watched.
 		await navigateToPage(page, `https://www.youtube.com/watch?v=${TARGET}`);
 		await waitForExtensionReady(page);
+		// The post-navigation setup every navigateToPageType leg gets: it drains a
+		// pre-roll (seek the ad to its end, click skip) instead of letting it play
+		// out. Without the drain the ready-gate below can only wait, and a full ad
+		// (measured: three straight runs on this account) either blows its 8 s
+		// budget or the clip's 30 s encode budget.
+		await pageSetup(page);
 		// Narration after the navigation (it wipes the page-side caption).
 		await showCaption(page, "Watch it again and YouTube logs it as watched");
 		// Pre-rolls share the player: seek only once the page's own video is
