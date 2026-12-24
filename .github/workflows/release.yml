@@ -28,15 +28,19 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24.22.1
+          # semantic-release 26 requires Node >= 26.13, so this pin is newer
+          # than ci.yml's Node 24 (that workflow never runs semantic-release)
+          node-version: 26.15.1
           # v5 caches the package manager named in package.json's packageManager
-          # field, which needs pnpm on PATH. corepack enable runs after this step,
-          # and the pnpm store is cached by its own actions/cache step below, so
-          # the automatic cache only breaks the job.
+          # field, which needs pnpm on PATH. pnpm/action-setup runs after this
+          # step, and the pnpm store is cached by its own actions/cache step
+          # below, so the automatic cache only breaks the job.
           package-manager-cache: false
 
+      # Node >= 25 no longer bundles corepack, so install pnpm from the
+      # packageManager field instead of running `corepack enable`
       - name: Enable pnpm
-        run: corepack enable
+        uses: pnpm/action-setup@v6
 
       - name: Cache pnpm store
         uses: actions/cache@v6
