@@ -4,6 +4,11 @@ allowBuilds:
 overrides:
   dompurify: ">=3.4.17"
   handlebars: ">=4.7.10"
+  # readdir-glob@3.0.0 (via archiver) declares minimatch ^10.2.2, which tops out at 10.2.6, but the
+  # advisory floor is 11.0.10 (11.0.8/11.0.9 are still affected by >=11.0.6 <=11.0.9). No newer
+  # archiver or readdir-glob widens that range, so Dependabot's security update dies with
+  # security_update_not_possible unless the range is overridden here.
+  minimatch: ">=11.0.10"
   postcss-selector-parser: ">=6.1.5"
   # Without this pin, dev-flavor (NODE_ENV=development) builds die in vite's import-analysis with
   # `Parse error @:1:1` (minified builds are fine): rolldown 1.2.15's tab-delimited css prelude
