@@ -295,7 +295,7 @@ export const setupDevToolsListener = () => {
 				const response = await handleDevToolsMessage(data, tabId, extensionId);
 				if (!response) return;
 
-				const serializedResponse = JSON.parse(JSON.stringify(response));
+				const serializedResponse: unknown = JSON.parse(JSON.stringify(response));
 				const messageToSend = Object.assign({}, serializedResponse, {
 					source: "injected" as const
 				});
