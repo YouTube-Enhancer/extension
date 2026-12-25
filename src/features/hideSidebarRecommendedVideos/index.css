@@ -2,4 +2,16 @@ body.yte-hide-sidebar-recommended-videos {
 	& #secondary #secondary-inner #related {
 		display: none !important;
 	}
+	/*
+	 * Let the primary column take the space the hidden list leaves behind, if it can: collapsing
+	 * an empty #secondary re-centres the player and widens it wherever YouTube's height-derived
+	 * cap is not the binding constraint (probe: gap 428 -> 15 at 1280, primary 1353 -> 1508 at
+	 * 1920). "Nothing else in here" is not expressible structurally - #secondary-inner always
+	 * carries empty containers - so occupancy is read off YouTube's own host attributes instead:
+	 * a playlist queue, a docked panel or live chat each set one, and the column stays put while
+	 * any of them is on. Scoped to ytd-watch-flexy, the layout the probes could observe.
+	 */
+	& ytd-watch-flexy:not([playlist]):not([panel-expanded]):not([live-chat-present-and-expanded]):not([should-stamp-chat]) #secondary {
+		display: none !important;
+	}
 }

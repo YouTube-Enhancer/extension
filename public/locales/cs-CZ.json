@@ -726,6 +726,10 @@
 						"enable": {
 							"label": "Skrýt doporučená videa",
 							"title": "Skryje postranní panel, který doporučuje videa"
+						},
+						"expandPlayer": {
+							"label": "Expand player to theater mode",
+							"title": "Switches the player to theater mode (the wide, centred layout) while recommended videos are hidden; the playlist and chat move below the player"
 						}
 					},
 					"hideEndscreenRecommendedVideos": {

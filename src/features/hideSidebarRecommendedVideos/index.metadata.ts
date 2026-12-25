@@ -4,7 +4,7 @@ import { createFeatureMetadata } from "@/src/features/_registry/createFeatureMet
 import { field } from "@/src/features/_registry/defineConfig";
 
 export const metadata = createFeatureMetadata({
-	config: { enabled: field(z.boolean(), false) },
+	config: { enabled: field(z.boolean(), false), expandPlayer: field(z.boolean(), false) },
 	dependencies: { includePages: ["watch", "live"] },
 	id: "hideSidebarRecommendedVideos",
 	loadPhase: 2,
@@ -22,6 +22,28 @@ export const metadata = createFeatureMetadata({
 				t(
 					(tr) =>
 						tr.settings.sections.miscellaneous.settings.hideSidebarRecommendedVideos.enable.title
+				)
+		},
+		{
+			component: "checkbox",
+			id: "hideSidebarRecommendedVideos.expandPlayer",
+			label: (t) =>
+				t(
+					(tr) =>
+						tr.settings.sections.miscellaneous.settings.hideSidebarRecommendedVideos.expandPlayer
+							.label
+				),
+			parentSetting: {
+				type: "singular",
+				value: (tr) =>
+					tr.settings.sections.miscellaneous.settings.hideSidebarRecommendedVideos.enable.label
+			},
+			section: "hide",
+			title: (t) =>
+				t(
+					(tr) =>
+						tr.settings.sections.miscellaneous.settings.hideSidebarRecommendedVideos.expandPlayer
+							.title
 				)
 		}
 	]
