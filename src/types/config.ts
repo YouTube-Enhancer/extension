@@ -193,7 +193,7 @@ export type configuration = {
 		subscriptions: { enabled: boolean };
 		videos: { enabled: boolean };
 	};
-	hideSidebarRecommendedVideos: { enabled: boolean };
+	hideSidebarRecommendedVideos: { enabled: boolean; expandPlayer: boolean };
 	hideTranslateComment: { enabled: boolean };
 	hideVideoDuration: { enabled: boolean };
 	keywordBlocklist: { enabled: boolean; keywords: string };

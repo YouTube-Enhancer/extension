@@ -181,7 +181,8 @@ export const featureLightManifest = {
 			}
 		},
 		hideSidebarRecommendedVideos: {
-			enabled: false
+			enabled: false,
+			expandPlayer: false
 		},
 		hideTranslateComment: {
 			enabled: false

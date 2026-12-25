@@ -133,7 +133,10 @@ export const hideFeatureSelectors = {
 	},
 	hideSidebarRecommendedVideos: {
 		bodyClass: "yte-hide-sidebar-recommended-videos",
-		selectors: ["#secondary #secondary-inner #related"]
+		selectors: [
+			"#secondary #secondary-inner #related",
+			"ytd-watch-flexy:not([playlist]):not([panel-expanded]):not([live-chat-present-and-expanded]):not([should-stamp-chat]) #secondary"
+		]
 	},
 	hideTranslateComment: {
 		bodyClass: "yte-hide-translate-comment",
