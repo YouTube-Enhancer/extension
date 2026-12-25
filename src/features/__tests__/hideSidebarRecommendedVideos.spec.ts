@@ -5,8 +5,7 @@ import {
 	expectBodyWithClass,
 	expectBodyWithoutClass,
 	expectElementsHidden,
-	expectElementsNotHidden,
-	expectToStay
+	expectElementsNotHidden
 } from "@/src/utils/_tests/assertions";
 import { hasAuthState } from "@/src/utils/_tests/auth";
 import { pageTypeRecord } from "@/src/utils/_tests/constants";
@@ -90,18 +89,17 @@ test.describe("hideSidebarRecommendedVideos", () => {
 		await expectBodyWithClass(page, bodyClass, { timeout: 15000 });
 		await expectElementsHidden(page, selectors);
 	});
-	test(`does not hide related videos on a live stream watch page`, async ({ page }) => {
-		// A /watch URL whose player reports isLive resolves to the "live" page type, which includePages ["watch"] excludes.
+	test(`hides related videos on a live stream watch page`, async ({ page }) => {
+		// A /watch URL whose player reports isLive resolves to the "live" page type. This test names live
+		// literally on purpose: it is the pin for #1547, so reverting includePages to ["watch"] fails here
+		// even though the metadata-derived battery would silently stop covering live.
 		await navigateToPageType(page, live);
 		await enableFeature(page, "hideSidebarRecommendedVideos.enabled");
-		await expectToStay(
-			async () =>
-				page.evaluate((className) => document.body.classList.contains(className), bodyClass),
-			false,
-			{ page }
-		);
-		// Live layouts vary (chat can take the sidebar over), so the body class above is the assertion that must hold.
-		await expectElementsNotHidden(page, selectors);
+		await expectBodyWithClass(page, bodyClass, { timeout: 15000 });
+		// The sidebar next to a stream renders late and sometimes only after a scroll (see
+		// hideLiveStreamChat.spec.ts), so the body class above is the assertion that must hold; the selector
+		// read below only bites when the list is present.
+		await expectElementsHidden(page, selectors);
 	});
 	test(`should not hide sidebar recommended videos on non-target page`, async ({ page }) => {
 		// The feature hides through the body class alone, and a channel page can carry hidden watch-layout sidebars
