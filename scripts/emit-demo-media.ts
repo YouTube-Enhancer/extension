@@ -125,7 +125,10 @@ function assignStems(entries: DemoManifestEntry[]): Assignment[] {
  * Video entries also carry a poster, extracted at emit time from the
  * final mp4 ({@link ensurePoster}) — never at record time: the poster
  * must match the shipped clip, and a black frame (videoHistory's old
- * poster) is worse than none, so the pick skips dark opens.
+ * poster) is worse than none, so the pick skips dark opens. They also
+ * carry `uploadDate` (the manifest's `recordedAt`, the honest record
+ * date) and `duration` (probed from the final mp4), which the website
+ * turns into VideoObject structured data.
  */
 async function buildGeneratedSource(assignments: Assignment[]): Promise<string> {
 	const byKey = new Map<string, unknown[]>();
@@ -141,11 +144,14 @@ async function buildGeneratedSource(assignments: Assignment[]): Promise<string> 
 			};
 		} else {
 			const posterFile = join(OUT_DIR, `${entry.id}-poster.jpg`);
+			const mp4File = join(OUT_DIR, `${entry.id}.mp4`);
 			media = {
 				caption: entry.caption,
+				duration: probeDurationSeconds(entry.id, mp4File),
 				poster: `/feature-media/${stem}-poster.jpg?v=${await versionOf(posterFile)}`,
-				src: `/feature-media/${stem}.mp4?v=${await versionOf(join(OUT_DIR, `${entry.id}.mp4`))}`,
-				type: "video"
+				src: `/feature-media/${stem}.mp4?v=${await versionOf(mp4File)}`,
+				type: "video",
+				uploadDate: entry.recordedAt
 			};
 		}
 		const list = byKey.get(entry.siteKey) ?? [];
@@ -198,6 +204,10 @@ function ensurePoster(mp4File: string, posterFile: string): void {
  * filter-option parsing. JPEG quality is q:v 6: these posters are the
  * homepage's LCP image on desktop, and UI screenshots compress 3-4x
  * smaller than q:v 3 with no visible difference at display size.
+ * The scale ceiling is 960 wide to match the website's optimized
+ * poster size, so an emit cannot overwrite the shipped 960w
+ * posters with 1280w extractions; the frame still comes from
+ * the shipped clip itself.
  */
 function extractPosterFrame(
 	mp4File: string,
@@ -219,7 +229,7 @@ function extractPosterFrame(
 			"-frames:v",
 			"1",
 			"-vf",
-			"scale=1280:-2,signalstats,metadata=print",
+			"scale=960:-2,signalstats,metadata=print",
 			"-q:v",
 			"6",
 			posterFile
@@ -461,6 +471,41 @@ async function main(): Promise<void> {
 	await writeFile(paths.seedFile, await buildGeneratedSource(assignments), "utf8");
 	log(`wrote ${paths.seedFile} (${assignments.length} media entries)`);
 	log("emit complete — website changes are ready for review with git status");
+}
+
+/**
+ * Duration in seconds of the final mp4, rounded to 2 decimals for
+ * stable output. Mirrors the ffprobe invocation in `demos/encode.ts`
+ * (`probe`), narrowed to `format=duration`. Fails loud with the entry
+ * id: a silent 0 would poison the website's VideoObject output.
+ */
+function probeDurationSeconds(entryId: string, mp4File: string): number {
+	const result = spawnSync(
+		"ffprobe",
+		[
+			"-v",
+			"error",
+			"-show_entries",
+			"format=duration",
+			"-of",
+			"default=noprint_wrappers=1:nokey=1",
+			mp4File
+		],
+		{ encoding: "utf8", windowsHide: true }
+	);
+	if (result.error || result.status !== 0) {
+		throw new Error(
+			`${entryId}: ffprobe duration failed for ${mp4File}: ${result.error?.message ?? result.stderr ?? `exit ${result.status}`}`
+		);
+	}
+	const duration = Number.parseFloat((result.stdout ?? "").trim());
+	const rounded = Math.round(duration * 100) / 100;
+	if (!Number.isFinite(duration) || duration <= 0 || rounded <= 0) {
+		throw new Error(
+			`${entryId}: ffprobe duration unreadable for ${mp4File}: "${result.stdout ?? ""}"`
+		);
+	}
+	return rounded;
 }
 
 /** Resolves and sanity-checks the target website checkout before any write. */
