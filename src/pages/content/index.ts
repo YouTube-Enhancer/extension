@@ -14,6 +14,31 @@ import {
 import { DEV_MODE } from "@/src/utils/config/env";
 import { READY_ATTR, waitForReady } from "@/src/utils/embedded/instanceLiveness";
 
+type ContentScriptGlobal = {
+	__yteContentInjected?: boolean;
+	__yteDevReinject?: boolean;
+};
+const contentScriptGlobal = globalThis as ContentScriptGlobal;
+/**
+ * Per-document latch for this script itself. The background worker proactively injects this file
+ * into YouTube tabs that were already open when the extension loaded (their `document_start`
+ * already passed), and a worker wake can repeat that sweep, so a second unforced execution in
+ * the same document must be a no-op: the module-level state above (imported dispatcher's caches,
+ * `embeddedScriptInjected`, `storageForwardingEnabled`) is per-execution, so without the latch
+ * the window/storage listeners below would register twice. The latch lives on the isolated
+ * world's `globalThis` because that scope survives re-execution in the same document and is
+ * invisible to the page; the background sweep probes the same property (by this literal name)
+ * before re-injecting the bundle. A fresh navigation gets a fresh document and a fresh latch.
+ *
+ * `__yteDevReinject` is the one exception: the dev hot-reload client sets it before
+ * re-executing this file, and that forced pass must initialize so `development.ts` can read the
+ * flag, post its takeover message, and dispose this older instance.
+ */
+const shouldInitializeContentScript =
+	contentScriptGlobal.__yteDevReinject === true ||
+	contentScriptGlobal.__yteContentInjected !== true;
+contentScriptGlobal.__yteContentInjected = true;
+
 /**
  * Page-visible extension origin, set unconditionally (dev and prod) from this isolated-world
  * document_start script. The page-world `<script src="…/src/pages/embedded/index.js">` tag is
@@ -21,7 +46,9 @@ import { READY_ATTR, waitForReady } from "@/src/utils/embedded/instanceLiveness"
  * attribute instead of waiting for a tag that no longer exists. Not a new leak: the origin was already
  * page-visible via the web-accessible script tag (same value, same audience).
  */
-document.documentElement.setAttribute("data-yte-extension-origin", browser.runtime.getURL(""));
+if (shouldInitializeContentScript) {
+	document.documentElement.setAttribute("data-yte-extension-origin", browser.runtime.getURL(""));
+}
 
 /** SPA navigations reuse the document, so the bundle is injected once per document (see below). */
 let embeddedScriptInjected = false;
@@ -69,7 +96,9 @@ const scheduleEmbeddedScript = () => {
 	}
 };
 
-void seedPersistedVolumeAtStart();
+if (shouldInitializeContentScript) {
+	void seedPersistedVolumeAtStart();
+}
 
 /**
  * State only reaches the page in response to an explicit request; the embedded script asks for
@@ -108,37 +137,39 @@ const enableStorageForwarding = (): void => {
  * Storage forwarding waits for the embedded instance to publish readiness
  * (DOM marker from the liveness module). pageLoaded remains a faster path.
  */
-void waitForReady(30000).then((ready) => {
-	if (ready) {
-		enableStorageForwarding();
+if (shouldInitializeContentScript) {
+	void waitForReady(30000).then((ready) => {
+		if (ready) {
+			enableStorageForwarding();
+			return undefined;
+		}
+		/**
+		 * Loud on purpose. Before this warn, a refused page-world injection only surfaced as a
+		 * dead page-side bridge 30 s later; production consoles must see the failure at once.
+		 */
+		console.warn(
+			`[yte] waitForReady timed out after 30000 ms: document.documentElement never published ` +
+				`the ${READY_ATTR} attribute, so the page-world embedded script is not running ` +
+				`(injection was refused or the bundle threw). Storage forwarding stays disabled.`
+		);
 		return undefined;
-	}
-	/**
-	 * Loud on purpose. Before this warn, a refused page-world injection only surfaced as a
-	 * dead page-side bridge 30 s later; production consoles must see the failure at once.
-	 */
-	console.warn(
-		`[yte] waitForReady timed out after 30000 ms: document.documentElement never published ` +
-			`the ${READY_ATTR} attribute, so the page-world embedded script is not running ` +
-			`(injection was refused or the bundle threw). Storage forwarding stays disabled.`
-	);
-	return undefined;
-});
+	});
 
-// The dispatcher enables forwarding from its pageLoaded / test-write cases; index.ts owns the
-// registration because the forwarding block is this file's until slice 2 moves it out.
-registerStorageForwardingHooks({
-	enable: enableStorageForwarding,
-	isEnabled: () => storageForwardingEnabled
-});
-window.addEventListener("message", onWindowMessage);
+	// The dispatcher enables forwarding from its pageLoaded / test-write cases; index.ts owns the
+	// registration because the forwarding block is this file's until slice 2 moves it out.
+	registerStorageForwardingHooks({
+		enable: enableStorageForwarding,
+		isEnabled: () => storageForwardingEnabled
+	});
+	window.addEventListener("message", onWindowMessage);
+}
 
 /**
  * Content scripts are classic scripts (manifest), not ES modules. A dynamic import here
  * made Rolldown emit __vitePreload with `import.meta`, which throws in a classic script.
  * Start development mode with a static import instead; production tree-shakes the call.
  */
-if (DEV_MODE) {
+if (shouldInitializeContentScript && DEV_MODE) {
 	startDevelopmentMode({
 		defaultConfiguration,
 		injectEmbeddedScript,
@@ -148,6 +179,6 @@ if (DEV_MODE) {
 		storage,
 		storageListeners
 	});
-} else {
+} else if (shouldInitializeContentScript) {
 	scheduleEmbeddedScript();
 }
