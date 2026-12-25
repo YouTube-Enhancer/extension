@@ -39,6 +39,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Playback • 15 features (12 settings)</summary>
+<!-- setting-parents: {"Seek Duration":"Custom Seek Duration","Forward/rewind Time":"Forward/rewind Buttons","Gesture Speed Increment":"Playback Speed Boost Gesture","Playback Buttons Speed":"Playback Speed Buttons","Player Speed":"Forced Playback Speed","Speed Change Per Scroll Over Buttons":"Scroll Wheel Over Speed Buttons","Speed Change Per Scroll":"Scroll Wheel Speed Control","Player Quality":"Automatic Quality Adjustment","Quality Fallback Strategy":"Automatic Quality Adjustment","Frame Rate Preference":"Automatic Quality Adjustment","Modifier Key":"Scroll Wheel Speed Control","Per-channel Playback Speed":"Forced Playback Speed"} -->
 
 - **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
 - **Custom Seek Duration**: Customize the video seek duration
@@ -75,6 +76,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Audio • 11 features (6 settings)</summary>
+<!-- setting-parents: {"Video Start Volume":"Always Start Videos With This Volume","Volume Change Per Scroll":"Scroll Wheel Volume Control","Volume Boost Amount (dB)":"Volume Boost","Preferred Audio Languages":"Preferred Audio Language","Modifier Key":"Scroll Wheel Volume Control","Volume Boost Mode":"Volume Boost"} -->
 
 - **Default To Original Audio Track**: Always defaults to the original audio track
 - **Always Start Videos With This Volume**: Makes all videos begin at your selected volume automatically
@@ -99,6 +101,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Buttons • 13 features (6 settings)</summary>
+<!-- setting-parents: {"Screenshot Format":"Screenshot Button","Date Format":"Screenshot Button","Video Timestamp Format":"Screenshot Button","Timestamp Separator":"Screenshot Button","Screenshot Save Type":"Screenshot Button","Screenshot File Name Template":"Screenshot Button"} -->
 
 - **Copy Video URL With Timestamp Button**: Copies video URL with timestamp (?t=123)
 - **Flip Video Horizontally Button**: Adds a button to flip the video horizontally
@@ -128,6 +131,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Automation • 12 features (1 settings)</summary>
+<!-- setting-parents: {"Stable Volume State":"Automatically Set Stable Volume"} -->
 
 - **Auto Transfer Focus To Play/pause Button**: After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again
 - **Automatic Theater Mode**: Automatically enables theater mode when you load a video
@@ -147,6 +151,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Hide • 26 features (1 settings)</summary>
+<!-- setting-parents: {"When To Hide":"Hide Live Stream Chat"} -->
 
 - **Disable Video Previews**: Disables the muted video preview that plays when you hover over a video thumbnail
 - **Hide AI**: Hides AI-powered features, such as video summaries and Ask AI
@@ -180,6 +185,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Appearance • 7 features (2 settings)</summary>
+<!-- setting-parents: {"Bar Height (px)":"Seek Bar Height","Number Of Videos Per Row":"Videos Per Row"} -->
 
 - **Hide Scrollbar**: Hides the page scrollbar
 - **Seek Bar Height**: Makes the video progress bar taller so it is easier to aim at
@@ -194,6 +200,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Deep Dark CSS</summary>
+<!-- setting-parents: {"Select Theme":"Deep Dark Theme","Accent Color":"Deep Dark Theme","Main Background Color":"Deep Dark Theme","Secondary Background Color":"Deep Dark Theme","Hover Background Color":"Deep Dark Theme","Main Text Color":"Deep Dark Theme","Secondary Text Color":"Deep Dark Theme","Shadow Color":"Deep Dark Theme"} -->
 
 - **Deep Dark Theme**: Activates the selected theme for the page
 - **Select Theme**: Select a theme to be applied to the page
@@ -209,6 +216,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Custom Font Family</summary>
+<!-- setting-parents: {"Font Family":"Custom Font Family"} -->
 
 - **Custom Font Family**: Changes the font family used across YouTube
 - **Font Family**: The CSS font-family value to apply
@@ -216,6 +224,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Mini Player • 2 features (2 settings)</summary>
+<!-- setting-parents: {"Default Mini Player Position":"Open Mini Player When Viewing Comments","Default Mini Player Size":"Open Mini Player When Viewing Comments"} -->
 
 - **Open Mini Player When Viewing Comments**: Automatically opens the Mini Player when you scroll to comments
 - **Mini Player Button**: Adds a button that opens the Mini Player
@@ -227,6 +236,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Playlist Length</summary>
+<!-- setting-parents: {"Method To Get Playlist Length":"Display Playlist Length Information","Method To Get Watched Time":"Display Playlist Length Information"} -->
 
 - **Display Playlist Length Information**: Shows the total length of the playlist, how much has been watched, and how much remains
 - **Method To Get Playlist Length**: The way to get playlist length information (API method will fall back to HTML if an error occurs)
@@ -237,6 +247,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Keyword Blocklist</summary>
+<!-- setting-parents: {"Blocked Keywords":"Enable Keyword Blocklist"} -->
 
 - **Enable Keyword Blocklist**: Masks the titles and thumbnails of videos whose title contains a blocked keyword
 - **Blocked Keywords**: Videos with any of these keywords in their title get their title and thumbnail masked
@@ -244,6 +255,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Video History</summary>
+<!-- setting-parents: {"Resume Type":"Track Watched Videos"} -->
 
 - **Track Watched Videos**: Keeps track of where you left off on videos you were watching and enables resuming playback
 - **Resume Type**: Select how you want to resume videos
@@ -262,6 +274,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Custom CSS</summary>
+<!-- setting-parents: {"CSS Code":"Custom CSS"} -->
 
 - **Custom CSS**: Enables custom CSS to be applied to the page
 - **CSS Code**: Custom CSS code input

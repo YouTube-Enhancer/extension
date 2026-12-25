@@ -143,6 +143,13 @@ function extractSettings<F extends FeatureKeys>(
 	return results;
 }
 
+/** The label exactly as emitted in the item line, including the customCSS code fallback. */
+function getTitleCasedLabel(feature: FeatureData): string {
+	const isCustomCssCode = feature.id === "customCSS" && feature.settingId === "code";
+	const label = isCustomCssCode && feature.missingLabel ? "CSS Code" : feature.label;
+	return toTitleCase(label).replace(/\(d B\)/g, "(dB)");
+}
+
 function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunction): string {
 	const allFeatures: FeatureData[] = [];
 	for (const feature of metadata) {
@@ -172,6 +179,7 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 
 	const { length: totalFeatures } = deduped.filter((f) => f.component === "checkbox");
 	let markdown = `## 🎛️ Features • ${totalFeatures} features\n\n`;
+	const settingParentProblems: string[] = [];
 	for (const section of sortedSections) {
 		const features = sectionMap.get(section)!;
 		const sortedFeatures = sortSettingsByComponent(features);
@@ -186,11 +194,50 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 			sectionFeatureCount > 1
 				? `${toTitleCase(section)} • ${sectionFeatureCount} features${settingsBadge}`
 				: toTitleCase(section);
-		markdown += `<details>\n<summary>${sectionTitle}</summary>\n\n`;
+		markdown += `<details>\n<summary>${sectionTitle}</summary>\n`;
+
+		// Emit each setting's owning feature for downstream README parsers.
+		// The owner is the checkbox item in this section with the same metadata id. A metadata can carry
+		// several checkboxes (sub-toggles after the primary enable toggle in its settings tree), so the
+		// first checkbox emitted for an id is the owner; later same-id checkboxes are its sub-toggles.
+		// When no same-id checkbox exists, fail the render instead of guessing a label.
+		const checkboxLabelById = new Map<string, string>();
+		for (const feature of sortedFeatures) {
+			if (feature.component !== "checkbox" || checkboxLabelById.has(feature.id)) continue;
+			checkboxLabelById.set(feature.id, getTitleCasedLabel(feature));
+		}
+		const settingParents: Record<string, string> = {};
+		for (const feature of sortedFeatures) {
+			if (feature.component === "checkbox") continue;
+			const settingLabel = getTitleCasedLabel(feature);
+			const ownerLabel = checkboxLabelById.get(feature.id);
+			if (ownerLabel === undefined) {
+				settingParentProblems.push(
+					`no checkbox with id "${feature.id}" in section "${section}" for setting "${settingLabel}" (${feature.settingId})`
+				);
+				continue;
+			}
+			if (settingLabel in settingParents && settingParents[settingLabel] !== ownerLabel) {
+				settingParentProblems.push(
+					`duplicate setting label "${settingLabel}" in section "${section}" with owners "${settingParents[settingLabel]}" vs "${ownerLabel}"`
+				);
+				continue;
+			}
+			settingParents[settingLabel] = ownerLabel;
+		}
+		const settingParentsJson = JSON.stringify(settingParents);
+		if (settingParentsJson.includes("} -->")) {
+			settingParentProblems.push(
+				`setting-parents JSON in section "${section}" contains "} -->" and would break comment parsing: ${settingParentsJson}`
+			);
+		}
+		if (Object.keys(settingParents).length > 0) {
+			markdown += `<!-- setting-parents: ${settingParentsJson} -->\n`;
+		}
+		markdown += "\n";
 
 		for (const feature of sortedFeatures) {
 			const isCustomCssCode = feature.id === "customCSS" && feature.settingId === "code";
-			const label = isCustomCssCode && feature.missingLabel ? "CSS Code" : feature.label;
 			const title =
 				isCustomCssCode && feature.missingTitle ? "Custom CSS code input" : feature.title;
 			const missingLabel = isCustomCssCode ? false : feature.missingLabel;
@@ -200,7 +247,7 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 				missingTitle ? "missing_title" : ""
 			].filter(Boolean);
 			const debug = flags.length ? ` ⚠️ [${flags.join(", ")}]` : "";
-			const titleCasedLabel = toTitleCase(label).replace(/\(d B\)/g, "(dB)");
+			const titleCasedLabel = getTitleCasedLabel(feature);
 			let line = `- **${titleCasedLabel}**: ${title}${debug}`;
 			if (feature.component === "select" && feature.options && feature.options.length > 0) {
 				line += `\n  - Options: ${feature.options.join(", ")}`;
@@ -208,6 +255,11 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 			markdown += `${line}\n`;
 		}
 		markdown += "</details>\n\n";
+	}
+	if (settingParentProblems.length > 0) {
+		throw new Error(
+			`Cannot derive setting parents for README feature list:\n${settingParentProblems.join("\n")}`
+		);
 	}
 	return markdown;
 }
