@@ -12,6 +12,7 @@ import {
 	startHotReloadClient
 } from "@/src/utils/dev/hotReloadClient";
 import { INNERTUBE_LOAD_TYPE } from "@/src/utils/messaging";
+import { YOUTUBE_MATCH_PATTERNS } from "@/src/utils/url/constants";
 
 import { version } from "../../../package.json";
 
@@ -21,6 +22,13 @@ import { version } from "../../../package.json";
  * for the devtools bridge; the page itself no longer loads it by URL.
  */
 const EMBEDDED_SCRIPT_FILE = "src/pages/embedded/index.js";
+/**
+ * The manifest content script (and its stylesheet) under their fixed build paths. Injected by
+ * the startup sweep below into tabs whose `document_start` already passed when the extension
+ * loaded; fresh documents keep arriving through the manifest declaration.
+ */
+const CONTENT_SCRIPT_FILE = "src/pages/content/index.js";
+const CONTENT_STYLE_FILE = "contentStyle.css";
 /**
  * The on-demand Innertube chunk (`innertube_load`), injected into a tab's MAIN world once per
  * document. A second ask in the same document is answered without re-running the IIFE; a full
@@ -38,6 +46,73 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 	// A loading tab is a new document: whatever was injected went with the old one.
 	if (changeInfo.status === "loading") innertubeInjectedTabs.delete(tabId);
 });
+let openYouTubeTabSweep: Promise<void> | undefined;
+/**
+ * Activate already-open YouTube tabs the manifest content script never reached.
+ *
+ * The manifest declares the content script at `document_start`, which only fires for documents
+ * loaded after the extension is present. A tab restored by session restore before the extension
+ * was installed (or left open across a disable/re-enable or an update) keeps running without the
+ * extension until it navigates, so every worker start sweeps the open YouTube tabs and injects
+ * the script (plus its stylesheet, which `executeScript` does not deliver) into the ones missing
+ * it. The manifest declaration stays: this only complements it for documents already loaded.
+ *
+ * Safe and cheap on every wake: a tiny probe reads the content script's per-document latch in
+ * the tab's isolated world and skips tabs that already run it, so the content bundle is not
+ * re-parsed on each worker restart; the latch itself (see `src/pages/content/index.ts`) makes a
+ * raced double injection a no-op. Concurrent calls (worker start racing `onInstalled` /
+ * `onStartup`) share one in-flight sweep. Discarded tabs are skipped: they have no document to
+ * inject into, and the manifest catches them when a restore creates one. A tab that closed,
+ * navigated, or is not injectable mid-sweep fails only its own probe/injection and is retried
+ * on the next sweep.
+ */
+function activateContentScriptInOpenYouTubeTabs(): Promise<void> {
+	openYouTubeTabSweep ??= (async () => {
+		let tabs: chrome.tabs.Tab[];
+		try {
+			tabs = await chrome.tabs.query({ url: YOUTUBE_MATCH_PATTERNS });
+		} catch {
+			return;
+		}
+		for (const tab of tabs) {
+			if (tab.id === undefined || tab.discarded) continue;
+			const target = { tabId: tab.id };
+			try {
+				/**
+				 * The latch property name is a literal on purpose: a `func` injection is serialized
+				 * into the tab, so it cannot close over a shared constant. Keep it in step with
+				 * `__yteContentInjected` in `src/pages/content/index.ts`.
+				 */
+				const probe = await chrome.scripting.executeScript({
+					func: () =>
+						(globalThis as { __yteContentInjected?: boolean }).__yteContentInjected === true,
+					injectImmediately: true,
+					target
+				});
+				if (probe[0]?.result === true) continue;
+				await chrome.scripting.insertCSS({ files: [CONTENT_STYLE_FILE], target });
+				await chrome.scripting.executeScript({
+					files: [CONTENT_SCRIPT_FILE],
+					injectImmediately: true,
+					target
+				});
+			} catch {
+				// Tab closed, navigated, or not injectable: skip it; a later sweep retries.
+			}
+		}
+	})().finally(() => {
+		openYouTubeTabSweep = undefined;
+	});
+	return openYouTubeTabSweep;
+}
+
+/**
+ * Worker start is the first-start-after-install/enable/reload moment, where pre-opened tabs can
+ * exist; `onInstalled` / `onStartup` below repeat the sweep for the cases where this worker was
+ * already running when they fire. The probe and the content-script latch keep repeats no-ops.
+ */
+void activateContentScriptInOpenYouTubeTabs();
+
 const sentRequestIds = new Set<string>();
 /** Bounds the devtools requestId dedup set so page-relayed requests cannot grow it forever. */
 const MAX_TRACKED_REQUEST_IDS = 5000;
@@ -55,6 +130,13 @@ if (DEV_MODE) {
 
 chrome.runtime.onInstalled.addListener((details) => {
 	void (async () => {
+		/**
+		 * Install/update is the moment pre-opened tabs exist (session-restored tabs loaded before
+		 * this extension arrived). Swept before the early return below so it runs regardless of
+		 * the settings-page policy; it also covers an already-running worker, which the
+		 * worker-start call above cannot see.
+		 */
+		void activateContentScriptInOpenYouTubeTabs();
 		const { openSettingsOnMajorOrMinorVersionChange: openSettingsOnMajorOrMinorVersionChange } =
 			(await setDefaultValues().catch((err) => {
 				console.error("[Background] Failed to set default values:", err);
@@ -90,6 +172,8 @@ chrome.runtime.onInstalled.addListener((details) => {
  * policy values are applied at every startup and not only when a page first messages it.
  */
 chrome.runtime.onStartup.addListener(() => {
+	// Browser start can restore tabs loaded before this extension existed; see the sweep.
+	void activateContentScriptInOpenYouTubeTabs();
 	void applyManagedSettingsAfterDefaults();
 });
 type VersionString = `${string}.${string}.${string}`;
