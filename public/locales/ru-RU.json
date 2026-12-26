@@ -200,6 +200,12 @@
 					"cashApp": "Cash App",
 					"venmo": "Venmo"
 				},
+				"pendingCustomCssApply": {
+					"description": "The website sent the CSS below. Nothing is applied yet: Use writes it into the Custom CSS editor and saves it there, Discard leaves your settings untouched. Enabling Custom CSS stays a separate step.",
+					"discard": "Discard",
+					"title": "Custom CSS from yt-enhancer.dev",
+					"use": "Use this CSS"
+				},
 				"buttonPlacement": {
 					"select": {
 						"buttonNames": {
@@ -382,7 +388,9 @@
 				"extras": {
 					"collapse": "Свернуть редактор",
 					"expand": "Расширить редактор",
-					"noProblems": "Проблем не найдено."
+					"noProblems": "Проблем не найдено.",
+					"share": "Share",
+					"shareTitle": "Share this CSS on yt-enhancer.dev"
 				},
 				"title": "Пользовательские настройки CSS"
 			},

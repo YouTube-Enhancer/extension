@@ -31,6 +31,7 @@ import { deepMerge, parseStoredValue, updateConfigAtPath } from "@/src/utils/con
 import { deepEqual } from "@/src/utils/deepEqual";
 import { getPathValue } from "@/src/utils/misc";
 
+import PendingCustomCssBanner from "./components/PendingCustomCssBanner";
 import Setting from "./components/Setting";
 import SettingsNotifications from "./components/SettingNotifications";
 type BooleanPath<T> = {
@@ -181,6 +182,7 @@ export default function Settings() {
 			>
 				<SettingsHeader />
 				<div className="flex-1 overflow-auto">
+					<PendingCustomCssBanner />
 					<Setting
 						checked={settings.openSettingsOnMajorOrMinorVersionChange?.toString() === "true"}
 						featureId="global"

@@ -10,9 +10,18 @@ type ExternalListener = (
 	sendResponse: (response: { ok: boolean }) => void
 ) => boolean;
 type InstalledListener = (details: { previousVersion?: string; reason: string }) => void;
+type InternalListener = (
+	message: { code?: unknown; type?: unknown },
+	sender: { tab?: { id: number; url?: string }; url?: string },
+	sendResponse: (response: { ok: boolean }) => void
+) => boolean;
 
 const mocks = vi.hoisted(() => {
-	const listeners: { external?: ExternalListener; installed?: InstalledListener } = {};
+	const listeners: {
+		external?: ExternalListener;
+		installed?: InstalledListener;
+		internal?: InternalListener;
+	} = {};
 	const openOptionsPage = vi.fn(() => Promise.resolve(undefined));
 	const tabsCreate = vi.fn((_createProperties: { url?: string }) => Promise.resolve({ id: 1 }));
 	const tabsQuery = vi.fn(() => Promise.resolve([] as unknown[]));
@@ -31,7 +40,11 @@ const mocks = vi.hoisted(() => {
 					listeners.installed = listener;
 				}
 			},
-			onMessage: { addListener: vi.fn() },
+			onMessage: {
+				addListener: (listener: InternalListener) => {
+					listeners.internal = listener;
+				}
+			},
 			onMessageExternal: {
 				addListener: (listener: ExternalListener) => {
 					listeners.external = listener;
@@ -130,6 +143,39 @@ const invokeInstalled = async (details: {
 
 const createdUrls = (): unknown[] => mocks.tabsCreate.mock.calls.map((call) => call[0].url);
 
+const invokeExternal = async (
+	message: unknown,
+	sender: { url?: string }
+): Promise<{ response: undefined | { ok: boolean }; result: boolean | undefined }> => {
+	const sendResponse = vi.fn((_response: { ok: boolean }) => undefined);
+	const result = mocks.listeners.external?.(message, sender, sendResponse);
+	await flush();
+	const [response] = sendResponse.mock.calls[0] ?? [];
+	return { response, result };
+};
+
+const validApplyMessage = (code: string): unknown => ({
+	code,
+	type: "yt-enhancer:apply-custom-css",
+	version: 1
+});
+
+const invokeInternal = async (
+	message: { code?: unknown; type?: unknown },
+	sender: { tab?: { id: number; url?: string }; url?: string }
+): Promise<{ response: undefined | { ok: boolean }; result: boolean | undefined }> => {
+	const sendResponse = vi.fn((_response: { ok: boolean }) => undefined);
+	const result = mocks.listeners.internal?.(message, sender, sendResponse);
+	await flush();
+	const [response] = sendResponse.mock.calls[0] ?? [];
+	return { response, result };
+};
+
+const validBridgeMessage = (code: string): { code: string; type: string } => ({
+	code,
+	type: "yt-enhancer:website-bridge-apply-css"
+});
+
 beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.setDefaultValues.mockResolvedValue({ openSettingsOnMajorOrMinorVersionChange: true });
@@ -206,5 +252,112 @@ describe("background onInstalled welcome tab", () => {
 	test("a minor update opens the options tab but never the welcome tab", async () => {
 		await invokeInstalled({ previousVersion: "1.36.1", reason: "update" });
 		expect(createdUrls()).toEqual(["/src/pages/options/index.html"]);
+	});
+});
+
+describe("background onMessageExternal CSS apply", () => {
+	test("a valid message from the website stores the pending snippet and opens the options page", async () => {
+		const { response, result } = await invokeExternal(validApplyMessage("body { color: red; }"), {
+			url: "https://yt-enhancer.dev/css-snippets"
+		});
+		expect(result).toBe(true);
+		expect(response).toEqual({ ok: true });
+		expect(mocks.storageLocalSet).toHaveBeenCalledTimes(1);
+		const [storedItems] = mocks.storageLocalSet.mock.calls[0] ?? [];
+		const { pendingCustomCssApply } = storedItems ?? {};
+		const pending = pendingCustomCssApply as undefined | { code?: unknown; ts?: unknown };
+		expect(pending?.code).toBe("body { color: red; }");
+		expect(typeof pending?.ts).toBe("number");
+		// Full options tab, not Chrome's narrow embedded `chrome://extensions/?options=` modal.
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+		expect(createdUrls()).toEqual(["/src/pages/options/index.html"]);
+	});
+
+	test("a valid message from a localhost origin is rejected (production origin only)", async () => {
+		const { response } = await invokeExternal(validApplyMessage("body{}"), {
+			url: "http://localhost:3001/css-snippets"
+		});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.storageLocalSet).not.toHaveBeenCalled();
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+	});
+
+	test("a message from another origin is rejected without side effects", async () => {
+		const { response } = await invokeExternal(validApplyMessage("body{}"), {
+			url: "https://evil.example/css-snippets"
+		});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.storageLocalSet).not.toHaveBeenCalled();
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+		expect(mocks.tabsCreate).not.toHaveBeenCalled();
+	});
+
+	test("a message without a sender URL is rejected", async () => {
+		const { response } = await invokeExternal(validApplyMessage("body{}"), {});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.storageLocalSet).not.toHaveBeenCalled();
+	});
+
+	test.each([
+		["a wrong type", { code: "body{}", type: "yt-enhancer:other", version: 1 }],
+		["a wrong version", { code: "body{}", type: "yt-enhancer:apply-custom-css", version: 2 }],
+		["an empty code", validApplyMessage("")],
+		["an oversize code", validApplyMessage("a".repeat(100001))],
+		["a non-string code", { code: 42, type: "yt-enhancer:apply-custom-css", version: 1 }],
+		["a non-object message", "body{}"]
+	])("rejects %s without side effects", async (_label, message) => {
+		const { response } = await invokeExternal(message, {
+			url: "https://yt-enhancer.dev/css-snippets"
+		});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.storageLocalSet).not.toHaveBeenCalled();
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+		expect(mocks.tabsCreate).not.toHaveBeenCalled();
+	});
+
+	test("a storage failure responds ok:false and does not open the options page", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+		mocks.storageLocalSet.mockRejectedValueOnce(new Error("storage unavailable"));
+		const { response } = await invokeExternal(validApplyMessage("body{}"), {
+			url: "https://yt-enhancer.dev/css-snippets"
+		});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+		expect(mocks.tabsCreate).not.toHaveBeenCalled();
+	});
+});
+
+describe("background website-bridge CSS apply", () => {
+	test("a bridge message from a website tab stores the pending snippet and opens the options page", async () => {
+		const { response, result } = await invokeInternal(validBridgeMessage("body { color: blue; }"), {
+			tab: { id: 7, url: "https://yt-enhancer.dev/css-snippets" },
+			url: "https://yt-enhancer.dev/css-snippets"
+		});
+		expect(result).toBe(true);
+		expect(response).toEqual({ ok: true });
+		const [storedItems] = mocks.storageLocalSet.mock.calls[0] ?? [];
+		const pending = (storedItems ?? {}) as { pendingCustomCssApply?: { code?: unknown } };
+		expect(pending.pendingCustomCssApply?.code).toBe("body { color: blue; }");
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+		expect(createdUrls()).toEqual(["/src/pages/options/index.html"]);
+	});
+
+	test("a bridge message from another origin is rejected without side effects", async () => {
+		const { response } = await invokeInternal(validBridgeMessage("body{}"), {
+			tab: { id: 7, url: "https://evil.example/css-snippets" },
+			url: "https://evil.example/css-snippets"
+		});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.storageLocalSet).not.toHaveBeenCalled();
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+	});
+
+	test("a bridge message without a sender tab is rejected without side effects", async () => {
+		const { response } = await invokeInternal(validBridgeMessage("body{}"), {
+			url: "https://yt-enhancer.dev/css-snippets"
+		});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.storageLocalSet).not.toHaveBeenCalled();
+		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
 	});
 });

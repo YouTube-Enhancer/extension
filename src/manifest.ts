@@ -6,6 +6,18 @@ import { DEV_MODE } from "./utils/config/env";
 import { YOUTUBE_MATCH_PATTERNS } from "./utils/url/constants";
 const permissions: Manifest.Permission[] = ["activeTab", "storage", "tabs", "scripting"];
 const hostPermissions: Manifest.MatchPattern[] = YOUTUBE_MATCH_PATTERNS;
+/**
+ * Only the project website may message the extension, to hand
+ * a snippet over for review in the options page. The background re-checks the sender origin
+ * before anything is stored.
+ */
+const externallyConnectable: { matches: Manifest.MatchPattern[] } = {
+	matches: ["https://yt-enhancer.dev/*"]
+};
+/** The polyfill manifest types predate `externally_connectable`, so the Chromium manifest carries it by intersection. */
+type ManifestWithExternallyConnectable = Manifest.WebExtensionManifest & {
+	externally_connectable: { matches: Manifest.MatchPattern[] };
+};
 const baseResources = [
 	"contentStyle.css",
 	"/icons/icon_128.png",
@@ -40,7 +52,7 @@ const action = {
 	default_popup: "src/pages/popup/index.html"
 };
 const devtoolsPage = DEV_MODE ? { devtools_page: "src/pages/devtools/index.html" } : {};
-const manifestV3: Manifest.WebExtensionManifest = {
+const baseManifest: Manifest.WebExtensionManifest = {
 	action,
 	author: pkg.author.name,
 	background: {
@@ -53,6 +65,15 @@ const manifestV3: Manifest.WebExtensionManifest = {
 			css: ["contentStyle.css"],
 			js: ["src/pages/content/index.js"],
 			matches: YOUTUBE_MATCH_PATTERNS,
+			run_at: "document_start"
+		},
+		{
+			// Snippet-delivery bridge for the website's "Use in extension" button (see
+			// src/pages/websiteBridge/index.ts). Snippet pages only, production origin only in
+			// committed code like `externally_connectable` above.
+			all_frames: false,
+			js: ["src/pages/websiteBridge/index.js"],
+			matches: ["https://yt-enhancer.dev/css-snippets*"],
 			run_at: "document_start"
 		}
 	],
@@ -74,8 +95,14 @@ const manifestV3: Manifest.WebExtensionManifest = {
 	],
 	...devtoolsPage
 };
+const manifestV3: ManifestWithExternallyConnectable = {
+	...baseManifest,
+	externally_connectable: externallyConnectable
+};
+// Firefox does not support `externally_connectable` and warns about the unexpected property, so the
+// Firefox manifest omits it; the background sender-origin check remains the boundary there.
 const manifestV3Firefox: Manifest.WebExtensionManifest = {
-	...manifestV3,
+	...baseManifest,
 	background: {
 		scripts: ["src/pages/background/index.js"],
 		type: "module"

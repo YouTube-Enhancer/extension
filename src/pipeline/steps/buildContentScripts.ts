@@ -46,6 +46,12 @@ const contentScripts = [
 		format: "iife" as const
 	},
 	{
+		/** Website-to-background bridge for snippet delivery (see `src/pages/websiteBridge/index.ts`); classic-script rules like `content`. */
+		codeSplitting: false,
+		entry: "websiteBridge",
+		format: "es" as const
+	},
+	{
 		/**
 		 * The Innertube client's heavy dependency graph (youtubei.js + its parser) ships as this second chunk instead of
 		 * riding the per-tab embedded IIFE: the background injects it on first use (`innertube_load`), so navigation

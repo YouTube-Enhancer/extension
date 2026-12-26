@@ -8,6 +8,12 @@ import { DEV_MODE } from "@/src/utils/config/env";
 import { applyManagedSettings } from "@/src/utils/config/managed";
 import { updateStoredSettings } from "@/src/utils/config/storage";
 import {
+	parseApplyCustomCssMessage,
+	parseCustomCssCode,
+	PENDING_CUSTOM_CSS_APPLY_KEY,
+	WEBSITE_BRIDGE_APPLY_MESSAGE_TYPE
+} from "@/src/utils/customCssApply";
+import {
 	reinjectContentScriptsAfterReload,
 	startHotReloadClient
 } from "@/src/utils/dev/hotReloadClient";
@@ -137,6 +143,45 @@ function detectBrowserId(userAgent: string): "chrome" | "edge" | "firefox" | und
 	if (userAgent.includes("Firefox/")) return "firefox";
 	return "chrome";
 }
+/**
+ * Handles a snippet handed over by the project website for review in the options page. The sender
+ * origin is re-checked beyond the manifest matches, the message shape is validated strictly, and
+ * the code itself is never logged; anything rejected stores nothing and opens nothing.
+ */
+async function handleApplyCustomCssMessage(
+	message: unknown,
+	sender: chrome.runtime.MessageSender
+): Promise<{ ok: boolean }> {
+	if (!isAllowedCustomCssApplySender(sender)) return { ok: false };
+	const code = parseApplyCustomCssMessage(message);
+	if (code === null) return { ok: false };
+	return storePendingCustomCssApply(code);
+}
+
+function isAllowedCustomCssApplySender(sender: chrome.runtime.MessageSender): boolean {
+	if (!sender.url) return false;
+	try {
+		const { origin } = new URL(sender.url);
+		return origin === "https://yt-enhancer.dev";
+	} catch {
+		return false;
+	}
+}
+/**
+ * Stores a validated snippet for review in the options page and opens that page as a full tab.
+ * `chrome.runtime.openOptionsPage()` is deliberately not used: Chrome shows it as a narrow modal
+ * over `chrome://extensions`, which cramps the CSS editor the banner preview sits above.
+ */
+async function storePendingCustomCssApply(code: string): Promise<{ ok: boolean }> {
+	try {
+		await chrome.storage.local.set({ [PENDING_CUSTOM_CSS_APPLY_KEY]: { code, ts: Date.now() } });
+		await chrome.tabs.create({ url: "/src/pages/options/index.html" });
+	} catch (error) {
+		console.error("[Background] Failed to store a pending CSS snippet for review:", error);
+		return { ok: false };
+	}
+	return { ok: true };
+}
 
 /**
  * Registered once per worker start near the startup block above; the call is idempotent across
@@ -212,6 +257,15 @@ chrome.runtime.onStartup.addListener(() => {
 	void activateContentScriptInOpenYouTubeTabs();
 	void applyManagedSettingsAfterDefaults();
 });
+if (typeof chrome.runtime.onMessageExternal?.addListener === "function") {
+	chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+		void (async () => {
+			sendResponse(await handleApplyCustomCssMessage(message, sender));
+		})();
+		// Keeps the channel open until the store and options-open attempt answers.
+		return true;
+	});
+}
 type VersionString = `${string}.${string}.${string}`;
 
 /**
@@ -239,11 +293,32 @@ chrome.runtime.onMessage.addListener(
 		message:
 			| ContentToBackgroundSendOnlyMessages
 			| DevToolsMessages["request"]
-			| InnertubeLoadMessage,
+			| InnertubeLoadMessage
+			| { code?: unknown; source?: string; type: typeof WEBSITE_BRIDGE_APPLY_MESSAGE_TYPE },
 		sender,
 		sendResponse
 	) => {
 		const { source, type } = message;
+
+		/**
+		 * Website-bridge snippet delivery (see `src/pages/websiteBridge/index.ts`): the bridge
+		 * content script forwards the website button's snippet here because the page itself cannot
+		 * message the extension (Firefox) or used a different extension ID (unpacked Chromium).
+		 * Only a tab sender on the allowed website origin may use it: the tab requirement is what
+		 * separates the manifest-injected bridge from page-relayed messages, and the origin check
+		 * is the same one the external path applies. The page-controlled event fields are never
+		 * treated as authentication on their own.
+		 */
+		if (type === WEBSITE_BRIDGE_APPLY_MESSAGE_TYPE) {
+			void (async () => {
+				const code =
+					sender.tab && isAllowedCustomCssApplySender(sender)
+						? parseCustomCssCode((message as { code?: unknown }).code)
+						: null;
+				sendResponse(code === null ? { ok: false } : await storePendingCustomCssApply(code));
+			})();
+			return true;
+		}
 
 		if (source === "devtools" && typeof type === "string" && type.startsWith("devtools_")) {
 			/**

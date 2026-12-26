@@ -20,11 +20,17 @@ import { cn } from "@/src/utils/style";
 import { editorOptions } from "./editorOptions";
 import EditorProblems from "./EditorProblems";
 import ExpandButton from "./ExpandButton";
+import { buildCssShareUrl, canShareCustomCss } from "./share";
+import ShareButton from "./ShareButton";
 
 export type CSSEditorProps = {
 	className?: string;
 	disabled: boolean;
+	/** Collapsed editor height in px (default 500); expanded mode still uses the viewport. */
+	height?: number;
 	onChange: (value: string) => void;
+	/** Monaco-level read-only: scrollable/selectable preview that cannot emit changes or be shared. */
+	readOnly?: boolean;
 	t?: TFunction;
 	value: string;
 };
@@ -33,12 +39,11 @@ type ScrollPosition = {
 	y: number;
 };
 
-// TODO: add share custom css button with integration with yt-enhancer.dev
 /**
  * The worker wiring must run before Monaco mounts, and loading it through this boundary is what
  * keeps `monaco-editor` (4.6 MB) out of the settings pages' entry graph. CSSEditor's own chrome —
  * the expand button and the problems list — still renders synchronously at full height, so only the
- * fixed 500 px editor box is deferred and the layout cannot shift.
+ * editor box (500 px unless a caller passes `height`) is deferred and the layout cannot shift.
  */
 const Editor = React.lazy(() =>
 	import("@monaco-editor/react").then(async (module) => {
@@ -46,7 +51,15 @@ const Editor = React.lazy(() =>
 		return { default: module.Editor };
 	})
 );
-const CSSEditor: React.FC<CSSEditorProps> = ({ className, disabled, onChange, t, value }) => {
+const CSSEditor: React.FC<CSSEditorProps> = ({
+	className,
+	disabled,
+	height = 500,
+	onChange,
+	readOnly = false,
+	t,
+	value
+}) => {
 	const editorRef = useRef<Nullable<editor.IStandaloneCodeEditor>>(null);
 	const monacoRef = useRef<Nullable<Monaco>>(null);
 	const editorProblemsRef = useRef<Nullable<HTMLDivElement>>(null);
@@ -95,6 +108,19 @@ const CSSEditor: React.FC<CSSEditorProps> = ({ className, disabled, onChange, t,
 		},
 		[flushSave]
 	);
+	/**
+	 * Flushes the current editor value through the normal change path first, so the shared text is
+	 * exactly what the user sees (including edits still inside the debounce window), then opens the
+	 * website share page with the CSS in the fragment. Falls back to the component state when the
+	 * lazy editor has not mounted yet, so sharing can never clear the stored code with an empty
+	 * flush.
+	 */
+	const handleShare = useCallback(() => {
+		const currentValue = editorRef.current?.getValue() ?? state.editorValue;
+		lastEmittedValueRef.current = currentValue;
+		onChangeRef.current(currentValue);
+		window.open(buildCssShareUrl(currentValue), "_blank", "noopener,noreferrer");
+	}, [state.editorValue]);
 	const handleEditorChange = useCallback(
 		(val: string = "") => {
 			dispatch({ payload: val, type: "SET_EDITOR_VALUE" });
@@ -132,34 +158,46 @@ const CSSEditor: React.FC<CSSEditorProps> = ({ className, disabled, onChange, t,
 				"w-full flex flex-col": !state.isExpanded
 			})}
 		>
-			<ExpandButton
-				isExpanded={state.isExpanded}
-				onToggle={() => (state.isExpanded ? collapseEditor() : expandEditor())}
-				ref={expandButtonRef}
-				t={t}
-			/>
+			<div className="flex flex-row">
+				<ExpandButton
+					isExpanded={state.isExpanded}
+					onToggle={() => (state.isExpanded ? collapseEditor() : expandEditor())}
+					ref={expandButtonRef}
+					t={t}
+				/>
+				{/* Read-only previews (e.g. pending-snippet review) have nothing to share onwards. */}
+				{readOnly ? null : (
+					<ShareButton
+						disabled={!canShareCustomCss(state.editorValue, disabled)}
+						onShare={handleShare}
+						t={t}
+					/>
+				)}
+			</div>
 			<Suspense
 				fallback={
 					<div
 						style={{
-							height: state.isExpanded ? expandedEditorHeight : 500,
+							height: state.isExpanded ? expandedEditorHeight : height,
 							width: state.isExpanded ? document.documentElement.clientWidth : 600
 						}}
 					/>
 				}
 			>
 				<Editor
-					className={cn("size-full grow", { "cursor-not-allowed pointer-events-none": disabled })}
-					height={state.isExpanded ? expandedEditorHeight : 500}
+					className={cn("size-full grow", {
+						"cursor-not-allowed pointer-events-none": disabled && !readOnly
+					})}
+					height={state.isExpanded ? expandedEditorHeight : height}
 					language="css"
-					onChange={disabled ? () => {} : handleEditorChange}
+					onChange={disabled || readOnly ? () => {} : handleEditorChange}
 					onMount={handleEditorDidMount}
 					onValidate={(newProblems) => dispatch({ payload: newProblems, type: "SET_PROBLEMS" })}
-					options={editorOptions}
+					options={readOnly ? { ...editorOptions, readOnly: true } : editorOptions}
 					theme="vs-dark"
 					value={state.editorValue}
 					width={state.isExpanded ? document.documentElement.clientWidth : 600}
-					wrapperProps={{ className: cn({ "cursor-not-allowed": disabled }) }}
+					wrapperProps={{ className: cn({ "cursor-not-allowed": disabled && !readOnly }) }}
 				/>
 			</Suspense>
 			<EditorProblems
