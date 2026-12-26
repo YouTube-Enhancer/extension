@@ -101,11 +101,28 @@ function assignStems(entries: DemoManifestEntry[]): Assignment[] {
 			covers(featureWords, siteWords) ||
 			covers(siteWords, featureWords);
 		const base = repeats ? siteKey : `${feature}-${siteKey}`;
+		// Still posters that share a page key name their subject in the clip id
+		// (`deepDarkCSS-preset-<preset-slug>`): the slug becomes the stem suffix
+		// (`deepDarkCSS-select-theme-<preset-slug>`), so the website can join a
+		// preset option to its poster from the filename alone and the numbering
+		// never depends on manifest order. Videos in a mixed group keep the
+		// `-1..-N` numbering among themselves.
+		let videoIndex = 0;
 		group.forEach((entry, index) => {
-			assignments.push({
-				entry,
-				stem: group.length === 1 ? base : `${base}-${index + 1}`
-			});
+			let stem: string;
+			if (group.length === 1) {
+				stem = base;
+			} else if ((entry.kind ?? "video") === "still") {
+				const [, slug] = entry.id.split("-preset-");
+				stem = slug ? `${base}-${slug}` : `${base}-${index + 1}`;
+			} else {
+				videoIndex += 1;
+				stem =
+					videoIndex === 1 && group.some((e) => (e.kind ?? "video") === "still")
+						? base
+						: `${base}-${videoIndex}`;
+			}
+			assignments.push({ entry, stem });
 		});
 	}
 	const seen = new Set<string>();

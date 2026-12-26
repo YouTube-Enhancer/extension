@@ -8,11 +8,13 @@ import { automaticallyShowMoreVideosOnEndScreen } from "./automaticallyShowMoreV
 import { automaticTheaterMode } from "./automaticTheaterMode";
 import { autoMaximize } from "./autoMaximize";
 import { autoTransferFocus } from "./autoTransferFocus";
+import { blockNumberKeySeeking } from "./blockNumberKeySeeking";
 import { copyTimestampUrlButton } from "./copyTimestampUrlButton";
 import { customCSS } from "./customCSS";
 import { customFontFamily } from "./customFontFamily";
 import { customSeek } from "./customSeek";
 import { deepDarkCSS } from "./deepDarkCSS";
+import { deepDarkPresetStills } from "./deepDarkPresetStills";
 import { disableVideoPreviews } from "./disableVideoPreviews";
 import { flipVideoHorizontal } from "./flipVideoHorizontal";
 import { flipVideoVertical } from "./flipVideoVertical";
@@ -32,6 +34,7 @@ import { hideOfficialArtistVideosFromHomePage } from "./hideOfficialArtistVideos
 import { hidePaidPromotionBanner } from "./hidePaidPromotionBanner";
 import { hidePlayables } from "./hidePlayables";
 import { hidePlaylistRecommendations } from "./hidePlaylistRecommendations";
+import { hidePlaylistsFromHomePage } from "./hidePlaylistsFromHomePage";
 import { hidePosts } from "./hidePosts";
 import { hideScrollBar } from "./hideScrollBar";
 import { hideShorts } from "./hideShorts";
@@ -53,8 +56,11 @@ import { playerQuality } from "./playerQuality";
 import { playerSpeed } from "./playerSpeed";
 import { playlistLength } from "./playlistLength";
 import { playlistReverseButton } from "./playlistReverseButton";
+import { preferPremiumBitrate } from "./preferPremiumBitrate";
 import { remainingTime } from "./remainingTime";
 import { rememberVolume } from "./rememberVolume";
+import { removeAllWatchedVideosButton } from "./removeAllWatchedVideosButton";
+import { removeRedirect } from "./removeRedirect";
 import { removeVideo } from "./removeVideo";
 import { restoreFullscreenScrolling } from "./restoreFullscreenScrolling";
 import { saveToWatchLater } from "./saveToWatchLater";
@@ -216,5 +222,15 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	scrollWheelSpeedButtonControl,
 	hideNewBadge,
 	showFullChapterTitleOnHover,
-	stableVolume
+	stableVolume,
+	// Demo-media completion batch: interaction demos and content-conditional hides
+	blockNumberKeySeeking,
+	hidePlaylistsFromHomePage,
+	removeRedirect,
+	// Auth-profile demos (recorded locally with the auth profile, never in CI):
+	// Watch Later's chip bar host, and a Premium account's paygated formats.
+	removeAllWatchedVideosButton,
+	preferPremiumBitrate,
+	// One still per Deep Dark preset (Custom excluded: it has no fixed look)
+	...deepDarkPresetStills
 ]);

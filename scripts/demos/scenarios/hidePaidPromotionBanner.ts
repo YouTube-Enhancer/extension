@@ -49,21 +49,22 @@ export const hidePaidPromotionBanner: DemoScenario = {
 	setup: async (page) => {
 		await navigateToPageType(page, "watch");
 		const overlay = page.locator(".ytp-paid-content-overlay");
-		for (let attempt = 0; attempt < 8; attempt++) {
+		for (let attempt = 0; attempt < 25; attempt++) {
 			await page.waitForTimeout(3000);
 			if (await overlay.isVisible().catch(() => false)) {
 				stagedUrl.set("hidePaidPromotionBanner", page.url());
 				return;
 			}
-			const next = page
-				.locator("#related a#video-title, #related ytd-compact-video-renderer a")
-				.first();
+			const related = page.locator("#related a#video-title, #related ytd-compact-video-renderer a");
+			// Walk down the rail instead of always taking the first entry (on a
+			// fresh watch page that is usually the video just left).
+			const next = (await related.count()) > attempt ? related.nth(attempt) : related.first();
 			if ((await next.count()) === 0) break;
 			await next.evaluate((el) => (el as HTMLAnchorElement).click()).catch(() => undefined);
 			await page.waitForTimeout(2500);
 		}
 		throw new Error(
-			"hidePaidPromotionBanner: no paid-promotion overlay on the fixture or 7 related videos"
+			"hidePaidPromotionBanner: no paid-promotion overlay on the fixture or 24 related videos"
 		);
 	},
 	siteKey: "hide-paid-promotion-banner"

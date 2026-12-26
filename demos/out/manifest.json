@@ -156,6 +156,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Block number key seeking",
+      "featureId": "blockNumberKeySeeking",
+      "id": "blockNumberKeySeeking",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T08:53:37.685Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "3ebd76b81e81092e200624fe4eec2565de6ac51605b16ef306d2e32aadb07704",
+      "siteKey": "block-number-key-seeking",
+      "startOffsetMs": 2743,
+      "video": "raw/blockNumberKeySeeking.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Copy video URL with timestamp",
       "featureId": "copyTimestampUrlButton",
       "id": "copyTimestampUrlButton",
@@ -284,6 +303,595 @@
       "siteKey": "deep-dark-theme",
       "startOffsetMs": 2948,
       "video": "raw/deepDarkCSS.video.webm"
+    },
+    {
+      "alt": "9anime Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "9anime Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-9anime",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:03.793Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Adapta-Breath-Nokto Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Adapta-Breath-Nokto Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-adapta-breath-nokto",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:10.887Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Adapta-Nokto Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Adapta-Nokto Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-adapta-nokto",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:17.778Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Arc-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Arc-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-arc-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:24.712Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Black-and-White Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Black-and-White Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-black-and-white",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:31.719Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Breeze-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Breeze-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-breeze-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:38.931Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Catppuccin-Mocha Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Catppuccin-Mocha Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-catppuccin-mocha",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:46.104Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Deep-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Deep-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-deep-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:52.822Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Discord Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Discord Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-discord",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:04:59.699Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Dracula Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Dracula Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-dracula",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:06.254Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Firefox-57 Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Firefox-57 Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-firefox-57",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:12.030Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Firefox-Alpenglow-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Firefox-Alpenglow-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-firefox-alpenglow-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:18.700Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Firefox-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Firefox-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-firefox-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:25.208Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Firefox-Dark-91 Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Firefox-Dark-91 Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-firefox-dark-91",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:31.727Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Gruvbox-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Gruvbox-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-gruvbox-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:37.929Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Gruvbox-Light Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Gruvbox-Light Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-gruvbox-light",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:44.279Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "HavocOS Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "HavocOS Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-havocos",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:05:50.874Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Inspired-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Inspired-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-inspired-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:13.419Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Jisho Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Jisho Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-jisho",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:19.798Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Mint-Y-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Mint-Y-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-mint-y-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:25.550Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "NierAutomata-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "NierAutomata-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-nierautomata-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:32.446Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "NierAutomata-Light Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "NierAutomata-Light Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-nierautomata-light",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:39.114Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Orange Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Orange Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-orange",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:45.797Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Solarized-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Solarized-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-solarized-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:52.703Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Solarized-Light Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Solarized-Light Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-solarized-light",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:06:59.089Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Ubuntu-Grey Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Ubuntu-Grey Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-ubuntu-grey",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:07:05.654Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Ubuntu-Purple Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Ubuntu-Purple Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-ubuntu-purple",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:07:12.255Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Vertex-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Vertex-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-vertex-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:07:18.846Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Yellow Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Yellow Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-yellow",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:07:25.067Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "Yellow-2 Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Yellow-2 Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-yellow-2",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:07:31.528Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
+    },
+    {
+      "alt": "YouTube-Dark Deep Dark theme on a YouTube watch page",
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "YouTube-Dark Deep Dark theme",
+      "featureId": "deepDarkCSS",
+      "id": "deepDarkCSS-preset-youtube-dark",
+      "kind": "still",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:07:37.821Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "496546d3031531d1d1942de7f112591bf4494bd1d72eb8cab716d29e1adee7d9",
+      "siteKey": "select-theme",
+      "startOffsetMs": 0
     },
     {
       "audio": false,
@@ -707,6 +1315,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Hide playlists from the home page",
+      "featureId": "hidePlaylistRecommendationsFromHomePage",
+      "id": "hidePlaylistsFromHomePage",
+      "kind": "video",
+      "pageType": "home",
+      "recordedAt": "2026-12-26T09:03:25.686Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "c8f3c4671269fc264f4c589bf6b9aba05e6b69f2ee8e608e0d474f3c63c0021c",
+      "siteKey": "hide-playlists-from-the-home-page",
+      "startOffsetMs": 21861,
+      "video": "raw/hidePlaylistsFromHomePage.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Hide scrollbar",
       "featureId": "hideScrollBar",
       "id": "hideScrollBar",
@@ -816,6 +1443,25 @@
       "siteKey": "hide-on-subscriptions-feed",
       "startOffsetMs": 4028,
       "video": "raw/hideShortsSubscriptions.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Hide Shorts on watch pages",
+      "featureId": "hideShorts",
+      "id": "hideShortsVideos",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T09:03:50.726Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "dfd43a12c6ae092ed85e5fe1954c5ef60bef14d4b20aac89c8382d8720002754",
+      "siteKey": "hide-on-watch-pages",
+      "startOffsetMs": 6393,
+      "video": "raw/hideShortsVideos.video.webm"
     },
     {
       "audio": false,
@@ -1291,6 +1937,44 @@
       "siteKey": "remember-last-volume",
       "startOffsetMs": 2867,
       "video": "raw/rememberVolume.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Remove all watched videos button",
+      "featureId": "playlistManagementButtons",
+      "id": "removeAllWatchedVideosButton",
+      "kind": "video",
+      "pageType": "playlist",
+      "recordedAt": "2026-12-26T09:02:05.105Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "e119b0902d786799ae6291fa3242ea29a717f10c5d03cce80c35ab26a0c50223",
+      "siteKey": "remove-all-watched-videos-button",
+      "startOffsetMs": 67833,
+      "video": "raw/removeAllWatchedVideosButton.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Remove YouTube redirect URLs",
+      "featureId": "removeRedirect",
+      "id": "removeRedirect",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-26T08:57:41.079Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "307747d255bdafafaa9cc567c7b3a38803b855cae947a833ac63f4ca5c80e070",
+      "siteKey": "remove-you-tube-redirect-urls",
+      "startOffsetMs": 4463,
+      "video": "raw/removeRedirect.video.webm"
     },
     {
       "audio": false,

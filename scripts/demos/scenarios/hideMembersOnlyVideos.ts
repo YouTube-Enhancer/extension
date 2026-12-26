@@ -8,7 +8,7 @@ const clip = hideWhenPresentOnHome({
 	configKey: "hideMembersOnlyVideos.enabled",
 	featureKey: "hideMembersOnlyVideos",
 	id: "hideMembersOnlyVideos",
-	setupScreens: 10,
+	setupScreens: 30,
 	siteKey: "hide-member-only-videos"
 });
 
