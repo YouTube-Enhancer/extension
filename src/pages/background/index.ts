@@ -113,6 +113,40 @@ function activateContentScriptInOpenYouTubeTabs(): Promise<void> {
  */
 void activateContentScriptInOpenYouTubeTabs();
 
+/**
+ * No build-target constant reaches this worker (the pipeline picks the Chrome/Firefox manifests at
+ * build time only), so the browser id for the welcome page is sniffed from the worker user agent:
+ * an Edge agent also carries Chrome tokens and a Firefox one carries neither, so Edge is checked
+ * first. An absent or empty agent yields no id and the parameter is omitted.
+ */
+function buildGoodbyeUrl(): string {
+	return buildLifecycleUrl("goodbye");
+}
+function buildLifecycleUrl(page: "goodbye" | "welcome"): string {
+	const userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent;
+	const browserId = detectBrowserId(userAgent);
+	const base = `https://yt-enhancer.dev/${page}?v=${encodeURIComponent(version)}`;
+	return browserId ? `${base}&browser=${browserId}` : base;
+}
+function buildWelcomeUrl(): string {
+	return buildLifecycleUrl("welcome");
+}
+function detectBrowserId(userAgent: string): "chrome" | "edge" | "firefox" | undefined {
+	if (!userAgent) return undefined;
+	if (userAgent.includes("Edg/")) return "edge";
+	if (userAgent.includes("Firefox/")) return "firefox";
+	return "chrome";
+}
+
+/**
+ * Registered once per worker start near the startup block above; the call is idempotent across
+ * restarts, and repeating it keeps the version current after updates. The guard keeps unit test
+ * environments and builds without the API from throwing at import time.
+ */
+if (typeof chrome.runtime.setUninstallURL === "function") {
+	void chrome.runtime.setUninstallURL(buildGoodbyeUrl());
+}
+
 const sentRequestIds = new Set<string>();
 /** Bounds the devtools requestId dedup set so page-relayed requests cannot grow it forever. */
 const MAX_TRACKED_REQUEST_IDS = 5000;
@@ -148,8 +182,10 @@ chrome.runtime.onInstalled.addListener((details) => {
 		if (!openSettingsOnMajorOrMinorVersionChange) return;
 		switch (reason) {
 			case "install": {
-				// Open the options page after install
+				// Open the options page after install, then the welcome page second so it is the
+				// active tab on first run (both default to active, the last one created wins).
 				void chrome.tabs.create({ url: "/src/pages/options/index.html" });
+				void chrome.tabs.create({ url: buildWelcomeUrl() });
 				break;
 			}
 			case "update": {
