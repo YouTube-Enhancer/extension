@@ -175,6 +175,44 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Custom CSS",
+      "featureId": "customCSS",
+      "id": "customCSS",
+      "kind": "video",
+      "pageType": "shorts",
+      "recordedAt": "2026-12-26T01:13:28.025Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "87a218bdd585099dce61247dbe3d18e3e2d535c0564b3ae8eb2f6baec66aa93c",
+      "siteKey": "custom-css",
+      "startOffsetMs": 2872,
+      "video": "raw/customCSS.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "CSS code",
+      "featureId": "customCSS",
+      "id": "customCssCode",
+      "kind": "video",
+      "pageType": "shorts",
+      "recordedAt": "2026-12-26T01:13:39.266Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "87a218bdd585099dce61247dbe3d18e3e2d535c0564b3ae8eb2f6baec66aa93c",
+      "siteKey": "css-code",
+      "startOffsetMs": 3153,
+      "video": "raw/customCssCode.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Custom font family",
       "featureId": "customFontFamily",
       "id": "customFontFamily",
@@ -636,10 +674,14 @@
       "id": "hidePlayables",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-21T03:58:23.657Z",
-      "scenarioHash": "633943d67db74b21fc507546223315e82d7e334117eccdfb8148cdc7dd69992f",
+      "recordedAt": "2026-12-26T01:35:52.540Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "4972838e66174496c8c0a9d0b6b4b6f8b46774d318b1d2b409a409f3869c4853",
       "siteKey": "hide-playables",
-      "startOffsetMs": 4192,
+      "startOffsetMs": 4866,
       "video": "raw/hidePlayables.video.webm"
     },
     {
