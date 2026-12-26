@@ -9,6 +9,7 @@ import { automaticTheaterMode } from "./automaticTheaterMode";
 import { autoMaximize } from "./autoMaximize";
 import { autoTransferFocus } from "./autoTransferFocus";
 import { copyTimestampUrlButton } from "./copyTimestampUrlButton";
+import { customCSS } from "./customCSS";
 import { customFontFamily } from "./customFontFamily";
 import { customSeek } from "./customSeek";
 import { deepDarkCSS } from "./deepDarkCSS";
@@ -81,10 +82,9 @@ import { volumeBoost } from "./volumeBoost";
  * and a hand-registered list is the type check that a scenario file actually
  * got wired up.
  *
- * custom-css is deliberately absent (maintainer, 2026-12-11): the home page
- * renders its dedicated in-page demo (`CustomCssShortsDemo`) instead of any
- * video, so a recording had nowhere real to show. To bring it back: restore
- * the scenario file, register it here, re-record, emit.
+ * customCSS recorded for real from 2026-12-25: its home-page in-page mock
+ * (`CustomCssShortsDemo`) stopped matching YouTube's Shorts DOM and was
+ * retired on the website in favor of this recording.
  *
  * hide-posts and hide-on-watch-pages were attempted with patient v2
  * scenarios (10-screen feed scan / 7 s rail wait per maintainer steering
@@ -187,6 +187,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	hidePlaylistRecommendations,
 	// Before → after transitions (the still could not show the change)
 	customFontFamily,
+	customCSS,
 	remainingTime,
 	sharpCorners,
 	// Endscreen family (reach the video's end, gate the cards)
