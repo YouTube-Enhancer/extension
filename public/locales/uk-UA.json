@@ -842,12 +842,6 @@
 							"title": "Keep the player controls visible while you hover or drag the timeline scrubber instead of fading them out"
 						}
 					},
-					"showExactUploadDate": {
-						"enable": {
-							"label": "Show exact upload date",
-							"title": "Shows the exact upload date instead of the relative time on video info and cards"
-						}
-					},
 					"shortsAutoScroll": {
 						"enable": {
 							"label": "Коротке автоматичне прокручування",
@@ -1280,6 +1274,12 @@
 						"label": "Hide the scrubber dot",
 						"title": "Removes the round scrubber dot from the seek bar"
 					}
+				}
+			},
+			"showExactUploadDate": {
+				"enable": {
+					"label": "Show exact upload date",
+					"title": "Shows the exact upload date instead of the relative time on video info and cards"
 				}
 			},
 			"videoHistory": {
