@@ -2357,6 +2357,25 @@
       "video": "raw/speedBoostGesture.video.webm"
     },
     {
+      "audio": true,
+      "audioFile": "raw/speedHoldModifier.audio.webm",
+      "audioStartMs": 1798439512151.5,
+      "caption": "Scroll wheel speed while holding the modifier key",
+      "featureId": "scrollWheelSpeedControl",
+      "id": "speedHoldModifier",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T06:32:01.355Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "4a0fbcaffaa5e1c7658da6170507058c035ed0e29ae97b3fe5298ce26fed644b",
+      "siteKey": "when-holding-modifier-key",
+      "startOffsetMs": 3197,
+      "video": "raw/speedHoldModifier.video.webm"
+    },
+    {
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
