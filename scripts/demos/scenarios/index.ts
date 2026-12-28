@@ -58,6 +58,7 @@ import { playerSpeed } from "./playerSpeed";
 import { playlistLength } from "./playlistLength";
 import { playlistReverseButton } from "./playlistReverseButton";
 import { preferPremiumBitrate } from "./preferPremiumBitrate";
+import { preferredAudioLanguage } from "./preferredAudioLanguage";
 import { remainingTime } from "./remainingTime";
 import { rememberVolume } from "./rememberVolume";
 import { removeAllWatchedVideosButton } from "./removeAllWatchedVideosButton";
@@ -181,6 +182,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	// Final video batch
 	audioOriginal,
 	monoToStereo,
+	preferredAudioLanguage,
 	playbackSpeedBoostGesture,
 	// Hide features (subject present → enable → vanish on camera)
 	hideAutoplayButton,

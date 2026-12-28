@@ -33,7 +33,8 @@ export const fixtureCapabilities = [
 	"timestamps",
 	"translateComments",
 	"videoHistory",
-	"monoAudio"
+	"monoAudio",
+	"multiLanguageAudio"
 ] as const;
 
 export type FixtureCapabilities = (typeof fixtureCapabilities)[number];
@@ -241,6 +242,77 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 			: `the video is ${duration}s, under YouTube's 25s end screen minimum`;
 	},
 	monoAudio: (page) => playerPlaysVideo(page),
+	// The offer is what preferredAudioLanguage gates on: the original plus a creator-provided
+	// (non-auto-dubbed) track in a named language the demo can prefer. The named language is
+	// es-419, probed on Zp986RMLBD0 by the feature spec (its track list also carries pt, fr, de);
+	// the offer lands after the player reports ready, so it is polled like dubbedAudio above.
+	multiLanguageAudio: async (page) => {
+		const readOffer = () =>
+			page.evaluate(async () => {
+				// tsx (esbuild keepNames) injects `__name(...)` around the named
+				// helper below; specs never see this (Playwright's transform
+				// doesn't keep names) but the tsx-run demo driver does — the
+				// identity shim is a no-op wherever __name already resolves.
+				(window as unknown as { __name?: (fn: unknown) => unknown }).__name ??= (fn) => fn;
+				const selector = document.location.pathname.startsWith("/shorts")
+					? "#shorts-player"
+					: "div#movie_player";
+				const player = document.querySelector<
+					HTMLDivElement & {
+						getAvailableAudioTracks?: () =>
+							| Promise<Record<string, unknown>[]>
+							| Record<string, unknown>[];
+					}
+				>(selector);
+				if (!player?.getAvailableAudioTracks) return "no-api" as const;
+				const parseTrack = (value: unknown): null | { id: string; isAutoDubbed: boolean } => {
+					if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+					const track = value as Record<string, unknown>;
+					return typeof track.id === "string" && typeof track.isAutoDubbed === "boolean"
+						? { id: track.id, isAutoDubbed: track.isAutoDubbed }
+						: null;
+				};
+				const languageOf = (id: string): string => {
+					const dot = id.lastIndexOf(".");
+					return (dot === -1 ? id : id.slice(0, dot)).toLowerCase();
+				};
+				const tracks: unknown = await player.getAvailableAudioTracks();
+				if (!Array.isArray(tracks)) return "no-api" as const;
+				// The descriptor nests one level down in some player builds, so each track is
+				// matched at the top level or one Object.values hop down (dubbedAudio's unwrap).
+				const offered = tracks
+					.map(
+						(raw) =>
+							parseTrack(raw) ??
+							Object.values((raw ?? {}) as Record<string, unknown>)
+								.map(parseTrack)
+								.find(Boolean) ??
+							null
+					)
+					.filter((track) => track !== null);
+				const offersCreatorEs419 = offered.some(
+					(track) => !track.isAutoDubbed && languageOf(track.id) === "es-419"
+				);
+				const offersOriginal = offered.some(
+					(track) => !track.isAutoDubbed && languageOf(track.id) !== "es-419"
+				);
+				return offersCreatorEs419 && offersOriginal ? ("offers" as const) : ("none" as const);
+			});
+		if ((await readOffer()) === "no-api") return "the player exposes no audio track API";
+		try {
+			await expect
+				// Siblings poll 10-30 s; this offer is present at the first sample on a healthy load,
+				// so 15 s is insurance against the post-ready timing only.
+				.poll(() => readOffer(), { intervals: [1000], timeout: 15_000 })
+				.toBe("offers");
+			return null;
+		} catch {
+			// Re-read rather than remember: the last poll sample is what the skip has to speak for.
+			return (await readOffer()) === "no-api"
+				? "the player exposes no audio track API"
+				: "the video offers no non-auto-dubbed es-419 track alongside its original";
+		}
+	},
 	playlistChipBar: async (page) => {
 		// YouTube's chip bar header; regular playlists no longer render it and Watch Later still does.
 		try {

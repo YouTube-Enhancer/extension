@@ -1920,6 +1920,44 @@
       "video": "raw/playlistReverseButton.video.webm"
     },
     {
+      "audio": true,
+      "audioFile": "raw/preferredAudioLanguage.audio.webm",
+      "audioStartMs": 1798440308255,
+      "caption": "Preferred audio language",
+      "featureId": "preferredAudioLanguage",
+      "id": "preferredAudioLanguage",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T06:45:15.899Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "fddb0f96928483bfcd76267299a856ec5811fc502dbbf34ba29b8be2465943ee",
+      "siteKey": "preferred-audio-language",
+      "startOffsetMs": 3019,
+      "video": "raw/preferredAudioLanguage.video.webm"
+    },
+    {
+      "audio": true,
+      "audioFile": "raw/preferredAudioLanguageAllowAutoDubbed.audio.webm",
+      "audioStartMs": 1798440323641.5,
+      "caption": "Allow auto-dubbed tracks",
+      "featureId": "preferredAudioLanguage",
+      "id": "preferredAudioLanguageAllowAutoDubbed",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T06:45:35.450Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "fddb0f96928483bfcd76267299a856ec5811fc502dbbf34ba29b8be2465943ee",
+      "siteKey": "allow-auto-dubbed-tracks",
+      "startOffsetMs": 3337,
+      "video": "raw/preferredAudioLanguageAllowAutoDubbed.video.webm"
+    },
+    {
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,

@@ -121,6 +121,12 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 			url: "https://www.youtube.com/watch?v=9p8YNHLc5k4"
 		},
 		{
+			// English original plus creator dubs (es-419 among them), none auto-dubbed: the
+			// preferredAudioLanguage spec's video, tagged for the demo that prefers es-419.
+			capabilities: ["multiLanguageAudio"],
+			url: "https://www.youtube.com/watch?v=Zp986RMLBD0"
+		},
+		{
 			capabilities: ["endScreenCards"],
 			url: "https://www.youtube.com/watch?v=GBHR9XZazv4"
 		},
