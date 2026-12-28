@@ -240,7 +240,9 @@ describe("background onInstalled welcome tab", () => {
 	});
 
 	test("a patch update opens no tab", async () => {
-		await invokeInstalled({ previousVersion: "1.37.0", reason: "update" });
+		// Same major.minor as the current package version, patch 0: a patch update at any version.
+		const previousVersion = `${version.split(".").slice(0, 2).join(".")}.0`;
+		await invokeInstalled({ previousVersion, reason: "update" });
 		expect(mocks.tabsCreate).not.toHaveBeenCalled();
 	});
 
