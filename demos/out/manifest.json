@@ -954,6 +954,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Expand player to theater mode",
+      "featureId": "hideSidebarRecommendedVideos",
+      "id": "expandPlayerToTheaterMode",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T06:39:16.424Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "9be57e5ee8be9a048f64d70aaea3439ae55b9a9107f12d080b5b0d54640f1963",
+      "siteKey": "expand-player-to-theater-mode",
+      "startOffsetMs": 2788,
+      "video": "raw/expandPlayerToTheaterMode.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Flip video horizontally",
       "featureId": "flipVideoButtons",
       "id": "flipVideoHorizontal",
