@@ -126,6 +126,14 @@ async function watchMetrics(page: import("@playwright/test").Page): Promise<Watc
 }
 
 test.describe("customCSS snippet library", () => {
+	test("snippets contain no external-resource or script CSS", () => {
+		// Published snippets run on users' YouTube pages, so they must stay
+		// self-contained declarations: no url()/@import (the exfiltration and
+		// phone-home vector) and no script-execution remnants.
+		const banned = /\burl\s*\(|@import|expression\s*\(|javascript\s*:|-moz-binding|behavior\s*:/i;
+		for (const snippet of snippets) expect(snippet.code, snippet.id).not.toMatch(banned);
+	});
+
 	test("watch page snippets take effect", async ({ page }) => {
 		test.setTimeout(180_000);
 		await navigateToPageType(page, "watch");
