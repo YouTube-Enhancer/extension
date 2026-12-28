@@ -897,6 +897,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Scrub from the timeline start",
+      "featureId": "disableGuideDragOverPlayerControls",
+      "id": "disableGuideDragOverPlayerControls",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T03:55:40.584Z",
+      "recordSize": {
+        "height": 450,
+        "width": 800
+      },
+      "scenarioHash": "82f44a9f5c669b7bed23e0aae0db21f90c5b3dc1461d87b0974f7d3426b7167e",
+      "siteKey": "scrub-from-the-timeline-start",
+      "startOffsetMs": 6861,
+      "video": "raw/disableGuideDragOverPlayerControls.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Disable video previews",
       "featureId": "disableVideoPreviews",
       "id": "disableVideoPreviews",

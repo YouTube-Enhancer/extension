@@ -15,6 +15,7 @@ import { customFontFamily } from "./customFontFamily";
 import { customSeek } from "./customSeek";
 import { deepDarkCSS } from "./deepDarkCSS";
 import { deepDarkPresetStills } from "./deepDarkPresetStills";
+import { disableGuideDragOverPlayerControls } from "./disableGuideDragOverPlayerControls";
 import { disableVideoPreviews } from "./disableVideoPreviews";
 import { flipVideoHorizontal } from "./flipVideoHorizontal";
 import { flipVideoVertical } from "./flipVideoVertical";
@@ -217,6 +218,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	hidePlayables,
 	// New features (record after release: their siteKeys validate at emit)
 	seekbarHeight,
+	disableGuideDragOverPlayerControls,
 	showExactUploadDate,
 	disableVideoPreviews,
 	scrollWheelSpeedButtonControl,
