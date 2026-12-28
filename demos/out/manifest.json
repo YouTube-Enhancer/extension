@@ -1733,6 +1733,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Enable stereo by default",
+      "featureId": "monoToStereoButton",
+      "id": "monoToStereoEnableByDefault",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T06:39:01.830Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "bdbb8605ea7b497839f896b2a0609013944c1c62eaf2e6baf5283f0e83f038df",
+      "siteKey": "enable-stereo-by-default",
+      "startOffsetMs": 5953,
+      "video": "raw/monoToStereoEnableByDefault.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Open transcript button",
       "featureId": "openTranscriptButton",
       "id": "openTranscript",

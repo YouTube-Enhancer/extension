@@ -48,7 +48,7 @@ import { markUnwatched } from "./markUnwatched";
 import { maximizePlayerButton } from "./maximizePlayerButton";
 import { miniPlayer } from "./miniPlayer";
 import { miniPlayerButton } from "./miniPlayerButton";
-import { monoToStereo } from "./monoToStereo";
+import { monoToStereoButton } from "./monoToStereo";
 import { openTranscript } from "./openTranscript";
 import { pauseBackgroundPlayers } from "./pauseBackgroundPlayers";
 import { playbackSpeedBoostGesture } from "./playbackSpeedBoostGesture";
@@ -181,7 +181,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	miniPlayerButton,
 	// Final video batch
 	audioOriginal,
-	monoToStereo,
+	monoToStereoButton,
 	preferredAudioLanguage,
 	playbackSpeedBoostGesture,
 	// Hide features (subject present → enable → vanish on camera)
