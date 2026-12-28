@@ -76,6 +76,7 @@ import { settingsOnHover } from "./settingsOnHover";
 import { shareShortener } from "./shareShortener";
 import { sharpCorners } from "./sharpCorners";
 import { shortsAutoScroll } from "./shortsAutoScroll";
+import { showControlsWhileScrubbing } from "./showControlsWhileScrubbing";
 import { showExactUploadDate } from "./showExactUploadDate";
 import { showFullChapterTitleOnHover } from "./showFullChapterTitleOnHover";
 import { stableVolume } from "./stableVolume";
@@ -229,6 +230,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	showFullChapterTitleOnHover,
 	stableVolume,
 	pauseUntilClick,
+	showControlsWhileScrubbing,
 	// Demo-media completion batch: interaction demos and content-conditional hides
 	blockNumberKeySeeking,
 	hidePlaylistsFromHomePage,

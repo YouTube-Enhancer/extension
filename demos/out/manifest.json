@@ -2360,6 +2360,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Show controls while scrubbing",
+      "featureId": "showControlsWhileScrubbing",
+      "id": "showControlsWhileScrubbing",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T06:31:44.956Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "6f82938fcd5bd097f1c2907f62e9e0c72402ba293a6ae32cdf50674de301225e",
+      "siteKey": "show-controls-while-scrubbing",
+      "startOffsetMs": 2222,
+      "video": "raw/showControlsWhileScrubbing.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Show exact upload date",
       "featureId": "showExactUploadDate",
       "id": "showExactUploadDate",
