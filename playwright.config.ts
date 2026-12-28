@@ -20,6 +20,9 @@ export default defineConfig({
 		},
 		{
 			name: "firefox",
+			// Snippet verification hunts signed-in live pages from the Chromium auth
+			// profile, which a Firefox context cannot load; Chromium project only.
+			testIgnore: /customCssSnippets\.spec\.ts$/,
 			use: {
 				...devices["Desktop Firefox"]
 			}

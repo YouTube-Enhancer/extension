@@ -1,0 +1,58 @@
+[
+	{
+		"blurb": "Fade videos you have already started in the up next sidebar so unwatched picks stand out.",
+		"caveat": "Only sidebar rows carrying a watch-progress bar are dimmed, and only on watch pages. Home and search cards are not dimmed by this rule.",
+		"code": "ytd-watch-next-secondary-results-renderer yt-lockup-view-model:has(.ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment),\nytd-watch-next-secondary-results-renderer ytd-compact-video-renderer:has(.ytd-thumbnail-overlay-resume-playback-renderer #progress) {\n\topacity: 0.55 !important;\n}",
+		"id": "dim-watched-videos-in-up-next",
+		"lastVerified": "2026-12-28",
+		"title": "Dim watched videos in up next"
+	},
+	{
+		"blurb": "Hide the comments section on watch pages for a distraction-free player column.",
+		"caveat": "Covers the comments panel and the in-page comments container. The description, channel row, and engagement buttons above the comments are unaffected, and there is no toggle: remove the rule (or turn Custom CSS off) to get comments back.",
+		"code": "ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-comments-section\"],\nytd-comments.ytd-watch-flexy {\n\tdisplay: none !important;\n}",
+		"id": "hide-comments-on-watch-pages",
+		"lastVerified": "2026-12-28",
+		"title": "Hide comments on watch pages"
+	},
+	{
+		"blurb": "Remove the views and upload-date line under video titles on feed and search cards.",
+		"caveat": "Do not combine this with the Show Exact Upload Date feature: that feature writes its date into the same line this rule hides, so the date would disappear too.",
+		"code": "#metadata-line.ytd-video-meta-block,\n#metadata-line.ytd-grid-video-renderer,\n.ytContentMetadataViewModelMetadataRow {\n\tdisplay: none !important;\n}",
+		"id": "hide-the-views-and-date-line",
+		"lastVerified": "2026-12-28",
+		"title": "Hide the views and date line"
+	},
+	{
+		"blurb": "Truncate card titles to one line instead of two for a denser feed.",
+		"caveat": "Long titles end with an ellipsis on the card; the full title is still on the watch page. Cards also get slightly shorter, leaving a bit more whitespace under truncated rows.",
+		"code": "#video-title,\na#video-title-link,\n.ytLockupMetadataViewModelTitle,\n.ytLockupMetadataViewModelTitle .ytAttributedStringWhiteSpacePreWrap {\n\tdisplay: block;\n\tmax-width: 100%;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\twhite-space: nowrap !important;\n}",
+		"id": "one-line-video-titles",
+		"lastVerified": "2026-12-28",
+		"title": "One-line video titles"
+	},
+	{
+		"blurb": "Shrink the oversized watch page title so the video itself dominates.",
+		"caveat": "Only the title above the player changes; card titles on home and search are unaffected. Edit the font-size value to taste, everything else can stay.",
+		"code": ".title.ytd-video-primary-info-renderer yt-formatted-string.ytd-video-primary-info-renderer {\n\tfont-size: 16px !important;\n\tline-height: 1.4 !important;\n}",
+		"id": "smaller-watch-page-title",
+		"lastVerified": "2026-12-28",
+		"title": "Smaller watch page title"
+	},
+	{
+		"blurb": "Remove the voice search microphone button from the masthead search bar.",
+		"caveat": "Typed search is unaffected. This only hides the microphone button in the top search bar.",
+		"code": "ytd-masthead #voice-search-button.ytd-masthead {\n\tdisplay: none !important;\n}",
+		"id": "hide-the-voice-search-microphone",
+		"lastVerified": "2026-12-28",
+		"title": "Hide the voice search microphone"
+	},
+	{
+		"blurb": "Desaturate thumbnails until you hover them, so loud covers stop shouting from the feed.",
+		"caveat": "Hovering a card restores full colour, including during hover previews. The effect applies to every thumbnail variant, home, search, and sidebar alike.",
+		"code": "ytd-thumbnail img,\nyt-thumbnail-view-model img {\n\tfilter: saturate(0.65);\n}\n\nytd-rich-item-renderer:hover ytd-thumbnail img,\nytd-video-renderer:hover ytd-thumbnail img,\nytd-compact-video-renderer:hover ytd-thumbnail img {\n\tfilter: saturate(1);\n}",
+		"id": "muted-thumbnails-until-hover",
+		"lastVerified": "2026-12-28",
+		"title": "Muted thumbnails until hover"
+	}
+]
