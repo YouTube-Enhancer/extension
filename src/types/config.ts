@@ -134,6 +134,7 @@ export type configuration = {
 	customSeekDuration: { enabled: boolean; jumpBy: number };
 	deepDarkCSS: { colors: DeepDarkCustomThemeColors; enabled: boolean; preset: DeepDarkPreset };
 	defaultToOriginalAudioTrack: { enabled: boolean };
+	disableGuideDragOverPlayerControls: { enabled: boolean };
 	disableVideoPreviews: { enabled: boolean };
 	featureMenu: { openType: FeatureMenuOpenType };
 	flipVideoButtons: {

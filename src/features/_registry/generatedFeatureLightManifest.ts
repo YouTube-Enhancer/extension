@@ -75,6 +75,9 @@ export const featureLightManifest = {
 		defaultToOriginalAudioTrack: {
 			enabled: false
 		},
+		disableGuideDragOverPlayerControls: {
+			enabled: false
+		},
 		disableVideoPreviews: {
 			enabled: false
 		},
@@ -407,6 +410,7 @@ export const featureLightManifest = {
 		"customSeekDuration",
 		"deepDarkCSS",
 		"defaultToOriginalAudioTrack",
+		"disableGuideDragOverPlayerControls",
 		"disableVideoPreviews",
 		"flipVideoButtons",
 		"forwardRewindButtons",

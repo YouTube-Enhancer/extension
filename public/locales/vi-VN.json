@@ -600,6 +600,12 @@
 							"title": "Always defaults to the original audio track"
 						}
 					},
+					"disableGuideDragOverPlayerControls": {
+						"enable": {
+							"label": "Scrub from the timeline start",
+							"title": "Lets you drag the timeline from the very start without opening the guide menu; swiping from the left edge anywhere else still opens the guide"
+						}
+					},
 					"disableVideoPreviews": {
 						"enable": {
 							"label": "Disable video previews",
