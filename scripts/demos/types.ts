@@ -79,7 +79,7 @@ export type DemoScenario = {
 	/** Caption rendered under the video on the site. */
 	caption: string;
 	/** Extension feature id; drives the emitted `<featureId>.mp4` filename. */
-	featureId: string;
+	featureId: FeatureKeys;
 	/** Scenario stem: unique across scenarios; working file name in `demos/out`. */
 	id: string;
 	/**
@@ -143,11 +143,13 @@ export type DemoScenario = {
 };
 
 /**
- * All demo clips for ONE extension feature, authored in one file
- * (maintainer direction: one demo file per feature; a setting that gets
- * its own demo lives under `settings`, keyed by its exact config path —
- * the editor suggests valid paths for that feature, so a typo'd or
- * foreign setting cannot be keyed).
+ * All demo clips for ONE extension feature, authored in one file, for
+ * features that need setting-specific clips (maintainer direction: one
+ * demo file per feature; a setting that gets its own demo lives under
+ * `settings`, keyed by its exact config path: the editor suggests valid
+ * paths for that feature, so a typo'd or foreign setting cannot be
+ * keyed). A feature with exactly one clip annotates that clip directly
+ * as {@link DemoScenario} instead; see `docs/DEMOS.md`.
  */
 export type FeatureDemo<K extends FeatureKeys = FeatureKeys> = {
 	base?: FeatureDemoClip;

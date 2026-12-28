@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { expect } from "@/tests/harness";
 
-import type { FeatureDemo } from "../types";
+import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
 
@@ -68,53 +68,48 @@ async function readGuideState(page: Page): Promise<{ open: boolean; swipeOpen: b
  * real Chrome and in the feature spec). The control half shows the guide stealing that drag;
  * the enabled half shows the same drag scrubbing with the guide closed.
  */
-export const disableGuideDragOverPlayerControls: FeatureDemo<"disableGuideDragOverPlayerControls"> =
-	{
-		base: {
-			caption: "Scrub from the timeline start",
-			id: "disableGuideDragOverPlayerControls",
-			pageType: "watch",
-			recordSize: { height: 450, width: 800 },
-			requirements: ["autoPlay"],
-			run: async (page) => {
-				// Pinned off: the control half is the guide really stealing the drag.
-				await disableFeature(page, "disableGuideDragOverPlayerControls.enabled");
-				await showCaption(page, "Dragging the timeline start opens the guide menu");
-				// Dwell so the opening narration can be read.
-				await page.waitForTimeout(2000);
+export const disableGuideDragOverPlayerControls: DemoScenario = {
+	caption: "Scrub from the timeline start",
+	featureId: "disableGuideDragOverPlayerControls",
+	id: "disableGuideDragOverPlayerControls",
+	pageType: "watch",
+	recordSize: { height: 450, width: 800 },
+	requirements: ["autoPlay"],
+	run: async (page) => {
+		// Pinned off: the control half is the guide really stealing the drag.
+		await disableFeature(page, "disableGuideDragOverPlayerControls.enabled");
+		await showCaption(page, "Dragging the timeline start opens the guide menu");
+		// Dwell so the opening narration can be read.
+		await page.waitForTimeout(2000);
 
-				await hideCaption(page);
-				await hoverTimeline(page);
-				await dragTimelineFromStart(page);
-				// Control gate: without the feature the guide really opens on this drag.
-				await expect
-					.poll(async () => (await readGuideState(page)).open, { timeout: 10000 })
-					.toBe(true);
-				await closeGuide(page);
+		await hideCaption(page);
+		await hoverTimeline(page);
+		await dragTimelineFromStart(page);
+		// Control gate: without the feature the guide really opens on this drag.
+		await expect.poll(async () => (await readGuideState(page)).open, { timeout: 10000 }).toBe(true);
+		await closeGuide(page);
 
-				await showCaption(page, "Enable it and the same drag scrubs instead");
-				await enableFeature(page, "disableGuideDragOverPlayerControls.enabled");
-				// Sanity gate: over the timeline the drawer reports swipeOpen false (our write).
-				await hoverTimeline(page);
-				await expect
-					.poll(async () => (await readGuideState(page)).swipeOpen, { timeout: 15000 })
-					.toBe(false);
+		await showCaption(page, "Enable it and the same drag scrubs instead");
+		await enableFeature(page, "disableGuideDragOverPlayerControls.enabled");
+		// Sanity gate: over the timeline the drawer reports swipeOpen false (our write).
+		await hoverTimeline(page);
+		await expect
+			.poll(async () => (await readGuideState(page)).swipeOpen, { timeout: 15000 })
+			.toBe(false);
 
-				const timeBefore =
-					(await page.evaluate(
-						() => document.querySelector<HTMLVideoElement>("#movie_player video")?.currentTime
-					)) ?? -1;
-				const { seekingWhileHeld, timeAfter } = await dragTimelineFromStart(page);
-				// The same drag now scrubs and the guide never opens.
-				expect(seekingWhileHeld).toBe(true);
-				expect((await readGuideState(page)).open).toBe(false);
-				expect(timeAfter).toBeGreaterThan(timeBefore + 20);
+		const timeBefore =
+			(await page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.currentTime
+			)) ?? -1;
+		const { seekingWhileHeld, timeAfter } = await dragTimelineFromStart(page);
+		// The same drag now scrubs and the guide never opens.
+		expect(seekingWhileHeld).toBe(true);
+		expect((await readGuideState(page)).open).toBe(false);
+		expect(timeAfter).toBeGreaterThan(timeBefore + 20);
 
-				// Trailing beat: the narration needs its window past the gate.
-				await page.waitForTimeout(2600);
-				await hideCaption(page);
-			},
-			siteKey: "scrub-from-the-timeline-start"
-		},
-		featureId: "disableGuideDragOverPlayerControls"
-	};
+		// Trailing beat: the narration needs its window past the gate.
+		await page.waitForTimeout(2600);
+		await hideCaption(page);
+	},
+	siteKey: "scrub-from-the-timeline-start"
+};

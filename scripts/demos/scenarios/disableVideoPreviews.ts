@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { expect } from "@/tests/harness";
 
-import type { FeatureDemo } from "../types";
+import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
 
@@ -73,42 +73,40 @@ async function readPreviewState(page: Page): Promise<PreviewState> {
  * second hover is a fresh card, because the global preview host starts over
  * for a new pointer entry.
  */
-export const disableVideoPreviews: FeatureDemo<"disableVideoPreviews"> = {
-	base: {
-		caption: "Disable video previews",
-		id: "disableVideoPreviews",
-		pageType: "home",
-		run: async (page) => {
-			// Pinned off: the control half is the preview really playing.
-			await disableFeature(page, "disableVideoPreviews.enabled");
-			await showCaption(page, "Hovering a home thumbnail starts a muted preview");
-			// Dwell so the opening narration can be read before the hover.
-			await page.waitForTimeout(2000);
+export const disableVideoPreviews: DemoScenario = {
+	caption: "Disable video previews",
+	featureId: "disableVideoPreviews",
+	id: "disableVideoPreviews",
+	pageType: "home",
+	run: async (page) => {
+		// Pinned off: the control half is the preview really playing.
+		await disableFeature(page, "disableVideoPreviews.enabled");
+		await showCaption(page, "Hovering a home thumbnail starts a muted preview");
+		// Dwell so the opening narration can be read before the hover.
+		await page.waitForTimeout(2000);
 
-			await hoverHomeCard(page, 0);
-			// Control gate: without the feature the preview really plays, so the
-			// silence after the enable is the feature and not a dead feed.
-			await expect
-				.poll(() => readPreviewState(page).then((state) => state.playingVideos), {
-					timeout: 15000
-				})
-				.toBeGreaterThan(0);
-			await expect(page.locator(previewContainerSelector)).not.toHaveCSS("display", "none");
+		await hoverHomeCard(page, 0);
+		// Control gate: without the feature the preview really plays, so the
+		// silence after the enable is the feature and not a dead feed.
+		await expect
+			.poll(() => readPreviewState(page).then((state) => state.playingVideos), {
+				timeout: 15000
+			})
+			.toBeGreaterThan(0);
+		await expect(page.locator(previewContainerSelector)).not.toHaveCSS("display", "none");
 
-			await showCaption(page, "The feature blocks the preview before it starts");
-			await enableFeature(page, "disableVideoPreviews.enabled");
-			// A fresh card, a fresh hover: the pointer entry is what restarts the host.
-			await hoverHomeCard(page, 1);
+		await showCaption(page, "The feature blocks the preview before it starts");
+		await enableFeature(page, "disableVideoPreviews.enabled");
+		// A fresh card, a fresh hover: the pointer entry is what restarts the host.
+		await hoverHomeCard(page, 1);
 
-			// Sanity gate: held well past the ~1 s activation the control proved,
-			// nothing may play and the overlay may never show.
-			await expectNoPreviewPlaying(page, 3000);
+		// Sanity gate: held well past the ~1 s activation the control proved,
+		// nothing may play and the overlay may never show.
+		await expectNoPreviewPlaying(page, 3000);
 
-			// Trailing beat: the narration needs its window past the gate.
-			await page.waitForTimeout(2600);
-			await hideCaption(page);
-		},
-		siteKey: "disable-video-previews"
+		// Trailing beat: the narration needs its window past the gate.
+		await page.waitForTimeout(2600);
+		await hideCaption(page);
 	},
-	featureId: "disableVideoPreviews"
+	siteKey: "disable-video-previews"
 };

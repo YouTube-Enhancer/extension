@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { expect } from "@/tests/harness";
 
-import type { FeatureDemo } from "../types";
+import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
 
@@ -71,49 +71,47 @@ async function readInfoLineDate(page: Page): Promise<InfoLineDateState> {
  * gate runs first so "the text became a date" cannot pass on a page that never
  * showed a relative date to begin with.
  */
-export const showExactUploadDate: FeatureDemo<"showExactUploadDate"> = {
-	base: {
-		caption: "Show exact upload date",
-		id: "showExactUploadDate",
-		pageType: "watch",
-		run: async (page) => {
-			// Pinned off: the control half is this page's own relative date.
-			await disableFeature(page, "showExactUploadDate.enabled");
-			await showCaption(page, "The info line dates the video by how long ago");
-			// Dwell so the opening narration can be read while the info line settles.
-			await page.waitForTimeout(2000);
+export const showExactUploadDate: DemoScenario = {
+	caption: "Show exact upload date",
+	featureId: "showExactUploadDate",
+	id: "showExactUploadDate",
+	pageType: "watch",
+	run: async (page) => {
+		// Pinned off: the control half is this page's own relative date.
+		await disableFeature(page, "showExactUploadDate.enabled");
+		await showCaption(page, "The info line dates the video by how long ago");
+		// Dwell so the opening narration can be read while the info line settles.
+		await page.waitForTimeout(2000);
 
-			// Control: YouTube's own relative date is the thing being replaced.
-			await expect
-				.poll(() => readInfoLineDate(page), { timeout: 20_000 })
-				.toMatchObject({ hidden: false, relative: true });
+		// Control: YouTube's own relative date is the thing being replaced.
+		await expect
+			.poll(() => readInfoLineDate(page), { timeout: 20_000 })
+			.toMatchObject({ hidden: false, relative: true });
 
-			await showCaption(page, "One toggle swaps it for the exact upload date");
-			await enableFeature(page, "showExactUploadDate.enabled");
+		await showCaption(page, "One toggle swaps it for the exact upload date");
+		await enableFeature(page, "showExactUploadDate.enabled");
 
-			// Sanity gate: our carrier is hidden, our span shows a year, and the
-			// relative text is gone from view.
-			await expect
-				.poll(
-					async () => {
-						const state = await readInfoLineDate(page);
-						return (
-							state.hidden &&
-							!state.relative &&
-							state.exact !== null &&
-							YEAR_PATTERN.test(state.exact) &&
-							!/ago/i.test(state.exact)
-						);
-					},
-					{ message: "the exact upload date never replaced the relative one", timeout: 30_000 }
-				)
-				.toBe(true);
+		// Sanity gate: our carrier is hidden, our span shows a year, and the
+		// relative text is gone from view.
+		await expect
+			.poll(
+				async () => {
+					const state = await readInfoLineDate(page);
+					return (
+						state.hidden &&
+						!state.relative &&
+						state.exact !== null &&
+						YEAR_PATTERN.test(state.exact) &&
+						!/ago/i.test(state.exact)
+					);
+				},
+				{ message: "the exact upload date never replaced the relative one", timeout: 30_000 }
+			)
+			.toBe(true);
 
-			// Trailing beat: the narration needs its window past the gate.
-			await page.waitForTimeout(2600);
-			await hideCaption(page);
-		},
-		siteKey: "show-exact-upload-date"
+		// Trailing beat: the narration needs its window past the gate.
+		await page.waitForTimeout(2600);
+		await hideCaption(page);
 	},
-	featureId: "showExactUploadDate"
+	siteKey: "show-exact-upload-date"
 };
