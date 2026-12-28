@@ -51,6 +51,7 @@ import { miniPlayerButton } from "./miniPlayerButton";
 import { monoToStereoButton } from "./monoToStereo";
 import { openTranscript } from "./openTranscript";
 import { pauseBackgroundPlayers } from "./pauseBackgroundPlayers";
+import { pauseUntilClick } from "./pauseUntilClick";
 import { playbackSpeedBoostGesture } from "./playbackSpeedBoostGesture";
 import { playbackSpeedButtons } from "./playbackSpeedButtons";
 import { playerQuality } from "./playerQuality";
@@ -227,6 +228,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	hideNewBadge,
 	showFullChapterTitleOnHover,
 	stableVolume,
+	pauseUntilClick,
 	// Demo-media completion batch: interaction demos and content-conditional hides
 	blockNumberKeySeeking,
 	hidePlaylistsFromHomePage,

@@ -1790,6 +1790,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Pause videos until clicked",
+      "featureId": "pauseUntilClick",
+      "id": "pauseUntilClick",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-28T06:31:32.405Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "7663a11549b944e736068f88af30d7f9c501f290efaac492fb77586e77bee0cf",
+      "siteKey": "pause-videos-until-clicked",
+      "startOffsetMs": 2301,
+      "video": "raw/pauseUntilClick.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Per-channel playback speed",
       "featureId": "playerSpeed",
       "id": "perChannelSpeed",
