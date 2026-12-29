@@ -2227,6 +2227,63 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Screenshot date format",
+      "featureId": "screenshotButton",
+      "id": "screenshotDateFormat",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-29T08:27:56.418Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "99d3c9f7eaca8eb0e04dc4066eb8eb8341e3724e0ab7baab7b17b381a2a2761a",
+      "siteKey": "date-format",
+      "startOffsetMs": 4028,
+      "video": "raw/screenshotDateFormat.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Screenshot file name template",
+      "featureId": "screenshotButton",
+      "id": "screenshotFileName",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-29T08:27:42.333Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "99d3c9f7eaca8eb0e04dc4066eb8eb8341e3724e0ab7baab7b17b381a2a2761a",
+      "siteKey": "screenshot-file-name-template",
+      "startOffsetMs": 3701,
+      "video": "raw/screenshotFileName.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Screenshot format",
+      "featureId": "screenshotButton",
+      "id": "screenshotFormat",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-29T08:27:28.801Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "99d3c9f7eaca8eb0e04dc4066eb8eb8341e3724e0ab7baab7b17b381a2a2761a",
+      "siteKey": "screenshot-format",
+      "startOffsetMs": 2862,
+      "video": "raw/screenshotFormat.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Save screenshots to the clipboard",
       "featureId": "screenshotButton",
       "id": "screenshotSaveType",
@@ -2241,6 +2298,44 @@
       "siteKey": "screenshot-save-type",
       "startOffsetMs": 2822,
       "video": "raw/screenshotSaveType.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Screenshot timestamp format",
+      "featureId": "screenshotButton",
+      "id": "screenshotTimestampFormat",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-29T08:28:11.050Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "99d3c9f7eaca8eb0e04dc4066eb8eb8341e3724e0ab7baab7b17b381a2a2761a",
+      "siteKey": "video-timestamp-format",
+      "startOffsetMs": 3820,
+      "video": "raw/screenshotTimestampFormat.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Screenshot timestamp separator",
+      "featureId": "screenshotButton",
+      "id": "screenshotTimestampSeparator",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-29T08:28:24.205Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "99d3c9f7eaca8eb0e04dc4066eb8eb8341e3724e0ab7baab7b17b381a2a2761a",
+      "siteKey": "timestamp-separator",
+      "startOffsetMs": 3345,
+      "video": "raw/screenshotTimestampSeparator.video.webm"
     },
     {
       "audio": true,

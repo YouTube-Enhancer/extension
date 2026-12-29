@@ -1,12 +1,51 @@
+import type { Page } from "@playwright/test";
+
 import { expectFeatureButtonToBeTruthy } from "@/src/utils/_tests/assertions";
 import { placementRecord } from "@/src/utils/_tests/constants";
 import { enableFeature, setOption } from "@/src/utils/_tests/features";
 import { ensurePlayerControlsVisible } from "@/src/utils/_tests/pageSetup";
+import { defaultScreenshotFilenameTemplate } from "@/src/utils/format/filenameTemplate";
 import { expect } from "@/tests/harness";
 
 import type { FeatureDemo } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
+
+/**
+ * Shared capture beat for the filename-setting clips: placement pinned left,
+ * `saveAs: "both"` so the feature's own success tooltip is the on-camera
+ * proof (the silent file path alone shows nothing), a real pointer click,
+ * tooltip asserted first (short-lived), then the download awaited and its
+ * suggested filename returned for the calling clip's hard gate.
+ */
+async function captureScreenshot(page: Page, configCaption: string): Promise<string> {
+	await setOption(page, "screenshotButton.button.placement", placementRecord.left);
+	await setOption(page, "screenshotButton.saveAs", "both");
+	await enableFeature(page, "screenshotButton.button.enabled");
+	await showCaption(page, configCaption);
+	await page.waitForTimeout(2000);
+
+	await ensurePlayerControlsVisible(page, "watch");
+	await expectFeatureButtonToBeTruthy(page, "yte-feature-screenshotButton-button");
+	const button = page.locator("#yte-feature-screenshotButton-button");
+	const box = await button.boundingBox();
+	if (!box) throw new Error("screenshot button has no bounding box");
+
+	await hideCaption(page);
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+	await page.waitForTimeout(900);
+
+	const downloadPromise = page.waitForEvent("download", { timeout: 15_000 });
+	await page.mouse.down();
+	await page.waitForTimeout(140);
+	await page.mouse.up();
+	await showCaption(page, "The tooltip confirms the clipboard copy");
+	await expect(page.locator("#yte-feature-screenshotButton-tooltip")).toBeVisible({
+		timeout: 5_000
+	});
+	const download = await downloadPromise;
+	return download.suggestedFilename();
+}
 
 export const screenshotButton: FeatureDemo<"screenshotButton"> = {
 	/**
@@ -81,6 +120,53 @@ export const screenshotButton: FeatureDemo<"screenshotButton"> = {
 	},
 	featureId: "screenshotButton",
 	settings: {
+		"screenshotButton.dateFormat": {
+			caption: "Screenshot date format",
+			id: "screenshotDateFormat",
+			pageType: "watch",
+			run: async (page) => {
+				// The shipped default template, pinned so the date tail is the only variable.
+				await setOption(page, "screenshotButton.filename", defaultScreenshotFilenameTemplate);
+				await setOption(page, "screenshotButton.dateFormat", "date");
+				const filename = await captureScreenshot(page, "The date format shapes the file name");
+				// Hard gate: YYYY-MM-DD tail before the extension (the iso default appends a time).
+				expect(filename).toMatch(/-\d{4}-\d{2}-\d{2}\.png$/);
+				await page.waitForTimeout(2600);
+				await hideCaption(page);
+			},
+			siteKey: "date-format"
+		},
+		"screenshotButton.filename": {
+			caption: "Screenshot file name template",
+			id: "screenshotFileName",
+			pageType: "watch",
+			run: async (page) => {
+				await setOption(page, "screenshotButton.filename", "myshot-{date}");
+				const filename = await captureScreenshot(
+					page,
+					"The file name template names every screenshot"
+				);
+				// Hard gate: the custom template prefix lands verbatim in the file name.
+				expect(filename).toMatch(/^myshot-.+\.png$/);
+				await page.waitForTimeout(2600);
+				await hideCaption(page);
+			},
+			siteKey: "screenshot-file-name-template"
+		},
+		"screenshotButton.format": {
+			caption: "Screenshot format",
+			id: "screenshotFormat",
+			pageType: "watch",
+			run: async (page) => {
+				await setOption(page, "screenshotButton.format", "jpeg");
+				const filename = await captureScreenshot(page, "Screenshots save as JPEG files");
+				// Hard gate: the written file carries the chosen format's extension.
+				expect(filename).toMatch(/\.(jpe?g)$/i);
+				await page.waitForTimeout(2600);
+				await hideCaption(page);
+			},
+			siteKey: "screenshot-format"
+		},
 		/**
 		 * Screenshot save type (clipboard): the feature's own success tooltip
 		 * is the visible proof the clipboard path ran — and unlike the silent
@@ -143,6 +229,43 @@ export const screenshotButton: FeatureDemo<"screenshotButton"> = {
 				await hideCaption(page);
 			},
 			siteKey: "screenshot-save-type"
+		},
+		"screenshotButton.timestampFormat": {
+			caption: "Screenshot timestamp format",
+			id: "screenshotTimestampFormat",
+			pageType: "watch",
+			run: async (page) => {
+				await setOption(page, "screenshotButton.filename", "ts-{video timestamp}");
+				await setOption(page, "screenshotButton.timestampFormat", "mmss");
+				await setOption(page, "screenshotButton.timestampSeparator", "hyphen");
+				const filename = await captureScreenshot(page, "The timestamp format shapes the file name");
+				// Hard gate: MM-SS two-group timestamp (hhmmss would carry a third group).
+				expect(filename).toMatch(/^ts-\d{2}-\d{2}\.png$/);
+				await page.waitForTimeout(2600);
+				await hideCaption(page);
+			},
+			siteKey: "video-timestamp-format"
+		},
+		"screenshotButton.timestampSeparator": {
+			caption: "Screenshot timestamp separator",
+			id: "screenshotTimestampSeparator",
+			pageType: "watch",
+			run: async (page) => {
+				await setOption(page, "screenshotButton.filename", "ts-{video timestamp}");
+				await setOption(page, "screenshotButton.timestampFormat", "hhmmss");
+				await setOption(page, "screenshotButton.timestampSeparator", "colon");
+				const filename = await captureScreenshot(
+					page,
+					"The separator shapes the timestamp in the name"
+				);
+				// Hard gate: the colon separator survives formatting, then the filename
+				// sanitizer turns it into "_" on Windows (auto would be hyphens here),
+				// so underscore groups prove the colon path actually ran.
+				expect(filename).toMatch(/^ts-\d{2}_\d{2}_\d{2}\.png$/);
+				await page.waitForTimeout(2600);
+				await hideCaption(page);
+			},
+			siteKey: "timestamp-separator"
 		}
 	}
 };
