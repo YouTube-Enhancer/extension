@@ -36,10 +36,16 @@ export const metadata = createFeatureMetadata({
 					label: (t) => t((tr) => tr.settings.sections.globalVolume.settings.amount.label),
 					max: 100,
 					min: 1,
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.globalVolume.enable.label
-					},
+					parentSetting: (_ownSettings, allSettings) =>
+						allSettings.rememberVolume.enabled
+							? {
+									type: "specificOption",
+									value: (tr) => tr.pages.options.extras.optionDisabled.specificOption.globalVolume
+								}
+							: {
+									type: "singular",
+									value: (tr) => tr.settings.sections.globalVolume.enable.label
+								},
 					step: 1,
 					title: (t) => t((tr) => tr.settings.sections.globalVolume.settings.amount.title)
 				}

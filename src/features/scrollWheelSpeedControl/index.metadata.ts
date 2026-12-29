@@ -33,9 +33,14 @@ export const metadata = createFeatureMetadata({
 					component: "checkbox",
 					// The volume feature's enable toggle already refuses to turn on while the speed control is
 					// bare, so this is the reverse move: unchecking the modifier while volume is on must not
-					// create the same one-gesture conflict.
-					disabledReason: (t) =>
-						t((tr) => tr.pages.options.notifications.error.scrollWheelConflict.noModifier),
+					// create the same one-gesture conflict. When the speed control itself is off, the reason
+					// names that gate instead, so the conflict text does not show for a merely disabled feature.
+					disabledReason: (t, settings) =>
+						settings.scrollWheelVolumeControl.enabled
+							? t((tr) => tr.pages.options.notifications.error.scrollWheelConflict.noModifier)
+							: t((tr) => tr.pages.options.extras.optionDisabled.singular, {
+									OPTION: t((tr) => tr.settings.sections.scrollWheelSpeedControl.enable.label)
+								}),
 					disabledWhen: [
 						{ equals: false, setting: "scrollWheelSpeedControl.enabled" },
 						{
@@ -73,10 +78,17 @@ export const metadata = createFeatureMetadata({
 								}),
 							value: key
 						})),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.scrollWheelSpeedControl.enable.label
-					},
+					parentSetting: ({ enabled, holdModifierKey }) =>
+						enabled && !holdModifierKey
+							? {
+									type: "singular",
+									value: (tr) =>
+										tr.settings.sections.scrollWheelSpeedControl.settings.holdModifierKey.label
+								}
+							: {
+									type: "singular",
+									value: (tr) => tr.settings.sections.scrollWheelSpeedControl.enable.label
+								},
 					title: (t) =>
 						t(
 							(tr) => tr.settings.sections.scrollWheelSpeedControl.settings.modifierKey.select.title

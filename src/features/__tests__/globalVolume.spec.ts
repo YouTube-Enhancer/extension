@@ -254,15 +254,23 @@ optionsTest.describe("globalVolume options", () => {
 			const globalVolumeAmount = page.getByLabel(globalVolumeAmountLabel, { exact: true });
 			await expect(globalVolumeCheckbox).toBeEnabled({ timeout: 15000 });
 			const conflictReason = async () => hoverTooltipText(page, globalVolumeLabel);
+			const amountReason = async () => hoverTooltipText(page, globalVolumeAmountLabel);
+			const amountParentReason = localeText("pages.options.extras.optionDisabled.singular").replace(
+				"{{OPTION}}",
+				globalVolumeLabel
+			);
 			await expect.poll(conflictReason).not.toMatch(globalVolumeConflictReason);
 			await setCheckbox(page, rememberVolumeLabel, true);
 			// This rendered state is what stops a user creating the volume conflict in the first place.
 			await expect(globalVolumeCheckbox).toBeDisabled();
 			await expect.poll(conflictReason).toMatch(globalVolumeConflictReason);
 			await expect(globalVolumeAmount).toBeDisabled();
+			await expect.poll(amountReason).toMatch(globalVolumeConflictReason);
 			await setCheckbox(page, rememberVolumeLabel, false);
 			await expect(globalVolumeCheckbox).toBeEnabled();
 			await expect.poll(conflictReason).not.toMatch(globalVolumeConflictReason);
+			await expect(globalVolumeAmount).toBeDisabled();
+			await expect.poll(amountReason).toMatch(amountParentReason);
 		}
 	);
 });

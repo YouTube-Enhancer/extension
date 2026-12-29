@@ -13,7 +13,9 @@ import {
 	expectFeatureSilentOnNonTargetPage,
 	setOption
 } from "@/src/utils/_tests/features";
+import { localeText } from "@/src/utils/_tests/locale";
 import { navigateToPageType, spaNavigateToRelatedVideo } from "@/src/utils/_tests/navigation";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { pageSetup } from "@/src/utils/_tests/pageSetup";
 import {
 	adjustWithScrollWheel,
@@ -30,7 +32,7 @@ import {
 	WHEEL_DELTA_PER_NOTCH
 } from "@/src/utils/_tests/player";
 import { resolvePageTypes } from "@/src/utils/_tests/utils";
-import { expect, test } from "@/tests/harness";
+import { expect, optionsTest, test } from "@/tests/harness";
 const { home, shorts, watch } = pageTypeRecord;
 const { right } = placementRecord;
 const testPages = resolvePageTypes(metadata.dependencies?.includePages);
@@ -40,6 +42,14 @@ const steps = 5;
 const CONTEXT_MENU_CLASS = "yte-context-menu-visible";
 const SETTINGS_MENU_SELECTOR = ".ytp-settings-menu:not(#yte-feature-menu)";
 const VOLUME_BOOST_BUTTON_ID = "yte-feature-volumeBoostButton-button";
+// The rendered labels the options-page test drives; they come from the same locale entries the metadata points at.
+const enableLabel = localeText("settings.sections.scrollWheelVolumeControl.enable.label");
+const holdModifierKeyLabel = localeText(
+	"settings.sections.scrollWheelVolumeControl.settings.holdModifierKey.label"
+);
+const modifierKeySelectLabel = localeText(
+	"settings.sections.scrollWheelVolumeControl.settings.holdModifierKey.select.label"
+);
 
 /** Dispatches a bubbling mouse event on the player container and reports whether a handler cancelled it. */
 async function dispatchMouseEventOnPlayer(page: Page, type: string): Promise<boolean> {
@@ -431,4 +441,27 @@ test.describe("scrollWheelVolumeControl", () => {
 
 test(`enabling on ${home}, a non-target page, raises no errors`, async ({ page }) => {
 	await expectFeatureSilentOnNonTargetPage(page, "scrollWheelVolumeControl.enabled", home);
+});
+
+optionsTest.describe("scrollWheelVolumeControl options", () => {
+	optionsTest("modifier key select names the gate that is actually off", async ({ page }) => {
+		// Both scroll wheel controls label their select "Modifier key", so filter to this feature first;
+		// otherwise label lookups would land on the speed control's select.
+		await page
+			.getByPlaceholder(localeText("pages.options.extras.settingSearch.placeholder"))
+			.fill("scrollWheelVolumeControl");
+		const modifierKeySelect = page.getByLabel(modifierKeySelectLabel, { exact: true });
+		const reason = async () => hoverTooltipText(page, modifierKeySelectLabel);
+		const singular = (option: string) =>
+			localeText("pages.options.extras.optionDisabled.singular").replace("{{OPTION}}", option);
+		// At defaults the feature is off, so enabling it is the gate the tooltip has to name. The speed
+		// control's holdModifierKey defaults to true, so the volume enable is not conflict-disabled here.
+		await expect(modifierKeySelect).toBeDisabled({ timeout: 15000 });
+		await expect.poll(reason, { timeout: 15000 }).toBe(singular(enableLabel));
+		await setCheckbox(page, enableLabel, true);
+		// holdModifierKey defaults to false, so enabling the feature alone leaves the select disabled, and
+		// the tooltip has to name that gate instead of the already-on feature.
+		await expect(modifierKeySelect).toBeDisabled();
+		await expect.poll(reason, { timeout: 15000 }).toBe(singular(holdModifierKeyLabel));
+	});
 });

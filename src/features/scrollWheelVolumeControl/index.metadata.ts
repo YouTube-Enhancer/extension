@@ -79,10 +79,17 @@ export const metadata = createFeatureMetadata({
 								}),
 							value: key
 						})),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.scrollWheelVolumeControl.enable.label
-					},
+					parentSetting: ({ enabled, holdModifierKey }) =>
+						enabled && !holdModifierKey
+							? {
+									type: "singular",
+									value: (tr) =>
+										tr.settings.sections.scrollWheelVolumeControl.settings.holdModifierKey.label
+								}
+							: {
+									type: "singular",
+									value: (tr) => tr.settings.sections.scrollWheelVolumeControl.enable.label
+								},
 					title: (t) =>
 						t(
 							(tr) =>

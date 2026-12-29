@@ -9,7 +9,9 @@ import {
 	expectFeatureSilentOnNonTargetPage,
 	setOption
 } from "@/src/utils/_tests/features";
+import { localeText } from "@/src/utils/_tests/locale";
 import { navigateToPageType } from "@/src/utils/_tests/navigation";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { hasPaintedPixels, OSD_SELECTOR } from "@/src/utils/_tests/osd";
 import {
 	adjustWithScrollWheel,
@@ -21,7 +23,7 @@ import {
 	waitForScrollWheelControl
 } from "@/src/utils/_tests/player";
 import { resolvePageTypes } from "@/src/utils/_tests/utils";
-import { expect, test } from "@/tests/harness";
+import { expect, optionsTest, test } from "@/tests/harness";
 
 // Speed control always requires a modifier key; start at 1.0 so both increase (→1.25) and decrease (→0.75) are in range
 const { home, watch } = pageTypeRecord;
@@ -30,6 +32,21 @@ const steps = 0.25;
 const testPages = resolvePageTypes(metadata.dependencies?.includePages);
 // "altKey" is the helper's default modifier, so the Alt cases are already covered by the per-page tests below.
 const modifierKeys = ["ctrlKey", "shiftKey"] as const;
+// The rendered labels and gate reasons the options cases drive, from the locale entries the metadata uses.
+const speedEnableLabel = localeText("settings.sections.scrollWheelSpeedControl.enable.label");
+const volumeEnableLabel = localeText("settings.sections.scrollWheelVolumeControl.enable.label");
+const holdModifierLabel = localeText(
+	"settings.sections.scrollWheelSpeedControl.settings.holdModifierKey.label"
+);
+const modifierKeyLabel = localeText(
+	"settings.sections.scrollWheelSpeedControl.settings.modifierKey.select.label"
+);
+const scrollWheelConflictReason = localeText(
+	"pages.options.notifications.error.scrollWheelConflict.noModifier"
+);
+const optionDisabledSingular = localeText("pages.options.extras.optionDisabled.singular");
+const speedEnableReason = optionDisabledSingular.replace("{{OPTION}}", speedEnableLabel);
+const holdModifierReason = optionDisabledSingular.replace("{{OPTION}}", holdModifierLabel);
 
 async function enableSpeedControl(page: Page, initialSpeed: number) {
 	await navigateToPageType(page, watch);
@@ -39,6 +56,18 @@ async function enableSpeedControl(page: Page, initialSpeed: number) {
 	await waitForScrollWheelControl(page, "speed", true);
 	await setValueOnYouTubePlayer(page, watch, "setPlaybackRate", initialSpeed);
 	await expect.poll(async () => getCurrentSpeed(page, watch)).toBe(initialSpeed);
+}
+
+// Both scroll wheel features label their hold-modifier checkbox alike, and the playback section renders
+// before the audio section, so the first match is the speed control's (the ordering hoverTooltipText
+// relies on for the same label). The click-and-poll shape follows setCheckbox for the controlled input.
+async function setSpeedHoldModifier(page: Page, checked: boolean) {
+	const checkbox = page.getByLabel(holdModifierLabel, { exact: true }).first();
+	await expect(checkbox).toBeEnabled({ timeout: 15000 });
+	if ((await checkbox.isChecked()) !== checked) {
+		await checkbox.click();
+	}
+	await expect(checkbox).toBeChecked({ checked, timeout: 15000 });
 }
 
 test.describe("scrollWheelSpeedControl", () => {
@@ -234,4 +263,52 @@ test.describe("scrollWheelSpeedControl", () => {
 
 test(`enabling on ${home}, a non-target page, raises no errors`, async ({ page }) => {
 	await expectFeatureSilentOnNonTargetPage(page, "scrollWheelSpeedControl.enabled", home);
+});
+optionsTest.describe("scrollWheelSpeedControl options", () => {
+	optionsTest(
+		"hold-modifier checkbox shows the enable reason at defaults and the conflict reason when volume is on",
+		async ({ page }) => {
+			const holdCheckbox = page.getByLabel(holdModifierLabel, { exact: true }).first();
+			const holdReason = async () => hoverTooltipText(page, holdModifierLabel);
+			// Disabled at defaults by the speed feature's own gate, so the reason names that gate and
+			// not the volume conflict, which is not in play while volume is off.
+			await expect(holdCheckbox).toBeDisabled({ timeout: 15000 });
+			await expect.poll(holdReason).toContain(speedEnableReason);
+			await expect.poll(holdReason).not.toContain(scrollWheelConflictReason);
+			await setCheckbox(page, speedEnableLabel, true);
+			await expect(holdCheckbox).toBeEnabled();
+			await expect.poll(holdReason).not.toContain(scrollWheelConflictReason);
+			// Turning volume on is allowed while the speed hold is on, and it closes this gate instead.
+			await setCheckbox(page, volumeEnableLabel, true);
+			await expect(holdCheckbox).toBeDisabled();
+			await expect.poll(holdReason).toContain(scrollWheelConflictReason);
+			await expect(
+				page.getByText(scrollWheelConflictReason, { exact: true }).first()
+			).toBeVisible();
+			await setCheckbox(page, volumeEnableLabel, false);
+			await expect(holdCheckbox).toBeEnabled();
+			await setCheckbox(page, speedEnableLabel, false);
+			await expect(holdCheckbox).toBeDisabled();
+		}
+	);
+	optionsTest(
+		"modifier key select names the hold-modifier setting when the speed control is on but hold is off",
+		async ({ page }) => {
+			const modifierSelect = page.getByLabel(modifierKeyLabel, { exact: true }).first();
+			const modifierReason = async () => hoverTooltipText(page, modifierKeyLabel);
+			await expect(modifierSelect).toBeDisabled({ timeout: 15000 });
+			await expect.poll(modifierReason).toContain(speedEnableReason);
+			await setCheckbox(page, speedEnableLabel, true);
+			// holdModifierKey defaults to true, so enabling the feature alone opens this gate.
+			await expect(modifierSelect).toBeEnabled();
+			await setSpeedHoldModifier(page, false);
+			await expect(modifierSelect).toBeDisabled();
+			await expect.poll(modifierReason).toContain(holdModifierReason);
+			await expect.poll(modifierReason).not.toContain(speedEnableReason);
+			await setSpeedHoldModifier(page, true);
+			await expect(modifierSelect).toBeEnabled();
+			await setCheckbox(page, speedEnableLabel, false);
+			await expect(modifierSelect).toBeDisabled();
+		}
+	);
 });
