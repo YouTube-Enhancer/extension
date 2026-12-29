@@ -150,6 +150,7 @@ function validateSettingsStructure<K extends FeatureKeys>(metadata: FeatureMetad
 
 		const {
 			component: comp,
+			disabledReason,
 			disabledWhen,
 			id,
 			input_type: inpType,
@@ -207,6 +208,25 @@ function validateSettingsStructure<K extends FeatureKeys>(metadata: FeatureMetad
 			for (const condition of disabledWhen) {
 				validateSettingCondition(condition, path, "disabledWhen");
 			}
+		}
+
+		// A setting that can be disabled must say why (visible disabledReason or the parentSetting
+		// gate text), and gate text without a disabledWhen can never show: both are silent/dead UX.
+		const hasDisabledWhen = Array.isArray(disabledWhen) && disabledWhen.length > 0;
+		if (hasDisabledWhen && disabledReason === undefined && parentSetting === undefined) {
+			throw new Error(
+				`Setting at "${path}" in feature "${metadata.id}" has disabledWhen but no disabledReason or parentSetting explaining why it is disabled`
+			);
+		}
+		if (!hasDisabledWhen && parentSetting !== undefined) {
+			throw new Error(
+				`Setting at "${path}" in feature "${metadata.id}" has parentSetting but no disabledWhen, so its gate text can never show`
+			);
+		}
+		if (!hasDisabledWhen && disabledReason !== undefined) {
+			throw new Error(
+				`Setting at "${path}" in feature "${metadata.id}" has disabledReason but no disabledWhen, so its reason can never show`
+			);
 		}
 
 		if (visibleWhen !== undefined) {
