@@ -447,7 +447,7 @@ optionsTest.describe("scrollWheelVolumeControl options", () => {
 	optionsTest("modifier key select names the gate that is actually off", async ({ page }) => {
 		// The volume select is labelled "Volume modifier key" (renamed from "Modifier key" when the
 		// two wheel controls' identical labels collided on the website), so filter to this feature
-		// first; the speed control's select stays "Modifier key".
+		// first; the speed control's select is "Speed modifier key".
 		await page
 			.getByPlaceholder(localeText("pages.options.extras.settingSearch.placeholder"))
 			.fill("scrollWheelVolumeControl");

@@ -39,7 +39,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Playback • 16 features (12 settings)</summary>
-<!-- setting-parents: {"Seek Duration":"Custom Seek Duration","Forward/rewind Time":"Forward/rewind Buttons","Gesture Speed Increment":"Playback Speed Boost Gesture","Playback Buttons Speed":"Playback Speed Buttons","Player Speed":"Forced Playback Speed","Speed Change Per Scroll Over Buttons":"Scroll Wheel Over Speed Buttons","Speed Change Per Scroll":"Scroll Wheel Speed Control","Player Quality":"Automatic Quality Adjustment","Quality Fallback Strategy":"Automatic Quality Adjustment","Frame Rate Preference":"Automatic Quality Adjustment","Modifier Key":"Scroll Wheel Speed Control","Per-channel Playback Speed":"Forced Playback Speed"} -->
+<!-- setting-parents: {"Seek Duration":"Custom Seek Duration","Forward/rewind Time":"Forward/rewind Buttons","Gesture Speed Increment":"Playback Speed Boost Gesture","Playback Buttons Speed":"Playback Speed Buttons","Player Speed":"Forced Playback Speed","Speed Change Per Scroll Over Buttons":"Scroll Wheel Over Speed Buttons","Speed Change Per Scroll":"Scroll Wheel Speed Control","Player Quality":"Automatic Quality Adjustment","Quality Fallback Strategy":"Automatic Quality Adjustment","Frame Rate Preference":"Automatic Quality Adjustment","Speed Modifier Key":"Scroll Wheel Speed Control","Per-channel Playback Speed":"Forced Playback Speed"} -->
 
 - **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
 - **Custom Seek Duration**: Customize the video seek duration
@@ -53,7 +53,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Forced Playback Speed**: Sets the video speed to what you choose below
 - **Scroll Wheel Over Speed Buttons**: Adjust the playback speed with the mouse scroll wheel while the pointer is over a speed button
 - **Scroll Wheel Speed Control**: Lets you use the scroll wheel to adjust the speed of the video you're watching
-- **When Holding Modifier Key**: Press a modifier key to enable speed adjustment with the scroll wheel
+- **When Holding Speed Modifier Key**: Press a modifier key to enable speed adjustment with the scroll wheel
 - **Show Controls While Scrubbing**: Keep the player controls visible while you hover or drag the timeline scrubber instead of fading them out
 - **Skip "Video Is Paused. Continue Watching?"**: Skips the idle dialog that pauses video playback
 - **Timestamp Preview**: Preview the video by hovering over a timestamp. Click the preview to start playback from that moment.
@@ -70,7 +70,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
   - Options: Higher, Lower
 - **Frame Rate Preference**: Prefer higher or lower frame rate when multiple formats are available
   - Options: Default, Higher FPS, Lower FPS
-- **Modifier Key**: The modifier key to use
+- **Speed Modifier Key**: The modifier key to use
   - Options: Alt key, Ctrl key, Shift key
 - **Per-channel Playback Speed**: Sets a specific playback speed for videos from a channel
 </details>

@@ -62,7 +62,7 @@ type WebsitePaths = {
 /**
  * Final filenames (decision 8, revised after maintainer review): the
  * stem = `<featureId>-<siteKey>` so a file always names BOTH the
- * feature and the page it demos (`scrollWheelVolumeControl-when-holding-modifier-key`,
+ * feature and the page it demos (`scrollWheelVolumeControl-when-holding-volume-modifier-key`,
  * `hideShorts-hide-on-home-feed`) — the page key alone could not say
  * which feature it belonged to (two wheel features offer a modifier
  * option), while the old featureId-only names could not say which page

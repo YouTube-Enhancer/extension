@@ -1234,12 +1234,12 @@
 						"title": "Adjust the speed change per scroll"
 					},
 					"holdModifierKey": {
-						"label": "When holding modifier key",
+						"label": "When holding speed modifier key",
 						"title": "Press a modifier key to enable speed adjustment with the scroll wheel"
 					},
 					"modifierKey": {
 						"select": {
-							"label": "Modifier key",
+							"label": "Speed modifier key",
 							"title": "The modifier key to use"
 						}
 					}
