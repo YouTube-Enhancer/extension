@@ -40,6 +40,9 @@ export const featureLightManifest = {
 		blockNumberKeySeeking: {
 			enabled: false
 		},
+		convertShortsToRegularVideo: {
+			enabled: false
+		},
 		copyTimestampUrlButton: {
 			button: {
 				enabled: false,
@@ -410,6 +413,7 @@ export const featureLightManifest = {
 		"automaticallyMaximizePlayer",
 		"automaticallyShowMoreVideosOnEndScreen",
 		"blockNumberKeySeeking",
+		"convertShortsToRegularVideo",
 		"copyTimestampUrlButton",
 		"customCSS",
 		"customFontFamily",

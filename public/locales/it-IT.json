@@ -582,6 +582,12 @@
 							"title": "Impedisce alla pressione 0-9 di attuare salti a una percentuale del video"
 						}
 					},
+					"convertShortsToRegularVideo": {
+						"enable": {
+							"label": "Convert Shorts to regular videos",
+							"title": "Opens Shorts links in the regular video player instead of the Shorts player"
+						}
+					},
 					"doubleClickLikeShorts": {
 						"enable": {
 							"label": "Double-click to like Shorts",

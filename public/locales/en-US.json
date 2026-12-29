@@ -594,6 +594,12 @@
 							"title": "Copies video URL with timestamp (?t=123)"
 						}
 					},
+					"convertShortsToRegularVideo": {
+						"enable": {
+							"label": "Convert Shorts to regular videos",
+							"title": "Opens Shorts links in the regular video player instead of the Shorts player"
+						}
+					},
 					"defaultToOriginalAudioTrack": {
 						"enable": {
 							"label": "Default to original audio track",

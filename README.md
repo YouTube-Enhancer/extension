@@ -35,7 +35,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 100 features
+## 🎛️ Features • 101 features
 
 <details>
 <summary>Playback • 16 features (12 settings)</summary>
@@ -131,7 +131,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Automation • 14 features (1 settings)</summary>
+<summary>Automation • 15 features (1 settings)</summary>
 <!-- setting-parents: {"Stable Volume State":"Automatically Set Stable Volume"} -->
 
 - **Auto Transfer Focus To Play/pause Button**: After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again
@@ -142,6 +142,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Automatically Enable Closed Captions**: Automatically enables closed captions when you load a video
 - **Automatically Maximize Player**: Automatically maximizes the player when you load a video
 - **Automatically Show More Videos On End Screen**: Automatically shows more videos on end screen when you load a video
+- **Convert Shorts To Regular Videos**: Opens Shorts links in the regular video player instead of the Shorts player
 - **Double-click To Like Shorts**: Likes a Short when you double-click the video
 - **Pause Background Players**: Pauses video players in background tabs when you start a new player in the foreground tab
 - **Pause Videos Until Clicked**: Stops videos from autoplaying when they load; playback starts only when you click play, and each new video starts paused

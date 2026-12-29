@@ -122,6 +122,7 @@ export type configuration = {
 	automaticTheaterMode: { enabled: boolean };
 	autoTransferFocus: { enabled: boolean };
 	blockNumberKeySeeking: { enabled: boolean };
+	convertShortsToRegularVideo: { enabled: boolean };
 	copyTimestampUrlButton: {
 		button: {
 			enabled: boolean;
