@@ -2528,6 +2528,25 @@
       "video": "raw/speedHoldModifier.video.webm"
     },
     {
+      "audio": true,
+      "audioFile": "raw/speedModifierKey.audio.webm",
+      "audioStartMs": 1798532800890.5,
+      "caption": "Speed modifier key",
+      "featureId": "scrollWheelSpeedControl",
+      "id": "speedModifierKey",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-29T08:26:50.611Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "29e040d6dee472a3ef6b239856aceda5390967c71553867fb54e6f9ce40c612c",
+      "siteKey": "speed-modifier-key",
+      "startOffsetMs": 7272,
+      "video": "raw/speedModifierKey.video.webm"
+    },
+    {
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,

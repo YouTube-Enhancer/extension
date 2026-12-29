@@ -139,6 +139,62 @@ export const scrollWheelSpeedControl: FeatureDemo<"scrollWheelSpeedControl"> = {
 			},
 			siteKey: "when-holding-speed-modifier-key"
 		},
+		/**
+		 * Speed modifier key: the select picks which key gates the wheel. At Alt (pinned, not the
+		 * persisted default), Ctrl-held notches do nothing and Alt-held notches raise the rate —
+		 * the two halves prove the gate follows the setting, not a hard-coded key.
+		 */
+		"scrollWheelSpeedControl.modifierKey": {
+			audio: true,
+			caption: "Speed modifier key",
+			id: "speedModifierKey",
+			pageType: "watch",
+			run: async (page) => {
+				await setOption(page, "scrollWheelSpeedControl.modifierKey", "altKey");
+				await enableFeature(page, "scrollWheelSpeedControl.enabled");
+				await enableFeature(page, "scrollWheelSpeedControl.holdModifierKey");
+				// Config beat: this clip is about which key the setting picked.
+				await showCaption(page, "The modifier key here is Alt, not Ctrl");
+				await page.waitForTimeout(1100);
+
+				const baseline = await readRate(page);
+				const player = await page.locator("#movie_player").boundingBox();
+				if (!player) throw new Error("player has no bounding box");
+				await page.mouse.move(player.x + player.width * 0.5, player.y + player.height * 0.55, {
+					steps: 12
+				});
+				await page.waitForTimeout(800);
+
+				// Half one: Ctrl (the old default in the other clips) now does nothing.
+				await showCaption(page, "Ctrl no longer steers the speed");
+				await page.waitForTimeout(1500);
+				await showActionOverlay(page, "Ctrl + Scroll ↑");
+				await page.keyboard.down("Control");
+				for (let i = 0; i < 2; i++) {
+					await page.mouse.wheel(0, -100);
+					await page.waitForTimeout(400);
+				}
+				await page.keyboard.up("Control");
+				await expect.poll(() => readRate(page), { timeout: 3_000 }).toBeCloseTo(baseline, 2);
+				await page.waitForTimeout(900);
+				await hideActionOverlay(page);
+				await hideCaption(page);
+
+				// Half two: Alt raises the speed (audible pitch shift, OSD pulses).
+				await page.keyboard.down("Alt");
+				await showActionOverlay(page, "Alt + Scroll ↑");
+				await page.mouse.wheel(0, -100);
+				await expect(page.locator("canvas#yte-osd")).toBeVisible({ timeout: 5_000 });
+				await page.mouse.wheel(0, -100);
+				await expect.poll(() => readRate(page), { timeout: 5_000 }).toBeGreaterThan(baseline);
+				await page.keyboard.up("Alt");
+				await hideActionOverlay(page);
+				await showCaption(page, "Alt steers the speed");
+				await page.waitForTimeout(3000);
+				await hideCaption(page);
+			},
+			siteKey: "speed-modifier-key"
+		},
 		"scrollWheelSpeedControl.steps": {
 			caption: "Scroll speed step",
 			id: "speedScrollStep",
