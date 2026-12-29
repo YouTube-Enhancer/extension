@@ -878,6 +878,12 @@
 							"title": "Skips the idle dialog that pauses video playback"
 						}
 					},
+					"stopShortsAtEnd": {
+						"enable": {
+							"label": "Stop Shorts at end",
+							"title": "Holds a Short on its last frame instead of looping it"
+						}
+					},
 					"timestampPeek": {
 						"enable": {
 							"label": "Timestamp preview",

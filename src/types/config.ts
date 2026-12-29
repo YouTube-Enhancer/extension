@@ -330,6 +330,7 @@ export type configuration = {
 	showFullChapterTitleOnHover: { enabled: boolean };
 	skipContinueWatching: { enabled: boolean };
 	stableVolume: { enabled: boolean; mode: StableVolumeMode };
+	stopShortsAtEnd: { enabled: boolean };
 	timestampPeek: { enabled: boolean };
 	videoHistory: { enabled: boolean; resumeType: VideoHistoryResumeType };
 	videosPerRow: { enabled: boolean; videosPerRow: number };

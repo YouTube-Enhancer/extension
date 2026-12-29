@@ -788,6 +788,12 @@
 							"title": "当您在前台标签中启用一个新播放器时，暂停后台标签中的视频播放器"
 						}
 					},
+					"stopShortsAtEnd": {
+						"enable": {
+							"label": "Stop Shorts at end",
+							"title": "Holds a Short on its last frame instead of looping it"
+						}
+					},
 					"pauseUntilClick": {
 						"enable": {
 							"label": "Pause videos until clicked",

@@ -373,6 +373,9 @@ export const featureLightManifest = {
 			enabled: false,
 			mode: "off"
 		},
+		stopShortsAtEnd: {
+			enabled: false
+		},
 		timestampPeek: {
 			enabled: false
 		},
@@ -472,6 +475,7 @@ export const featureLightManifest = {
 		"showFullChapterTitleOnHover",
 		"skipContinueWatching",
 		"stableVolume",
+		"stopShortsAtEnd",
 		"timestampPeek",
 		"videoHistory",
 		"videosPerRow",

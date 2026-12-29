@@ -788,6 +788,12 @@
 							"title": "Призупиняє відео-плеєри у фонових вкладках при запуску нового плеєра на передньому плані"
 						}
 					},
+					"stopShortsAtEnd": {
+						"enable": {
+							"label": "Stop Shorts at end",
+							"title": "Holds a Short on its last frame instead of looping it"
+						}
+					},
 					"pauseUntilClick": {
 						"enable": {
 							"label": "Pause videos until clicked",

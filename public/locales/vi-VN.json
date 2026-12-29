@@ -788,6 +788,12 @@
 							"title": "Pauses video players in background tabs when you start a new player in the foreground tab"
 						}
 					},
+					"stopShortsAtEnd": {
+						"enable": {
+							"label": "Stop Shorts at end",
+							"title": "Holds a Short on its last frame instead of looping it"
+						}
+					},
 					"pauseUntilClick": {
 						"enable": {
 							"label": "Pause videos until clicked",

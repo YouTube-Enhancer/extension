@@ -788,6 +788,12 @@
 							"title": "Pausa los reproductores de vídeo en pestañas de fondo cuando inicias un nuevo reproductor en la pestaña de inicio"
 						}
 					},
+					"stopShortsAtEnd": {
+						"enable": {
+							"label": "Stop Shorts at end",
+							"title": "Holds a Short on its last frame instead of looping it"
+						}
+					},
 					"pauseUntilClick": {
 						"enable": {
 							"label": "Pause videos until clicked",

@@ -788,6 +788,12 @@
 							"title": "Zatrzymuje odtwarzacze wideo w zakładkach w tle, gdy uruchomisz nowego odtwarzacza w zakładce"
 						}
 					},
+					"stopShortsAtEnd": {
+						"enable": {
+							"label": "Stop Shorts at end",
+							"title": "Holds a Short on its last frame instead of looping it"
+						}
+					},
 					"pauseUntilClick": {
 						"enable": {
 							"label": "Pause videos until clicked",
