@@ -70,48 +70,54 @@ export default function Setting<ID extends configurationId>(settingProps: Settin
 		filter === "" ||
 		matchesText(settingProps.featureId ?? "") ||
 		[settingProps.title, settingProps.label].some((text) => matchesText(text ?? ""));
-	// A disabled setting explains why in its hover tooltip rather than in text under the control.
-	// The control's own title carries the reason too, or its description would win on hover; it is
-	// replaced rather than removed because the page's tooltip hook only follows titles being set.
+	// A disabled setting explains why under the control and in its hover tooltip. The control's own
+	// title carries the reason too, or its description would win on hover (the tooltip hook reads
+	// the nearest titled ancestor); it is replaced rather than removed because the page's tooltip
+	// hook only follows titles being set.
 	const disabledNote = settingProps.disabled ? settingProps.disabledReason : undefined;
+	// Settings gated only by a parent setting have no explicit reason to print, but their tooltip
+	// must still name the gate: compute that text once and use it for the wrapper and the control.
+	const { parentSetting } = settingProps;
+	const parentReason =
+		disabledNote === undefined && settingProps.disabled && parentSetting
+			? parentSetting.type === "singular"
+				? t((translations) => translations.pages.options.extras.optionDisabled.singular, {
+						OPTION: t(parentSetting.value)
+					})
+				: parentSetting.type === "specificOption"
+					? t(parentSetting.value)
+					: t(
+							(translations) =>
+								translations.pages.options.extras.optionDisabled[parentSetting.type].label,
+							{
+								OPTIONS: parentSetting.value
+									.map((option) => `'${t(option)}'`)
+									.join(
+										t(
+											(translations) =>
+												translations.pages.options.extras.optionDisabled[parentSetting.type]
+													.separator
+										)
+									)
+							}
+						)
+			: undefined;
+	const tooltipReason = disabledNote ?? parentReason;
 	return shouldSettingBeVisible ? (
 		<div
 			className="mx-2 mb-1"
 			// Focusable so the reason is reachable from the keyboard too.
-			tabIndex={disabledNote ? 0 : undefined}
-			title={(() => {
-				if (disabledNote) return disabledNote;
-				const { disabled, disabledReason, parentSetting, type: settingType } = settingProps;
-				if ((settingType !== "checkbox" && !disabled) || !parentSetting) {
-					return settingProps.title;
-				}
-				if (disabledReason) {
-					return disabledReason;
-				}
-				if (parentSetting.type === "singular") {
-					return t((translations) => translations.pages.options.extras.optionDisabled.singular, {
-						OPTION: t(parentSetting.value)
-					});
-				}
-				if (parentSetting.type === "specificOption") {
-					return t(parentSetting.value);
-				}
-				const options = parentSetting.value
-					.map((option) => `'${t(option)}'`)
-					.join(
-						t(
-							(translations) =>
-								translations.pages.options.extras.optionDisabled[parentSetting.type].separator
-						)
-					);
-				return t(
-					(translations) =>
-						translations.pages.options.extras.optionDisabled[parentSetting.type].label,
-					{ OPTIONS: options }
-				);
-			})()}
+			tabIndex={tooltipReason ? 0 : undefined}
+			title={tooltipReason ?? settingProps.title}
 		>
-			<SettingInput {...(disabledNote ? { ...settingProps, title: disabledNote } : settingProps)} />
+			<SettingInput
+				{...(tooltipReason ? { ...settingProps, title: tooltipReason } : settingProps)}
+			/>
+			{disabledNote && (
+				<span className="mt-1 block cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
+					{disabledNote}
+				</span>
+			)}
 		</div>
 	) : null;
 }
