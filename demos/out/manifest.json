@@ -175,6 +175,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Open Shorts in the regular player",
+      "featureId": "convertShortsToRegularVideo",
+      "id": "convertShortsToRegularVideo",
+      "kind": "video",
+      "pageType": "home",
+      "recordedAt": "2026-12-29T08:58:56.254Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "a5dc764d48061f167a1e1e6a33c87f2a71222db9ad018e14bdd349221ad7a900",
+      "siteKey": "convert-shorts-to-regular-videos",
+      "startOffsetMs": 3871,
+      "video": "raw/convertShortsToRegularVideo.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Copy video URL with timestamp",
       "featureId": "copyTimestampUrlButton",
       "id": "copyTimestampUrlButton",
@@ -930,6 +949,25 @@
       "siteKey": "disable-video-previews",
       "startOffsetMs": 3185,
       "video": "raw/disableVideoPreviews.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Double-click to like a Short",
+      "featureId": "doubleClickLikeShorts",
+      "id": "doubleClickLikeShorts",
+      "kind": "video",
+      "pageType": "shorts",
+      "recordedAt": "2026-12-29T09:03:40.337Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "89a068ef2f8781be51d96710746150e0cce80202f738a15a303410a806eb54d0",
+      "siteKey": "double-click-to-like-shorts",
+      "startOffsetMs": 3708,
+      "video": "raw/doubleClickLikeShorts.video.webm"
     },
     {
       "audio": false,
@@ -2697,6 +2735,25 @@
       "siteKey": "stable-volume-state",
       "startOffsetMs": 3665,
       "video": "raw/stableVolumeMode.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Stop a Short at its end",
+      "featureId": "stopShortsAtEnd",
+      "id": "stopShortsAtEnd",
+      "kind": "video",
+      "pageType": "shorts",
+      "recordedAt": "2026-12-29T08:39:14.363Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "1cd9b6f44ade6d60dab138b59326dea67a95ea2933d85ab838a57e8a1b6757a2",
+      "siteKey": "stop-shorts-at-end",
+      "startOffsetMs": 4426,
+      "video": "raw/stopShortsAtEnd.video.webm"
     },
     {
       "audio": false,

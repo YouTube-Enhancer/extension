@@ -9,6 +9,7 @@ import { automaticTheaterMode } from "./automaticTheaterMode";
 import { autoMaximize } from "./autoMaximize";
 import { autoTransferFocus } from "./autoTransferFocus";
 import { blockNumberKeySeeking } from "./blockNumberKeySeeking";
+import { convertShortsToRegularVideo } from "./convertShortsToRegularVideo";
 import { copyTimestampUrlButton } from "./copyTimestampUrlButton";
 import { customCSS } from "./customCSS";
 import { customFontFamily } from "./customFontFamily";
@@ -17,6 +18,7 @@ import { deepDarkCSS } from "./deepDarkCSS";
 import { deepDarkPresetStills } from "./deepDarkPresetStills";
 import { disableGuideDragOverPlayerControls } from "./disableGuideDragOverPlayerControls";
 import { disableVideoPreviews } from "./disableVideoPreviews";
+import { doubleClickLikeShorts } from "./doubleClickLikeShorts";
 import { flipVideoHorizontal } from "./flipVideoHorizontal";
 import { flipVideoVertical } from "./flipVideoVertical";
 import { forwardRewindButtons } from "./forwardRewindButtons";
@@ -81,6 +83,7 @@ import { showExactUploadDate } from "./showExactUploadDate";
 import { showFullChapterTitleOnHover } from "./showFullChapterTitleOnHover";
 import { skipContinueWatching } from "./skipContinueWatching";
 import { stableVolume } from "./stableVolume";
+import { stopShortsAtEnd } from "./stopShortsAtEnd";
 import { timestampPeek } from "./timestampPeek";
 import { videoHistory } from "./videoHistory";
 import { videosPerRow } from "./videosPerRow";
@@ -157,6 +160,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	saveToWatchLater,
 	markUnwatched,
 	removeVideo,
+	doubleClickLikeShorts,
 	// Two-phase local proof
 	videoHistory,
 	// auto* family
@@ -206,9 +210,12 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	restoreFullscreenScrolling,
 	// Second tab takes playback: the recorded tab freezes on camera
 	pauseBackgroundPlayers,
-	// Shorts: a finished short advances the feed (synthetic progress —
-	// real playback is not required, see skipPlaybackCheck)
+	// Shorts: a finished short advances the feed or holds its last frame
+	// (synthetic progress, see skipPlaybackCheck), plus the home-click
+	// conversion into the regular player
 	shortsAutoScroll,
+	stopShortsAtEnd,
+	convertShortsToRegularVideo,
 	// Content-dependent hides: subject scanned in setup, proven in frame
 	hideMembersOnlyVideos,
 	hideOfficialArtistVideosFromHomePage,
