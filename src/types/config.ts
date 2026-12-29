@@ -136,6 +136,7 @@ export type configuration = {
 	defaultToOriginalAudioTrack: { enabled: boolean };
 	disableGuideDragOverPlayerControls: { enabled: boolean };
 	disableVideoPreviews: { enabled: boolean };
+	doubleClickLikeShorts: { enabled: boolean };
 	featureMenu: { openType: FeatureMenuOpenType };
 	flipVideoButtons: {
 		buttons: {

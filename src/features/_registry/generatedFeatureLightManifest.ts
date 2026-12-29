@@ -81,6 +81,9 @@ export const featureLightManifest = {
 		disableVideoPreviews: {
 			enabled: false
 		},
+		doubleClickLikeShorts: {
+			enabled: false
+		},
 		flipVideoButtons: {
 			buttons: {
 				flipVideoHorizontalButton: {
@@ -415,6 +418,7 @@ export const featureLightManifest = {
 		"defaultToOriginalAudioTrack",
 		"disableGuideDragOverPlayerControls",
 		"disableVideoPreviews",
+		"doubleClickLikeShorts",
 		"flipVideoButtons",
 		"forwardRewindButtons",
 		"globalVolume",

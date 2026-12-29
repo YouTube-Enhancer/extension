@@ -612,6 +612,12 @@
 							"title": "Disables the muted video preview that plays when you hover over a video thumbnail"
 						}
 					},
+					"doubleClickLikeShorts": {
+						"enable": {
+							"label": "Double-click to like Shorts",
+							"title": "Likes a Short when you double-click the video"
+						}
+					},
 					"hideArtificialIntelligence": {
 						"enable": {
 							"label": "Hide AI",
