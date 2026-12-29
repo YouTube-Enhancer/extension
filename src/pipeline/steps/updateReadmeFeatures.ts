@@ -180,6 +180,7 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 	const { length: totalFeatures } = deduped.filter((f) => f.component === "checkbox");
 	let markdown = `## 🎛️ Features • ${totalFeatures} features\n\n`;
 	const settingParentProblems: string[] = [];
+	const emittedLabels: string[] = [];
 	for (const section of sortedSections) {
 		const features = sectionMap.get(section)!;
 		const sortedFeatures = sortSettingsByComponent(features);
@@ -248,6 +249,7 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 			].filter(Boolean);
 			const debug = flags.length ? ` ⚠️ [${flags.join(", ")}]` : "";
 			const titleCasedLabel = getTitleCasedLabel(feature);
+			emittedLabels.push(titleCasedLabel);
 			let line = `- **${titleCasedLabel}**: ${title}${debug}`;
 			if (feature.component === "select" && feature.options && feature.options.length > 0) {
 				line += `\n  - Options: ${feature.options.join(", ")}`;
@@ -259,6 +261,25 @@ function renderFeatureList(metadata: FeatureMetadata<FeatureKeys>[], t: TFunctio
 	if (settingParentProblems.length > 0) {
 		throw new Error(
 			`Cannot derive setting parents for README feature list:\n${settingParentProblems.join("\n")}`
+		);
+	}
+	// The website keys pages and demo media by slugified item name and silently
+	// suffixes collisions with -2, which strands recorded clips on the wrong
+	// page. Fail the render (and therefore build and lint:readme) instead.
+	const labelsBySlug = new Map<string, string[]>();
+	for (const label of emittedLabels) {
+		const slug = slugifyForWebsite(label);
+		labelsBySlug.set(slug, [...(labelsBySlug.get(slug) ?? []), label]);
+	}
+	const slugProblems = [...labelsBySlug.entries()]
+		.filter(([, labels]) => labels.length > 1)
+		.map(
+			([slug, labels]) =>
+				`duplicate README slug "${slug}" for items ${labels.map((label) => `"${label}"`).join(", ")}`
+		);
+	if (slugProblems.length > 0) {
+		throw new Error(
+			`Duplicate slugs in README feature list (the website would silently suffix them with -2):\n${slugProblems.join("\n")}\nRename one label in public/locales/en-US.json.`
 		);
 	}
 	return markdown;
@@ -298,6 +319,21 @@ async function renderReadme(): Promise<Nullable<RenderedReadme>> {
 
 function sectionFallback(section: string): string {
 	return section && section.length > 0 ? section : "miscellaneous";
+}
+
+/**
+ * Mirrors the website generator's slugify (`generate-features.mjs`): the site
+ * keys demo media by this slug and dedupes collisions with a `-2` suffix.
+ */
+function slugifyForWebsite(name: string): string {
+	return (
+		name
+			.normalize("NFKD")
+			.replace(/[̀-ͯ]/g, "")
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, "-")
+			.replace(/^-+|-+$/g, "") || "feature"
+	);
 }
 
 function sortSettingsByComponent(entries: FeatureData[]): FeatureData[] {
