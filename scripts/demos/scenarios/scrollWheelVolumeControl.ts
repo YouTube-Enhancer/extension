@@ -177,7 +177,7 @@ export const scrollWheelVolumeControl: FeatureDemo<"scrollWheelVolumeControl"> =
 				await page.waitForTimeout(3000);
 				await hideCaption(page);
 			},
-			siteKey: "when-holding-modifier-key-2"
+			siteKey: "when-holding-volume-modifier-key"
 		},
 		/**
 		 * Scroll wheel volume while holding the right button: with `holdRightClick` on, a plain notch does nothing
