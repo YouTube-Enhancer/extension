@@ -33,11 +33,6 @@ export const metadata = createFeatureMetadata({
 						tr.settings.sections.miscellaneous.settings.hideSidebarRecommendedVideos.expandPlayer
 							.label
 				),
-			parentSetting: {
-				type: "singular",
-				value: (tr) =>
-					tr.settings.sections.miscellaneous.settings.hideSidebarRecommendedVideos.enable.label
-			},
 			section: "hide",
 			title: (t) =>
 				t(

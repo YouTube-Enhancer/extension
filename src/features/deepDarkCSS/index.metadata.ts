@@ -56,10 +56,6 @@ export const metadata = createFeatureMetadata({
 					component: "color-picker",
 					id: "deepDarkCSS.colors.mainColor",
 					label: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.mainColor.label),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.deepDarkCSS.enable.label
-					},
 					title: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.mainColor.title),
 					visibleWhen: [{ equals: "Custom", setting: "deepDarkCSS.preset" }]
 				},
@@ -67,10 +63,6 @@ export const metadata = createFeatureMetadata({
 					component: "color-picker",
 					id: "deepDarkCSS.colors.mainBackground",
 					label: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.mainBackground.label),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.deepDarkCSS.enable.label
-					},
 					title: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.mainBackground.title),
 					visibleWhen: [{ equals: "Custom", setting: "deepDarkCSS.preset" }]
 				},
@@ -78,10 +70,6 @@ export const metadata = createFeatureMetadata({
 					component: "color-picker",
 					id: "deepDarkCSS.colors.secondBackground",
 					label: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.secondBackground.label),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.deepDarkCSS.enable.label
-					},
 					title: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.secondBackground.title),
 					visibleWhen: [{ equals: "Custom", setting: "deepDarkCSS.preset" }]
 				},
@@ -89,10 +77,6 @@ export const metadata = createFeatureMetadata({
 					component: "color-picker",
 					id: "deepDarkCSS.colors.hoverBackground",
 					label: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.hoverBackground.label),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.deepDarkCSS.enable.label
-					},
 					title: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.hoverBackground.title),
 					visibleWhen: [{ equals: "Custom", setting: "deepDarkCSS.preset" }]
 				},
@@ -100,10 +84,6 @@ export const metadata = createFeatureMetadata({
 					component: "color-picker",
 					id: "deepDarkCSS.colors.mainText",
 					label: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.mainText.label),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.deepDarkCSS.enable.label
-					},
 					title: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.mainText.title),
 					visibleWhen: [{ equals: "Custom", setting: "deepDarkCSS.preset" }]
 				},
@@ -111,10 +91,6 @@ export const metadata = createFeatureMetadata({
 					component: "color-picker",
 					id: "deepDarkCSS.colors.dimmerText",
 					label: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.dimmerText.label),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.deepDarkCSS.enable.label
-					},
 					title: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.dimmerText.title),
 					visibleWhen: [{ equals: "Custom", setting: "deepDarkCSS.preset" }]
 				},
@@ -122,10 +98,6 @@ export const metadata = createFeatureMetadata({
 					component: "color-picker",
 					id: "deepDarkCSS.colors.colorShadow",
 					label: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.colorShadow.label),
-					parentSetting: {
-						type: "singular",
-						value: (tr) => tr.settings.sections.deepDarkCSS.enable.label
-					},
 					title: (t) => t((tr) => tr.settings.sections.deepDarkCSS.settings.colorShadow.title),
 					visibleWhen: [{ equals: "Custom", setting: "deepDarkCSS.preset" }]
 				}
