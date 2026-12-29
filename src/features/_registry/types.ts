@@ -429,7 +429,7 @@ export type TextNode = {
 
 type BaseSettingConfig<F extends FeatureKeys> = {
 	alwaysVisible?: boolean;
-	disabledReason?: TSelectFunc;
+	disabledReason?: DisabledReasonFunc;
 	disabledWhen?: SettingCondition<F>[];
 	id: SettingId<F>;
 	label: TSelectFunc;
@@ -467,8 +467,14 @@ type ContainsEnabled<T> =
 						? true
 						: false
 					: false;
+/** A disabled reason may depend on the full config (cross-feature conflicts); returning undefined falls back to the parentSetting gate text. */
+type DisabledReasonFunc = (
+	t: Parameters<TSelectFunc>[0],
+	settings: configuration
+) => string | undefined;
 type DynamicParentSetting<F extends configurationKeys> = (
-	settings: configuration[F]
+	settings: configuration[F],
+	allSettings: configuration
 ) => Nullable<parentSetting>;
 type FeatureKeyFromStateKey<K extends FeatureStateKeys> = K extends `state:${infer V}` ? V : never;
 

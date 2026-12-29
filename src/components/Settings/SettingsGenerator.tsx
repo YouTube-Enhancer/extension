@@ -156,13 +156,13 @@ export default function SettingsGenerator() {
 			if (node.parentSetting) {
 				if (typeof node.parentSetting === "function") {
 					const { [featureId]: featureSettings } = settings;
-					parentSettingValue = node.parentSetting(featureSettings);
+					parentSettingValue = node.parentSetting(featureSettings, settings);
 				} else {
 					({ parentSetting: parentSettingValue } = node);
 				}
 			}
 			const isDisabled = evaluateConditions(node.disabledWhen, settings, "disabled");
-			const disabledReason = node.disabledReason ? node.disabledReason(t) : undefined;
+			const disabledReason = node.disabledReason ? node.disabledReason(t, settings) : undefined;
 			if (node.component === "checkbox") {
 				const { turnsOff } = node;
 				return (
