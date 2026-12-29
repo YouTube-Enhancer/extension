@@ -111,6 +111,10 @@ export const metadata = createFeatureMetadata({
 					disabledWhen: [{ equals: false, setting: "playerQuality.enabled" }],
 					id: "playerQuality.preferPremium",
 					label: (t) => t((tr) => tr.settings.sections.playerQuality.settings.preferPremium.label),
+					parentSetting: {
+						type: "singular",
+						value: (tr) => tr.settings.sections.playerQuality.enable.label
+					},
 					title: (t) => t((tr) => tr.settings.sections.playerQuality.settings.preferPremium.title)
 				}
 			],

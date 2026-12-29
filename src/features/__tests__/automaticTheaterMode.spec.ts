@@ -8,12 +8,30 @@ import {
 	enableFeature,
 	expectFeatureSilentOnNonTargetPage
 } from "@/src/utils/_tests/features";
+import { localeText } from "@/src/utils/_tests/locale";
 import { navigateToPageType, spaNavigateToRelatedVideo } from "@/src/utils/_tests/navigation";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { resolvePageTypes } from "@/src/utils/_tests/utils";
-import { expect, test, verifyReEnableCycle, verifyReloadPersistence } from "@/tests/harness";
+import {
+	expect,
+	optionsTest,
+	test,
+	verifyReEnableCycle,
+	verifyReloadPersistence
+} from "@/tests/harness";
 const testPages = resolvePageTypes(metadata.dependencies?.includePages);
 
 const { home, watch } = pageTypeRecord;
+// The rendered options labels the conflict test drives; they come from the same locale entries the metadata points at.
+const automaticTheaterModeLabel = localeText(
+	"settings.sections.miscellaneous.settings.automaticTheaterMode.enable.label"
+);
+const automaticallyMaximizePlayerLabel = localeText(
+	"settings.sections.miscellaneous.settings.automaticallyMaximizePlayer.enable.label"
+);
+const automaticallyMaximizePlayerConflictReason = localeText(
+	"pages.options.notifications.error.optionConflict"
+).replace("{{OPTION}}", automaticallyMaximizePlayerLabel);
 export async function expectNotTheaterMode(page: Page): Promise<void> {
 	await expect
 		.poll(
@@ -130,6 +148,26 @@ test.describe("automaticTheaterMode", () => {
 			page
 		});
 	});
+});
+optionsTest.describe("automaticTheaterMode options", () => {
+	optionsTest(
+		"theater mode checkbox is disabled and shows the conflict reason when automatically maximize player is enabled",
+		async ({ page }) => {
+			const theaterModeCheckbox = page.getByLabel(automaticTheaterModeLabel, { exact: true });
+			await expect(theaterModeCheckbox).toBeEnabled({ timeout: 15000 });
+			const conflictReason = async () => hoverTooltipText(page, automaticTheaterModeLabel);
+			await expect.poll(conflictReason).not.toContain(automaticallyMaximizePlayerConflictReason);
+			await setCheckbox(page, automaticallyMaximizePlayerLabel, true);
+			await expect(theaterModeCheckbox).toBeDisabled();
+			await expect(
+				page.getByText(automaticallyMaximizePlayerConflictReason, { exact: true })
+			).toBeVisible();
+			await expect.poll(conflictReason).toContain(automaticallyMaximizePlayerConflictReason);
+			await setCheckbox(page, automaticallyMaximizePlayerLabel, false);
+			await expect(theaterModeCheckbox).toBeEnabled();
+			await expect.poll(conflictReason).not.toContain(automaticallyMaximizePlayerConflictReason);
+		}
+	);
 });
 
 test(`enabling on ${home}, a non-target page, raises no errors`, async ({ page }) => {

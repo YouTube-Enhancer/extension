@@ -15,12 +15,15 @@ import {
 	setOption
 } from "@/src/utils/_tests/features";
 import { toggleFullscreen } from "@/src/utils/_tests/fullscreen";
+import { localeText } from "@/src/utils/_tests/locale";
 import { navigateToPageType, spaNavigateToRelatedVideo } from "@/src/utils/_tests/navigation";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { OSD_SELECTOR as osdSelector, readOnScreenDisplayState } from "@/src/utils/_tests/osd";
 import { getCurrentSpeed, setValueOnYouTubePlayer } from "@/src/utils/_tests/player";
 import { resolveNonTargetPage, resolvePageTypes } from "@/src/utils/_tests/utils";
 import {
 	expect,
+	optionsTest,
 	test,
 	verifyNavigationPersistence,
 	verifyNonTargetSilence,
@@ -39,6 +42,11 @@ const customSpeedAdjustment = 0.5;
 const minSpeed = 0.25;
 const increaseButtonId = "yte-feature-increasePlaybackSpeedButton-button";
 const decreaseButtonId = "yte-feature-decreasePlaybackSpeedButton-button";
+// The rendered labels the options-page test drives; they come from the same locale entries the metadata points at.
+const buttonsLabel = localeText("settings.sections.playerSpeed.settings.buttons.label");
+const resetButtonLabel = localeText(
+	"settings.sections.playerSpeed.settings.buttons.resetButton.label"
+);
 async function countSpeedButtons(page: Page): Promise<number> {
 	return page.evaluate(
 		([increaseId, decreaseId]) =>
@@ -364,5 +372,24 @@ test.describe("playbackSpeedButtons", () => {
 			await expectFeatureButtonToBeIn(page, "yte-feature-increasePlaybackSpeedButton-button", left);
 			await expectFeatureButtonToBeIn(page, "yte-feature-decreasePlaybackSpeedButton-button", left);
 		});
+	});
+});
+optionsTest.describe("playbackSpeedButtons options", () => {
+	optionsTest("reset-button checkbox stays gated by the buttons switch", async ({ page }) => {
+		const resetCheckbox = page.getByLabel(resetButtonLabel, { exact: true });
+		const expectedReason = localeText("pages.options.extras.optionDisabled.singular").replace(
+			"{{OPTION}}",
+			buttonsLabel
+		);
+		const reason = async () => hoverTooltipText(page, resetButtonLabel);
+		// Disabled at defaults the gate has to say why, not just grey the box out.
+		await expect(resetCheckbox).toBeDisabled({ timeout: 15000 });
+		await expect.poll(reason).toBe(expectedReason);
+		await setCheckbox(page, buttonsLabel, true);
+		await expect(resetCheckbox).toBeEnabled();
+		await expect.poll(reason).not.toBe(expectedReason);
+		await setCheckbox(page, buttonsLabel, false);
+		await expect(resetCheckbox).toBeDisabled();
+		await expect.poll(reason).toBe(expectedReason);
 	});
 });

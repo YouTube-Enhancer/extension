@@ -6,16 +6,19 @@ import { hasAuthState } from "@/src/utils/_tests/auth";
 import { pageTypeRecord } from "@/src/utils/_tests/constants";
 import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { isInTheaterMode } from "@/src/utils/_tests/fullscreen";
+import { localeText } from "@/src/utils/_tests/locale";
 import {
 	navigateToPageType,
 	spaNavigateBack,
 	spaNavigateToHome,
 	spaNavigateToRelatedVideo
 } from "@/src/utils/_tests/navigation";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { ensurePlayerControlsVisible } from "@/src/utils/_tests/pageSetup";
 import { resolveNonTargetPage, resolvePageTypes } from "@/src/utils/_tests/utils";
 import {
 	expect,
+	optionsTest,
 	test,
 	verifyNavigationPersistence,
 	verifyNonTargetSilence,
@@ -26,6 +29,16 @@ import {
 const testPages = resolvePageTypes(metadata.dependencies?.includePages);
 const nonTargetPage = resolveNonTargetPage(metadata.dependencies);
 const { watch } = pageTypeRecord;
+// The rendered options labels the conflict test drives; they come from the same locale entries the metadata points at.
+const automaticTheaterModeLabel = localeText(
+	"settings.sections.miscellaneous.settings.automaticTheaterMode.enable.label"
+);
+const automaticallyMaximizePlayerLabel = localeText(
+	"settings.sections.miscellaneous.settings.automaticallyMaximizePlayer.enable.label"
+);
+const automaticTheaterModeConflictReason = localeText(
+	"pages.options.notifications.error.optionConflict"
+).replace("{{OPTION}}", automaticTheaterModeLabel);
 
 /** Clicks YouTube's own player size button the way a user would, i.e. without the programmatic-click guard. */
 async function clickPlayerSizeButton(page: Page): Promise<void> {
@@ -210,4 +223,26 @@ test.describe("automaticallyMaximizePlayer", () => {
 		await page.mouse.move(640, 500);
 		await expect(masthead).not.toHaveClass(/(^|\s)yte-header-visible(\s|$)/);
 	});
+});
+optionsTest.describe("automaticallyMaximizePlayer options", () => {
+	optionsTest(
+		"maximize checkbox is disabled and shows the conflict reason when automatic theater mode is enabled",
+		async ({ page }) => {
+			const maximizeCheckbox = page.getByLabel(automaticallyMaximizePlayerLabel, {
+				exact: true
+			});
+			await expect(maximizeCheckbox).toBeEnabled({ timeout: 15000 });
+			const conflictReason = async () => hoverTooltipText(page, automaticallyMaximizePlayerLabel);
+			await expect.poll(conflictReason).not.toContain(automaticTheaterModeConflictReason);
+			await setCheckbox(page, automaticTheaterModeLabel, true);
+			await expect(maximizeCheckbox).toBeDisabled();
+			await expect(
+				page.getByText(automaticTheaterModeConflictReason, { exact: true })
+			).toBeVisible();
+			await expect.poll(conflictReason).toContain(automaticTheaterModeConflictReason);
+			await setCheckbox(page, automaticTheaterModeLabel, false);
+			await expect(maximizeCheckbox).toBeEnabled();
+			await expect.poll(conflictReason).not.toContain(automaticTheaterModeConflictReason);
+		}
+	);
 });

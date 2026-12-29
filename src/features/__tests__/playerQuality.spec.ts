@@ -16,14 +16,27 @@ import {
 	expectFeatureSilentOnNonTargetPage,
 	setOption
 } from "@/src/utils/_tests/features";
+import { localeText } from "@/src/utils/_tests/locale";
 import { navigateToPageType, spaNavigateToRelatedVideo } from "@/src/utils/_tests/navigation";
+import { hoverTooltipText, setCheckbox } from "@/src/utils/_tests/options";
 import { getClosestQuality, getValueFromYouTubePlayer, seekTo } from "@/src/utils/_tests/player";
 import { resolvePageTypes } from "@/src/utils/_tests/utils";
 import { settingsPanelMenuSelector } from "@/src/utils/dom/selectors";
 import { lookupItag } from "@/src/utils/player/itagDb";
-import { expect, test, verifyReEnableCycle, verifyReloadPersistence } from "@/tests/harness";
+import {
+	expect,
+	optionsTest,
+	test,
+	verifyReEnableCycle,
+	verifyReloadPersistence
+} from "@/tests/harness";
 const { home, live, watch } = pageTypeRecord;
 const testPages = resolvePageTypes(metadata.dependencies?.includePages);
+// The rendered labels the options-page test drives; they come from the same locale entries the metadata points at.
+const enableLabel = localeText("settings.sections.playerQuality.enable.label");
+const preferPremiumLabel = localeText(
+	"settings.sections.playerQuality.settings.preferPremium.label"
+);
 
 export const qualityLevel = "hd2160" as YoutubePlayerQualityLevel;
 // Pinned so the expectation the helper computes and the strategy the feature runs with cannot drift apart.
@@ -590,4 +603,23 @@ test.describe("playerQuality", () => {
 
 test(`enabling on ${home}, a non-target page, raises no errors`, async ({ page }) => {
 	await expectFeatureSilentOnNonTargetPage(page, "playerQuality.enabled", home);
+});
+optionsTest.describe("playerQuality options", () => {
+	optionsTest("prefer-premium checkbox stays gated by the enable switch", async ({ page }) => {
+		const preferPremiumCheckbox = page.getByLabel(preferPremiumLabel, { exact: true });
+		const expectedReason = localeText("pages.options.extras.optionDisabled.singular").replace(
+			"{{OPTION}}",
+			enableLabel
+		);
+		const reason = async () => hoverTooltipText(page, preferPremiumLabel);
+		// Disabled at defaults the gate has to say why, not just grey the box out.
+		await expect(preferPremiumCheckbox).toBeDisabled({ timeout: 15000 });
+		await expect.poll(reason).toBe(expectedReason);
+		await setCheckbox(page, enableLabel, true);
+		await expect(preferPremiumCheckbox).toBeEnabled();
+		await expect.poll(reason).not.toBe(expectedReason);
+		await setCheckbox(page, enableLabel, false);
+		await expect(preferPremiumCheckbox).toBeDisabled();
+		await expect.poll(reason).toBe(expectedReason);
+	});
 });

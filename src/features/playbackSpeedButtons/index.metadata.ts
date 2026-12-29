@@ -32,6 +32,10 @@ export const metadata = createFeatureMetadata({
 			disabledWhen: [{ equals: false, setting: "playbackSpeedButtons.button.enabled" }],
 			id: "playbackSpeedButtons.resetButton.enabled",
 			label: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.buttons.resetButton.label),
+			parentSetting: {
+				type: "singular",
+				value: (tr) => tr.settings.sections.playerSpeed.settings.buttons.label
+			},
 			section: "playback",
 			title: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.buttons.resetButton.title)
 		},

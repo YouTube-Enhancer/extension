@@ -13,6 +13,12 @@ export const metadata = createFeatureMetadata({
 	settings: [
 		{
 			component: "checkbox",
+			disabledReason: (t) =>
+				t((tr) => tr.pages.options.notifications.error.optionConflict, {
+					OPTION: t(
+						(tr) => tr.settings.sections.miscellaneous.settings.automaticTheaterMode.enable.label
+					)
+				}),
 			disabledWhen: [
 				{ equals: true, feature: "automaticTheaterMode", setting: "automaticTheaterMode.enabled" }
 			],
