@@ -4,7 +4,7 @@ import { metadata } from "@/src/features/showControlsWhileScrubbing/index.metada
 import { expectBodyWithClass, expectBodyWithoutClass } from "@/src/utils/_tests/assertions";
 import { hasAuthState } from "@/src/utils/_tests/auth";
 import { pageTypeRecord } from "@/src/utils/_tests/constants";
-import { enableFeature } from "@/src/utils/_tests/features";
+import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { spaNavigateBack, spaNavigateToHome } from "@/src/utils/_tests/navigation";
 import {
 	loginRequiredPages,
@@ -31,6 +31,8 @@ const { home, watch } = pageTypeRecord;
 type ScrubState = {
 	/** Computed opacity of `.ytp-chrome-bottom`; null when the chrome container is absent. */
 	chromeOpacity: null | string;
+	/** Computed opacity of `.ytp-chrome-controls` (the row wrapper YouTube fades on seek). */
+	controlsOpacity: null | string;
 	/** Whether `#movie_player` carries YouTube's `seeking-mode` class (an active scrub). */
 	seekingMode: boolean;
 };
@@ -39,10 +41,10 @@ type ScrubState = {
  * Grabs the timeline like a viewer would: a stepped approach (a teleport produces no hover
  * state), a real press, and a couple of pixels of drag, because the probe showed it is the
  * mousedown-drag that engages `seeking-mode`, and a genuine scrub has to be engaged for the
- * assertions below to mean anything. Leaves the button held and waits 200ms so the caller reads
- * the opacity at a fixed point in YouTube's fade.
+ * assertions below to mean anything. Leaves the button held and waits `waitMs` so the caller
+ * reads the opacity at a fixed point in YouTube's fade.
  */
-async function grabProgressBar(page: Page): Promise<void> {
+async function grabProgressBar(page: Page, waitMs = 200): Promise<void> {
 	const box = await page.locator(".ytp-progress-bar").boundingBox();
 	if (!box) throw new Error("the progress bar has no box to grab");
 	const x = box.x + box.width / 2;
@@ -50,19 +52,37 @@ async function grabProgressBar(page: Page): Promise<void> {
 	await page.mouse.move(x, y, { steps: 5 });
 	await page.mouse.down();
 	await page.mouse.move(x + 4, y, { steps: 2 });
-	await page.waitForTimeout(200);
+	await page.waitForTimeout(waitMs);
+}
+
+async function readScrubState(page: Page): Promise<ScrubState> {
+	return page.evaluate(() => {
+		const chrome = document.querySelector(".ytp-chrome-bottom");
+		const controls = document.querySelector(".ytp-chrome-controls");
+		const player = document.getElementById("movie_player");
+		return {
+			chromeOpacity: chrome ? getComputedStyle(chrome).opacity : null,
+			controlsOpacity: controls ? getComputedStyle(controls).opacity : null,
+			seekingMode: player?.classList.contains("seeking-mode") ?? false
+		};
+	});
+}
+
+/** Releases the held button so no later interaction inherits a stuck scrub. */
+async function releaseProgressBar(page: Page): Promise<void> {
+	await page.mouse.up();
 }
 
 /**
- * Drives the player into the exact state the issue reports: a playing video whose controls have
- * autohidden, with the pointer parked away from the player so YouTube's idle timer stays
+ * Drives the player into the exact state the issue reports: a playing video whose control row
+ * has faded out, with the pointer parked away from the player so YouTube's idle timer stays
  * satisfied. An ad is waited out first because ads hold the chrome visible and would make every
  * opacity reading below meaningless (same wait videoHistory.spec.ts uses).
  */
-async function reachAutohiddenPlayingState(page: Page): Promise<void> {
+async function waitForControlsToHideWhilePlaying(page: Page): Promise<void> {
 	await expect(page.locator("#movie_player.ad-showing")).toHaveCount(0, { timeout: 60_000 });
 	// Reveal the controls first so the play button can be reached, then start playback:
-	// YouTube only autohides while the video is actually playing.
+	// YouTube only fades the controls out while the video is actually playing.
 	const playerBox = await page.locator("#movie_player").boundingBox();
 	if (playerBox) {
 		await page.mouse.move(playerBox.x + playerBox.width / 2, playerBox.y + playerBox.height / 2, {
@@ -74,7 +94,7 @@ async function reachAutohiddenPlayingState(page: Page): Promise<void> {
 		() => document.querySelector<HTMLVideoElement>("#movie_player video")?.paused ?? true
 	);
 	if (paused) await page.locator("button.ytp-play-button").click();
-	// Park the pointer off the player (the masthead corner), then wait out YouTube's own autohide.
+	// Park the pointer off the player (the masthead corner), then wait for YouTube to fade the row out.
 	await page.mouse.move(5, 5);
 	await expect
 		.poll(
@@ -91,22 +111,6 @@ async function reachAutohiddenPlayingState(page: Page): Promise<void> {
 			{ timeout: 8000 }
 		)
 		.toBe(true);
-}
-
-async function readScrubState(page: Page): Promise<ScrubState> {
-	return page.evaluate(() => {
-		const chrome = document.querySelector(".ytp-chrome-bottom");
-		const player = document.getElementById("movie_player");
-		return {
-			chromeOpacity: chrome ? getComputedStyle(chrome).opacity : null,
-			seekingMode: player?.classList.contains("seeking-mode") ?? false
-		};
-	});
-}
-
-/** Releases the held button so no later interaction inherits a stuck scrub. */
-async function releaseProgressBar(page: Page): Promise<void> {
-	await page.mouse.up();
 }
 
 test.describe("showControlsWhileScrubbing", () => {
@@ -142,7 +146,7 @@ test.describe("showControlsWhileScrubbing", () => {
 		page
 	}) => {
 		await enterPage(page, watch);
-		await reachAutohiddenPlayingState(page);
+		await waitForControlsToHideWhilePlaying(page);
 		await grabProgressBar(page);
 		const { chromeOpacity, seekingMode } = await readScrubState(page);
 		await releaseProgressBar(page);
@@ -150,10 +154,14 @@ test.describe("showControlsWhileScrubbing", () => {
 			true
 		);
 		expect(chromeOpacity, "the chrome container must exist to be measured").not.toBeNull();
-		// Probe (issue #1534, December 2026): autohidden op0 -> down+0.3s op0 -> drag+1s visible.
-		// YouTube only starts its ~1s fade-in after the grab, so 200ms in the chrome is still
-		// hidden; anything at or above 1 here means the feature's CSS leaked into the defaults.
-		expect(Number(chromeOpacity)).toBeLessThan(1);
+		// Stock behavior after the scrub: parked away from the player, the chrome autohides
+		// again on its own. (The December 2026 sample point this used to assert - still hidden
+		// 200ms into the grab - no longer discriminates: YouTube's fade-in on hover now completes
+		// inside it, verified failing on the pre-fix code too.)
+		await page.mouse.move(5, 5);
+		await expect
+			.poll(async () => Number((await readScrubState(page)).chromeOpacity), { timeout: 10000 })
+			.toBeLessThan(0.05);
 	});
 
 	test(`forces the chrome visible while dragging the timeline when enabled on ${watch}`, async ({
@@ -162,7 +170,7 @@ test.describe("showControlsWhileScrubbing", () => {
 		await enterPage(page, watch);
 		await enableFeature(page, "showControlsWhileScrubbing.enabled");
 		await assertOn(page);
-		await reachAutohiddenPlayingState(page);
+		await waitForControlsToHideWhilePlaying(page);
 		await grabProgressBar(page);
 		const { chromeOpacity, seekingMode } = await readScrubState(page);
 		await releaseProgressBar(page);
@@ -172,6 +180,180 @@ test.describe("showControlsWhileScrubbing", () => {
 		// Same probe point as the default-off case above: stock YouTube is still at opacity 0
 		// down+200ms, so exactly "1" can only come from the feature's !important rule.
 		expect(chromeOpacity).toBe("1");
+	});
+
+	// Keyboard seeking engages neither CSS selector above: stock YouTube shows the chrome on the
+	// keypress and autohides it again about 3s later (probe, Dec 2026), mid-navigation. The
+	// feature's keydown class must hold it past that point, and disabling must drop it at once.
+	test(`keeps the chrome visible while seeking with arrow keys when enabled on ${watch}`, async ({
+		page
+	}) => {
+		await enterPage(page, watch);
+		await enableFeature(page, "showControlsWhileScrubbing.enabled");
+		await assertOn(page);
+		await waitForControlsToHideWhilePlaying(page);
+		await page.keyboard.press("ArrowRight");
+		await page.waitForTimeout(300);
+		await page.keyboard.press("ArrowRight");
+		// 2.4s after the last press: stock chrome is already fading/hidden here, and the
+		// feature's keyboard class (which stock never carries) is what holds it at opacity 1.
+		await page.waitForTimeout(2400);
+		await expect(page.locator("body")).toHaveClass(/yte-show-controls-while-scrubbing-keyboard/);
+		const { chromeOpacity } = await readScrubState(page);
+		expect(chromeOpacity).toBe("1");
+		await disableFeature(page, "showControlsWhileScrubbing.enabled");
+		await expect(page.locator("body")).not.toHaveClass(
+			/yte-show-controls-while-scrubbing-keyboard/
+		);
+	});
+
+	// Paused frame-by-frame navigation is the reporter's actual flow (#1534 follow-up): stock
+	// autohides the whole control row a few seconds after an arrow press even while paused, and
+	// in Firefox the row does not even reappear on the press. The session must last past any
+	// fixed hold, until playback resumes.
+	test(`keeps the control row visible while arrow-seeking paused on ${watch}`, async ({ page }) => {
+		await enterPage(page, watch);
+		await enableFeature(page, "showControlsWhileScrubbing.enabled");
+		await assertOn(page);
+		await expect(page.locator("#movie_player.ad-showing")).toHaveCount(0, { timeout: 60_000 });
+		await page.keyboard.press("t");
+		await expect
+			.poll(
+				async () =>
+					page.evaluate(() =>
+						document.querySelector("ytd-watch-flexy, ytd-watch-grid")?.hasAttribute("theater")
+					),
+				{ timeout: 10000 }
+			)
+			.toBe(true);
+		const readPaused = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.paused ?? null
+			);
+		if (!(await readPaused())) await page.locator("button.ytp-play-button").click();
+		await expect.poll(readPaused, { timeout: 10000 }).toBe(true);
+		await page.mouse.move(5, 5);
+		await expect
+			.poll(
+				async () => {
+					const { chromeOpacity } = await readScrubState(page);
+					return chromeOpacity === null ? 1 : Number(chromeOpacity);
+				},
+				{ timeout: 15000 }
+			)
+			.toBeLessThan(0.05);
+		await page.keyboard.press("ArrowRight");
+		await page.waitForTimeout(400);
+		const timeAfterFirst = await page.evaluate(
+			() => document.querySelector<HTMLVideoElement>("#movie_player video")?.currentTime ?? -1
+		);
+		// Immediate read, no poll: YouTube fades `.ytp-chrome-controls` to 0 for about a second
+		// after the press while the container already reads 1 - the forced rule must cover it.
+		expect((await readScrubState(page)).controlsOpacity).toBe("1");
+		// Past both stock autohide (~3s) and any fixed hold: still up, whole row included.
+		await page.waitForTimeout(4000);
+		await expect(page.locator("body")).toHaveClass(/yte-show-controls-while-scrubbing-keyboard/);
+		expect((await readScrubState(page)).chromeOpacity).toBe("1");
+		await page.keyboard.press("ArrowRight");
+		await expect
+			.poll(
+				async () =>
+					page.evaluate(
+						() => document.querySelector<HTMLVideoElement>("#movie_player video")?.currentTime ?? -1
+					),
+				{ timeout: 10000 }
+			)
+			.toBeGreaterThan(timeAfterFirst + 4);
+		// Resuming playback ends the paused session.
+		await page.keyboard.press("k");
+		await expect(page.locator("body")).not.toHaveClass(
+			/yte-show-controls-while-scrubbing-keyboard/,
+			{
+				timeout: 10000
+			}
+		);
+	});
+
+	// customSeekDuration's document-capture keydown calls stopImmediatePropagation: registered
+	// first (enabled first here), it would starve a document-level listener of ours entirely.
+	// Ours is on window capture, which always precedes document handlers.
+	test(`keeps controls visible arrow-seeking paused with customSeekDuration enabled first on ${watch}`, async ({
+		page
+	}) => {
+		await enterPage(page, watch);
+		await enableFeature(page, "customSeekDuration.enabled");
+		await enableFeature(page, "showControlsWhileScrubbing.enabled");
+		await assertOn(page);
+		await expect(page.locator("#movie_player.ad-showing")).toHaveCount(0, { timeout: 60_000 });
+		await page.keyboard.press("t");
+		await expect
+			.poll(
+				async () =>
+					page.evaluate(() =>
+						document.querySelector("ytd-watch-flexy, ytd-watch-grid")?.hasAttribute("theater")
+					),
+				{ timeout: 10000 }
+			)
+			.toBe(true);
+		const readPaused = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.paused ?? null
+			);
+		if (!(await readPaused())) await page.locator("button.ytp-play-button").click();
+		await expect.poll(readPaused, { timeout: 10000 }).toBe(true);
+		await page.mouse.move(5, 5);
+		await expect
+			.poll(
+				async () => {
+					const { chromeOpacity } = await readScrubState(page);
+					return chromeOpacity === null ? 1 : Number(chromeOpacity);
+				},
+				{ timeout: 15000 }
+			)
+			.toBeLessThan(0.05);
+		await page.keyboard.press("ArrowRight");
+		await expect(page.locator("body")).toHaveClass(/yte-show-controls-while-scrubbing-keyboard/, {
+			timeout: 10000
+		});
+		// Poll: the forced opacity still transitions up from the hidden value.
+		await expect
+			.poll(async () => (await readScrubState(page)).chromeOpacity, { timeout: 10000 })
+			.toBe("1");
+	});
+
+	// YouTube's native hold-to-boost: press-and-hold on the video plays at 2x under
+	// `ytp-unified-seek-hide-controls`, which fades the row wrapper to opacity 0 for the hold.
+	test(`keeps the control row visible during native hold-to-boost on ${watch}`, async ({
+		page
+	}) => {
+		await enterPage(page, watch);
+		await enableFeature(page, "showControlsWhileScrubbing.enabled");
+		await assertOn(page);
+		await expect(page.locator("#movie_player.ad-showing")).toHaveCount(0, { timeout: 60_000 });
+		const readPaused = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.paused ?? null
+			);
+		if (await readPaused()) await page.keyboard.press("k");
+		await expect.poll(readPaused, { timeout: 10000 }).toBe(false);
+		const readRate = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.playbackRate ?? null
+			);
+		const box = await page.locator("#movie_player").boundingBox();
+		if (!box) throw new Error("the player has no box to hold");
+		await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.45, { steps: 3 });
+		await page.mouse.down();
+		try {
+			await expect.poll(readRate, { timeout: 10000 }).toBe(2);
+			await expect(page.locator("#movie_player")).toHaveClass(/ytp-unified-seek-hide-controls/);
+			const { chromeOpacity, controlsOpacity } = await readScrubState(page);
+			expect(chromeOpacity).toBe("1");
+			expect(controlsOpacity).toBe("1");
+		} finally {
+			await page.mouse.up();
+		}
+		await expect.poll(readRate, { timeout: 10000 }).toBe(1);
 	});
 
 	// The includePages gate re-evaluates on yt-navigate hooks: leaving watch drops the class,

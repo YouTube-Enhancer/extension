@@ -7,14 +7,40 @@
  * individually hidden, only the `.ytp-chrome-bottom` container's opacity is, so forcing the
  * container visible is the whole fix.
  *
- * Both selectors are needed: `seeking-mode` covers an active drag, `ytp-progress-bar-hover`
- * covers merely hovering along the timeline before the button is pressed. `!important` beats
- * the class/inline opacity YouTube applies during the fade, and everything is scoped to the
- * body class this feature toggles, so disabling the feature restores stock behavior with no
- * JavaScript involved.
+ * `seeking-mode` covers an active mouse drag and `ytp-progress-bar-hover` covers merely
+ * hovering along the timeline before the button is pressed. Keyboard seeking (arrow keys or
+ * J/L) engages neither class: probed Dec 2026, the chrome reappears on the keypress and
+ * autohides again by about 3s, so the feature's keydown listener holds the extra
+ * `yte-show-controls-while-scrubbing-keyboard` class - refreshed per press while playing,
+ * and for the whole paused inspection session (until playback resumes) while paused.
+ * `!important` beats the class/inline opacity YouTube applies during the fade, and everything
+ * is scoped to body classes this feature toggles, so disabling it restores stock behavior.
+ */
+/*
+ * The row itself is `.ytp-chrome-controls` inside the chrome container, and that wrapper is
+ * what YouTube actually fades: probed Dec 2026 at seek+400ms it sits at opacity 0 (then fades
+ * back in over ~1s) while `.ytp-chrome-bottom` already reads opacity 1 under the rule above -
+ * which is why forcing only the container left the row invisible right after arrow seeks.
+ * The same wrapper fade is what `ytp-unified-seek-hide-controls` drives during YouTube's
+ * native hold-to-boost gesture (probed: class appears with playbackRate 2 while the row sits
+ * at opacity 0), so that state is forced visible here too.
  */
 body.yte-show-controls-while-scrubbing #movie_player.seeking-mode .ytp-chrome-bottom,
-body.yte-show-controls-while-scrubbing #movie_player.ytp-progress-bar-hover .ytp-chrome-bottom {
+body.yte-show-controls-while-scrubbing #movie_player.ytp-progress-bar-hover .ytp-chrome-bottom,
+body.yte-show-controls-while-scrubbing
+	#movie_player.ytp-unified-seek-hide-controls
+	.ytp-chrome-bottom,
+body.yte-show-controls-while-scrubbing.yte-show-controls-while-scrubbing-keyboard
+	#movie_player
+	.ytp-chrome-bottom,
+body.yte-show-controls-while-scrubbing #movie_player.seeking-mode .ytp-chrome-controls,
+body.yte-show-controls-while-scrubbing #movie_player.ytp-progress-bar-hover .ytp-chrome-controls,
+body.yte-show-controls-while-scrubbing
+	#movie_player.ytp-unified-seek-hide-controls
+	.ytp-chrome-controls,
+body.yte-show-controls-while-scrubbing.yte-show-controls-while-scrubbing-keyboard
+	#movie_player
+	.ytp-chrome-controls {
 	opacity: 1 !important;
 	visibility: visible !important;
 }
