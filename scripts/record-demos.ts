@@ -29,6 +29,7 @@ import {
 } from "./demos/runScenario";
 import { computeScenarioHash, newestInputMtimeMs } from "./demos/scenarioHash";
 import { scenarios } from "./demos/scenarios";
+import { CapabilityBlockedError } from "./demos/subjectCapabilities";
 
 const log = (message: string) => console.log(`[demos] ${message}`);
 
@@ -105,6 +106,7 @@ async function main(): Promise<void> {
 
 	const recorded: string[] = [];
 	const failures: string[] = [];
+	const blocked: string[] = [];
 	for (const scenario of selected) {
 		log(`recording ${scenario.id} (${scenario.pageType}${scenario.audio ? ", audio" : ""})…`);
 		try {
@@ -112,6 +114,13 @@ async function main(): Promise<void> {
 			recorded.push(scenario.id);
 			log(`recorded ${scenario.id}`);
 		} catch (error) {
+			if (error instanceof CapabilityBlockedError) {
+				// Declared subject unsatisfiable on this account/pages: a named
+				// verdict, not a failure — no clip is recorded, nothing is faked.
+				blocked.push(error.message);
+				log(`BLOCKED ${error.message}`);
+				continue;
+			}
 			failures.push(`${scenario.id}: ${error instanceof Error ? error.message : String(error)}`);
 		}
 	}
@@ -125,9 +134,10 @@ async function main(): Promise<void> {
 	}
 
 	log(
-		`done: ${recorded.length} recorded, ${failures.length} failed` +
+		`done: ${recorded.length} recorded, ${failures.length} failed, ${blocked.length} blocked` +
 			(options.noEncode ? " (encode skipped)" : "")
 	);
+	for (const verdict of blocked) log(`blocked: ${verdict}`);
 	if (failures.length > 0) {
 		throw new Error(failures.join("\n"));
 	}

@@ -16,6 +16,7 @@ import { assertNoExtensionErrors, watchContextExtensionErrors } from "@/tests/ha
 import type { DemoManifest, DemoManifestEntry, DemoScenario } from "./types";
 
 import { computeScenarioHash } from "./scenarioHash";
+import { resolveSubjectCapabilities } from "./subjectCapabilities";
 import { detectTrimMarkerEndMs, hideTrimMarker, showTrimMarker } from "./trimMarker";
 
 export const OUT_DIR = join(process.cwd(), "demos", "out");
@@ -114,6 +115,11 @@ export async function runScenario(
 				}
 			]);
 		}
+		// Declared content subjects are staged by the infra (generic bounded
+		// scans, see subjectCapabilities.ts) before any scenario staging; an
+		// unsatisfiable subject throws CapabilityBlockedError and the caller
+		// records a BLOCKED verdict instead of a clip.
+		if (scenario.capabilities?.length) await resolveSubjectCapabilities(page, scenario);
 		// Scenario-specific account staging (it must stay
 		// out of the 4-30 s clip — e.g. watchToTheEnd creating a history
 		// entry).
