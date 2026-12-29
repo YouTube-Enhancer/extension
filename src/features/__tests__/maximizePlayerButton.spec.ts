@@ -402,7 +402,13 @@ test.describe("maximizePlayerButton", () => {
 			await expect(page.locator("body")).toHaveAttribute("yte-maximized", { timeout: 15000 });
 			const overlay = page.locator("#movie_player .ytp-cued-thumbnail-overlay");
 			await expect(overlay).toBeAttached();
-			await expect(overlay).toHaveCSS("z-index", "1");
+			// Paint order, not the number alone: the video container carries z-index 10, and an
+			// overlay at 1 sat under the first frame (#1353) while its computed z-index read fine.
+			const readZIndex = async (selector: string): Promise<number> =>
+				page.locator(selector).evaluate((el) => Number.parseInt(getComputedStyle(el).zIndex, 10));
+			const overlayZ = await readZIndex("#movie_player .ytp-cued-thumbnail-overlay");
+			const containerZ = await readZIndex("#movie_player .html5-video-container");
+			expect(overlayZ).toBeGreaterThan(containerZ);
 		});
 	});
 });

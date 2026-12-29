@@ -24,8 +24,13 @@ html:not(.yte-mini-player-active) body[yte-maximized] div#movie_player {
 	background: black !important;
 }
 
+/*
+ * The overlay must paint above the video container, which carries YouTube's own z-index 10 in
+ * its stacking context: 1 here put the thumbnail under the first frame (#1353, all browsers,
+ * not just Gecko). 11 clears the container while staying under the control chrome (59/60).
+ */
 html:not(.yte-mini-player-active) body[yte-maximized] .ytp-cued-thumbnail-overlay {
-	z-index: 1 !important;
+	z-index: 11 !important;
 }
 
 html:not(.yte-mini-player-active) body[yte-maximized] div.ytp-chrome-bottom {
