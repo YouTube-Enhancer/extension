@@ -28,9 +28,9 @@ async function getAutoPlayState(page: Page) {
  * YouTube's newer control bar sometimes folds its low-priority buttons away on load, the autoplay toggle among
  * them: the toggle stays in the DOM with an inline `display: none`, its expander is hidden as well, and a click
  * through the toggle's own handler changes nothing (probed 2026-09-04; not reproducible on demand). The feature
- * under test goes through the player's autonav API in that state, but this helper's click has to be a real one
- * so the choice persists to the account, and a fresh load usually unfolds the toggle: one reload is tried before
- * the test stops with a reason.
+ * under test waits out the fold and then clicks, since only a real click reliably flips the state and persists
+ * the choice to the account; a fresh load usually unfolds the toggle, so one reload is tried before the test
+ * stops with a reason.
  */
 async function setAutoPlayState(page: Page, enabled: boolean) {
 	const toggle = page.locator(".ytp-autonav-toggle");
@@ -122,26 +122,41 @@ test.describe("automaticallyDisableAutoPlay", () => {
 	}
 
 	// The cases below run on watch only: makeNavigateTask and makeEnableTask have no page branch beyond isWatchPage().
-	test(`keeps autoplay on for later videos once the user turns it back on on ${watch}`, async ({
+	test(`keeps autoplay on for the current video after the user turns it on, but disables it on the next video on ${watch}`, async ({
 		page
 	}) => {
 		await navigateToPageType(page, watch, ["autoPlay"]);
 		await setAutoPlayState(page, true);
 		await enableFeature(page, "automaticallyDisableAutoPlay.enabled");
 		await expect.poll(() => getAutoPlayState(page), { timeout: 10000 }).toBe(false);
-		// The user overrules the extension for the rest of the session; hasOverriddenDefault is already set, so the
-		// navigate task has to leave this choice alone.
+		// The user overrules the extension for the current video only: the trusted-click latch ends the override
+		// here, but it resets on navigation, so the next video is switched off again.
 		await setAutoPlayState(page, true);
-		await spaNavigateToRelatedVideo(page);
-		// YouTube rebuilds the toggle from the account's setting about a second after an in-page navigation, so it
-		// reads as on again only once that has happened. The navigate task then gets 10 attempts at the default
-		// 500 ms interval, so watch longer than that window.
-		await expect.poll(() => getAutoPlayState(page), { timeout: 10000 }).toBe(true);
 		await expectToStay(() => getAutoPlayState(page), true, {
-			durationMs: 6000,
+			durationMs: 3000,
 			intervalMs: 500,
 			page
 		});
+		await spaNavigateToRelatedVideo(page);
+		// YouTube rebuilds the toggle from the account's setting about a second after an in-page navigation, so
+		// the navigate task has its retry window to switch it off again; poll well past that window.
+		await expect.poll(() => getAutoPlayState(page), { timeout: 15000 }).toBe(false);
+		await expectToStay(() => getAutoPlayState(page), false, {
+			durationMs: 4000,
+			intervalMs: 500,
+			page
+		});
+	});
+	test(`disables autoplay even when hideAutoplayButton hides the toggle on ${watch}`, async ({
+		page
+	}) => {
+		await navigateToPageType(page, watch, ["autoPlay"]);
+		await setAutoPlayState(page, true);
+		// Hide Autoplay Button hides the toggle with a stylesheet `display: none !important`, which must not be
+		// mistaken for YouTube's inline fold: the scripted click still lands and switches autoplay off.
+		await enableFeature(page, "hideAutoplayButton.enabled");
+		await enableFeature(page, "automaticallyDisableAutoPlay.enabled");
+		await expect.poll(() => getAutoPlayState(page), { timeout: 15000 }).toBe(false);
 	});
 	test(`disables autoplay after an in-page navigation from ${channelVideosPage} onto a watch page`, async ({
 		page

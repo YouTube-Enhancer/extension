@@ -1,4 +1,4 @@
-import type { Nullable, YouTubePlayerDiv } from "@/src/types";
+import type { Nullable } from "@/src/types";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
@@ -8,11 +8,12 @@ import { metadata } from "./index.metadata";
 
 /** The autoplay state before the first override, restored when the feature is switched off. */
 let previousAutoPlayState: Nullable<boolean> = null;
-/** YouTube's default autoplay is overridden once per session; later videos keep whatever the user chose. */
+/** The enable task's override is done for this enable episode. The navigate task ignores this flag and re-checks every video. */
 let hasOverriddenDefault = false;
 /**
- * How many times the toggle has been clicked this attempt. Spacing between attempts is owned by
- * playerRetry (minIntervalBetweenAttempts); this budget only decides when to stop clicking.
+ * How many times the toggle has been clicked for the current video. Spacing between attempts is owned by
+ * playerRetry (minIntervalBetweenAttempts); this budget only decides when to stop clicking this video.
+ * It resets on every navigation, so a dropped click on one video never carries over to the next.
  */
 let toggleClickAttempts = 0;
 const MAX_TOGGLE_CLICK_ATTEMPTS = 3;
@@ -25,43 +26,28 @@ const TOGGLE_CLICK_INTERVAL = 1000;
 let stableOffReads = 0;
 const STABLE_OFF_READS = 6;
 /**
- * A real click on the toggle is the user's choice and ends the override for the session. Without this flag the
- * stability check would treat the user's click like a YouTube reset and switch autoplay off again.
+ * A real click on the toggle is the user's choice and ends the override for the current video. Without this flag
+ * the stability check would treat the user's click like a YouTube reset and switch autoplay off again. The flag
+ * resets on every navigation, so a click on one video cannot disable the feature for later videos.
  */
 let userChoseAutoPlay = false;
 let watchedToggle: Nullable<{ element: HTMLButtonElement; handler: (event: MouseEvent) => void }> =
 	null;
 
-// The toggle's own click handler calls these on the player; they are not part of the public player API.
-type AutonavPlayer = YouTubePlayerDiv & {
-	setAutonav?: (enabled: boolean) => void;
-	setAutonavState?: (state: number) => void;
-};
-function unwatchToggle(): void {
-	if (!watchedToggle) return;
-	watchedToggle.element.removeEventListener("click", watchedToggle.handler, { capture: true });
-	watchedToggle = null;
-}
-function watchToggleForUserClicks(toggle: HTMLButtonElement): void {
-	if (watchedToggle?.element === toggle) return;
-	unwatchToggle();
-	const handler = (event: MouseEvent) => {
-		if (event.isTrusted) userChoseAutoPlay = true;
-	};
-	toggle.addEventListener("click", handler, { capture: true });
-	watchedToggle = { element: toggle, handler };
-}
-const AUTONAV_STATE_OFF = 1;
-const AUTONAV_STATE_ON = 2;
-
 /**
- * YouTube's newer control bar sometimes folds the toggle away with an inline `display: none`, and while it is
- * folded the button is inert: a click, real or scripted, changes nothing. The player keeps the autonav API the
- * toggle drives, so that is what is used then. The click stays the first choice where it works, since only the
- * click persists the choice to the account.
+ * YouTube's newer control bar sometimes folds the toggle away at load with an inline `display: none`, and while
+ * it is folded the button is inert: a click, real or scripted, changes nothing. Removing the inline display makes
+ * the toggle visible again and its handler responds (probed Dec 2026 on naturally folded loads: after removal a
+ * scripted click flipped aria-checked, cleanly in the trial without an initialization race). Attempts therefore
+ * unfold the toggle and click on a following retry. Only the
+ * inline style counts, not the computed one: a stylesheet rule hiding the toggle (our own Hide Autoplay Button)
+ * does not make its click handler inert, and must not stall the override. The player's autonav API is not used:
+ * probed Dec 2026, calling setAutonav(false) left aria-checked unchanged in most runs and raced YouTube's
+ * account re-initialization in the rest, so it cannot satisfy the stability check below. Only a real toggle
+ * click reliably flips the state and persists the choice to the account.
  */
 function isToggleFolded(toggle: HTMLButtonElement): boolean {
-	return toggle.style.display === "none" || getComputedStyle(toggle).display === "none";
+	return toggle.style.display === "none";
 }
 // Restore autoplay to the state before the feature first intervened.
 function makeDisableTask(): () => boolean {
@@ -117,22 +103,17 @@ function makeEnableTask(): () => boolean {
 		return true;
 	};
 }
-
 function makeNavigateTask(): () => boolean {
 	/**
-	 * Overrides only while the session's default has not been overridden yet; after that, later videos keep whatever
-	 * the user chose.
+	 * Every video is re-checked: YouTube re-initializes the toggle from the account setting shortly after a
+	 * navigation, which can turn autoplay back on after an earlier video was already switched off. A user click
+	 * on the toggle is respected for the current video only (see userChoseAutoPlay), never for later ones.
 	 */
 	return (): boolean => {
-		if (hasOverriddenDefault) return true;
 		const toggle = document.querySelector<HTMLButtonElement>(".ytp-autonav-toggle");
 		if (!toggle) return false;
 		watchToggleForUserClicks(toggle);
 		if (readAutoPlayState() === null) return false;
-		/**
-		 * Same as the enable task: a dropped click leaves autoplay on, and YouTube may reset the toggle a moment
-		 * after the navigation, so this retries until "off" holds rather than trusting the first reading.
-		 */
 		return turnAutoPlayOff(toggle);
 	};
 }
@@ -147,19 +128,17 @@ function resetToggleClicks(): void {
 	stableOffReads = 0;
 	userChoseAutoPlay = false;
 }
-
-function setAutoPlay(toggle: HTMLButtonElement, enabled: boolean, preferPlayer = false): void {
-	if ((preferPlayer || isToggleFolded(toggle)) && setAutoPlayThroughPlayer(enabled)) return;
+/**
+ * Clicks the toggle to reach the wanted state. A folded toggle is made visible by removing its inline display
+ * and left for the caller's next retry to click; a toggle already in the wanted state is not clicked.
+ */
+function setAutoPlay(toggle: HTMLButtonElement, enabled: boolean): boolean {
+	if (readAutoPlayState() === enabled) return true;
+	if (isToggleFolded(toggle)) {
+		toggle.style.removeProperty("display");
+		return false;
+	}
 	toggle.click();
-}
-
-function setAutoPlayThroughPlayer(enabled: boolean): boolean {
-	const player = document.querySelector<AutonavPlayer>("#movie_player");
-	if (!player) return false;
-	if (typeof player.setAutonav === "function") player.setAutonav(enabled);
-	else if (typeof player.setAutonavState === "function")
-		player.setAutonavState(enabled ? AUTONAV_STATE_ON : AUTONAV_STATE_OFF);
-	else return false;
 	return true;
 }
 
@@ -169,7 +148,7 @@ function setAutoPlayThroughPlayer(enabled: boolean): boolean {
  * wiring up - which is what an in-page navigation onto a watch page leaves behind - is dropped and leaves the
  * toggle on, so the caller has to try again on a later attempt rather than treat the click as done.
  * Attempt spacing is owned by playerRetry (minIntervalBetweenAttempts); this budget only decides when to stop
- * clicking and fall back to the player API.
+ * clicking for the current video.
  */
 function turnAutoPlayOff(toggle: HTMLButtonElement): boolean {
 	if (userChoseAutoPlay) return true;
@@ -179,15 +158,38 @@ function turnAutoPlayOff(toggle: HTMLButtonElement): boolean {
 	}
 	stableOffReads = 0;
 	/**
+	 * A folded toggle ignores clicks. Make it visible by removing the inline fold instead of spending the click
+	 * budget; the next attempt clicks the now-visible toggle.
+	 */
+	if (isToggleFolded(toggle)) {
+		toggle.style.removeProperty("display");
+		return false;
+	}
+	/**
 	 * After a few dropped attempts, stop clicking so a toggle that never responds is not clicked forever. That is not
-	 * success, though: reporting the override as done while autoplay is still on would end the work for the whole
-	 * session, whereas the next video gets a fresh budget from onNavigate.
+	 * success, though: reporting the override as done while autoplay is still on would end the work for this video,
+	 * whereas the next video gets a fresh budget from onNavigate.
 	 */
 	if (toggleClickAttempts >= MAX_TOGGLE_CLICK_ATTEMPTS) return false;
 	toggleClickAttempts++;
-	// A click that was dropped twice is not going to land on the third try; the player API is used instead.
-	setAutoPlay(toggle, false, toggleClickAttempts >= MAX_TOGGLE_CLICK_ATTEMPTS);
+	setAutoPlay(toggle, false);
 	return false;
+}
+
+function unwatchToggle(): void {
+	if (!watchedToggle) return;
+	watchedToggle.element.removeEventListener("click", watchedToggle.handler, { capture: true });
+	watchedToggle = null;
+}
+
+function watchToggleForUserClicks(toggle: HTMLButtonElement): void {
+	if (watchedToggle?.element === toggle) return;
+	unwatchToggle();
+	const handler = (event: MouseEvent) => {
+		if (event.isTrusted) userChoseAutoPlay = true;
+	};
+	toggle.addEventListener("click", handler, { capture: true });
+	watchedToggle = { element: toggle, handler };
 }
 
 export default createFeature({
@@ -220,9 +222,11 @@ export default createFeature({
 		});
 	},
 	onNavigate: () => {
-		// Each video gets its own click budget and stability count; both otherwise reset only on disable.
+		// Each video gets its own click budget, stability count and user-choice latch; all three otherwise
+		// reset only on disable, which would let one video's outcome stick to every later video.
 		toggleClickAttempts = 0;
 		stableOffReads = 0;
+		userChoseAutoPlay = false;
 		void registry.playerRetry(metadata.id, [makeNavigateTask()], ["navigateAutoPlay"], {
 			interval: 300,
 			maxAttempts: 30,
