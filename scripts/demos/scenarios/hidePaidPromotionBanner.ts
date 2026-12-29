@@ -5,34 +5,46 @@ import {
 	expectElementsHidden
 } from "@/src/utils/_tests/assertions";
 import { enableFeature } from "@/src/utils/_tests/features";
-import { navigateToPageType } from "@/src/utils/_tests/navigation";
+import { waitForPaidPromotionOverlay } from "@/src/utils/_tests/player";
 import { expect } from "@/tests/harness";
 
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
-import { stagedUrl } from "./feedScanHelpers";
 
 /**
- * Hide paid promotion banner: the disclosure overlay lives on the
- * player of a video that declares paid promotion, so `setup` walks the
- * fixture plus related videos until one shows it, and `run` reopens
- * that exact video.
+ * Hide paid promotion banner: the disclosure overlay lives on the player
+ * of a video that declares paid promotion. The demo's designated page is
+ * the registry watch fixture carrying the `paidPromotionOverlay` fixture
+ * capability (declared once in `pageFixtures`, selected here by
+ * `requirements`); the declared capability only VERIFIES the chip there —
+ * it never substitutes another video. `run` starts on that fixture,
+ * proves the chip on camera, then enables.
  */
 export const hidePaidPromotionBanner: DemoScenario = {
+	capabilities: ["paidPromotionOverlay"],
 	caption: "Hide paid promotion banner",
+	designatedPageType: "watch",
 	featureId: "hidePaidPromotionBanner",
 	id: "hidePaidPromotionBanner",
 	pageType: "watch",
+	requirements: ["paidPromotionOverlay"],
 	run: async (page) => {
-		const staged = stagedUrl.get("hidePaidPromotionBanner");
-		if (staged === undefined) throw new Error("hidePaidPromotionBanner: setup staged no video");
 		const { hidePaidPromotionBanner: feature } = hideFeatureSelectors;
 		const { bodyClass, selectors } = feature;
 		await expectBodyWithoutClass(page, bodyClass, { timeout: 10_000 });
 
-		await page.goto(staged, { timeout: 60_000, waitUntil: "domcontentloaded" });
+		// The chip only shows shortly after playback starts (probed: it
+		// expands on the first control wakes, then stays collapsed), and the
+		// driver has already started this page playing — reload the SAME
+		// designated page so the poll below catches its opening window.
+		await page.reload({ waitUntil: "domcontentloaded" });
+		await page.waitForTimeout(1000);
 		const overlay = page.locator(".ytp-paid-content-overlay");
+		// The disclosure chip renders with the player controls and collapses
+		// when they hide (probed), so wake them via the shared poll (one
+		// attempt per poll round, 20 s budget) and wait for the chip's box.
+		await expect.poll(() => waitForPaidPromotionOverlay(page, 1), { timeout: 20_000 }).toBe(true);
 		await expect(overlay).toBeVisible({ timeout: 10_000 });
 		await showCaption(page, "A paid promotion banner shows on the player");
 		await page.waitForTimeout(2400);
@@ -45,27 +57,6 @@ export const hidePaidPromotionBanner: DemoScenario = {
 
 		await page.waitForTimeout(3000);
 		await hideCaption(page);
-	},
-	setup: async (page) => {
-		await navigateToPageType(page, "watch");
-		const overlay = page.locator(".ytp-paid-content-overlay");
-		for (let attempt = 0; attempt < 25; attempt++) {
-			await page.waitForTimeout(3000);
-			if (await overlay.isVisible().catch(() => false)) {
-				stagedUrl.set("hidePaidPromotionBanner", page.url());
-				return;
-			}
-			const related = page.locator("#related a#video-title, #related ytd-compact-video-renderer a");
-			// Walk down the rail instead of always taking the first entry (on a
-			// fresh watch page that is usually the video just left).
-			const next = (await related.count()) > attempt ? related.nth(attempt) : related.first();
-			if ((await next.count()) === 0) break;
-			await next.evaluate((el) => (el as HTMLAnchorElement).click()).catch(() => undefined);
-			await page.waitForTimeout(2500);
-		}
-		throw new Error(
-			"hidePaidPromotionBanner: no paid-promotion overlay on the fixture or 24 related videos"
-		);
 	},
 	siteKey: "hide-paid-promotion-banner"
 };
