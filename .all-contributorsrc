@@ -315,6 +315,16 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "TheRGuy9201",
+      "name": "Reeck Mondal",
+      "avatar_url": "https://avatars.githubusercontent.com/u/191140580?v=4",
+      "profile": "https://github.com/TheRGuy9201",
+      "contributions": [
+        "code",
+        "translation"
+      ]
     }
   ],
   "contributorsPerLine": 7,
