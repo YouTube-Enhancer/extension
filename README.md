@@ -77,7 +77,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Audio • 11 features (6 settings)</summary>
-<!-- setting-parents: {"Video Start Volume":"Always Start Videos With This Volume","Volume Change Per Scroll":"Scroll Wheel Volume Control","Volume Boost Amount (dB)":"Volume Boost","Preferred Audio Languages":"Preferred Audio Language","Modifier Key":"Scroll Wheel Volume Control","Volume Boost Mode":"Volume Boost"} -->
+<!-- setting-parents: {"Video Start Volume":"Always Start Videos With This Volume","Volume Change Per Scroll":"Scroll Wheel Volume Control","Volume Boost Amount (dB)":"Volume Boost","Preferred Audio Languages":"Preferred Audio Language","Volume Modifier Key":"Scroll Wheel Volume Control","Volume Boost Mode":"Volume Boost"} -->
 
 - **Default To Original Audio Track**: Always defaults to the original audio track
 - **Always Start Videos With This Volume**: Makes all videos begin at your selected volume automatically
@@ -88,13 +88,13 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Remember Last Volume**: Remembers the volume of the last video you were watching and sets it when you open a new video
 - **Scroll Wheel Volume Control**: Lets you use the scroll wheel to control the volume of the video you're watching
 - **When Holding Right Click**: Holds right click to enable scroll wheel volume control
-- **When Holding Modifier Key**: Press a modifier key to enable volume adjustment with the scroll wheel
+- **When Holding Volume Modifier Key**: Press a modifier key to enable volume adjustment with the scroll wheel
 - **Volume Boost**: Enable volume boost
 - **Video Start Volume**: The volume applied to every video when it begins playing
 - **Volume Change Per Scroll**: Adjust the volume change per scroll
 - **Volume Boost Amount (dB)**: The amount to boost the volume by. You can also scroll over the volume boost button (Shift/Ctrl for larger steps) to adjust it.
 - **Preferred Audio Languages**: Plays the first language in this list that the video has. With no match it falls back to the original audio track
-- **Modifier Key**: The modifier key to use
+- **Volume Modifier Key**: The modifier key to use
   - Options: Alt key, Ctrl key, Shift key
 - **Volume Boost Mode**: Choose how volume boost is applied. 'Per video' allows enabling boost for each video individually in the feature menu. 'Global' applies boost to all videos when volume boost is enabled.
   - Options: Global, Per video
