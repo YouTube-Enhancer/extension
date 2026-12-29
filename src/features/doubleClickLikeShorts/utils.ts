@@ -38,10 +38,12 @@ function spawnHeartAnimation(clientX: number, clientY: number): void {
 	heart.textContent = "❤";
 	heart.setAttribute("aria-hidden", "true");
 	heart.style.cssText =
-		"position:fixed;left:0;top:0;z-index:9999;pointer-events:none;color:#f00;font-size:50px;line-height:1;text-shadow:0 0 8px rgba(0,0,0,0.4);transition:transform 0.8s ease-in-out,opacity 0.8s ease-in-out";
+		"position:fixed;left:0;top:0;z-index:9999;pointer-events:none;color:#f00;font-size:84px;line-height:1;text-shadow:0 0 8px rgba(0,0,0,0.4);transition:transform 0.8s ease-in-out,opacity 0.8s ease-in-out";
 	heart.style.transform = `translate(${clientX}px, ${clientY}px) translate(-50%, -50%)`;
 	document.body.appendChild(heart);
-	// Next frame: run the float-up transition, then remove the node.
+	// Flush styles before the transition starts: without a reflow between the initial and final
+	// transforms, the first paint already has opacity 0 applied and the heart never shows.
+	void heart.offsetHeight;
 	requestAnimationFrame(() => {
 		heart.style.transform = `translate(${clientX}px, ${clientY - 100}px) translate(-50%, -50%) scale(1.5)`;
 		heart.style.opacity = "0";

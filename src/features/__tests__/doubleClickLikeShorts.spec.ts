@@ -119,6 +119,21 @@ test.describe("doubleClickLikeShorts", () => {
 						timeout: 15_000
 					})
 					.toBe(1);
+				// The heart must actually paint, not just exist in the DOM: a missing style flush
+				// before its transition made it invisible in the recorded clip (Dec 2026).
+				await expect
+					.poll(
+						() =>
+							page.evaluate(() => {
+								const heart = document.querySelector<HTMLElement>(".yte-double-click-like-heart");
+								if (!heart) return null;
+								const rect = heart.getBoundingClientRect();
+								const opacity = Number(getComputedStyle(heart).opacity);
+								return rect.width > 0 && opacity > 0.2;
+							}),
+						{ timeout: 5000 }
+					)
+					.toBe(true);
 				await expect
 					.poll(() => page.locator(".yte-double-click-like-heart").count(), {
 						timeout: 5000
