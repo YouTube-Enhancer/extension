@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 
 import type { PageType } from "@/src/features/_registry/types";
 
+import { hideFeatureSelectors } from "@/src/features/__tests__/__generated__/hideFeatureSelectors";
 import {
 	CHIP_BAR_VIEW_MODEL_HEADER_SELECTOR,
 	PLAYLIST_ITEM_SELECTOR
@@ -13,7 +14,11 @@ import {
 } from "@/src/utils/_tests/ambient";
 import { reloadPage } from "@/src/utils/_tests/navigation";
 import { ensurePlayerControlsVisible } from "@/src/utils/_tests/pageSetup";
-import { ensureCaptionsState, getCaptionsState } from "@/src/utils/_tests/player";
+import {
+	ensureCaptionsState,
+	getCaptionsState,
+	waitForPaidPromotionOverlay
+} from "@/src/utils/_tests/player";
 import { PLAYLIST_PAGE_HEADER_SELECTORS } from "@/src/utils/dom/selectors";
 import { expect, test } from "@/tests/harness";
 
@@ -26,6 +31,10 @@ export const fixtureCapabilities = [
 	"commentTimestamps",
 	"dubbedAudio",
 	"endScreenCards",
+	// A channel Videos grid carrying member-only tiles: the hideMembersOnlyVideos demo's designated page.
+	"membersOnlyTiles",
+	// A video declaring paid promotion (visible disclosure chip): the hidePaidPromotionBanner demo's designated page.
+	"paidPromotionOverlay",
 	"playlistManagementButtons",
 	// A chip bar above legacy rows, the only host the remove-all button has: Watch Later, today.
 	"playlistChipBar",
@@ -241,6 +250,40 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 			? null
 			: `the video is ${duration}s, under YouTube's 25s end screen minimum`;
 	},
+	// The designated members-only channel grid: bounded scroll scan for a
+	// star-lock tile in the viewport (the hideMembersOnlyVideos demo's page).
+	membersOnlyTiles: async (page) => {
+		const {
+			hideMembersOnlyVideos: { selectors }
+		} = hideFeatureSelectors;
+		for (let screen = 0; screen <= 10; screen++) {
+			const found = await page
+				.evaluate(
+					(list) =>
+						list.some((selector) =>
+							Array.from(document.querySelectorAll<HTMLElement>(selector)).some((el) => {
+								const style = getComputedStyle(el);
+								if (style.display === "none" || style.visibility === "hidden") return false;
+								const rect = el.getBoundingClientRect();
+								return (
+									rect.width > 0 &&
+									rect.height > 0 &&
+									rect.top < window.innerHeight &&
+									rect.bottom > 0
+								);
+							})
+						),
+					[...selectors]
+				)
+				.catch(() => false);
+			if (found) return null;
+			if (screen < 10) {
+				await page.mouse.wheel(0, 720);
+				await page.waitForTimeout(900);
+			}
+		}
+		return "the channel grid carries no member-only tile in 10 screens";
+	},
 	monoAudio: (page) => playerPlaysVideo(page),
 	// The offer is what preferredAudioLanguage gates on: the original plus a creator-provided
 	// (non-auto-dubbed) track in a named language the demo can prefer. The named language is
@@ -313,6 +356,13 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 				: "the video offers no non-auto-dubbed es-419 track alongside its original";
 		}
 	},
+	// The designated paid-promotion video: the disclosure chip only shows
+	// while the player controls are up (probed: it expands ~1 s after a wake
+	// and collapses when they hide), so poll with a fresh wake each attempt.
+	paidPromotionOverlay: async (page) =>
+		(await waitForPaidPromotionOverlay(page, 15))
+			? null
+			: "the video carries no visible paid-promotion disclosure",
 	playlistChipBar: async (page) => {
 		// YouTube's chip bar header; regular playlists no longer render it and Watch Later still does.
 		try {

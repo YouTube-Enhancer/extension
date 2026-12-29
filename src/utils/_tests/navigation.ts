@@ -44,6 +44,13 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 		{
 			capabilities: [],
 			url: "https://www.youtube.com/@RickAstleyYT/videos"
+		},
+		{
+			// Designated page for the hideMembersOnlyVideos demo: its Videos grid
+			// carries "Members only" tiles (probed 2026-12-28). Selected only by
+			// that demo's requirement; the default fixture above is untouched.
+			capabilities: ["membersOnlyTiles"],
+			url: "https://www.youtube.com/@IShowSpeed/videos"
 		}
 	],
 	home: [
@@ -137,6 +144,14 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 		{
 			capabilities: ["chapters"],
 			url: "https://www.youtube.com/watch?v=s04JsvJJpFw"
+		},
+		{
+			// Declares paid promotion: the disclosure chip renders (visible
+			// under probed control wakes, 2026-12-28). Designated page for the
+			// hidePaidPromotionBanner demo; the default watch fixture above is
+			// untouched and no spec selects this entry yet.
+			capabilities: ["paidPromotionOverlay"],
+			url: "https://www.youtube.com/watch?v=XD3bW_e0qRo"
 		}
 	]
 };

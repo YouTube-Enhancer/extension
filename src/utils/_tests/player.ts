@@ -306,6 +306,30 @@ export async function mutePlayer(
 	await expect.poll(async () => isPlayerMuted(page), { intervals: [200], timeout }).toBe(true);
 }
 /**
+ * The player's available quality formats with premium (paygated) flags, or null when the player
+ * exposes no quality-data API. Shared by the playerQuality demo/spec reads that reason about
+ * format ids; the feature's own selection logic lives in the feature module.
+ */
+export async function readQualityFormats(
+	page: Page
+): Promise<null | { formatId: number; isPremium: boolean; quality: string }[]> {
+	return page.evaluate(() => {
+		const player = document.querySelector("div#movie_player") as null | {
+			getAvailableQualityData?: () =>
+				| undefined
+				| { formatId?: number; paygatedQualityDetails?: unknown; quality: string }[];
+		};
+		if (!player?.getAvailableQualityData) return null;
+		return (player.getAvailableQualityData() ?? []).map(
+			({ formatId, paygatedQualityDetails, quality }) => ({
+				formatId: formatId ?? -1,
+				isPremium: !!paygatedQualityDetails,
+				quality
+			})
+		);
+	});
+}
+/**
  * Seeks to `seconds` and resolves once the video has arrived: the seek flag has cleared and the
  * playhead sits within a quarter second of the target. Goes through the YouTube player API when the
  * element offers it, falling back to the video element when it does not (or metadata has not loaded).
@@ -432,6 +456,30 @@ export async function waitForCaptionsAvailable(page: Page, timeout = 10000): Pro
 		.toBe(false)
 		.then(() => true)
 		.catch(() => false);
+}
+
+/**
+ * Polls for the paid-promotion disclosure chip with fresh control wakes. The chip only gains a
+ * box while the player controls are shown (it expands ~1 s after a wake and collapses when they
+ * hide, probed 2026-12-28), and a move to identical coordinates may not fire a fresh mousemove,
+ * so attempts alternate spots. Resolves true on the first visible sample within `attempts` wakes.
+ */
+export async function waitForPaidPromotionOverlay(page: Page, attempts: number): Promise<boolean> {
+	const overlay = page.locator(".ytp-paid-content-overlay");
+	const spots: [number, number][] = [
+		[960, 500],
+		[720, 420]
+	];
+	let spotIndex = 0;
+	for (let attempt = 0; attempt < attempts; attempt++) {
+		await page.waitForTimeout(800);
+		const [x, y] = spotIndex === 0 ? spots[0] : spots[1];
+		spotIndex = 1 - spotIndex;
+		await page.mouse.move(x, y, { steps: 3 });
+		await page.waitForTimeout(1000);
+		if (await overlay.isVisible().catch(() => false)) return true;
+	}
+	return false;
 }
 
 /**

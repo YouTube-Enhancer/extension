@@ -76,8 +76,25 @@ export type DemoScenario = {
 	alt?: string;
 	/** Record tab audio through the in-page tap — only where sound matters. */
 	audio?: boolean;
+	/**
+	 * Content subjects the infra must verify before `run` (see
+	 * {@link DemoSubjectCapability}): verification runs OUTSIDE the clip on
+	 * the scenario's designated page (`designatedPageType`) and may stage a
+	 * scroll position on that same page; it never substitutes another page
+	 * as the recording start. When a subject cannot be verified the run is
+	 * skipped as BLOCKED (capability + reason logged), never recorded as a
+	 * video of nothing.
+	 */
+	capabilities?: DemoSubjectCapability[];
 	/** Caption rendered under the video on the site. */
 	caption: string;
+	/**
+	 * The demo's designated starting page: the page the clip must START on
+	 * and the declared subject is verified on (see `subjectCapabilities.ts`).
+	 * Capability resolution checks the subject HERE and never substitutes a
+	 * different page as the recording start; absent subject = BLOCKED.
+	 */
+	designatedPageType?: PageType;
 	/** Extension feature id; drives the emitted `<featureId>.mp4` filename. */
 	featureId: FeatureKeys;
 	/** Scenario stem: unique across scenarios; working file name in `demos/out`. */
@@ -141,6 +158,26 @@ export type DemoScenario = {
 	 */
 	sponsorBlock?: boolean;
 };
+
+/**
+ * A content subject a scenario needs on screen but cannot conjure itself:
+ * the feed/player state the feature acts on (a paygated premium format, a
+ * paid-promotion disclosure, member-only tiles, ...). Scenarios only DECLARE
+ * the subject by name here (never concrete video ids, channels, or URLs);
+ * the demo infra resolves it generically before recording (see
+ * `subjectCapabilities.ts`) and reports a named BLOCKED verdict when the
+ * current account/pages cannot satisfy it. Distinct from `requirements`
+ * in {@link DemoScenario}, which picks WHICH fixture video of a page type
+ * demonstrates a player surface: capabilities are about the subject
+ * existing at all.
+ */
+export type DemoSubjectCapability =
+	| "communityPostShelf"
+	| "continueWatchingPrompt"
+	| "membersOnlyTiles"
+	| "paidPromotionOverlay"
+	| "premiumFormat"
+	| "shortsRowInUpNext";
 
 /**
  * All demo clips for ONE extension feature, authored in one file, for
