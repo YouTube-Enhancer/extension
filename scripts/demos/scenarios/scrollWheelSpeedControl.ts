@@ -137,7 +137,7 @@ export const scrollWheelSpeedControl: FeatureDemo<"scrollWheelSpeedControl"> = {
 				await page.waitForTimeout(3000);
 				await hideCaption(page);
 			},
-			siteKey: "when-holding-modifier-key"
+			siteKey: "when-holding-speed-modifier-key"
 		},
 		"scrollWheelSpeedControl.steps": {
 			caption: "Scroll speed step",
