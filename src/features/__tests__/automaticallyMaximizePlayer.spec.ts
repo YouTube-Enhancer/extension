@@ -36,6 +36,9 @@ const automaticTheaterModeLabel = localeText(
 const automaticallyMaximizePlayerLabel = localeText(
 	"settings.sections.miscellaneous.settings.automaticallyMaximizePlayer.enable.label"
 );
+const automaticallyMaximizePlayerTitle = localeText(
+	"settings.sections.miscellaneous.settings.automaticallyMaximizePlayer.enable.title"
+);
 const automaticTheaterModeConflictReason = localeText(
 	"pages.options.notifications.error.optionConflict"
 ).replace("{{OPTION}}", automaticTheaterModeLabel);
@@ -232,17 +235,21 @@ optionsTest.describe("automaticallyMaximizePlayer options", () => {
 				exact: true
 			});
 			await expect(maximizeCheckbox).toBeEnabled({ timeout: 15000 });
-			const conflictReason = async () => hoverTooltipText(page, automaticallyMaximizePlayerLabel);
-			await expect.poll(conflictReason).not.toContain(automaticTheaterModeConflictReason);
+			const tooltip = async () => hoverTooltipText(page, automaticallyMaximizePlayerLabel);
+			await expect.poll(tooltip).toContain(automaticallyMaximizePlayerTitle);
 			await setCheckbox(page, automaticTheaterModeLabel, true);
 			await expect(maximizeCheckbox).toBeDisabled();
+			// The reason is printed under the control; the tooltip keeps the standard description.
 			await expect(
 				page.getByText(automaticTheaterModeConflictReason, { exact: true })
 			).toBeVisible();
-			await expect.poll(conflictReason).toContain(automaticTheaterModeConflictReason);
+			await expect.poll(tooltip).toContain(automaticallyMaximizePlayerTitle);
 			await setCheckbox(page, automaticTheaterModeLabel, false);
 			await expect(maximizeCheckbox).toBeEnabled();
-			await expect.poll(conflictReason).not.toContain(automaticTheaterModeConflictReason);
+			await expect(page.getByText(automaticTheaterModeConflictReason, { exact: true })).toHaveCount(
+				0
+			);
+			await expect.poll(tooltip).toContain(automaticallyMaximizePlayerTitle);
 		}
 	);
 });

@@ -70,13 +70,12 @@ export default function Setting<ID extends configurationId>(settingProps: Settin
 		filter === "" ||
 		matchesText(settingProps.featureId ?? "") ||
 		[settingProps.title, settingProps.label].some((text) => matchesText(text ?? ""));
-	// A disabled setting explains why under the control and in its hover tooltip. The control's own
-	// title carries the reason too, or its description would win on hover (the tooltip hook reads
-	// the nearest titled ancestor); it is replaced rather than removed because the page's tooltip
-	// hook only follows titles being set.
+	// A disabled setting with an explicit reason prints it under the control; the tooltip then keeps
+	// the standard description title instead of repeating the printed text. Settings gated only by a
+	// parent setting print nothing, so their tooltip names the gate instead: that text goes on the
+	// wrapper and the control's own title (replaced, not removed, because the tooltip hook reads the
+	// nearest titled ancestor and only follows titles being set), or the description would win.
 	const disabledNote = settingProps.disabled ? settingProps.disabledReason : undefined;
-	// Settings gated only by a parent setting have no explicit reason to print, but their tooltip
-	// must still name the gate: compute that text once and use it for the wrapper and the control.
 	const { parentSetting } = settingProps;
 	const parentReason =
 		disabledNote === undefined && settingProps.disabled && parentSetting
@@ -102,11 +101,11 @@ export default function Setting<ID extends configurationId>(settingProps: Settin
 							}
 						)
 			: undefined;
-	const tooltipReason = disabledNote ?? parentReason;
+	const tooltipReason = disabledNote ? undefined : parentReason;
 	return shouldSettingBeVisible ? (
 		<div
 			className="mx-2 mb-1"
-			// Focusable so the reason is reachable from the keyboard too.
+			// Focusable so a tooltip-only gate reason is reachable from the keyboard too.
 			tabIndex={tooltipReason ? 0 : undefined}
 			title={tooltipReason ?? settingProps.title}
 		>

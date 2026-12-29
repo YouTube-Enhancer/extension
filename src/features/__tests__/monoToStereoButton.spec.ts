@@ -52,6 +52,12 @@ const buttonEnableLabel = localeText(
 const enableByDefaultLabel = localeText(
 	"settings.sections.miscellaneous.settings.monoToStereoButton.enableByDefault.label"
 );
+const enableByDefaultTitle = localeText(
+	"settings.sections.miscellaneous.settings.monoToStereoButton.enableByDefault.title"
+);
+const enableByDefaultGateReason = localeText(
+	"pages.options.extras.optionDisabled.singular"
+).replace("{{OPTION}}", buttonEnableLabel);
 
 async function isMonoEnabled(page: Page): Promise<boolean> {
 	return await page.evaluate(() => !!window.engine?.monoEnabled);
@@ -344,17 +350,19 @@ test.describe("monoToStereoButton", () => {
 optionsTest.describe("monoToStereoButton options", () => {
 	optionsTest("enable-by-default checkbox stays gated by the button switch", async ({ page }) => {
 		const defaultCheckbox = page.getByLabel(enableByDefaultLabel, { exact: true });
-		const reason = async () => hoverTooltipText(page, enableByDefaultLabel);
-		// Disabled at defaults the gate has to say why, not just grey the box out.
+		const tooltip = async () => hoverTooltipText(page, enableByDefaultLabel);
+		// Disabled at defaults the gate has to say why, not just grey the box out. The reason is
+		// printed under the control, so the tooltip keeps the standard description.
 		await expect(defaultCheckbox).toBeDisabled({ timeout: 15000 });
-		await expect.poll(reason).toMatch(/enable 'mono to stereo button' to configure this option/i);
+		await expect(page.getByText(enableByDefaultGateReason, { exact: true })).toBeVisible();
+		await expect.poll(tooltip).toContain(enableByDefaultTitle);
 		await setCheckbox(page, buttonEnableLabel, true);
 		await expect(defaultCheckbox).toBeEnabled();
-		await expect
-			.poll(reason)
-			.not.toMatch(/enable 'mono to stereo button' to configure this option/i);
+		await expect(page.getByText(enableByDefaultGateReason, { exact: true })).toHaveCount(0);
+		await expect.poll(tooltip).toContain(enableByDefaultTitle);
 		await setCheckbox(page, buttonEnableLabel, false);
 		await expect(defaultCheckbox).toBeDisabled();
-		await expect.poll(reason).toMatch(/enable 'mono to stereo button' to configure this option/i);
+		await expect(page.getByText(enableByDefaultGateReason, { exact: true })).toBeVisible();
+		await expect.poll(tooltip).toContain(enableByDefaultTitle);
 	});
 });

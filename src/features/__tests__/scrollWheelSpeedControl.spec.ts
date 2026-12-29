@@ -38,6 +38,9 @@ const volumeEnableLabel = localeText("settings.sections.scrollWheelVolumeControl
 const holdModifierLabel = localeText(
 	"settings.sections.scrollWheelSpeedControl.settings.holdModifierKey.label"
 );
+const holdModifierTitle = localeText(
+	"settings.sections.scrollWheelSpeedControl.settings.holdModifierKey.title"
+);
 const modifierKeyLabel = localeText(
 	"settings.sections.scrollWheelSpeedControl.settings.modifierKey.select.label"
 );
@@ -269,19 +272,22 @@ optionsTest.describe("scrollWheelSpeedControl options", () => {
 		"hold-modifier checkbox shows the enable reason at defaults and the conflict reason when volume is on",
 		async ({ page }) => {
 			const holdCheckbox = page.getByLabel(holdModifierLabel, { exact: true }).first();
-			const holdReason = async () => hoverTooltipText(page, holdModifierLabel);
-			// Disabled at defaults by the speed feature's own gate, so the reason names that gate and
-			// not the volume conflict, which is not in play while volume is off.
+			const holdTooltip = async () => hoverTooltipText(page, holdModifierLabel);
+			// Disabled at defaults by the speed feature's own gate, so the printed reason names that
+			// gate and not the volume conflict, which is not in play while volume is off. The tooltip
+			// keeps the standard description because the reason is already printed underneath.
 			await expect(holdCheckbox).toBeDisabled({ timeout: 15000 });
-			await expect.poll(holdReason).toContain(speedEnableReason);
-			await expect.poll(holdReason).not.toContain(scrollWheelConflictReason);
+			await expect(page.getByText(speedEnableReason, { exact: true }).first()).toBeVisible();
+			await expect.poll(holdTooltip).toContain(holdModifierTitle);
+			await expect.poll(holdTooltip).not.toContain(scrollWheelConflictReason);
 			await setCheckbox(page, speedEnableLabel, true);
 			await expect(holdCheckbox).toBeEnabled();
-			await expect.poll(holdReason).not.toContain(scrollWheelConflictReason);
+			await expect(page.getByText(speedEnableReason, { exact: true }).first()).toHaveCount(0);
+			await expect.poll(holdTooltip).toContain(holdModifierTitle);
 			// Turning volume on is allowed while the speed hold is on, and it closes this gate instead.
 			await setCheckbox(page, volumeEnableLabel, true);
 			await expect(holdCheckbox).toBeDisabled();
-			await expect.poll(holdReason).toContain(scrollWheelConflictReason);
+			await expect.poll(holdTooltip).toContain(holdModifierTitle);
 			await expect(
 				page.getByText(scrollWheelConflictReason, { exact: true }).first()
 			).toBeVisible();

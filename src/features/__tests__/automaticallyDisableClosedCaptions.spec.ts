@@ -38,6 +38,12 @@ const autoDisableLabel = localeText(
 const autoEnableLabel = localeText(
 	"settings.sections.miscellaneous.settings.automaticallyEnableClosedCaptions.enable.label"
 );
+const autoDisableTitle = localeText(
+	"settings.sections.miscellaneous.settings.automaticallyDisableClosedCaptions.enable.title"
+);
+const autoEnableConflictReason = localeText(
+	"pages.options.notifications.error.optionConflict"
+).replace("{{OPTION}}", autoEnableLabel);
 
 test.describe("automaticallyDisableClosedCaptions", () => {
 	const assertOn = async (page: Page) => {
@@ -167,14 +173,17 @@ optionsTest.describe("automaticallyDisableClosedCaptions options", () => {
 		async ({ page }) => {
 			const autoDisableCheckbox = page.getByLabel(autoDisableLabel, { exact: true });
 			await expect(autoDisableCheckbox).toBeEnabled({ timeout: 15000 });
-			const conflictReason = async () => hoverTooltipText(page, autoDisableLabel);
-			await expect.poll(conflictReason).not.toMatch(/cannot be enabled while/i);
+			const tooltip = async () => hoverTooltipText(page, autoDisableLabel);
+			await expect.poll(tooltip).toContain(autoDisableTitle);
 			await setCheckbox(page, autoEnableLabel, true);
 			await expect(autoDisableCheckbox).toBeDisabled();
-			await expect.poll(conflictReason).toMatch(/cannot be enabled while/i);
+			// The reason is printed under the control; the tooltip keeps the standard description.
+			await expect(page.getByText(autoEnableConflictReason, { exact: true })).toBeVisible();
+			await expect.poll(tooltip).toContain(autoDisableTitle);
 			await setCheckbox(page, autoEnableLabel, false);
 			await expect(autoDisableCheckbox).toBeEnabled();
-			await expect.poll(conflictReason).not.toMatch(/cannot be enabled while/i);
+			await expect(page.getByText(autoEnableConflictReason, { exact: true })).toHaveCount(0);
+			await expect.poll(tooltip).toContain(autoDisableTitle);
 		}
 	);
 });

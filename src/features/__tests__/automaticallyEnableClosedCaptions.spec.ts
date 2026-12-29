@@ -32,6 +32,12 @@ const autoDisableLabel = localeText(
 const autoEnableLabel = localeText(
 	"settings.sections.miscellaneous.settings.automaticallyEnableClosedCaptions.enable.label"
 );
+const autoEnableTitle = localeText(
+	"settings.sections.miscellaneous.settings.automaticallyEnableClosedCaptions.enable.title"
+);
+const autoDisableConflictReason = localeText(
+	"pages.options.notifications.error.optionConflict"
+).replace("{{OPTION}}", autoDisableLabel);
 // The feature waits up to 30 s for the video to offer captions before it clicks, which a live stream can take
 // after an ad; the wait here has to outlast that.
 const enableTimeout = 35000;
@@ -238,14 +244,17 @@ optionsTest.describe("automaticallyEnableClosedCaptions options", () => {
 		async ({ page }) => {
 			const autoEnableCheckbox = page.getByLabel(autoEnableLabel, { exact: true });
 			await expect(autoEnableCheckbox).toBeEnabled({ timeout: 15000 });
-			const conflictReason = async () => hoverTooltipText(page, autoEnableLabel);
-			await expect.poll(conflictReason).not.toMatch(/cannot be enabled while/i);
+			const tooltip = async () => hoverTooltipText(page, autoEnableLabel);
+			await expect.poll(tooltip).toContain(autoEnableTitle);
 			await setCheckbox(page, autoDisableLabel, true);
 			await expect(autoEnableCheckbox).toBeDisabled();
-			await expect.poll(conflictReason).toMatch(/cannot be enabled while/i);
+			// The reason is printed under the control; the tooltip keeps the standard description.
+			await expect(page.getByText(autoDisableConflictReason, { exact: true })).toBeVisible();
+			await expect.poll(tooltip).toContain(autoEnableTitle);
 			await setCheckbox(page, autoDisableLabel, false);
 			await expect(autoEnableCheckbox).toBeEnabled();
-			await expect.poll(conflictReason).not.toMatch(/cannot be enabled while/i);
+			await expect(page.getByText(autoDisableConflictReason, { exact: true })).toHaveCount(0);
+			await expect.poll(tooltip).toContain(autoEnableTitle);
 		}
 	);
 });

@@ -38,6 +38,7 @@ const globalVolumeConflictReason = localeText(
 	"pages.options.extras.optionDisabled.specificOption.globalVolume"
 );
 const globalVolumeLabel = localeText("settings.sections.globalVolume.enable.label");
+const globalVolumeTitle = localeText("settings.sections.globalVolume.enable.title");
 const rememberVolumeLabel = localeText(
 	"settings.sections.miscellaneous.settings.rememberVolume.enable.label"
 );
@@ -253,22 +254,25 @@ optionsTest.describe("globalVolume options", () => {
 			const globalVolumeCheckbox = page.getByLabel(globalVolumeLabel, { exact: true });
 			const globalVolumeAmount = page.getByLabel(globalVolumeAmountLabel, { exact: true });
 			await expect(globalVolumeCheckbox).toBeEnabled({ timeout: 15000 });
-			const conflictReason = async () => hoverTooltipText(page, globalVolumeLabel);
+			const checkboxTooltip = async () => hoverTooltipText(page, globalVolumeLabel);
 			const amountReason = async () => hoverTooltipText(page, globalVolumeAmountLabel);
 			const amountParentReason = localeText("pages.options.extras.optionDisabled.singular").replace(
 				"{{OPTION}}",
 				globalVolumeLabel
 			);
-			await expect.poll(conflictReason).not.toMatch(globalVolumeConflictReason);
+			await expect.poll(checkboxTooltip).toContain(globalVolumeTitle);
 			await setCheckbox(page, rememberVolumeLabel, true);
 			// This rendered state is what stops a user creating the volume conflict in the first place.
 			await expect(globalVolumeCheckbox).toBeDisabled();
-			await expect.poll(conflictReason).toMatch(globalVolumeConflictReason);
+			// The checkbox reason is printed under it; its tooltip keeps the standard description.
+			// (The amount below has no printed reason, so its tooltip carries the gate instead.)
+			await expect(page.getByText(globalVolumeConflictReason, { exact: true })).toBeVisible();
+			await expect.poll(checkboxTooltip).toContain(globalVolumeTitle);
 			await expect(globalVolumeAmount).toBeDisabled();
 			await expect.poll(amountReason).toMatch(globalVolumeConflictReason);
 			await setCheckbox(page, rememberVolumeLabel, false);
 			await expect(globalVolumeCheckbox).toBeEnabled();
-			await expect.poll(conflictReason).not.toMatch(globalVolumeConflictReason);
+			await expect.poll(checkboxTooltip).toContain(globalVolumeTitle);
 			await expect(globalVolumeAmount).toBeDisabled();
 			await expect.poll(amountReason).toMatch(amountParentReason);
 		}

@@ -8,7 +8,8 @@ const CHECKBOX_SETTLE_TIMEOUT = 15000;
 /**
  * The text of the hover tooltip a setting shows, read the way a user meets it: the pointer leaves
  * and comes back to the setting's label, and whatever bubble appears is returned ("" for none).
- * A disabled setting's bubble says why it is held.
+ * A parent-gated setting's bubble names its gate; a setting whose reason is printed under the
+ * control keeps its standard description here.
  */
 export async function hoverTooltipText(page: Page, label: string): Promise<string> {
 	await page.mouse.move(0, 0);
