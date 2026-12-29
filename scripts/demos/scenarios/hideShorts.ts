@@ -5,7 +5,6 @@ import {
 	expectElementsNotHidden
 } from "@/src/utils/_tests/assertions";
 import { enableFeature } from "@/src/utils/_tests/features";
-import { navigateToPageType } from "@/src/utils/_tests/navigation";
 
 import type { FeatureDemo } from "../types";
 
@@ -195,9 +194,14 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 			 * Hide Shorts on watch pages: a Shorts entry in the
 			 * recommendations (the reel shelf or a shorts-marked row) is scrolled into
 			 * frame, proven visible, then hidden. Same two-sided gate as the other
-			 * surfaces; a watch page with no Shorts entry fails by name instead of
-			 * recording a demo of nothing.
+			 * surfaces. This subject has NO single designated video: its
+			 * designated page is any watch page whose up-next rail carries a
+			 * Shorts row, so the declared `shortsRowInUpNext` capability
+			 * walks related videos until the rail offers one and stages that
+			 * page — the one honest substitution, named here rather than
+			 * implied. Without such a page the clip is BLOCKED by name.
 			 */
+			capabilities: ["shortsRowInUpNext"],
 			caption: "Hide Shorts on watch pages",
 			id: "hideShortsVideos",
 			pageType: "watch",
@@ -217,7 +221,9 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				});
 				await page.waitForTimeout(600);
 				let found = await subjectInViewport(page, selectors);
-				for (let step = 0; step < 5 && !found; step++) {
+				// The rail lazy-loads on the fresh page, so the shelf can sit
+				// several screens below the staged spot; scan generously.
+				for (let step = 0; step < 12 && !found; step++) {
 					await page.mouse.wheel(0, scaleFrom720(page, 720));
 					await page.waitForTimeout(650);
 					found = await subjectInViewport(page, selectors);
@@ -237,36 +243,6 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 
 				await page.waitForTimeout(2400);
 				await hideCaption(page);
-			},
-			setup: async (page) => {
-				const {
-					hideShortsVideos: { selectors }
-				} = hideFeatureSelectors;
-				await navigateToPageType(page, "watch");
-				// The fixture watch page may carry no Shorts entry at all: walk up
-				// to six related videos, scanning a few screens on each, the same
-				// way the paid-promotion setup hunts for its overlay.
-				for (let video = 0; video < 6; video++) {
-					await moveToViewportCenter(page, 6);
-					for (let screen = 0; screen <= 5; screen++) {
-						if (await subjectInViewport(page, selectors)) {
-							stagedScroll.set("hideShortsVideos", await page.evaluate(() => window.scrollY));
-							stagedUrl.set("hideShortsVideos", page.url());
-							return;
-						}
-						if (screen < 5) {
-							await page.mouse.wheel(0, scaleFrom720(page, 720));
-							await page.waitForTimeout(650);
-						}
-					}
-					const next = page
-						.locator("#related a#video-title, #related ytd-compact-video-renderer a")
-						.first();
-					if ((await next.count()) === 0) break;
-					await next.evaluate((el) => (el as HTMLAnchorElement).click()).catch(() => undefined);
-					await page.waitForTimeout(3000);
-				}
-				throw new Error("hideShortsVideos: no Shorts entry on the fixture or 5 related videos");
 			},
 			siteKey: "hide-on-watch-pages"
 		}

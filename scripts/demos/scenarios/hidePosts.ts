@@ -8,18 +8,25 @@ const clip = hideWhenPresentOnHome({
 	configKey: "hidePosts.enabled",
 	featureKey: "hidePosts",
 	id: "hidePosts",
-	setupScreens: 30,
+	setupScreens: 15,
 	siteKey: "hide-posts"
 });
 
 /**
- * Hide posts: community posts interleave into the home feed, so the
- * patient scan runs in setup (outside the clip) and the clip jumps back
- * to the staged shelf, proves it on camera, then enables. A feed that
- * never carries a post fails by name in setup.
+ * Hide posts: community posts interleave into the home feed as a rich
+ * section. The demo's designated page is the home feed; the declared
+ * `communityPostShelf` capability verifies a posts shelf on it and stages
+ * the scroll position (same page), and the shared feed-scan `run` scrolls
+ * back to it, proves it on camera, then enables. The helper's own `setup`
+ * scan is superseded by the capability check and never runs.
  */
 export const hidePosts: DemoScenario = {
-	...clip,
+	capabilities: ["communityPostShelf"],
+	caption: "Hide posts",
+	designatedPageType: "home",
 	featureId: "hidePosts",
-	run: captioned(clip, "Community post shelf disappears from the feed")
+	id: "hidePosts",
+	pageType: "home",
+	run: captioned(clip, "Community post shelf disappears from the feed"),
+	siteKey: "hide-posts"
 };

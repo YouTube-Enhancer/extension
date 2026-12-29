@@ -79,6 +79,7 @@ import { shortsAutoScroll } from "./shortsAutoScroll";
 import { showControlsWhileScrubbing } from "./showControlsWhileScrubbing";
 import { showExactUploadDate } from "./showExactUploadDate";
 import { showFullChapterTitleOnHover } from "./showFullChapterTitleOnHover";
+import { skipContinueWatching } from "./skipContinueWatching";
 import { stableVolume } from "./stableVolume";
 import { timestampPeek } from "./timestampPeek";
 import { videoHistory } from "./videoHistory";
@@ -96,17 +97,11 @@ import { volumeBoost } from "./volumeBoost";
  * (`CustomCssShortsDemo`) stopped matching YouTube's Shorts DOM and was
  * retired on the website in favor of this recording.
  *
- * hide-posts and hide-on-watch-pages were attempted with patient v2
- * scenarios (10-screen feed scan / 7 s rail wait per maintainer steering
- * that SKIP requires certainty) and fell back with observed reasons — both
- * were recorded as C rows with those reasons; restore = re-add the scenario and
- * re-attempt when the content returns.
- *
- * hide-posts is absent for the opposite reason:
- * the current home fixture has no Posts shelf — selector
- * `ytd-rich-section-renderer:has([is-post])` never rendered in 30 s, so the
- * scenario recorded a no-op. Row marked SKIP with that reason;
- * restore only if the feed reliably shows posts again.
+ * Content-dependent subjects are declared as capabilities (see
+ * `subjectCapabilities.ts`): the infra stages them with bounded generic
+ * scans and reports a named BLOCKED verdict when the account/pages cannot
+ * satisfy one. hidePosts declares `communityPostShelf` (home-only feature;
+ * the signed-in home feed has served no posts shelf in the probed screens).
  *
  * hide-playlist-recommendations and hide-playlists-from-the-home-page were
  * recorded (2026-12-12) but fell back to C: every generated selector
@@ -118,12 +113,11 @@ import { volumeBoost } from "./volumeBoost";
  * collection is an option, but home curation is not guaranteed to surface
  * it).
  *
- * skipContinueWatching has no scenario: a live probe (2026-12-12) showed
- * the "Video is paused. Continue watching?" prompt never renders under
- * the obvious triggers (pause in place 6 s, leave-and-return 12 s on the
- * auth profile) and no youthere element ever attaches — the feature's
- * only observable is a handler patch, which no video can show. Restore =
- * add a scenario when a reproducible prompt trigger exists.
+ * skipContinueWatching declares the `continueWatchingPrompt` capability:
+ * live probes (2026-12-12; 2026-12-28, 12-20 s pauses) never rendered the
+ * "Video is paused. Continue watching?" prompt nor any youthere element,
+ * so the clip reports BLOCKED until a prompt trigger exists at demo
+ * timescales. Its `run` proves the handler patch the E2E spec asserts.
  *
  * shortsAutoScroll keeps its scenario and now sets `skipPlaybackCheck`:
  * the shorts fixture's renderer accepts the page but a real `play()`
@@ -239,6 +233,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	// Watch Later's chip bar host, and a Premium account's paygated formats.
 	removeAllWatchedVideosButton,
 	preferPremiumBitrate,
+	skipContinueWatching,
 	// One still per Deep Dark preset (Custom excluded: it has no fixed look)
 	...deepDarkPresetStills
 ]);
