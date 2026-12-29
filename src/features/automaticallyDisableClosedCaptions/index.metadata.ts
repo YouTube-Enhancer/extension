@@ -15,7 +15,7 @@ export const metadata = createFeatureMetadata({
 				t((tr) => tr.pages.options.notifications.error.optionConflict, {
 					OPTION: t(
 						(tr) =>
-							tr.settings.sections.miscellaneous.settings.automaticallyDisableClosedCaptions.enable
+							tr.settings.sections.miscellaneous.settings.automaticallyEnableClosedCaptions.enable
 								.label
 					)
 				}),
