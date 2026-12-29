@@ -345,6 +345,7 @@ async function loadWorkingTreeKeys(readmePath: string): Promise<null | Set<strin
 }
 
 async function main(): Promise<void> {
+	const allowDroppedKeys = parseAllowDroppedKeys(process.argv.slice(2));
 	const manifest = await loadManifest();
 	if (manifest.entries.length === 0) {
 		throw new Error("manifest is empty — record first (pnpm demos); never emit an empty manifest");
@@ -425,6 +426,10 @@ async function main(): Promise<void> {
 	// drops live media (the incident: an incomplete demos/out manifest in the
 	// emitting checkout lost 4 live keys). Keys that left features.generated.ts /
 	// upcoming.generated.ts are removals or renames and pass through.
+	// `--allow-dropped-keys` names renamed keys to drop deliberately before
+	// the release lands (the old slug is still released-live until then);
+	// any dropped key not named still refuses, and naming a key that is not
+	// being dropped refuses too (typo protection).
 	const previousSeedKeys = await loadPreviousSeedKeys(paths.seedFile);
 	if (previousSeedKeys !== null) {
 		const assignmentKeys = new Set(assignments.map(({ entry }) => entry.siteKey));
@@ -432,9 +437,21 @@ async function main(): Promise<void> {
 			(key) => releasedKeys.has(key) || upcomingKeys.has(key)
 		);
 		const dropped = liveKeys.filter((key) => !assignmentKeys.has(key));
-		if (dropped.length > 0) {
+		const unexpected = dropped.filter((key) => !allowDroppedKeys.has(key));
+		if (unexpected.length > 0) {
 			throw new Error(
-				`live media keys absent from this run's assignments: ${dropped.join(", ")} — incomplete demos/out manifest in this checkout (record the missing clips, or merge the full manifest into demos/out before emitting)`
+				`live media keys absent from this run's assignments: ${unexpected.join(", ")} — incomplete demos/out manifest in this checkout (record the missing clips, or merge the full manifest into demos/out before emitting)`
+			);
+		}
+		const staleAllow = [...allowDroppedKeys].filter((key) => !dropped.includes(key));
+		if (staleAllow.length > 0) {
+			throw new Error(
+				`--allow-dropped-keys names keys that are not being dropped: ${staleAllow.join(", ")} (typo, or the rename already landed in the website seeds)`
+			);
+		}
+		if (dropped.length > 0) {
+			log(
+				`intentionally dropping renamed live keys via --allow-dropped-keys: ${dropped.join(", ")}`
 			);
 		}
 		log(
@@ -488,6 +505,35 @@ async function main(): Promise<void> {
 	await writeFile(paths.seedFile, await buildGeneratedSource(assignments), "utf8");
 	log(`wrote ${paths.seedFile} (${assignments.length} media entries)`);
 	log("emit complete — website changes are ready for review with git status");
+}
+
+/**
+ * Parses `--allow-dropped-keys <key,key>` (repeatable): live media keys the
+ * operator confirms are intentional renames (see the guard in `main`).
+ * Anything else is refused so a typo cannot silently widen the exception.
+ */
+function parseAllowDroppedKeys(args: string[]): Set<string> {
+	const keys = new Set<string>();
+	let expectingValue = false;
+	for (const arg of args) {
+		if (expectingValue) {
+			if (arg.startsWith("--")) {
+				throw new Error("--allow-dropped-keys needs a comma-separated key list");
+			}
+			for (const key of arg.split(",").map((part) => part.trim())) {
+				if (key) keys.add(key);
+			}
+			expectingValue = false;
+		} else if (arg === "--allow-dropped-keys") {
+			expectingValue = true;
+		} else if (arg !== "--") {
+			throw new Error(`unknown emit argument "${arg}" (only --allow-dropped-keys is supported)`);
+		}
+	}
+	if (expectingValue) {
+		throw new Error("--allow-dropped-keys needs a comma-separated key list");
+	}
+	return keys;
 }
 
 /**
