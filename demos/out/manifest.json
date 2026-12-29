@@ -1258,6 +1258,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Hide member-only videos",
+      "featureId": "hideMembersOnlyVideos",
+      "id": "hideMembersOnlyVideos",
+      "kind": "video",
+      "pageType": "channel_videos",
+      "recordedAt": "2026-12-29T04:04:24.214Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "4135124939858655d6664fa10db7cb5b09a1e03283be2085faff0331cb65379c",
+      "siteKey": "hide-member-only-videos",
+      "startOffsetMs": 9514,
+      "video": "raw/hideMembersOnlyVideos.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Hide the New badge on recommended videos",
       "featureId": "hideNewBadge",
       "id": "hideNewBadge",
@@ -1310,6 +1329,25 @@
       "siteKey": "hide-official-artist-videos",
       "startOffsetMs": 4428,
       "video": "raw/hideOfficialArtistVideos.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
+      "caption": "Hide paid promotion banner",
+      "featureId": "hidePaidPromotionBanner",
+      "id": "hidePaidPromotionBanner",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-29T04:07:00.011Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "d363223e93fc27d69974117f74a430e37246915658f39974763b8f62f01fe6ca",
+      "siteKey": "hide-paid-promotion-banner",
+      "startOffsetMs": 8504,
+      "video": "raw/hidePaidPromotionBanner.video.webm"
     },
     {
       "audio": false,
