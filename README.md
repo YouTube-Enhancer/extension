@@ -134,7 +134,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 
 <details>
 <summary>Automation • 16 features (2 settings)</summary>
-<!-- setting-parents: {"Stable Volume State":"Automatically Set Stable Volume"} -->
+<!-- setting-parents: {"Subtitle Size":"Default Subtitle Size","Stable Volume State":"Automatically Set Stable Volume"} -->
 
 - **Auto Transfer Focus To Play/pause Button**: After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again
 - **Automatic Theater Mode**: Automatically enables theater mode when you load a video
@@ -145,12 +145,15 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Automatically Maximize Player**: Automatically maximizes the player when you load a video
 - **Automatically Show More Videos On End Screen**: Automatically shows more videos on end screen when you load a video
 - **Convert Shorts To Regular Videos**: Opens Shorts links in the regular video player instead of the Shorts player
+- **Default Subtitle Size**: Sets the caption font size to the chosen size whenever a video loads
 - **Double-click To Like Shorts**: Likes a Short when you double-click the video
 - **Pause Background Players**: Pauses video players in background tabs when you start a new player in the foreground tab
 - **Pause Videos Until Clicked**: Stops videos from autoplaying when they load; playback starts only when you click play, and each new video starts paused
 - **Shorts Auto Scroll**: Automatically scrolls to the next short
 - **Automatically Set Stable Volume**: Forces YouTube's Stable Volume setting to the chosen state when you load a video
 - **Stop Shorts At End**: Holds a Short on its last frame instead of looping it
+- **Subtitle Size**: Caption font size to apply when a video loads
+  - Options: 50%, 75%, 100%, 150%, 200%, 300%, 400%
 - **Stable Volume State**: Choose whether stable volume is forced off or on
   - Options: Off, On
 </details>

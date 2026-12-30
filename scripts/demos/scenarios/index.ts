@@ -15,6 +15,7 @@ import { customCSS } from "./customCSS";
 import { customFontFamily } from "./customFontFamily";
 import { customSeek } from "./customSeek";
 import { deepDarkCSS } from "./deepDarkCSS";
+import { defaultSubtitleSize } from "./defaultSubtitleSize";
 import { deepDarkPresetStills } from "./deepDarkPresetStills";
 import { disableGuideDragOverPlayerControls } from "./disableGuideDragOverPlayerControls";
 import { disableVideoPreviews } from "./disableVideoPreviews";
@@ -138,6 +139,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	screenshotButton,
 	playerQuality,
 	deepDarkCSS,
+	defaultSubtitleSize,
 	hideScrollBar,
 	hideShorts,
 	// High-visibility batch

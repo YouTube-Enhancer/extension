@@ -600,6 +600,29 @@
 							"title": "Verbergt berichten van de startpagina"
 						}
 					},
+					"defaultSubtitleSize": {
+						"settings": {
+							"size": {
+								"select": {
+									"label": "Subtitle size",
+									"title": "Caption font size to apply when a video loads",
+									"options": {
+										"50%": "50%",
+										"75%": "75%",
+										"100%": "100%",
+										"150%": "150%",
+										"200%": "200%",
+										"300%": "300%",
+										"400%": "400%"
+									}
+								}
+							}
+						},
+						"enable": {
+							"label": "Default subtitle size",
+							"title": "Sets the caption font size to the chosen size whenever a video loads"
+						}
+					},
 					"copyTimestampUrlButton": {
 						"enable": {
 							"label": "Kopieer video URL met tijdstempel knop",
