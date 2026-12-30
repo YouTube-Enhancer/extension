@@ -759,6 +759,12 @@
 							"title": "Приховує всі відтворені"
 						}
 					},
+					"hidePlayButtonTooltip": {
+						"enable": {
+							"label": "Hide play button tooltip",
+							"title": "Hides the play button tooltip when the player controls auto-hide, so it does not stay on screen after the controls fade away"
+						}
+					},
 					"hidePlaylistRecommendationsFromHomePage": {
 						"enable": {
 							"label": "Приховати списки відтворення домашньої сторінки",

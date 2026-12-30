@@ -37,6 +37,7 @@ import { hideNextButton } from "./hideNextButton";
 import { hideOfficialArtistVideosFromHomePage } from "./hideOfficialArtistVideosFromHomePage";
 import { hidePaidPromotionBanner } from "./hidePaidPromotionBanner";
 import { hidePlayables } from "./hidePlayables";
+import { hidePlayButtonTooltip } from "./hidePlayButtonTooltip";
 import { hidePlaylistRecommendations } from "./hidePlaylistRecommendations";
 import { hidePlaylistsFromHomePage } from "./hidePlaylistsFromHomePage";
 import { hidePosts } from "./hidePosts";
@@ -238,6 +239,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	stableVolume,
 	pauseUntilClick,
 	showControlsWhileScrubbing,
+	hidePlayButtonTooltip,
 	// Demo-media completion batch: interaction demos and content-conditional hides
 	blockNumberKeySeeking,
 	hidePlaylistsFromHomePage,

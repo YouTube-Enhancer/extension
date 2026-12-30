@@ -175,6 +175,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Hide Next Button**: Hides the next video button from the player controls
 - **Hide Official Artist Videos**: Hides official artist videos from the home page
 - **Hide Paid Promotion Banner**: Hides the banner that appears when you watch a video that has a paid promotion
+- **Hide Play Button Tooltip**: Hides the play button tooltip when the player controls auto-hide, so it does not stay on screen after the controls fade away
 - **Hide Playables**: Hides all playables
 - **Hide Playlist Recommendations**: Hides recommended videos and playlists on playlist pages
 - **Hide Playlists From The Home Page**: Removes playlists from the home page
