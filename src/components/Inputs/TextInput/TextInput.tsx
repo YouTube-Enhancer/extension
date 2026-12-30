@@ -10,7 +10,13 @@ import { cn } from "@/src/utils/style";
 export type TextInputProps = {
 	className?: string;
 	disabled: boolean;
+	/** Shown in red under the input while `isValid` rejects the current value. */
+	error?: string;
+	/** Shown under the input whether or not the value is valid. */
+	hint?: string;
 	input_type: "password" | "text";
+	/** Pure predicate over the typed value; a false result surfaces `error`. */
+	isValid?: (value: string) => boolean;
 	label: string;
 	onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 	title: string;
@@ -52,7 +58,10 @@ const EyeOffIcon = ({ size }: EyeIconProps) => (
 const TextInput: React.FC<TextInputProps> = ({
 	className,
 	disabled,
+	error,
+	hint,
 	input_type,
+	isValid,
 	label,
 	onChange,
 	title,
@@ -103,60 +112,77 @@ const TextInput: React.FC<TextInputProps> = ({
 		"dark:!text-[#4b5563] !text-[#4b5563] cursor-not-allowed": disabled
 	};
 	const resolvedType = input_type === "password" && showPassword ? "text" : input_type;
+	// Validity follows the text on screen, not the last debounced save, so the
+	// error appears as soon as the value turns invalid (and clears just as fast).
+	const showError =
+		!disabled && error !== undefined && isValid !== undefined && !isValid(localValue);
 	return (
 		<div
 			aria-valuetext={localValue}
-			className={cn("relative flex flex-row items-center justify-between gap-4", className)}
+			className={cn("relative flex flex-col", className)}
 			title={title}
 		>
-			<label htmlFor={id}>{label}</label>
-			<div className="flex flex-col">
-				<div
-					className="flex w-40 items-center justify-between rounded-md border border-gray-300 bg-white p-2 text-black dark:multi-['border-gray-700;bg-[#23272a];text-white']"
-					onClick={() => inputRef.current?.focus()}
-					onKeyDown={(e) => {
-						// Keys typed inside the input bubble up here too; only react to keys pressed
-						// on the wrapper itself, otherwise Space would be swallowed and font names
-						// such as `Times New Roman` could never be typed.
-						if (e.target !== e.currentTarget) return;
-						if (e.key === "Enter" || e.key === " ") {
-							e.preventDefault();
-							inputRef.current?.focus();
-						}
-					}}
-					role="button"
-					tabIndex={0}
-				>
-					{input_type === "password" && (
-						<button
+			<div className="relative flex flex-row items-center justify-between gap-4">
+				<label htmlFor={id}>{label}</label>
+				<div className="flex flex-col">
+					<div
+						className="flex w-40 items-center justify-between rounded-md border border-gray-300 bg-white p-2 text-black dark:multi-['border-gray-700;bg-[#23272a];text-white']"
+						onClick={() => inputRef.current?.focus()}
+						onKeyDown={(e) => {
+							// Keys typed inside the input bubble up here too; only react to keys pressed
+							// on the wrapper itself, otherwise Space would be swallowed and font names
+							// such as `Times New Roman` could never be typed.
+							if (e.target !== e.currentTarget) return;
+							if (e.key === "Enter" || e.key === " ") {
+								e.preventDefault();
+								inputRef.current?.focus();
+							}
+						}}
+						role="button"
+						tabIndex={0}
+					>
+						{input_type === "password" && (
+							<button
+								className={cn(
+									"text-black hover:text-black dark:text-white dark:hover:text-white",
+									disabledInputClasses
+								)}
+								disabled={disabled}
+								onClick={(e) => {
+									e.stopPropagation();
+									setShowPassword((prev) => !prev);
+								}}
+								type="button"
+							>
+								{showPassword ? <EyeIcon size={18} /> : <EyeOffIcon size={18} />}
+							</button>
+						)}
+						<input
+							aria-invalid={showError}
 							className={cn(
-								"text-black hover:text-black dark:text-white dark:hover:text-white",
+								"!m-0 h-fit w-[118px] bg-transparent !p-0 !text-sm focus:outline-none",
 								disabledInputClasses
 							)}
 							disabled={disabled}
-							onClick={(e) => {
-								e.stopPropagation();
-								setShowPassword((prev) => !prev);
-							}}
-							type="button"
-						>
-							{showPassword ? <EyeIcon size={18} /> : <EyeOffIcon size={18} />}
-						</button>
-					)}
-					<input
-						className={cn(
-							"!m-0 h-fit w-[118px] bg-transparent !p-0 !text-sm focus:outline-none",
-							disabledInputClasses
-						)}
-						disabled={disabled}
-						id={id}
-						onChange={handleInputChange}
-						ref={inputRef}
-						type={resolvedType}
-						value={localValue}
-					/>
+							id={id}
+							onChange={handleInputChange}
+							ref={inputRef}
+							type={resolvedType}
+							value={localValue}
+						/>
+					</div>
 				</div>
 			</div>
+			{showError && (
+				<span className="mt-1 cursor-default whitespace-normal break-words text-xs leading-tight text-red-500">
+					{error}
+				</span>
+			)}
+			{hint !== undefined && (
+				<span className="mt-1 cursor-default whitespace-normal break-words text-xs leading-tight text-gray-500 dark:text-gray-300">
+					{hint}
+				</span>
+			)}
 		</div>
 	);
 };

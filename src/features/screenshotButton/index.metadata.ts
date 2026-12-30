@@ -9,6 +9,7 @@ import {
 	screenshotTimestampFormats,
 	screenshotTimestampSeparators
 } from "@/src/utils/format/filenameTemplate";
+import { isValidScreenshotSaveDir } from "@/src/utils/format/saveDir";
 
 import { screenshotFormats, screenshotTypes } from "./types";
 
@@ -21,6 +22,7 @@ export const metadata = createFeatureMetadata({
 		filename: field(z.string(), defaultScreenshotFilenameTemplate),
 		format: field(z.enum(screenshotFormats), "png"),
 		saveAs: field(z.enum(screenshotTypes), "file"),
+		saveDir: field(z.string(), ""),
 		timestampFormat: field(z.enum(screenshotTimestampFormats), "auto"),
 		timestampSeparator: field(z.enum(screenshotTimestampSeparators), "auto")
 	},
@@ -223,6 +225,33 @@ export const metadata = createFeatureMetadata({
 					},
 					title: (t) =>
 						t((tr) => tr.settings.sections.screenshotButton.settings.saveAs.select.title)
+				},
+				{
+					component: "text-input",
+					disabledWhen: [
+						{ equals: false, setting: "screenshotButton.button.enabled" },
+						{ equals: "clipboard", setting: "screenshotButton.saveAs" }
+					],
+					error: (t) => t((tr) => tr.settings.sections.screenshotButton.settings.saveDir.error),
+					hint: (t) => t((tr) => tr.settings.sections.screenshotButton.settings.saveDir.hint),
+					id: "screenshotButton.saveDir",
+					input_type: "text",
+					isValid: (value) => isValidScreenshotSaveDir(value),
+					label: (t) => t((tr) => tr.settings.sections.screenshotButton.settings.saveDir.label),
+					parentSetting: ({ button: { enabled }, saveAs }) => {
+						if (enabled && saveAs === "clipboard") {
+							return {
+								type: "specificOption",
+								value: (tr) =>
+									tr.pages.options.extras.optionDisabled.specificOption.screenshotButtonFileFormat
+							};
+						}
+						return {
+							type: "singular",
+							value: (tr) => tr.settings.sections.screenshotButton.enable.label
+						};
+					},
+					title: (t) => t((tr) => tr.settings.sections.screenshotButton.settings.saveDir.title)
 				}
 			],
 			section: "buttons",

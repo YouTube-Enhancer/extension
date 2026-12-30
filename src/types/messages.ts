@@ -61,6 +61,15 @@ export type ContentSendOnlyMessages =
 	ContentSendOnlyMessageMappings[keyof ContentSendOnlyMessageMappings];
 export type ContentToBackgroundSendOnlyMessageMappings = {
 	/**
+	 * Asks the background worker to save a screenshot under the configured
+	 * Downloads-relative subfolder via `chrome.downloads`. A blob URL created in
+	 * the content script is unusable in the worker, so the image crosses as a
+	 * data URL and the worker builds the final Downloads-relative path from the
+	 * stored screenshotButton config; the filename sent here is the plain file
+	 * name (no separators), never a path chosen by the caller.
+	 */
+	downloadScreenshot: ActionMessage<"downloadScreenshot", { dataUrl: string; filename: string }>;
+	/**
 	 * Asks the background worker to fetch a locale file at extension origin and return the
 	 * parsed messages. Chrome ≥157 refuses `chrome-extension://` loads initiated from any
 	 * context inside the youtube.com document — the content script's isolated world included —

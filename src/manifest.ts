@@ -4,7 +4,13 @@ import pkg from "../package.json";
 import { availableLocales } from "./i18n/constants";
 import { DEV_MODE } from "./utils/config/env";
 import { YOUTUBE_MATCH_PATTERNS } from "./utils/url/constants";
-const permissions: Manifest.Permission[] = ["activeTab", "storage", "tabs", "scripting"];
+const permissions: Manifest.Permission[] = [
+	"activeTab",
+	"storage",
+	"tabs",
+	"scripting",
+	"downloads"
+];
 const hostPermissions: Manifest.MatchPattern[] = YOUTUBE_MATCH_PATTERNS;
 /**
  * Only the project website may message the extension, to hand

@@ -143,6 +143,89 @@ export const screenshotButton: FeatureDemo<"screenshotButton"> = {
 				await hideCaption(page);
 			},
 			siteKey: "screenshot-save-type"
+		},
+		/**
+		 * Screenshot subfolder: with a Downloads-relative folder configured the
+		 * file side goes through the background downloads API (an anchor save
+		 * would strip the folder), while the clipboard side is unchanged - so
+		 * "both" keeps the visible tooltip proof and the hard gate reads the
+		 * completed downloads-API entry (its data URL is what sets it apart
+		 * from an anchor save; the landing path is renamed by the harness, and
+		 * the exact subfolder path itself is pinned by unit tests).
+		 */
+		"screenshotButton.saveDir": {
+			caption: "Screenshots land in a Downloads subfolder",
+			id: "screenshotSaveDir",
+			pageType: "watch",
+			run: async (page) => {
+				await setOption(page, "screenshotButton.button.placement", placementRecord.left);
+				await setOption(page, "screenshotButton.saveAs", "both");
+				await setOption(page, "screenshotButton.saveDir", "Screenshots");
+				await enableFeature(page, "screenshotButton.button.enabled");
+				// Config beat: the subfolder is set, so the save goes to Downloads/Screenshots.
+				await showCaption(page, "Saving into the Downloads/Screenshots subfolder");
+				await page.waitForTimeout(2000);
+
+				await ensurePlayerControlsVisible(page, "watch");
+				await expectFeatureButtonToBeTruthy(page, "yte-feature-screenshotButton-button");
+				const button = page.locator("#yte-feature-screenshotButton-button");
+				const box = await button.boundingBox();
+				if (!box) throw new Error("screenshot button has no bounding box");
+
+				await hideCaption(page);
+
+				await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+				await page.waitForTimeout(900);
+
+				await page.mouse.down();
+				await page.waitForTimeout(140);
+				await page.mouse.up();
+				await showCaption(page, "The tooltip confirms the clipboard copy");
+
+				// Gate 1 (visible): the feature's own clipboard success tooltip.
+				await expect(page.locator("#yte-feature-screenshotButton-tooltip")).toBeVisible({
+					timeout: 5_000
+				});
+
+				// Gate 2 (hard): a completed downloads-API screenshot entry landed.
+				await expect
+					.poll(
+						async () => {
+							const context = page.context();
+							const worker =
+								context.serviceWorkers()[0] ??
+								(await context.waitForEvent("serviceworker", { timeout: 5000 }).catch(() => null));
+							if (!worker) return false;
+							const downloads = await worker
+								.evaluate(async () => {
+									const items = await chrome.downloads.search({
+										limit: 10,
+										orderBy: ["-startTime"]
+									});
+									return items
+										.filter((item) => item.state === "complete")
+										.map((item) => ({
+											fileSize: item.fileSize,
+											mime: item.mime,
+											url: item.url
+										}));
+								})
+								.catch(() => []);
+							return downloads.some(
+								(item) =>
+									item.mime === "image/png" &&
+									item.fileSize > 0 &&
+									item.url.startsWith("data:image/")
+							);
+						},
+						{ timeout: 15_000 }
+					)
+					.toBe(true);
+
+				await page.waitForTimeout(2600);
+				await hideCaption(page);
+			},
+			siteKey: "screenshot-button"
 		}
 	}
 };

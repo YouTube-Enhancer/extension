@@ -11,9 +11,9 @@ type ExternalListener = (
 ) => boolean;
 type InstalledListener = (details: { previousVersion?: string; reason: string }) => void;
 type InternalListener = (
-	message: { code?: unknown; type?: unknown },
+	message: { code?: unknown; data?: unknown; type?: unknown },
 	sender: { tab?: { id: number; url?: string }; url?: string },
-	sendResponse: (response: { ok: boolean }) => void
+	sendResponse: (response: { downloadId?: number; ok: boolean }) => void
 ) => boolean;
 
 const mocks = vi.hoisted(() => {
@@ -31,7 +31,12 @@ const mocks = vi.hoisted(() => {
 	);
 	const storageLocalSet = vi.fn((_items: Record<string, unknown>) => Promise.resolve(undefined));
 	const storageLocalRemove = vi.fn((_keys: unknown) => Promise.resolve(undefined));
+	const downloadsDownload = vi.fn((_options: unknown, callback?: (downloadId?: number) => void) => {
+		callback?.(42);
+		return Promise.resolve(42);
+	});
 	const chromeMock = {
+		downloads: { download: downloadsDownload },
 		runtime: {
 			getURL: (path: string) => path,
 			lastError: undefined,
@@ -78,10 +83,12 @@ const mocks = vi.hoisted(() => {
 	return {
 		applyManagedSettings: vi.fn(() => Promise.resolve([] as string[])),
 		chromeRuntime: chromeMock.runtime,
+		downloadsDownload,
 		listeners,
 		openOptionsPage,
 		setDefaultValues: vi.fn(),
 		setUninstallURL,
+		storageLocalGet,
 		storageLocalSet,
 		tabsCreate,
 		tabsQuery,
@@ -161,10 +168,13 @@ const validApplyMessage = (code: string): unknown => ({
 });
 
 const invokeInternal = async (
-	message: { code?: unknown; type?: unknown },
+	message: { code?: unknown; data?: unknown; type?: unknown },
 	sender: { tab?: { id: number; url?: string }; url?: string }
-): Promise<{ response: undefined | { ok: boolean }; result: boolean | undefined }> => {
-	const sendResponse = vi.fn((_response: { ok: boolean }) => undefined);
+): Promise<{
+	response: undefined | { downloadId?: number; ok: boolean };
+	result: boolean | undefined;
+}> => {
+	const sendResponse = vi.fn((_response: { downloadId?: number; ok: boolean }) => undefined);
 	const result = mocks.listeners.internal?.(message, sender, sendResponse);
 	await flush();
 	const [response] = sendResponse.mock.calls[0] ?? [];
@@ -361,5 +371,89 @@ describe("background website-bridge CSS apply", () => {
 		expect(response).toEqual({ ok: false });
 		expect(mocks.storageLocalSet).not.toHaveBeenCalled();
 		expect(mocks.openOptionsPage).not.toHaveBeenCalled();
+	});
+});
+
+describe("background downloadScreenshot", () => {
+	const youtubeSender = {
+		tab: { id: 7, url: "https://www.youtube.com/watch?v=abc" },
+		url: "https://www.youtube.com/watch?v=abc"
+	};
+	const validScreenshotMessage = (
+		data: { dataUrl?: string; filename?: string } = {}
+	): { data: { dataUrl: string; filename: string }; type: string } => ({
+		data: {
+			dataUrl: "data:image/png;base64,iVBORw0KGgo=",
+			filename: "Screenshot-abc.png",
+			...data
+		},
+		type: "downloadScreenshot"
+	});
+	const storeScreenshotConfig = (saveDir: unknown, enabled: unknown = true): void => {
+		mocks.storageLocalGet.mockResolvedValue({
+			screenshotButton: { button: { enabled }, saveDir }
+		});
+		mocks.downloadsDownload.mockImplementation(
+			(_options: unknown, callback?: (downloadId?: number) => void) => {
+				callback?.(42);
+				return Promise.resolve(42);
+			}
+		);
+	};
+
+	test("downloads into the stored subfolder under Downloads", async () => {
+		storeScreenshotConfig("Pictures/Screenshots");
+		const { response, result } = await invokeInternal(validScreenshotMessage(), youtubeSender);
+		expect(result).toBe(true);
+		expect(response).toEqual({ downloadId: 42, ok: true });
+		const [options] = mocks.downloadsDownload.mock.calls[0] ?? [];
+		expect(options).toMatchObject({
+			filename: "Pictures/Screenshots/Screenshot-abc.png",
+			saveAs: false,
+			url: "data:image/png;base64,iVBORw0KGgo="
+		});
+	});
+
+	test("trims the stored subfolder before building the path", async () => {
+		storeScreenshotConfig(" Pictures / Screenshots ");
+		const { response } = await invokeInternal(validScreenshotMessage(), youtubeSender);
+		expect(response).toEqual({ downloadId: 42, ok: true });
+		const [options] = mocks.downloadsDownload.mock.calls[0] ?? [];
+		expect(options).toMatchObject({ filename: "Pictures/Screenshots/Screenshot-abc.png" });
+	});
+
+	test.each([
+		["a disabled feature", false, "Shots"],
+		["an empty subfolder", true, ""],
+		["a traversal subfolder", true, "../evil"],
+		["an absolute subfolder", true, "/evil"],
+		["a non-string subfolder", true, 42]
+	])("rejects %s without downloading", async (_label, enabled, saveDir) => {
+		storeScreenshotConfig(saveDir, enabled);
+		const { response } = await invokeInternal(validScreenshotMessage(), youtubeSender);
+		expect(response).toEqual({ ok: false });
+		expect(mocks.downloadsDownload).not.toHaveBeenCalled();
+	});
+
+	test("rejects a sender tab outside YouTube", async () => {
+		storeScreenshotConfig("Shots");
+		const { response } = await invokeInternal(validScreenshotMessage(), {
+			tab: { id: 7, url: "https://evil.example/watch" },
+			url: "https://evil.example/watch"
+		});
+		expect(response).toEqual({ ok: false });
+		expect(mocks.downloadsDownload).not.toHaveBeenCalled();
+	});
+
+	test.each([
+		["a path in the file name", { filename: "../evil.png" }],
+		["a backslash in the file name", { filename: "a\\evil.png" }],
+		["a non-image data URL", { dataUrl: "data:text/html;base64,PHNjcmlwdD4=" }],
+		["a non-data URL", { dataUrl: "https://evil.example/x.png" }]
+	])("rejects %s without downloading", async (_label, data) => {
+		storeScreenshotConfig("Shots");
+		const { response } = await invokeInternal(validScreenshotMessage(data), youtubeSender);
+		expect(response).toEqual({ ok: false });
+		expect(mocks.downloadsDownload).not.toHaveBeenCalled();
 	});
 });

@@ -303,8 +303,11 @@ export default function SettingsGenerator() {
 						alwaysVisible={node.alwaysVisible}
 						disabled={isDisabled}
 						disabledReason={disabledReason}
+						error={node.error?.(t)}
 						featureId={featureId}
+						hint={node.hint?.(t)}
 						input_type={node.input_type ?? "text"}
+						isValid={node.isValid}
 						key={settingId}
 						label={node.label(t)}
 						onChange={setValueOption(settingId)}

@@ -1245,6 +1245,12 @@
 							"title": "スクリーンショットのセーブ型"
 						}
 					},
+					"saveDir": {
+						"error": "Enter a folder relative to your Downloads folder, using \"/\" between folders, with no \"..\", no leading \"/\", and no \"\\\".",
+						"hint": "Screenshots are saved in this folder inside your Downloads folder (for example \"Screenshots\" or \"Pictures/Screenshots\"); the folder is created if needed. Absolute paths outside Downloads are not possible in an extension, and \"..\" is not allowed. Leave empty to save directly in Downloads.",
+						"label": "Screenshot subfolder",
+						"title": "Folder inside Downloads to save screenshots in (empty saves directly in Downloads)"
+					},
 					"timestampFormat": {
 						"select": {
 							"label": "Video timestamp format",

@@ -9,6 +9,8 @@ import {
 	formatScreenshotDate,
 	resolveFilenameTemplate
 } from "@/src/utils/format/filenameTemplate";
+import { normalizeScreenshotSaveDir } from "@/src/utils/format/saveDir";
+import { sendContentToBackgroundMessage } from "@/src/utils/messaging";
 import { getCurrentVideoId } from "@/src/utils/url";
 
 import { metadata } from "./index.metadata";
@@ -32,6 +34,7 @@ async function takeScreenshot(videoElement: HTMLVideoElement) {
 		filename = defaultScreenshotFilenameTemplate,
 		format,
 		saveAs,
+		saveDir = "",
 		timestampFormat = "auto",
 		timestampSeparator = "auto"
 	} = getConfigOr("screenshotButton", metadata.defaults);
@@ -89,6 +92,26 @@ async function takeScreenshot(videoElement: HTMLVideoElement) {
 		const downloadName = name.toLowerCase().endsWith(`.${format.toLowerCase()}`)
 			? name
 			: `${name}.${format}`;
+		const normalizedSaveDir = normalizeScreenshotSaveDir(saveDir);
+		if (normalizedSaveDir === null) {
+			// The settings UI flags this, but a value written around it must not turn
+			// into a traversal: refuse the file save instead of guessing a folder.
+			console.error(
+				`[screenshotButton] Ignoring invalid screenshot subfolder "${saveDir}": use a folder relative to Downloads.`
+			);
+			return;
+		}
+		if (normalizedSaveDir) {
+			// An anchor download sanitizes "/" out of the file name, so a subfolder
+			// only survives through the background worker's downloads API. The blob
+			// URL is unusable there, so the canvas crosses as a data URL and the
+			// worker rebuilds "<subfolder>/<file name>" from the stored config.
+			await sendContentToBackgroundMessage("downloadScreenshot", {
+				dataUrl: canvas.toDataURL(mimeType),
+				filename: downloadName
+			});
+			return;
+		}
 		const a = document.createElement("a");
 		a.href = URL.createObjectURL(blob);
 		a.download = downloadName;

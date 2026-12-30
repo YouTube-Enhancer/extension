@@ -278,8 +278,17 @@ export const onWindowMessage = (event: MessageEvent) => {
 				 * literal is not a second source of truth — `InnertubeLoadMessage` (type-only, so
 				 * it never runs against this module's mock in tests) is keyed off
 				 * `INNERTUBE_LOAD_TYPE`, so a rename on that side fails typecheck right here.
+				 *
+				 * `downloadScreenshot` joins them for the screenshot subfolder save: the embedded
+				 * feature cannot reach `chrome.downloads` itself, and an anchor download strips
+				 * path separators from the file name, so the data URL is relayed here and the
+				 * background re-derives the Downloads-relative path from stored config.
 				 */
-				if (message.type !== "pauseBackgroundPlayers" && message.type !== "innertube_load") {
+				if (
+					message.type !== "pauseBackgroundPlayers" &&
+					message.type !== "innertube_load" &&
+					message.type !== "downloadScreenshot"
+				) {
 					break;
 				}
 				await browser.runtime.sendMessage({ ...message, source: "content" });

@@ -19,6 +19,7 @@ import {
 import { localeText } from "@/src/utils/_tests/locale";
 import { navigateToPageType } from "@/src/utils/_tests/navigation";
 import { resolveNonTargetPage, resolvePageTypes } from "@/src/utils/_tests/utils";
+import { isValidScreenshotSaveDir } from "@/src/utils/format/saveDir";
 import {
 	expect,
 	test,
@@ -34,6 +35,23 @@ const { home, watch } = pageTypeRecord;
 const copiedToClipboardText = localeText(
 	"pages.content.features.screenshotButton.extras.copiedToClipboard"
 );
+/**
+ * Reads the browser's download history from the extension service worker.
+ *
+ * A `chrome.downloads` save (the subfolder path) is not observable the usual
+ * ways in this harness: it never surfaces as a Playwright page `download`
+ * event, CDP `Browser.downloadWillBegin` stays silent for it, and Playwright
+ * renames the landed file to `playwright-downloads/<guid>`, so neither the
+ * final path nor a determining-filename listener the test registers (the
+ * worker restarts between registration and the download) exposes the
+ * subfolder. What does distinguish the API save is its history entry: the
+ * `url` is the canvas data URL (an anchor save would carry a blob URL and
+ * fire the page event), and the landed file is readable at the reported
+ * path. The exact subfolder filename construction is pinned by the
+ * background worker unit tests, which assert the `chrome.downloads.download`
+ * options directly.
+ */
+type CompletedDownload = { filename: string; fileSize: number; mime: string; url: string };
 /**
  * Asserts the saved screenshot matches the default filename template ("Screenshot-{video id}-{date}" with the
  * iso date format) and that its contents really are a PNG, which is the configured default format.
@@ -68,6 +86,45 @@ async function freezeAndReadVideoInfo(page: Page) {
 			width: video.videoWidth || video.offsetWidth || 640
 		};
 	});
+}
+/** Polls the downloads API until a completed screenshot save is on record; returns its history entry. */
+async function pollApiScreenshotDownload(page: Page): Promise<CompletedDownload> {
+	let found: CompletedDownload | undefined;
+	await expect
+		.poll(
+			async () => {
+				found = (await readCompletedDownloads(page)).find(
+					(download) =>
+						download.mime === "image/png" &&
+						download.fileSize > 0 &&
+						download.url.startsWith("data:image/")
+				);
+				return found?.filename ?? "";
+			},
+			{ timeout: 20000 }
+		)
+		.not.toBe("");
+	return found!;
+}
+async function readCompletedDownloads(page: Page): Promise<CompletedDownload[]> {
+	const context = page.context();
+	const worker =
+		context.serviceWorkers()[0] ??
+		(await context.waitForEvent("serviceworker", { timeout: 5000 }).catch(() => null));
+	if (!worker) return [];
+	return worker
+		.evaluate(async () => {
+			const downloads = await chrome.downloads.search({ limit: 20, orderBy: ["-startTime"] });
+			return downloads
+				.filter((download) => download.state === "complete")
+				.map((download) => ({
+					filename: download.filename,
+					fileSize: download.fileSize,
+					mime: download.mime,
+					url: download.url
+				}));
+		})
+		.catch(() => []);
 }
 test.describe("screenshotButton", () => {
 	const assertOn = (page: Page) =>
@@ -159,6 +216,67 @@ test.describe("screenshotButton", () => {
 			.toBe(true);
 		const download = await downloadPromise;
 		await expectScreenshotDownload(download, page.url());
+	});
+
+	test("the saveDir validation rejects traversal, absolute and malformed subfolders", () => {
+		expect(isValidScreenshotSaveDir("")).toBe(true);
+		expect(isValidScreenshotSaveDir("Screenshots")).toBe(true);
+		expect(isValidScreenshotSaveDir("Pictures/Screenshots")).toBe(true);
+		expect(isValidScreenshotSaveDir("../evil")).toBe(false);
+		expect(isValidScreenshotSaveDir("a/../b")).toBe(false);
+		expect(isValidScreenshotSaveDir("/absolute")).toBe(false);
+		expect(isValidScreenshotSaveDir("a\\b")).toBe(false);
+		expect(isValidScreenshotSaveDir("a//b")).toBe(false);
+	});
+
+	test(`should save the screenshot into the configured Downloads subfolder on ${watch}`, async ({
+		page
+	}) => {
+		page.on("dialog", (dialog) => {
+			void (async () => {
+				await dialog.accept();
+			})();
+		});
+		await navigateToPageType(page, watch);
+		await enableFeature(page, "screenshotButton.button.enabled");
+		// "both" proves the file side goes through the background downloads API
+		// (the only path that keeps the subfolder) while the clipboard side is unchanged.
+		await setOption(page, "screenshotButton.saveAs", "both");
+		await setOption(page, "screenshotButton.saveDir", "screenshots/subfolder");
+		await setOption(page, "screenshotButton.button.placement", left);
+		await expectFeatureButtonToBeTruthy(page, "yte-feature-screenshotButton-button");
+		const pageDownloads: Download[] = [];
+		page.on("download", (download) => pageDownloads.push(download));
+		await clickFeatureButton(page, watch, "yte-feature-screenshotButton-button", left);
+		await expect(page.getByText("Screenshot copied to clipboard")).toBeVisible();
+		// The file side must have gone through the background downloads API: a
+		// completed history entry whose landed bytes are the PNG screenshot,
+		// with no page download event (an anchor save would have fired one).
+		const landed = await pollApiScreenshotDownload(page);
+		const contents = await readFile(landed.filename);
+		expect([...contents.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+		await expectToStay(() => Promise.resolve(pageDownloads.length), 0, { page });
+	});
+
+	test(`should not download when the configured subfolder is invalid on ${watch}`, async ({
+		page
+	}) => {
+		await navigateToPageType(page, watch);
+		await enableFeature(page, "screenshotButton.button.enabled");
+		await setOption(page, "screenshotButton.saveAs", "file");
+		await setOption(page, "screenshotButton.button.placement", left);
+		await expectFeatureButtonToBeTruthy(page, "yte-feature-screenshotButton-button");
+		for (const invalidSaveDir of ["../evil", "/absolute"]) {
+			await setOption(page, "screenshotButton.saveDir", invalidSaveDir);
+			await clickFeatureButton(page, watch, "yte-feature-screenshotButton-button", left);
+			// Neither an anchor download nor a downloads-API entry may appear.
+			await expectToStay(async () => (await readCompletedDownloads(page)).length, 0, { page });
+		}
+		// A valid subfolder right after proves the button and feature still work;
+		// the invalid values above were refused, not a broken save path.
+		await setOption(page, "screenshotButton.saveDir", "screenshots/subfolder");
+		await clickFeatureButton(page, watch, "yte-feature-screenshotButton-button", left);
+		await pollApiScreenshotDownload(page);
 	});
 
 	test(`should name the downloaded file from the filename template and date format on ${watch}`, async ({

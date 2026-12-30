@@ -17,8 +17,9 @@ import {
 	reinjectContentScriptsAfterReload,
 	startHotReloadClient
 } from "@/src/utils/dev/hotReloadClient";
+import { normalizeScreenshotSaveDir } from "@/src/utils/format/saveDir";
 import { INNERTUBE_LOAD_TYPE } from "@/src/utils/messaging";
-import { YOUTUBE_MATCH_PATTERNS } from "@/src/utils/url/constants";
+import { isSupportedYouTubeHostname, YOUTUBE_MATCH_PATTERNS } from "@/src/utils/url/constants";
 
 import { version } from "../../../package.json";
 
@@ -167,6 +168,88 @@ function isAllowedCustomCssApplySender(sender: chrome.runtime.MessageSender): bo
 		return false;
 	}
 }
+/**
+ * Upper bound on a screenshot data URL crossing to this worker. A 4K PNG is a
+ * few megabytes of binary (about a third more as base64), so this only refuses
+ * payloads no screenshot can reach, not real captures.
+ */
+const MAX_SCREENSHOT_DATA_URL_LENGTH = 50_000_000;
+/**
+ * Saves a screenshot into the configured Downloads-relative subfolder. The
+ * final path is built here from the stored screenshotButton config, not from
+ * the relayed payload, and only a tab on a supported YouTube host with the
+ * feature enabled may trigger it: the window relay is reachable from page
+ * scripts, so this re-check is the boundary that keeps a page from downloading
+ * arbitrary content into the user's folder.
+ */
+async function downloadScreenshotToSaveDir(
+	payload: { dataUrl: string; filename: string },
+	sender: chrome.runtime.MessageSender
+): Promise<{ downloadId?: number; ok: boolean }> {
+	const tabUrl = sender.tab?.url;
+	if (!tabUrl) return { ok: false };
+	try {
+		if (!isSupportedYouTubeHostname(new URL(tabUrl).hostname)) return { ok: false };
+	} catch {
+		return { ok: false };
+	}
+	try {
+		const stored = await chrome.storage.local.get("screenshotButton");
+		const config = stored.screenshotButton as
+			| undefined
+			| { button?: { enabled?: unknown }; saveDir?: unknown };
+		if (config?.button?.enabled !== true) return { ok: false };
+		const saveDir =
+			typeof config.saveDir === "string" ? normalizeScreenshotSaveDir(config.saveDir) : null;
+		// An empty saveDir means the Downloads root, which the content script handles
+		// with an anchor download; this worker path exists only for a subfolder.
+		if (!saveDir) return { ok: false };
+		const downloadId = await new Promise<number>((resolve, reject) => {
+			chrome.downloads.download(
+				{ filename: `${saveDir}/${payload.filename}`, saveAs: false, url: payload.dataUrl },
+				(id) => {
+					if (chrome.runtime.lastError) {
+						reject(new Error(chrome.runtime.lastError.message));
+					} else {
+						resolve(id ?? -1);
+					}
+				}
+			);
+		});
+		return { downloadId, ok: true };
+	} catch (error) {
+		console.error("[yte] Failed to save screenshot to the configured subfolder:", error);
+		return { ok: false };
+	}
+}
+
+/**
+ * Validates a `downloadScreenshot` relay payload. The file name must be a plain
+ * name with no separators (the subfolder comes from stored config, never from
+ * the caller) and the payload must be a base64 image data URL, which is the
+ * only form a content-script canvas can hand across contexts.
+ */
+function parseDownloadScreenshotMessage(
+	data: unknown
+): Nullable<{ dataUrl: string; filename: string }> {
+	if (typeof data !== "object" || data === null) return null;
+	const { dataUrl, filename } = data as { dataUrl?: unknown; filename?: unknown };
+	if (typeof dataUrl !== "string" || typeof filename !== "string") return null;
+	if (dataUrl.length === 0 || dataUrl.length > MAX_SCREENSHOT_DATA_URL_LENGTH) return null;
+	if (!/^data:image\/(?:png|jpeg|webp);base64,/.test(dataUrl)) return null;
+	if (
+		filename.length === 0 ||
+		filename.length > 255 ||
+		filename === "." ||
+		filename === ".." ||
+		filename.includes("/") ||
+		filename.includes("\\")
+	) {
+		return null;
+	}
+	return { dataUrl, filename };
+}
+
 /**
  * Stores a validated snippet for review in the options page and opens that page as a full tab.
  * `chrome.runtime.openOptionsPage()` is deliberately not used: Chrome shows it as a narrow modal
@@ -388,6 +471,21 @@ chrome.runtime.onMessage.addListener(
 		// Handle regular background messages
 		const typedMessage = message as ContentToBackgroundSendOnlyMessages | InnertubeLoadMessage;
 		switch (typedMessage.type) {
+			/**
+			 * Screenshot subfolder save (see `downloadScreenshotToSaveDir`): the data URL
+			 * crosses because a content-script blob URL is unusable in this worker, and
+			 * the Downloads-relative path is rebuilt from stored config here.
+			 */
+			case "downloadScreenshot": {
+				const payload = parseDownloadScreenshotMessage((typedMessage as { data?: unknown }).data);
+				void (async () => {
+					sendResponse(
+						payload === null ? { ok: false } : await downloadScreenshotToSaveDir(payload, sender)
+					);
+				})();
+				/** Keeps the message channel open until the download answers. */
+				return true;
+			}
 			/**
 			 * Locale files are read here, never in the content script: Chrome ≥157 refuses a
 			 * `chrome-extension://` load initiated from any context inside the youtube.com

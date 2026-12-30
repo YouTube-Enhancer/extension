@@ -314,12 +314,26 @@ function SettingInput<ID extends configurationId>(settingProps: SettingInputProp
 			);
 		}
 		case "text-input": {
-			const { className, disabled, input_type, label, onChange, title, value } = settingProps;
+			const {
+				className,
+				disabled,
+				error,
+				hint,
+				input_type,
+				isValid,
+				label,
+				onChange,
+				title,
+				value
+			} = settingProps;
 			return (
 				<TextInput
 					className={className}
 					disabled={disabled}
+					error={error}
+					hint={hint}
 					input_type={input_type}
+					isValid={isValid}
 					label={label}
 					onChange={onChange}
 					title={title}

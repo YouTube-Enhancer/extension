@@ -419,7 +419,13 @@ export type StringListSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F
 
 export type TextInputSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & {
 	component: "text-input";
+	/** Shown in red under the input while {@link TextInputSettingConfig.isValid} rejects the current value. */
+	error?: TSelectFunc;
+	/** Always shown under the input, like the file-name template's hint. */
+	hint?: TSelectFunc;
 	input_type: "password" | "text";
+	/** Pure predicate over the typed value; the input renders `error` while it returns false. */
+	isValid?: (value: string) => boolean;
 };
 
 export type TextNode = {

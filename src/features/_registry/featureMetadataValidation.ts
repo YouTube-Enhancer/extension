@@ -258,6 +258,29 @@ function validateSettingsStructure<K extends FeatureKeys>(metadata: FeatureMetad
 			}
 		}
 
+		if (comp === "text-input") {
+			const {
+				error: textError,
+				hint: textHint,
+				isValid: textIsValid
+			} = setting as Record<string, unknown>;
+			if (textError !== undefined && typeof textError !== "function") {
+				throw new Error(
+					`Setting at "${path}" in feature "${metadata.id}" text-input error must be a function`
+				);
+			}
+			if (textHint !== undefined && typeof textHint !== "function") {
+				throw new Error(
+					`Setting at "${path}" in feature "${metadata.id}" text-input hint must be a function`
+				);
+			}
+			if (textIsValid !== undefined && typeof textIsValid !== "function") {
+				throw new Error(
+					`Setting at "${path}" in feature "${metadata.id}" text-input isValid must be a function`
+				);
+			}
+		}
+
 		if (comp === "text-input" && inpType !== undefined) {
 			if (typeof inpType !== "string") {
 				throw new Error(

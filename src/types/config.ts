@@ -312,6 +312,7 @@ export type configuration = {
 		filename: string;
 		format: ScreenshotFormat;
 		saveAs: ScreenshotType;
+		saveDir: string;
 		timestampFormat: ScreenshotTimestampFormat;
 		timestampSeparator: ScreenshotTimestampSeparator;
 	};

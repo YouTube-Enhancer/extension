@@ -104,8 +104,8 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Buttons • 13 features (6 settings)</summary>
-<!-- setting-parents: {"Screenshot Format":"Screenshot Button","Date Format":"Screenshot Button","Video Timestamp Format":"Screenshot Button","Timestamp Separator":"Screenshot Button","Screenshot Save Type":"Screenshot Button","Screenshot File Name Template":"Screenshot Button"} -->
+<summary>Buttons • 13 features (7 settings)</summary>
+<!-- setting-parents: {"Screenshot Format":"Screenshot Button","Date Format":"Screenshot Button","Video Timestamp Format":"Screenshot Button","Timestamp Separator":"Screenshot Button","Screenshot Save Type":"Screenshot Button","Screenshot File Name Template":"Screenshot Button","Screenshot Subfolder":"Screenshot Button"} -->
 
 - **Copy Video URL With Timestamp Button**: Copies video URL with timestamp (?t=123)
 - **Flip Video Horizontally Button**: Adds a button to flip the video horizontally
@@ -131,6 +131,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Screenshot Save Type**: The screenshot save type
   - Options: File, Clipboard, Both (File and Clipboard)
 - **Screenshot File Name Template**: The template used to name the screenshot file
+- **Screenshot Subfolder**: Folder inside Downloads to save screenshots in (empty saves directly in Downloads)
 </details>
 
 <details>

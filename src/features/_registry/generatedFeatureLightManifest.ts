@@ -346,6 +346,7 @@ export const featureLightManifest = {
 			filename: "Screenshot-{video id}-{date}",
 			format: "png",
 			saveAs: "file",
+			saveDir: "",
 			timestampFormat: "auto",
 			timestampSeparator: "auto"
 		},
