@@ -9,6 +9,7 @@ import { automaticTheaterMode } from "./automaticTheaterMode";
 import { autoMaximize } from "./autoMaximize";
 import { autoTransferFocus } from "./autoTransferFocus";
 import { blockNumberKeySeeking } from "./blockNumberKeySeeking";
+import { comfyDefaults } from "./comfyDefaults";
 import { convertShortsToRegularVideo } from "./convertShortsToRegularVideo";
 import { copyTimestampUrlButton } from "./copyTimestampUrlButton";
 import { customCSS } from "./customCSS";
@@ -251,6 +252,8 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	removeAllWatchedVideosButton,
 	preferPremiumBitrate,
 	skipContinueWatching,
+	// Settings-action clip (#512): the Comfy defaults preset is not a feature
+	comfyDefaults,
 	// One still per Deep Dark preset (Custom excluded: it has no fixed look)
 	...deepDarkPresetStills
 ]);

@@ -176,6 +176,11 @@
 						"title": "Очищає всі дані цього розширення, збережені на комп\"ютері",
 						"value": "Видалити дані"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Підтвердження скидання налаштувань",
 						"value": "Підтвердити"

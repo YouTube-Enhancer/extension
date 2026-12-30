@@ -176,6 +176,11 @@
 						"title": "Bu uzantının makinenizde sakladığı tüm verileri temizler",
 						"value": "Veriyi Temizle"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Ayarı sıfırlamayı onayla",
 						"value": "Onayla"

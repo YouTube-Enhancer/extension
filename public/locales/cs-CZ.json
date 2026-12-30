@@ -176,6 +176,11 @@
 						"title": "Vymaže všechna data, která toto rozšíření uložilo na vašem počítači",
 						"value": "Vymazat data"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Potvrdit obnovení nastavení",
 						"value": "Potvrdit"

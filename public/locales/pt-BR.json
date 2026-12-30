@@ -176,6 +176,11 @@
 						"title": "Limpa todos os dados armazenados pela extensão no seu dispositivo",
 						"value": "Limpar dados"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Confirmar redefinição de configuração",
 						"value": "Confirmar"

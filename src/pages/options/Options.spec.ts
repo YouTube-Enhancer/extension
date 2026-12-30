@@ -234,6 +234,74 @@ test.describe("Options", () => {
 			.poll(async () => readHideTime(page))
 			.toBe(defaultConfiguration.onScreenDisplay.hideTime);
 	});
+	test("should apply the comfy defaults preset to stored settings", async ({ page }) => {
+		const comfyDefaults = page.locator("#comfy_defaults_button");
+		await expect(comfyDefaults).toBeAttached();
+		await expect(comfyDefaults).toHaveValue(
+			localeText("pages.options.extras.bottomButtons.comfyDefaults.value")
+		);
+		await comfyDefaults.click();
+		await expect(
+			page
+				.locator("#notifications > div")
+				.getByText(localeText("pages.options.extras.bottomButtons.comfyDefaults.success"))
+		).toBeAttached();
+		await expect
+			.poll(
+				async () =>
+					page.evaluate(async () => {
+						const stored = await chrome.storage.local.get<Record<string, unknown>>([
+							"automaticTheaterMode",
+							"disableVideoPreviews",
+							"hideEndScreenCards",
+							"hidePlayButtonTooltip",
+							"hideScrollBar",
+							"pauseBackgroundPlayers",
+							"playbackSpeedButtons",
+							"rememberVolume",
+							"restoreFullscreenScrolling",
+							"screenshotButton",
+							"skipContinueWatching",
+							"videoHistory"
+						]);
+						type Slice = Record<string, unknown> & { button?: Record<string, unknown> };
+						const slice = (key: string) => stored[key] as Slice;
+						const button = (key: string) => ({
+							enabled: slice(key).button?.enabled,
+							placement: slice(key).button?.placement
+						});
+						return {
+							automaticTheaterMode: slice("automaticTheaterMode").enabled,
+							disableVideoPreviews: slice("disableVideoPreviews").enabled,
+							hideEndScreenCards: slice("hideEndScreenCards").enabled,
+							hidePlayButtonTooltip: slice("hidePlayButtonTooltip").enabled,
+							hideScrollBar: slice("hideScrollBar").enabled,
+							pauseBackgroundPlayers: slice("pauseBackgroundPlayers").enabled,
+							playbackSpeedButtons: button("playbackSpeedButtons"),
+							rememberVolume: slice("rememberVolume").enabled,
+							restoreFullscreenScrolling: slice("restoreFullscreenScrolling").enabled,
+							screenshotButton: button("screenshotButton"),
+							skipContinueWatching: slice("skipContinueWatching").enabled,
+							videoHistory: slice("videoHistory")
+						};
+					}),
+				{ timeout: 10000 }
+			)
+			.toEqual({
+				automaticTheaterMode: true,
+				disableVideoPreviews: true,
+				hideEndScreenCards: true,
+				hidePlayButtonTooltip: true,
+				hideScrollBar: true,
+				pauseBackgroundPlayers: true,
+				playbackSpeedButtons: { enabled: true, placement: "below_player" },
+				rememberVolume: true,
+				restoreFullscreenScrolling: true,
+				screenshotButton: { enabled: true, placement: "below_player" },
+				skipContinueWatching: true,
+				videoHistory: { enabled: true, resumeType: "automatic" }
+			});
+	});
 	test("should restore the reset button when the reset notification is dismissed", async ({
 		page
 	}) => {

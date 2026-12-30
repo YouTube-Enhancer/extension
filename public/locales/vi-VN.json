@@ -176,6 +176,11 @@
 						"title": "Clears all data this extension has stored on your machine",
 						"value": "Clear Data"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Confirm setting reset",
 						"value": "Confirm"

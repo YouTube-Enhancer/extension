@@ -95,8 +95,12 @@ export type DemoScenario = {
 	 * different page as the recording start; absent subject = BLOCKED.
 	 */
 	designatedPageType?: PageType;
-	/** Extension feature id; drives the emitted `<featureId>.mp4` filename. */
-	featureId: FeatureKeys;
+	/**
+	 * Extension feature id; drives the emitted `<featureId>.mp4` filename.
+	 * `"comfyDefaults"` is the one non-feature clip: the Comfy defaults preset
+	 * is a settings action (#512), filed under its own id.
+	 */
+	featureId: "comfyDefaults" | FeatureKeys;
 	/** Scenario stem: unique across scenarios; working file name in `demos/out`. */
 	id: string;
 	/**

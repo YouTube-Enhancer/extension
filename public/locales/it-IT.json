@@ -176,6 +176,11 @@
 						"title": "Cancella tutti i dati che questa estensione ha memorizzato sulla tua macchina",
 						"value": "Cancella dati"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Conferma ripristino impostazioni",
 						"value": "Conferma"

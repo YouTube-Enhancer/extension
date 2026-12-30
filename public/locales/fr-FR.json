@@ -176,6 +176,11 @@
 						"title": "Efface toutes les données stockées par cette extension sur votre ordinateur",
 						"value": "Effacer les données"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Confirmer la réinitialisation des paramètres",
 						"value": "Confirmer"

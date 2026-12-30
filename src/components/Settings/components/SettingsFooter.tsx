@@ -9,6 +9,7 @@ import ConflictResolutionDialog from "@/src/components/Settings/components/Confl
 import { getSettings, useSettings } from "@/src/components/Settings/Settings";
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 import { useNotifications } from "@/src/hooks";
+import { applyComfyPreset } from "@/src/utils/config/comfyPreset";
 import { getDefaultConfiguration } from "@/src/utils/config/defaults";
 import { getConfigurationImportSchema } from "@/src/utils/config/importSchema";
 import { updateStoredSettings } from "@/src/utils/config/storage";
@@ -153,6 +154,18 @@ export default function SettingsFooter() {
 			}
 		})();
 	};
+	// Apply the curated Comfy defaults bundle over the current settings (#512). The preset only
+	// writes storage; every feature it enables stays toggleable off again afterwards.
+	function applyComfyDefaults() {
+		void (async () => {
+			await browser.storage.local.set(applyComfyPreset(settings));
+			await refreshSettings();
+			addNotification(
+				"success",
+				(translations) => translations.pages.options.extras.bottomButtons.comfyDefaults.success
+			);
+		})();
+	}
 	function resetOptions() {
 		addNotification(
 			"info",
@@ -293,6 +306,18 @@ export default function SettingsFooter() {
 				value={t(
 					(translations) =>
 						translations.pages.options.extras.importExportSettings.exportButton.value
+				)}
+			/>
+			<input
+				className="accent p-2 text-sm sm:text-base md:text-lg dark:hover:bg-[rgba(24,26,27,0.5)]"
+				id="comfy_defaults_button"
+				onClick={applyComfyDefaults}
+				title={t(
+					(translations) => translations.pages.options.extras.bottomButtons.comfyDefaults.title
+				)}
+				type="button"
+				value={t(
+					(translations) => translations.pages.options.extras.bottomButtons.comfyDefaults.value
 				)}
 			/>
 			{notifications.filter((n) => n.action === "reset_settings").length > 0 ? (

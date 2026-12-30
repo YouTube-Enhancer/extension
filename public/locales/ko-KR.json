@@ -176,6 +176,11 @@
 						"title": "확장과 관련된 데이터를 PC에서 모두 삭제합니다.",
 						"value": "데이터 삭제"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "작업을 진행하려면 다시 누르세요",
 						"value": "확인"

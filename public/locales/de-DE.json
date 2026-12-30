@@ -176,6 +176,11 @@
 						"title": "Löscht alle Daten, die diese Erweiterung auf Ihrem Rechner gespeichert hat",
 						"value": "Daten löschen"
 					},
+					"comfyDefaults": {
+						"success": "Comfy defaults applied",
+						"title": "Applies a curated bundle of sensible defaults over your current settings. Features stay toggleable afterwards.",
+						"value": "Comfy defaults"
+					},
 					"confirm": {
 						"title": "Einstellungen zurücksetzen",
 						"value": "Bestätigen"
