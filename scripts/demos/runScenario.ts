@@ -325,6 +325,13 @@ async function ensureVideoPlaying(page: Page): Promise<void> {
  * pre-volume) -> MediaStreamDestination. The recorder itself starts in
  * {@link startAudioRecorder} so its t0 is measurable.
  *
+ * Engine-aware: an element can only ever carry one MediaElementSourceNode,
+ * and the extension's audio engine (monoToStereo/volumeBoost) creates one
+ * too. So when `window.engine` already exists for this video the tap hangs
+ * off its volumeGain (recording post-conversion audio); when it does not,
+ * the tap registers itself AS the engine so features reuse this graph
+ * instead of throwing on a second connect.
+ *
  * No named function expressions inside `page.evaluate`: esbuild's `keepNames`
  * wraps those in a `__name` helper that does not exist page-side — inline
  * arrows only.
@@ -342,19 +349,43 @@ async function installAudioTap(page: Page): Promise<void> {
 		} catch (error) {
 			return { contextState: "none", error: `video.play() rejected: ${String(error)}` };
 		}
-		const ctx = new AudioContext();
-		const source = ctx.createMediaElementSource(video);
-		const dest = ctx.createMediaStreamDestination();
-		const gain = ctx.createGain();
-		gain.gain.value = video.muted ? 0 : video.volume;
-		source.connect(gain);
+		const win = window as unknown as {
+			__yteDemoAudio: unknown;
+			engine?: null | {
+				context: AudioContext;
+				input: AudioNode;
+				monoEnabled: boolean;
+				source: MediaElementAudioSourceNode;
+				volumeGain: GainNode;
+			};
+		};
+		const existing = win.engine && win.engine.source.mediaElement === video ? win.engine : null;
+		let ctx: AudioContext;
+		let dest: MediaStreamAudioDestinationNode;
+		let gain: GainNode;
+		if (existing) {
+			ctx = existing.context;
+			dest = ctx.createMediaStreamDestination();
+			gain = ctx.createGain();
+			existing.volumeGain.connect(gain);
+		} else {
+			ctx = new AudioContext();
+			const source = ctx.createMediaElementSource(video);
+			dest = ctx.createMediaStreamDestination();
+			gain = ctx.createGain();
+			source.connect(gain);
+			if (!win.engine) {
+				win.engine = { context: ctx, input: source, monoEnabled: false, source, volumeGain: gain };
+			}
+		}
 		gain.connect(dest);
+		gain.gain.value = video.muted ? 0 : video.volume;
 		const handle = { chunks: [] as Blob[], dest, gain, recorder: null as MediaRecorder | null };
 		video.addEventListener("volumechange", () => {
 			handle.gain.gain.setTargetAtTime(video.muted ? 0 : video.volume, ctx.currentTime, 0.01);
 		});
 		await ctx.resume();
-		(window as unknown as { __yteDemoAudio: unknown }).__yteDemoAudio = handle;
+		win.__yteDemoAudio = handle;
 		for (let i = 0; i < 40 && ctx.state !== "running"; i++) {
 			await new Promise((resolve) => setTimeout(resolve, 100));
 		}
