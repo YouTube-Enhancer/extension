@@ -1,38 +1,38 @@
 import type { Page } from "@playwright/test";
 
 import { expectBodyWithClass } from "@/src/utils/_tests/assertions";
-import { enableFeature } from "@/src/utils/_tests/features";
+import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { expect } from "@/tests/harness";
 
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
 
-// Mirrors index.css; the factory derives the class from the feature id (spec :25-26).
+// Mirrors index.css; the factory derives the classes from the feature id (spec :25-26).
 const bodyClass = "yte-show-controls-while-scrubbing";
+const keyboardClass = "yte-show-controls-while-scrubbing-keyboard";
 
 type ScrubState = {
 	/** Computed opacity of `.ytp-chrome-bottom`; null when the chrome container is absent. */
 	chromeOpacity: null | string;
-	/** Whether `#movie_player` carries YouTube's `seeking-mode` class (an active scrub). */
-	seekingMode: boolean;
+	/** Computed opacity of `.ytp-chrome-controls` (the row wrapper YouTube fades on seek). */
+	controlsOpacity: null | string;
+	/** Whether the body carries the feature's keyboard-hold class. */
+	keyboardHold: boolean;
 };
 
-/**
- * Grabs the timeline like a viewer would: a stepped approach (a teleport produces no hover
- * state), a real press, and a couple of pixels of drag, because it is the mousedown-drag that
- * engages `seeking-mode`. Leaves the button held and waits 200ms so the caller reads the
- * opacity at a fixed point in YouTube's fade. Coordinates come from the bar's own box.
- */
-async function grabProgressBar(page: Page): Promise<void> {
-	const box = await page.locator(".ytp-progress-bar").boundingBox();
-	if (!box) throw new Error("the progress bar has no box to grab");
-	const x = box.x + box.width / 2;
-	const y = box.y + box.height / 2;
-	await page.mouse.move(x, y, { steps: 5 });
-	await page.mouse.down();
-	await page.mouse.move(x + 4, y, { steps: 2 });
-	await page.waitForTimeout(200);
+/** Parks the pointer off the player and polls until the chrome has faded out. */
+async function expectChromeHidden(page: Page): Promise<void> {
+	await page.mouse.move(5, 5);
+	await expect
+		.poll(
+			async () => {
+				const state = await readScrubState(page);
+				return state.chromeOpacity !== null && Number(state.chromeOpacity) < 0.05;
+			},
+			{ timeout: 10_000 }
+		)
+		.toBe(true);
 }
 
 /**
@@ -57,76 +57,113 @@ async function reachAutohiddenPlayingState(page: Page): Promise<void> {
 	);
 	if (paused) await page.locator("button.ytp-play-button").click();
 	// Park the pointer off the player (the masthead corner), then wait out YouTube's own autohide.
-	await page.mouse.move(5, 5);
-	await expect
-		.poll(
-			() =>
-				page.evaluate(() => {
-					const player = document.getElementById("movie_player");
-					const chrome = document.querySelector(".ytp-chrome-bottom");
-					if (!player || !chrome) return false;
-					return (
-						player.classList.contains("ytp-autohide") &&
-						Number(getComputedStyle(chrome).opacity) < 0.05
-					);
-				}),
-			{ timeout: 8000 }
-		)
-		.toBe(true);
+	await expectChromeHidden(page);
+}
+
+/** Current playback position, or -1 when there is no playable video element. */
+function readCurrentTime(page: Page): Promise<number> {
+	return page.evaluate(
+		() => document.querySelector<HTMLVideoElement>("#movie_player video")?.currentTime ?? -1
+	);
 }
 
 /**
- * The scrub probe. Probed elements: `#movie_player`'s `seeking-mode` class (an active drag
- * really engaged) and the computed opacity of `.ytp-chrome-bottom` (the container the
- * feature's !important rule forces visible).
+ * The scrub probe (the spec's reads, plus the keyboard-hold class): the computed
+ * opacities of `.ytp-chrome-bottom` and its `.ytp-chrome-controls` row are the
+ * containers the feature's !important rules force visible, and the body class
+ * proves the keyboard hold (not a stock wake) is doing the holding.
  */
 async function readScrubState(page: Page): Promise<ScrubState> {
-	return page.evaluate(() => {
+	return page.evaluate((holdClass) => {
 		const chrome = document.querySelector(".ytp-chrome-bottom");
-		const player = document.getElementById("movie_player");
+		const controls = document.querySelector(".ytp-chrome-controls");
 		return {
 			chromeOpacity: chrome ? getComputedStyle(chrome).opacity : null,
-			seekingMode: player?.classList.contains("seeking-mode") ?? false
+			controlsOpacity: controls ? getComputedStyle(controls).opacity : null,
+			keyboardHold: document.body.classList.contains(holdClass)
 		};
-	});
-}
-
-/** Releases the held button so no later interaction inherits a stuck scrub. */
-async function releaseProgressBar(page: Page): Promise<void> {
-	await page.mouse.up();
+	}, keyboardClass);
 }
 
 export const showControlsWhileScrubbing: DemoScenario = {
 	/**
-	 * Show controls while scrubbing: from the autohidden state, a held timeline
-	 * drag reads opacity exactly "1" immediately at down+200ms. Stock YouTube
-	 * is still faded out at that instant (the feature spec's control half
-	 * proves it), so the reading can only come from the feature's !important
-	 * rule. A flaked control half was dropped from this clip: in the recording
-	 * environment the stock fade-in wins that race, while the immediate
-	 * enabled reading stays falsifiable.
+	 * Show controls while scrubbing, told through arrow keys (the feature's
+	 * keyboard half, probed in index.css):
+	 * - Stock: playing unattended, the chrome hides; arrow keys woke it for
+	 *   those presses, then it fades again within seconds (gate: opacity
+	 *   samples below 1 after the presses stop).
+	 * - Feature on: idle still hides (the feature never pins the chrome),
+	 *   then sustained arrow scrubbing - presses spaced past stock's
+	 *   re-hide point - holds both chrome rows at exactly "1" via the
+	 *   keyboard-hold class, and stopping lets it fade again. Every gate
+	 *   contradicts stock behavior at that instant, so a dead feature
+	 *   fails the run instead of recording a video of nothing.
 	 */
 	caption: "Show controls while scrubbing",
 	featureId: "showControlsWhileScrubbing",
 	id: "showControlsWhileScrubbing",
 	pageType: "watch",
 	run: async (page) => {
+		// Beat 1 (stock): playing unattended, the controls hide on camera.
+		await disableFeature(page, "showControlsWhileScrubbing.enabled");
+		await showCaption(page, "Playing unattended, the controls hide");
+		await reachAutohiddenPlayingState(page);
+		await hideCaption(page);
+
+		// Stock arrow scrubbing: presses wake the chrome, then it fades again.
+		const stockBefore = await readCurrentTime(page);
+		await showCaption(page, "Arrow keys wake them, then they fade again");
+		await page.keyboard.press("ArrowRight");
+		await page.waitForTimeout(1000);
+		await page.keyboard.press("ArrowRight");
+		expect(
+			await readCurrentTime(page),
+			"the stock arrow keys must actually have sought forward"
+		).toBeGreaterThan(stockBefore + 5);
+		await expect
+			.poll(
+				async () => {
+					const state = await readScrubState(page);
+					return state.chromeOpacity === null ? null : Number(state.chromeOpacity);
+				},
+				{ timeout: 8_000 }
+			)
+			.toBeLessThan(1);
+		await hideCaption(page);
+
+		// Beat 2 (feature on): idle still hides, then arrow scrubbing holds them.
 		await enableFeature(page, "showControlsWhileScrubbing.enabled");
 		await expectBodyWithClass(page, bodyClass, { timeout: 15000 });
-		await showCaption(page, "Turn it on and controls stay while you scrub");
+		await showCaption(page, "Arrow scrubbing now keeps them on screen");
 		await reachAutohiddenPlayingState(page);
-		try {
-			await grabProgressBar(page);
-			const scrub = await readScrubState(page);
-			expect(
-				scrub.seekingMode,
-				"a real scrub must be engaged for this reading to mean anything"
-			).toBe(true);
-			expect(scrub.chromeOpacity, "the chrome container must exist to be measured").toBe("1");
-			await page.waitForTimeout(2500);
-		} finally {
-			await releaseProgressBar(page);
+		const featureBefore = await readCurrentTime(page);
+		for (let i = 0; i < 4; i++) {
+			await page.keyboard.press("ArrowRight");
+			if (i === 2) {
+				// ~3.6 s after the first press: past stock's re-hide point, the
+				// feature's hold must still read exactly fully visible.
+				const midState = await readScrubState(page);
+				expect(midState.keyboardHold, "the keyboard-hold class must be on mid-scrub").toBe(true);
+				expect(midState.chromeOpacity, "chrome container held visible mid-scrub").toBe("1");
+				expect(midState.controlsOpacity, "chrome row held visible mid-scrub").toBe("1");
+			}
+			await page.waitForTimeout(1200);
 		}
+		await page.waitForTimeout(1500);
+		const heldState = await readScrubState(page);
+		expect(heldState.keyboardHold, "the keyboard-hold class must still be on").toBe(true);
+		expect(heldState.chromeOpacity, "chrome container held visible after scrubbing").toBe("1");
+		expect(heldState.controlsOpacity, "chrome row held visible after scrubbing").toBe("1");
+		expect(
+			await readCurrentTime(page),
+			"the arrow keys must actually have sought forward"
+		).toBeGreaterThan(featureBefore + 12);
+		await hideCaption(page);
+
+		// Closing proof: stop scrubbing and the hold expires; chrome fades as usual.
+		await showCaption(page, "Stop scrubbing and they fade away");
+		await expectChromeHidden(page);
+		await page.waitForTimeout(1200);
 		await hideCaption(page);
 	},
 	siteKey: "show-controls-while-scrubbing"
