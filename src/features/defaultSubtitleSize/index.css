@@ -1,0 +1,28 @@
+/*
+ * While a live size apply drives YouTube's Font size menu programmatically (see index.ts),
+ * the settings menu and chrome are frozen/invisible so the automation is not seen:
+ * the menu itself at opacity 0 (its items remain clickable and measurable - rects and
+ * visibility are unaffected), and the chrome locked to whichever autohide state it was
+ * in when the apply started, with transitions off. Without the lock, opening the menu
+ * forces the chrome on screen and closing it lets it autohide again - the top chrome
+ * (title bar, info icon) visibly slides down and back up around every live change
+ * (Dec 2026 user recording). Classes are toggled only for the automation's duration.
+ */
+body.yte-default-subtitle-size-applying .ytp-settings-menu {
+	opacity: 0 !important;
+	pointer-events: none;
+}
+
+body.yte-default-subtitle-size-chrome-hidden .ytp-chrome-bottom,
+body.yte-default-subtitle-size-chrome-hidden .ytp-chrome-top {
+	opacity: 0 !important;
+	visibility: hidden !important;
+	transition: none !important;
+}
+
+body.yte-default-subtitle-size-chrome-visible .ytp-chrome-bottom,
+body.yte-default-subtitle-size-chrome-visible .ytp-chrome-top {
+	opacity: 1 !important;
+	visibility: visible !important;
+	transition: none !important;
+}

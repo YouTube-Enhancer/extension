@@ -916,6 +916,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Default subtitle size",
+      "featureId": "defaultSubtitleSize",
+      "id": "defaultSubtitleSize",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-30T00:21:33.548Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "43de119befb406f8f459670088c2a4a8ed9fe6fa84af32c2e87e5b8f1e93ede6",
+      "siteKey": "default-subtitle-size",
+      "startOffsetMs": 4943,
+      "video": "raw/defaultSubtitleSize.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Scrub from the timeline start",
       "featureId": "disableGuideDragOverPlayerControls",
       "id": "disableGuideDragOverPlayerControls",
@@ -1620,18 +1639,18 @@
       "audioFile": null,
       "audioStartMs": null,
       "caption": "Press-and-hold speed",
-      "featureId": "playbackSpeedBoostGesture",
+      "featureId": "playbackHoldSpeed",
       "id": "holdSpeed",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-30T02:27:58.161Z",
+      "recordedAt": "2026-12-30T04:44:24.703Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
-      "scenarioHash": "0f46262875c6b841b29bda1b63676d565998e522648e6f68a317ccbae7b4e420",
+      "scenarioHash": "669a4768a67dd8fb80b9e9f6b0f3038a1c59aaff50ddc6d0f797890a0d12a092",
       "siteKey": "hold-speed",
-      "startOffsetMs": 4632,
+      "startOffsetMs": 4541,
       "video": "raw/holdSpeed.video.webm"
     },
     {

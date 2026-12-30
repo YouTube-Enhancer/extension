@@ -3,6 +3,7 @@ import type { ParseKeys, TFunction, TOptions } from "i18next";
 import type EnUS from "@/public/locales/en-US.json.d";
 import type { DeepDarkPreset } from "@/src/deepDarkPresets";
 import type { FeatureMenuOpenType } from "@/src/features/buttonController/types";
+import type { DefaultSubtitleSize } from "@/src/features/defaultSubtitleSize/types";
 import type { MiniPlayerPosition, MiniPlayerSize } from "@/src/features/miniPlayer/types";
 import type {
 	FpsPreference,
@@ -134,6 +135,7 @@ export type configuration = {
 	customFontFamily: { enabled: boolean; fontFamily: string };
 	customSeekDuration: { enabled: boolean; jumpBy: number };
 	deepDarkCSS: { colors: DeepDarkCustomThemeColors; enabled: boolean; preset: DeepDarkPreset };
+	defaultSubtitleSize: { enabled: boolean; size: DefaultSubtitleSize };
 	defaultToOriginalAudioTrack: { enabled: boolean };
 	disableGuideDragOverPlayerControls: { enabled: boolean };
 	disableVideoPreviews: { enabled: boolean };
