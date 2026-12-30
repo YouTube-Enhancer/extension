@@ -9,6 +9,7 @@ import { metadata } from "./index.metadata";
 
 const bodyClass = "yte-show-controls-while-scrubbing";
 const keyboardClass = "yte-show-controls-while-scrubbing-keyboard";
+const pointerClass = "yte-show-controls-while-scrubbing-pointer";
 /**
  * How long after the last seek key the chrome stays forced visible while playing (each press
  * re-arms it). While paused there is no timer: frame-by-frame inspection pauses longer than
@@ -53,6 +54,26 @@ function handlePlay(): void {
 	modifyElementClassList("remove", { className: keyboardClass, element: document.body });
 }
 
+/**
+ * Pointer session: while the button is held down on the player, the chrome stays forced
+ * visible. This is the uniform signal for every press interaction - progress-bar scrubbing,
+ * the speed drag gesture, YouTube's native hold-to-boost, and the custom press-and-hold
+ * feature all start with a press on the player, and any of them can outlast the YouTube
+ * classes the stylesheet also keys on (seeking-mode, unified-seek, progress-bar hover),
+ * which are YouTube's to drop mid-interaction (Dec 2026 user reports across all three).
+ */
+function handlePointerDown(event: MouseEvent): void {
+	if (event.button !== 0) return;
+	const { target } = event;
+	if (target instanceof Element && target.closest("#movie_player")) {
+		modifyElementClassList("add", { className: pointerClass, element: document.body });
+	}
+}
+
+function handlePointerUp(): void {
+	modifyElementClassList("remove", { className: pointerClass, element: document.body });
+}
+
 function removeKeyboardClass(): void {
 	keyboardTimer = null;
 	modifyElementClassList("remove", { className: keyboardClass, element: document.body });
@@ -63,6 +84,7 @@ export default createFeature({
 	onDisable: () => {
 		clearKeyboardTimer();
 		modifyElementClassList("remove", { className: keyboardClass, element: document.body });
+		modifyElementClassList("remove", { className: pointerClass, element: document.body });
 		modifyElementClassList("remove", { className: bodyClass, element: document.body });
 	},
 	onEnable: () => {
@@ -78,9 +100,17 @@ export default createFeature({
 		// Play events do not bubble and YouTube swaps the video element between videos, so this
 		// is capture on document (same reasoning as pauseUntilClick's play listener).
 		eventManager.addEventListener(document, "play", handlePlay, metadata.id, { capture: true });
+		eventManager.addEventListener(document, "mousedown", handlePointerDown, metadata.id, {
+			capture: true
+		});
+		eventManager.addEventListener(document, "mouseup", handlePointerUp, metadata.id, {
+			capture: true
+		});
+		eventManager.addEventListener(window, "blur", () => handlePointerUp(), metadata.id);
 	},
 	onNavigate: () => {
 		clearKeyboardTimer();
 		modifyElementClassList("remove", { className: keyboardClass, element: document.body });
+		modifyElementClassList("remove", { className: pointerClass, element: document.body });
 	}
 });

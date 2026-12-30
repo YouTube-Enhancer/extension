@@ -25,6 +25,9 @@
  * native hold-to-boost gesture (probed: class appears with playbackRate 2 while the row sits
  * at opacity 0), so that state is forced visible here too.
  */
+body.yte-show-controls-while-scrubbing.yte-show-controls-while-scrubbing-pointer
+	#movie_player
+	.ytp-chrome-bottom,
 body.yte-show-controls-while-scrubbing #movie_player.seeking-mode .ytp-chrome-bottom,
 body.yte-show-controls-while-scrubbing #movie_player.ytp-progress-bar-hover .ytp-chrome-bottom,
 body.yte-show-controls-while-scrubbing
@@ -32,7 +35,17 @@ body.yte-show-controls-while-scrubbing
 	.ytp-chrome-bottom,
 body.yte-show-controls-while-scrubbing.yte-show-controls-while-scrubbing-keyboard
 	#movie_player
-	.ytp-chrome-bottom,
+	.ytp-chrome-bottom {
+	opacity: 1 !important;
+	visibility: visible !important;
+	/* The container also gets inline `display: none` once autohide engages during a long
+	 * native hold (probed Dec 2026: inline display:none from ~2.5s while computed opacity
+	 * still reads 1 under the rule above - visually gone despite "visible" opacity). */
+	display: block !important;
+}
+body.yte-show-controls-while-scrubbing.yte-show-controls-while-scrubbing-pointer
+	#movie_player
+	.ytp-chrome-controls,
 body.yte-show-controls-while-scrubbing #movie_player.seeking-mode .ytp-chrome-controls,
 body.yte-show-controls-while-scrubbing #movie_player.ytp-progress-bar-hover .ytp-chrome-controls,
 body.yte-show-controls-while-scrubbing
@@ -44,3 +57,12 @@ body.yte-show-controls-while-scrubbing.yte-show-controls-while-scrubbing-keyboar
 	opacity: 1 !important;
 	visibility: visible !important;
 }
+/*
+ * The pointer-session class (see index.ts) is the uniform press signal: progress-bar
+ * scrubbing, the speed drag gesture, YouTube's native hold-to-boost, and the custom
+ * press-and-hold feature all start with a press on the player, and the YouTube classes
+ * above are dropped mid-interaction in some browsers/sessions (the session can end when
+ * a speed overwrite lands), leaving the chrome to autohide under a held pointer
+ * (Dec 2026 user reports across all three gestures). Keyed on this feature's own class
+ * pair, so with this feature off stock hide-during-press behavior is untouched.
+ */
