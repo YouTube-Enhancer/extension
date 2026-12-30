@@ -10,6 +10,7 @@ const clip = hideFeatureVideo({
 	featureId: "hideNextButton",
 	id: "hideNext",
 	pageType: "watch",
+	parkOnSubject: true,
 	siteKey: "hide-next-button"
 });
 

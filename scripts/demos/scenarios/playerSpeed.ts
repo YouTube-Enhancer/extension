@@ -58,6 +58,7 @@ export const playerSpeed: FeatureDemo<"playerSpeed"> = {
 		 * under the player.
 		 */
 		"playerSpeed.channelSpeeds": {
+			audio: true,
 			caption: "Per-channel playback speed",
 			id: "perChannelSpeed",
 			pageType: "watch",
@@ -97,6 +98,7 @@ export const playerSpeed: FeatureDemo<"playerSpeed"> = {
 		 * playback (the base demo only ever showed the2x direction).
 		 */
 		"playerSpeed.speed": {
+			audio: true,
 			caption: "Playback speed setting",
 			id: "playerSpeedSlow",
 			pageType: "watch",

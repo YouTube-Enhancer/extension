@@ -122,12 +122,14 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 		"hideShorts.sidebar.enabled": {
 			/**
 			 * Hide Shorts in the sidebar: the left rail's Shorts entry (mini guide
-			 * when collapsed, full guide when expanded — both selectors are in the
+			 * when collapsed, full guide when expanded, both selectors are in the
 			 * set) must be visible first, then the feature's body class drops it.
-			 * The rail is always on camera, so no scrolling is needed. The old C
-			 * note about zero selector matches did not hold (probe 2026-12-12: the
-			 * mini-guide entry matches `a[title="Shorts"]`), and the per-surface
-			 * switch is `hideShorts.sidebar.enabled` (not the feature-wide one).
+			 * The entry is scrolled into view and proven inside the viewport
+			 * before the enable, and the pointer parks on it, so its exit
+			 * happens under the cursor. The old C note about zero selector
+			 * matches did not hold (probe 2026-12-12: the mini-guide entry
+			 * matches `a[title="Shorts"]`), and the per-surface switch is
+			 * `hideShorts.sidebar.enabled` (not the feature-wide one).
 			 */
 			caption: "Hide Shorts in the sidebar",
 			id: "hideShortsSidebar",
@@ -136,11 +138,42 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				const {
 					hideShortsSidebar: { bodyClass, selectors }
 				} = hideFeatureSelectors;
-				// Before-state: the Shorts entry is really in the rail — a build
-				// without it would record a demo of nothing.
+				// Before-state: the Shorts entry is really in the rail, a build
+				// without it would record a demo of nothing. Pick the visible
+				// entry (full guide or mini guide, whichever this layout has).
 				await expectElementsNotHidden(page, selectors, { mode: "any", requireMatch: true });
+				let entry = page.locator(selectors[0]).first();
+				for (const selector of selectors) {
+					const candidate = page.locator(selector).first();
+					if (await candidate.boundingBox().catch(() => null)) {
+						entry = candidate;
+						break;
+					}
+				}
+				await entry.scrollIntoViewIfNeeded();
+				// Control gate: the entry must really be inside the viewport,
+				// not merely attached somewhere on the page.
+				const entryInViewport = await entry.evaluate((element) => {
+					const rect = element.getBoundingClientRect();
+					return (
+						rect.width > 0 &&
+						rect.height > 0 &&
+						rect.top >= 0 &&
+						rect.left >= 0 &&
+						rect.bottom <= window.innerHeight &&
+						rect.right <= window.innerWidth
+					);
+				});
+				if (!entryInViewport)
+					throw new Error("hideShortsSidebar: Shorts entry is outside the viewport");
 				await showCaption(page, "The sidebar still lists Shorts");
-				await moveToViewportCenter(page);
+				// Park the real pointer on the entry itself, so its exit
+				// happens under the cursor.
+				const entryBox = await entry.boundingBox();
+				if (!entryBox) throw new Error("hideShortsSidebar: Shorts entry has no bounding box");
+				await page.mouse.move(entryBox.x + entryBox.width / 2, entryBox.y + entryBox.height / 2, {
+					steps: 12
+				});
 				await page.waitForTimeout(2400);
 
 				await enableFeature(page, "hideShorts.sidebar.enabled");
@@ -148,6 +181,7 @@ export const hideShorts: FeatureDemo<"hideShorts"> = {
 				await expectBodyWithClass(page, bodyClass);
 				await expectElementsHidden(page, selectors, { mode: "any", requireMatch: true });
 				// The entry dropped on camera; the caption swaps to the after-state.
+				// The pointer stays where the entry was.
 				await showCaption(page, "The sidebar has no Shorts now");
 
 				await page.waitForTimeout(2400);

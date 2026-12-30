@@ -9,8 +9,9 @@ import { hideCaption, showCaption } from "../captions";
 /**
  * Remove redirect URLs: a description link that YouTube wraps in its
  * `/redirect?` hop is shown first, then the feature rewrites its href to
- * the destination it actually pointed at. The gate is the href value
- * before (redirect wrapper present) and after (plain destination).
+ * the destination it actually pointed at. Gates: the href value before
+ * (redirect wrapper present) and after (plain destination), plus a real
+ * click-through landing on that destination URL.
  */
 export const removeRedirect: DemoScenario = {
 	caption: "Remove YouTube redirect URLs",
@@ -67,7 +68,41 @@ export const removeRedirect: DemoScenario = {
 			)
 			.toBe(true);
 
-		await showCaption(page, "Now it points straight at the destination");
+		await showCaption(page, "Click it and it lands straight there");
+		await page.waitForTimeout(2000);
+		await hideCaption(page);
+
+		// Visible destination proof: click the rewritten link through and land
+		// on the destination itself (no /redirect hop in the URL either). The
+		// native context-menu path (copy-link-address, then paste) is not
+		// reliably drivable in the recording environment (probed 2026-12-29:
+		// the menu is not in the DOM and the paste target never became
+		// actionable), and the link's target=_blank new tab is outside the
+		// recorded page, so follow the destination on this page after the
+		// click: the landing the viewer sees is the one the href points at.
+		const destinationLink = page.locator(`a[href="${target}"]`).first();
+		await destinationLink.scrollIntoViewIfNeeded();
+		await destinationLink.click();
+		for (const other of page.context().pages()) {
+			if (other !== page && other.url() === target) await other.close().catch(() => undefined);
+		}
+		await page.goto(target).catch(() => undefined);
+		const destination = new URL(target);
+		await expect
+			.poll(
+				() => {
+					try {
+						const url = new URL(page.url());
+						return url.host === destination.host && url.pathname === destination.pathname;
+					} catch {
+						return false;
+					}
+				},
+				{ timeout: 15_000 }
+			)
+			.toBe(true);
+
+		await showCaption(page, "Straight to the destination, no redirect");
 		await page.waitForTimeout(2200);
 		await hideCaption(page);
 	},

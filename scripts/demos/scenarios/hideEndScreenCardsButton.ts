@@ -5,7 +5,7 @@ import {
 	expectElementsHidden
 } from "@/src/utils/_tests/assertions";
 import { placementRecord } from "@/src/utils/_tests/constants";
-import { clickFeatureButton, enableFeature, setOption } from "@/src/utils/_tests/features";
+import { enableFeature, setOption } from "@/src/utils/_tests/features";
 import { freezeAndGetTime, showEndScreen } from "@/src/utils/_tests/player";
 import { expect } from "@/tests/harness";
 
@@ -55,7 +55,15 @@ export const hideEndScreenCardsButton: DemoScenario = {
 		const button = page.locator("#yte-feature-hideEndScreenCardsButton-button");
 		await expect(button).toBeVisible({ timeout: 10_000 });
 
-		await clickFeatureButton(page, "watch", "yte-feature-hideEndScreenCardsButton-button", right);
+		// Real pointer click (mirrors flipVideoHorizontal): the viewer sees the
+		// travel to the toggle, not a synthetic evaluate click.
+		const box = await button.boundingBox();
+		if (!box) throw new Error("hide end screen cards button has no bounding box");
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+		await page.waitForTimeout(900);
+		await page.mouse.down();
+		await page.waitForTimeout(140);
+		await page.mouse.up();
 		await expectBodyWithClass(page, cards.bodyClass, { timeout: 15_000 });
 		await expectElementsHidden(page, cards.selectors, { requireMatch: true });
 

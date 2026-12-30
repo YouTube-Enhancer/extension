@@ -32,6 +32,7 @@ function readRate(page: Page): Promise<number> {
  */
 export const playbackSpeedButtons: FeatureDemo<"playbackSpeedButtons"> = {
 	base: {
+		audio: true,
 		caption: "Playback speed buttons",
 		id: "playbackSpeedButtons",
 		pageType: "watch",
@@ -106,6 +107,7 @@ export const playbackSpeedButtons: FeatureDemo<"playbackSpeedButtons"> = {
 	featureId: "playbackSpeedButtons",
 	settings: {
 		"playbackSpeedButtons.resetButton.enabled": {
+			audio: true,
 			caption: "Reset speed button",
 			id: "playbackResetButton",
 			pageType: "watch",
@@ -187,6 +189,7 @@ export const playbackSpeedButtons: FeatureDemo<"playbackSpeedButtons"> = {
 			siteKey: "reset-speed-button"
 		},
 		"playbackSpeedButtons.speed": {
+			audio: true,
 			caption: "Speed buttons step",
 			id: "playbackButtonsSpeed",
 			pageType: "watch",

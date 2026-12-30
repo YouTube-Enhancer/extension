@@ -94,6 +94,9 @@ export const disableVideoPreviews: DemoScenario = {
 			})
 			.toBeGreaterThan(0);
 		await expect(page.locator(previewContainerSelector)).not.toHaveCSS("display", "none");
+		// Hold on this card so the playing preview registers on camera before
+		// the caption switches and the feature turns on.
+		await page.waitForTimeout(2500);
 
 		await showCaption(page, "The feature blocks the preview before it starts");
 		await enableFeature(page, "disableVideoPreviews.enabled");

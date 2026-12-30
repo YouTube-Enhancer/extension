@@ -16,6 +16,13 @@ async function getAutoPlayState(page: Page): Promise<boolean> {
 	return (await toggle.getAttribute("aria-checked")) === "true";
 }
 
+/** Parks the real pointer on the autoplay toggle button (the aria-checked gate's element). */
+async function parkOnAutoplayToggle(page: Page): Promise<void> {
+	const box = await page.locator(".ytp-autonav-toggle-button").boundingBox();
+	if (!box) throw new Error("autoplay toggle button has no bounding box");
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+}
+
 /**
  * Automatically disable autoplay: the toggle starts ON
  * (set with a real click so the account preference matches what the eye
@@ -46,11 +53,17 @@ export const autoDisableAutoplay: DemoScenario = {
 			await expect.poll(() => getAutoPlayState(page), { timeout: 10_000 }).toBe(true);
 		}
 		await showCaption(page, "Autoplay is on to begin with");
+		// Park on the toggle and hold, so YouTube's own "Autoplay is on"
+		// tooltip text is readable on camera in this state.
+		await parkOnAutoplayToggle(page);
 		await page.waitForTimeout(2000);
 
 		await showCaption(page, "Enable it and the autoplay toggle goes off");
 		await enableFeature(page, "automaticallyDisableAutoPlay.enabled");
 		await expect.poll(() => getAutoPlayState(page), { timeout: 10_000 }).toBe(false);
+		// Park on the toggle again and hold, so the flipped tooltip text
+		// ("Autoplay is off") is readable on camera in the new state.
+		await parkOnAutoplayToggle(page);
 		await page.waitForTimeout(2400);
 		await hideCaption(page);
 	},

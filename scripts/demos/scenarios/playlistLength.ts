@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { enableFeature, setOption } from "@/src/utils/_tests/features";
 import { freezeAndGetTime } from "@/src/utils/_tests/player";
 import { expect } from "@/tests/harness";
@@ -6,6 +8,20 @@ import type { FeatureDemo } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
 import { moveToViewportCenter } from "../viewport";
+
+/**
+ * Scrolls the playlist-length times widget to the center of its scrollport
+ * and parks the real pointer on it, so the viewer watches the widget itself
+ * (and its text changing) rather than the page at large.
+ */
+async function parkOnPlaylistTimes(page: Page): Promise<void> {
+	const times = page.locator("#yte-playlist-length-ui-times");
+	await times.scrollIntoViewIfNeeded();
+	await times.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
+	const box = await times.boundingBox();
+	if (!box) throw new Error("playlist length widget has no bounding box");
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+}
 
 export const playlistLength: FeatureDemo<"playlistLength"> = {
 	/**
@@ -67,7 +83,8 @@ export const playlistLength: FeatureDemo<"playlistLength"> = {
 				await expect(times).toBeVisible({ timeout: 15_000 });
 				const before = ((await times.textContent()) ?? "").trim();
 				if (!before) throw new Error("the playlist widget rendered no times text");
-				await page.waitForTimeout(900);
+				await parkOnPlaylistTimes(page);
+				await page.waitForTimeout(1400);
 
 				await showCaption(page, "The HTML method sums only the rendered rows");
 				await setOption(page, "playlistLength.lengthGetMethod", "html");
@@ -75,7 +92,9 @@ export const playlistLength: FeatureDemo<"playlistLength"> = {
 					.poll(async () => ((await times.textContent()) ?? "").trim(), { timeout: 10_000 })
 					.not.toBe(before);
 
-				// The widget holds with the re-derived total on camera.
+				// The widget holds with the re-derived total on camera, the
+				// pointer parked on it again (its text, and width, just changed).
+				await parkOnPlaylistTimes(page);
 				await page.waitForTimeout(2400);
 				await hideCaption(page);
 			},
@@ -103,6 +122,7 @@ export const playlistLength: FeatureDemo<"playlistLength"> = {
 				await expect(times).toBeVisible({ timeout: 15_000 });
 				const before = ((await times.textContent()) ?? "").trim();
 				if (!before) throw new Error("the playlist widget rendered no times text");
+				await parkOnPlaylistTimes(page);
 				await page.waitForTimeout(2000);
 
 				await showCaption(page, "Now it adds up whole videos instead");
@@ -111,7 +131,9 @@ export const playlistLength: FeatureDemo<"playlistLength"> = {
 					.poll(async () => ((await times.textContent()) ?? "").trim(), { timeout: 10_000 })
 					.not.toBe(before);
 
-				// The widget holds with its re-derived number on camera.
+				// The widget holds with its re-derived number on camera, the
+				// pointer parked on it again (its text, and width, just changed).
+				await parkOnPlaylistTimes(page);
 				await page.waitForTimeout(3200);
 				await hideCaption(page);
 			},

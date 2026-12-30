@@ -19,14 +19,16 @@ async function isMonoEnabled(page: Page): Promise<boolean> {
  * Mono to stereo button: the button lands in the player controls (pinned
  * right, the spec's position) — a real hover on the bottom strip makes the
  * bar (and the button) render, the pre-state reads aria-checked=false, the
- * click flips it to true. Gate = the spec's attribute flip; silent by the
- * same engine/tap contention that silences volumeBoost (the spec runs
- * untapped). The enableByDefault clip proves the option instead: checking
- * it with no click turns the conversion on for the current video, gated on
- * the same aria flip plus the engine read.
+ * click flips it to true. Gate = the spec's attribute flip plus the engine
+ * read; audio on, recorded through the engine graph (the demo tap routes
+ * through `window.engine`, see installAudioTap in runScenario), so the
+ * converted sound is what lands on camera. The enableByDefault clip proves
+ * the option instead: checking it with no click turns the conversion on
+ * for the current video, gated on the same aria flip plus the engine read.
  */
 export const monoToStereoButton: FeatureDemo<"monoToStereoButton"> = {
 	base: {
+		audio: true,
 		caption: "Mono to stereo button",
 		id: "monoToStereo",
 		pageType: "watch",
@@ -55,6 +57,18 @@ export const monoToStereoButton: FeatureDemo<"monoToStereoButton"> = {
 			await showCaption(page, "With stereo off, the button reads unchecked");
 			await page.waitForTimeout(2000);
 
+			// Park the real pointer on the button so the checked flip reads on camera.
+			const buttonBox = await button.boundingBox();
+			if (buttonBox)
+				await page.mouse.move(
+					buttonBox.x + buttonBox.width / 2,
+					buttonBox.y + buttonBox.height / 2,
+					{
+						steps: 10
+					}
+				);
+			await page.waitForTimeout(900);
+
 			await clickFeatureButton(page, "watch", "yte-feature-monoToStereoButton-button", right);
 			await expect(button).toHaveAttribute("aria-checked", "true");
 			// Narration: the checked button in the live bar is the visible state.
@@ -67,6 +81,7 @@ export const monoToStereoButton: FeatureDemo<"monoToStereoButton"> = {
 	featureId: "monoToStereoButton",
 	settings: {
 		"monoToStereoButton.enableByDefault": {
+			audio: true,
 			caption: "Enable stereo by default",
 			id: "monoToStereoEnableByDefault",
 			pageType: "watch",
@@ -105,9 +120,10 @@ export const monoToStereoButton: FeatureDemo<"monoToStereoButton"> = {
 						buttonBox.x + buttonBox.width / 2,
 						buttonBox.y + buttonBox.height / 2,
 						{
-							steps: 4
+							steps: 10
 						}
 					);
+				await page.waitForTimeout(900);
 
 				// No click: checking the option turns the conversion on for this video
 				// (the spec's onConfigChange beat). Gates: the engine read and the

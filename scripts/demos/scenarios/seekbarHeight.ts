@@ -140,12 +140,30 @@ export const seekbarHeight: FeatureDemo<"seekbarHeight"> = {
 
 				// Caption off before the pointer reaches the control bar.
 				await hideCaption(page);
-				// Rest on the bar itself: YouTube scales the dot in on hover, so this
-				// is the only moment the dot is on camera to begin with.
-				const bar = page.locator(".ytp-progress-bar");
-				const box = await bar.boundingBox();
-				if (!box) throw new Error("progress bar has no bounding box");
-				await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+				// Seek to the midpoint first (after polling for a real
+				// duration) so the scrubber dot sits center-bottom.
+				await expect
+					.poll(
+						async () =>
+							page.evaluate(() => {
+								const video = document.querySelector<HTMLVideoElement>("#movie_player video");
+								return video?.duration ?? 0;
+							}),
+						{ timeout: 15_000 }
+					)
+					.toBeGreaterThan(0);
+				await page.evaluate(() => {
+					const video = document.querySelector<HTMLVideoElement>("#movie_player video");
+					if (video && video.duration > 0) video.currentTime = video.duration / 2;
+				});
+				// Rest on the scrubber dot itself: YouTube scales the dot in
+				// on hover, so this is the only moment the dot is on camera
+				// to begin with, and parking there puts its exit under the cursor.
+				const scrubber = page.locator(".ytp-progress-bar .ytp-scrubber-button");
+				const box = await scrubber.boundingBox();
+				if (!box) throw new Error("scrubber button has no bounding box");
+				const scrubberCenter = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+				await page.mouse.move(scrubberCenter.x, scrubberCenter.y, { steps: 12 });
 				await page.waitForTimeout(900);
 				await enableFeature(page, "seekbarHeight.enabled");
 
@@ -163,6 +181,9 @@ export const seekbarHeight: FeatureDemo<"seekbarHeight"> = {
 					.poll(() => readSeekbarState(page), { timeout: 15_000 })
 					.toMatchObject({ thumbWidth: HIDDEN_DOT_WIDTH });
 
+				// Hold the pointer where the dot was, so its absence reads
+				// under the cursor through the trailing beat.
+				await page.mouse.move(scrubberCenter.x, scrubberCenter.y, { steps: 4 });
 				// Trailing beat: the narration needs its window past the gate.
 				await page.waitForTimeout(2600);
 				await hideCaption(page);

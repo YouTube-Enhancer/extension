@@ -131,6 +131,7 @@ export const scrollWheelSpeedButtonControl: FeatureDemo<"scrollWheelSpeedButtonC
 			 * to 0.5, one notch over the increase button moves the rate by
 			 * exactly that, and the default 0.25 could never land there.
 			 */
+			audio: true,
 			caption: "Speed step per scroll over buttons",
 			id: "swsbSpeedStep",
 			pageType: "watch",
@@ -156,6 +157,7 @@ export const scrollWheelSpeedButtonControl: FeatureDemo<"scrollWheelSpeedButtonC
 				await showActionOverlay(page, "Scroll ↑");
 				await page.mouse.wheel(0, -NOTCH);
 				await page.waitForTimeout(NOTCH_DWELL_MS);
+				await expect(page.locator("canvas#yte-osd")).toBeVisible({ timeout: 5_000 });
 				await hideActionOverlay(page);
 				await expect.poll(() => readRate(page), { timeout: 5_000 }).toBeCloseTo(baseline + 0.5, 2);
 

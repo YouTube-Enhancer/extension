@@ -29,6 +29,7 @@ async function showControls(page: Page): Promise<void> {
  * alone proves nothing.
  */
 export const rememberVolume: DemoScenario = {
+	audio: true,
 	caption: "Remember last volume",
 	featureId: "rememberVolume",
 	id: "rememberVolume",

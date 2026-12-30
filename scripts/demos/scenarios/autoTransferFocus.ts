@@ -84,6 +84,28 @@ export const autoTransferFocus: DemoScenario = {
 		await seekSomewhere(page);
 		await expect(page.locator(PLAY_BUTTON_SELECTOR)).toBeFocused();
 		await hideActionOverlay(page);
+
+		// Functional proof of where focus went: Space on the focused play
+		// button toggles playback, flashing the large center play/pause icon.
+		const wasPaused = await page.evaluate(
+			(selector) => document.querySelector<HTMLVideoElement>(selector)?.paused ?? null,
+			VIDEO_SELECTOR
+		);
+		if (wasPaused === null) throw new Error("autoTransferFocus: no video to toggle");
+		await showActionOverlay(page, "Space");
+		await page.keyboard.press("Space");
+		await expect
+			.poll(
+				() =>
+					page.evaluate(
+						(selector) => document.querySelector<HTMLVideoElement>(selector)?.paused ?? null,
+						VIDEO_SELECTOR
+					),
+				{ timeout: 5_000 }
+			)
+			.toBe(!wasPaused);
+		await hideActionOverlay(page);
+
 		// The seek and the gate resolve fast, so give the caption a
 		// readable dwell while the focus ring is still the story.
 		await page.waitForTimeout(2000);
