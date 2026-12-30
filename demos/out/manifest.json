@@ -1619,6 +1619,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Press-and-hold speed",
+      "featureId": "playbackSpeedBoostGesture",
+      "id": "holdSpeed",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-30T02:27:58.161Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "0f46262875c6b841b29bda1b63676d565998e522648e6f68a317ccbae7b4e420",
+      "siteKey": "hold-speed",
+      "startOffsetMs": 4632,
+      "video": "raw/holdSpeed.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Keyword blocklist",
       "featureId": "keywordBlocklist",
       "id": "keywordBlocklist",
@@ -2555,14 +2574,14 @@
       "id": "showControlsWhileScrubbing",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-28T06:31:44.956Z",
+      "recordedAt": "2026-12-29T09:59:21.561Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
-      "scenarioHash": "6f82938fcd5bd097f1c2907f62e9e0c72402ba293a6ae32cdf50674de301225e",
+      "scenarioHash": "716677b28b45993df8bd739e52f340e0585e9856e5897b368e96a94d1a36286e",
       "siteKey": "show-controls-while-scrubbing",
-      "startOffsetMs": 2222,
+      "startOffsetMs": 26985,
       "video": "raw/showControlsWhileScrubbing.video.webm"
     },
     {
@@ -2745,14 +2764,14 @@
       "id": "stopShortsAtEnd",
       "kind": "video",
       "pageType": "shorts",
-      "recordedAt": "2026-12-29T08:39:14.363Z",
+      "recordedAt": "2026-12-29T22:44:05.544Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
-      "scenarioHash": "1cd9b6f44ade6d60dab138b59326dea67a95ea2933d85ab838a57e8a1b6757a2",
+      "scenarioHash": "3065b7515788177d79c340d8cf839d50c472342af05c8c42378d8a99297917a2",
       "siteKey": "stop-shorts-at-end",
-      "startOffsetMs": 4426,
+      "startOffsetMs": 3188,
       "video": "raw/stopShortsAtEnd.video.webm"
     },
     {

@@ -35,16 +35,17 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 101 features
+## 🎛️ Features • 106 features
 
 <details>
-<summary>Playback • 16 features (12 settings)</summary>
-<!-- setting-parents: {"Seek Duration":"Custom Seek Duration","Forward/rewind Time":"Forward/rewind Buttons","Gesture Speed Increment":"Playback Speed Boost Gesture","Playback Buttons Speed":"Playback Speed Buttons","Player Speed":"Forced Playback Speed","Speed Change Per Scroll Over Buttons":"Scroll Wheel Over Speed Buttons","Speed Change Per Scroll":"Scroll Wheel Speed Control","Player Quality":"Automatic Quality Adjustment","Quality Fallback Strategy":"Automatic Quality Adjustment","Frame Rate Preference":"Automatic Quality Adjustment","Speed Modifier Key":"Scroll Wheel Speed Control","Per-channel Playback Speed":"Forced Playback Speed"} -->
+<summary>Playback • 18 features (13 settings)</summary>
+<!-- setting-parents: {"Seek Duration":"Custom Seek Duration","Forward/rewind Time":"Forward/rewind Buttons","Hold Speed":"Custom Press-and-hold Speed","Gesture Speed Increment":"Playback Speed Boost Gesture","Playback Buttons Speed":"Playback Speed Buttons","Player Speed":"Forced Playback Speed","Speed Change Per Scroll Over Buttons":"Scroll Wheel Over Speed Buttons","Speed Change Per Scroll":"Scroll Wheel Speed Control","Player Quality":"Automatic Quality Adjustment","Quality Fallback Strategy":"Automatic Quality Adjustment","Frame Rate Preference":"Automatic Quality Adjustment","Speed Modifier Key":"Scroll Wheel Speed Control","Per-channel Playback Speed":"Forced Playback Speed"} -->
 
 - **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
 - **Custom Seek Duration**: Customize the video seek duration
 - **Scrub From The Timeline Start**: Lets you drag the timeline from the very start without opening the guide menu; swiping from the left edge anywhere else still opens the guide
 - **Forward/rewind Buttons**: Adds forward and rewind buttons to the video player
+- **Custom Press-and-hold Speed**: Press and hold the video to play at your chosen speed instead of YouTube's 2x
 - **Playback Speed Boost Gesture**: Mouse-Drag to temporarily boost playback speed
 - **Playback Speed Buttons**: Adds buttons to increase or decrease the playback speed of the video you're watching
 - **Reset Speed Button**: Adds a button between the speed buttons that resets the playback speed
@@ -59,6 +60,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Timestamp Preview**: Preview the video by hovering over a timestamp. Click the preview to start playback from that moment.
 - **Seek Duration**: Time to seek forward or backward
 - **Forward/rewind Time**: The amount of time to forward/rewind the video by
+- **Hold Speed**: Speed to play at while pressing and holding the player
 - **Gesture Speed Increment**: Amount of speed to change for each horizontal drag segment
 - **Playback Buttons Speed**: Amount of speed to be changed per click
 - **Player Speed**: The speed to set the video to
@@ -131,7 +133,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Automation • 15 features (1 settings)</summary>
+<summary>Automation • 16 features (2 settings)</summary>
 <!-- setting-parents: {"Stable Volume State":"Automatically Set Stable Volume"} -->
 
 - **Auto Transfer Focus To Play/pause Button**: After seeking, moves focus from the progress bar to the play/pause button so arrow keys adjust volume again
@@ -154,7 +156,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Hide • 26 features (1 settings)</summary>
+<summary>Hide • 28 features (1 settings)</summary>
 <!-- setting-parents: {"When To Hide":"Hide Live Stream Chat"} -->
 
 - **Disable Video Previews**: Disables the muted video preview that plays when you hover over a video thumbnail

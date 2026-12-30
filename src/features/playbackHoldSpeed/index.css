@@ -1,0 +1,13 @@
+/*
+ * YouTube's native press-and-hold badge (`.ytp-unified-seek-wrapper`, the "2x" pill at the
+ * scrubber, plus the `.ytp-speedmaster-overlay` education overlay) always announces the native
+ * 2x, even after this feature overwrites the rate with the configured hold speed (probed Dec
+ * 2026: wrapper visible with text "2x" while the rate already reads 3.5). While the custom
+ * hold is the thing on screen, the badge would contradict the OSD, so the feature hides it; at
+ * a hold speed of exactly 2 the badge is accurate and the class is not applied. The scrubber
+ * button itself is a sibling element and stays visible.
+ */
+body.yte-playback-hold-speed-active .ytp-unified-seek-wrapper,
+body.yte-playback-hold-speed-active .ytp-speedmaster-overlay {
+	display: none !important;
+}
