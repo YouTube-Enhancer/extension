@@ -1,5 +1,7 @@
 // The save and remove requests, shared by the card buttons and the actions-row toggle.
 
+import type { Nullable } from "@/src/types";
+
 import { buildPlaylistEditCommand, dispatchNativeCommand } from "@/src/utils/dom/nativeCommands";
 import {
 	setNativeButtonBusy,
@@ -56,9 +58,9 @@ export function performPlaylistEdit({
 				// parse:true would hide the fields behind prototypes, so the walk reads the raw JSON in .data.
 				// A large Watch Later paginates, so walk the pages until the row turns up.
 				const usedTokens = new Set<string>();
-				let continuation: null | string = null;
+				let continuation: Nullable<string> = null;
 				let pages = 0;
-				let setVideoId: null | string = null;
+				let setVideoId: Nullable<string> = null;
 				while (pages < MAX_WATCH_LATER_PAGES) {
 					pages++;
 					const response = await youtube.actions.execute(
@@ -113,7 +115,7 @@ export function performPlaylistEdit({
 export function walkWatchLaterPage(
 	data: unknown,
 	videoId: string
-): { continuationTokens: string[]; setVideoId: null | string } {
+): { continuationTokens: string[]; setVideoId: Nullable<string> } {
 	const tokens = new Set<string>();
 	const stack: unknown[] = [data];
 	while (stack.length > 0) {

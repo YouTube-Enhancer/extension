@@ -275,7 +275,7 @@ function queueDeliveredContainers(elements: Element[]): void {
 	for (const element of elements) {
 		// Every container the element lives in, not only the nearest: a card nested inside another
 		// card has to be rescanned too, which is what the document-wide sweep this replaces did.
-		for (let node: Element | null = element; node; node = node.parentElement) {
+		for (let node: Nullable<Element> = element; node; node = node.parentElement) {
 			if (node instanceof HTMLElement && node.matches(VIDEO_CONTAINER_SELECTOR)) {
 				pendingContainers.add(node);
 			}

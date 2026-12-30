@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
@@ -10,7 +12,7 @@ import { metadata } from "./index.metadata";
  * playbackSpeedBoostGesture's getPlayerTarget filter logic (locally, per the no cross-feature
  * internals rule) and narrowed to #movie_player.
  */
-function getPlayerTarget(event: MouseEvent): Element | null {
+function getPlayerTarget(event: MouseEvent): Nullable<Element> {
 	const { target } = event;
 	if (!(target instanceof Element)) return null;
 	if (!Element.prototype.closest.call(target, "#movie_player")) return null;

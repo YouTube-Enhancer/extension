@@ -6,7 +6,7 @@
  * stays a plain `z.string()` (settings input, config imports and managed policy all feed it), so
  * the value is checked here — pure, no DOM — before anything is interpolated.
  */
-
+import type { Nullable } from "@/src/types";
 /** One CSS ident: `[a-zA-Z_-]` first, then letters, digits, `_` and `-`. */
 const CSS_IDENT = /^[a-zA-Z_-][a-zA-Z0-9_-]*$/;
 /**
@@ -23,7 +23,7 @@ const FORBIDDEN_IN_QUOTES = /[\\;{}]/;
 const splitFamilyList = (value: string): string[] => {
 	const parts: string[] = [];
 	let current = "";
-	let quote: null | string = null;
+	let quote: Nullable<string> = null;
 	for (const char of value) {
 		if (quote) {
 			if (char === quote) quote = null;

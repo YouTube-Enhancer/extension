@@ -331,7 +331,7 @@ function setupPlaylistManagementButtons(config: configuration["playlistManagemen
 		 */
 		function observeRowProgressForRemoveAll() {
 			if (progressUnsubscribeBus) return;
-			let debounced: null | ReturnType<typeof setTimeout> = null;
+			let debounced: Nullable<ReturnType<typeof setTimeout>> = null;
 			progressUnsubscribeBus = subscribeToDomMutations(
 				THUMBNAIL_PROGRESS_BAR_SELECTORS.join(", "),
 				() => {

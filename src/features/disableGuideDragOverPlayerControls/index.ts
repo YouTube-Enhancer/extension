@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
@@ -25,12 +27,12 @@ type TimelineBand = {
  * from. Null while no drawer has been seen; the first pointer event after enable captures it,
  * so enabling with the drawer absent (or mid-navigation) is not an error and never guesses.
  */
-let capturedSwipeOpen: boolean | null = null;
-let managedDrawer: GuideDrawerElement | null = null;
+let capturedSwipeOpen: Nullable<boolean> = null;
+let managedDrawer: Nullable<GuideDrawerElement> = null;
 /** True only while the current value differs because this feature set it. */
 let appliedByUs = false;
 
-function getGuideDrawer(): GuideDrawerElement | null {
+function getGuideDrawer(): Nullable<GuideDrawerElement> {
 	const drawer = document.querySelector<GuideDrawerElement>("tp-yt-app-drawer#guide");
 	return drawer?.isConnected ? drawer : null;
 }
@@ -40,7 +42,7 @@ function getGuideDrawer(): GuideDrawerElement | null {
  * its padding strip, and the scrubber knob unioned. The padding strip is about 16px tall where
  * the bar itself is 6px, and the knob stays grabbable at taller `seekbarHeight` values.
  */
-function getTimelineBand(): null | TimelineBand {
+function getTimelineBand(): Nullable<TimelineBand> {
 	const bar = document.querySelector<HTMLElement>(".ytp-progress-bar");
 	if (!bar) return null;
 	let band = toBand(bar.getBoundingClientRect());

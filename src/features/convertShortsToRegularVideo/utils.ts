@@ -7,7 +7,8 @@
  * (a share-attribution param, e.g. `feature=share`, with no meaning on the watch page). The hash
  * is appended unchanged.
  */
-export function convertShortsUrl(url: URL): null | string {
+import type { Nullable } from "@/src/types";
+export function convertShortsUrl(url: URL): Nullable<string> {
 	const match = url.pathname.match(/^\/shorts\/([^/?#]+)\/?$/);
 	if (!match) return null;
 	const params = new URLSearchParams();

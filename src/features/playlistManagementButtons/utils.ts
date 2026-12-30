@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import { getInnertubeClient } from "@/src/utils/youtube";
 
 type EditPlaylistResponse = {
@@ -178,7 +180,7 @@ async function fetchHistoryInitialData(): Promise<unknown> {
 }
 
 /** Walks the payload for the target row's lockup and its DELETE sheet item. */
-function findHistoryRemoval(data: unknown, videoId: string): HistoryRemoval | null {
+function findHistoryRemoval(data: unknown, videoId: string): Nullable<HistoryRemoval> {
 	const stack: unknown[] = [data];
 	while (stack.length > 0) {
 		const node = stack.pop();
@@ -198,7 +200,7 @@ function findHistoryRemoval(data: unknown, videoId: string): HistoryRemoval | nu
 }
 
 /** Reads the DELETE item's feedback token out of one lockup's sheet menu. */
-function removalFromLockupMenu(metadata: unknown): HistoryRemoval | null {
+function removalFromLockupMenu(metadata: unknown): Nullable<HistoryRemoval> {
 	if (!metadata || typeof metadata !== "object") return null;
 	const chain = (metadata as LockupMetadata).lockupMetadataViewModel?.menuButton?.buttonViewModel;
 	const items =
