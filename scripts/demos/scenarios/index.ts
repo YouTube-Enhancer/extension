@@ -17,6 +17,7 @@ import { customSeek } from "./customSeek";
 import { deepDarkCSS } from "./deepDarkCSS";
 import { defaultSubtitleSize } from "./defaultSubtitleSize";
 import { deepDarkPresetStills } from "./deepDarkPresetStills";
+import { disableDoubleClickFullscreen } from "./disableDoubleClickFullscreen";
 import { disableGuideDragOverPlayerControls } from "./disableGuideDragOverPlayerControls";
 import { disableVideoPreviews } from "./disableVideoPreviews";
 import { doubleClickLikeShorts } from "./doubleClickLikeShorts";
@@ -240,6 +241,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	pauseUntilClick,
 	showControlsWhileScrubbing,
 	hidePlayButtonTooltip,
+	disableDoubleClickFullscreen,
 	// Demo-media completion batch: interaction demos and content-conditional hides
 	blockNumberKeySeeking,
 	hidePlaylistsFromHomePage,

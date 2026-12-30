@@ -935,6 +935,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Disable double-click fullscreen",
+      "featureId": "disableDoubleClickFullscreen",
+      "id": "disableDoubleClickFullscreen",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-30T00:10:22.027Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "b72774cd4c4b57a46fe32bdd22c123e0f661e586fd457927e9008a7a91a0bcf9",
+      "siteKey": "disable-double-click-fullscreen",
+      "startOffsetMs": 4867,
+      "video": "raw/disableDoubleClickFullscreen.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Scrub from the timeline start",
       "featureId": "disableGuideDragOverPlayerControls",
       "id": "disableGuideDragOverPlayerControls",
@@ -2604,22 +2623,22 @@
       "video": "raw/showFullChapterTitleSb.video.webm"
     },
     {
-      "audio": true,
-      "audioFile": "raw/speedBoostGesture.audio.webm",
-      "audioStartMs": 1798589056233.5,
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Playback speed boost gesture",
       "featureId": "playbackSpeedBoostGesture",
       "id": "speedBoostGesture",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-30T00:04:24.287Z",
+      "recordedAt": "2026-12-30T01:27:22.294Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
-      "scenarioHash": "eaee248f22604bf5a95f792f9a009e2234797aaff5977b40068a433985d5392f",
+      "scenarioHash": "0f46262875c6b841b29bda1b63676d565998e522648e6f68a317ccbae7b4e420",
       "siteKey": "playback-speed-boost-gesture",
-      "startOffsetMs": 4037,
+      "startOffsetMs": 7033,
       "video": "raw/speedBoostGesture.video.webm"
     },
     {
