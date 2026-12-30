@@ -248,6 +248,7 @@ export type FeatureSettingNode<F extends FeatureKeys> =
 export type FeatureSettingsSection<F extends FeatureKeys> = FeatureSettingNode<F>[];
 
 export type FeatureState = {
+	"state:hideWatchedVideos": { shownCounts: Record<string, number> };
 	"state:maximizePlayerButton": PlayerControllerState;
 	"state:miniPlayer": {
 		manualOverride: boolean;
@@ -369,7 +370,7 @@ export type SelectSettingConfig<F extends FeatureKeys> = BaseSettingConfig<F> & 
  * string so metadata stays compile-time checked while remaining pure data: build scripts import
  * feature metadata in Node, so the handler this id resolves to has to live in the settings layer.
  */
-export type SettingActionId = "clearVideoHistory";
+export type SettingActionId = "clearShownCounts" | "clearVideoHistory";
 export type SettingComponent<F extends FeatureKeys> = SettingNode<F>["component"];
 export type SettingCondition<F extends FeatureKeys> =
 	| SettingConditionWithFeature

@@ -998,7 +998,7 @@
 			"hideWatchedVideos": {
 				"enable": {
 					"label": "Hide watched videos",
-					"title": "Hides videos you have already watched, based on the red progress bar on their thumbnails, on feed pages and in watch-page recommendations, and videos shown many times without being clicked when that option is on"
+					"title": "Hides already-watched videos in feeds and watch-page recommendations. Optionally hides videos shown many times without a click."
 				},
 				"settings": {
 					"minWatchedPercent": {
@@ -1007,14 +1007,17 @@
 					},
 					"shownThreshold": {
 						"label": "Hide videos shown repeatedly",
-						"title": "Hides videos shown at least this many times without being clicked. 0 turns this off (default). Clicking a video or starting to watch it clears its count"
+						"title": "Hides videos shown at least this many times without being clicked. 0 turns this off (default). Clicking a video or starting to watch it clears its count. Warning: a very low value (1-2) hides videos almost as soon as they appear, which can make the feed jump around while scrolling."
+					},
+					"excludeMusicVideos": {
+						"label": "Exclude music videos",
+						"title": "Never hides videos whose category is Music, however often you watch or are shown them. Music videos are replayed by design"
 					},
 					"resetShownCounts": {
 						"label": "Reset shown-video counts",
 						"title": "Forgets every video's shown count, bringing back videos hidden only for being shown repeatedly"
 					}
-				},
-				"title": "Hide watched videos settings"
+				}
 			},
 			"keywordBlocklist": {
 				"enable": {

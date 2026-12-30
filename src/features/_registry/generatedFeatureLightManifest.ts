@@ -211,6 +211,7 @@ export const featureLightManifest = {
 		},
 		hideWatchedVideos: {
 			enabled: false,
+			excludeMusicVideos: true,
 			minWatchedPercent: 95,
 			shownThreshold: 0
 		},

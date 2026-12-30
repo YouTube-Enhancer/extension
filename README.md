@@ -35,7 +35,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 107 features
+## 🎛️ Features • 108 features
 
 <details>
 <summary>Playback • 18 features (15 settings)</summary>
@@ -163,8 +163,8 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 </details>
 
 <details>
-<summary>Hide • 28 features (1 settings)</summary>
-<!-- setting-parents: {"When To Hide":"Hide Live Stream Chat"} -->
+<summary>Hide • 30 features (3 settings)</summary>
+<!-- setting-parents: {"When To Hide":"Hide Live Stream Chat","Minimum Watched Percent":"Hide Watched Videos","Hide Videos Shown Repeatedly":"Hide Watched Videos"} -->
 
 - **Disable Double-click Fullscreen**: Prevents double-clicking the player from entering fullscreen. The fullscreen button and double-click to exit fullscreen still work
 - **Disable Video Previews**: Disables the muted video preview that plays when you hover over a video thumbnail
@@ -194,8 +194,12 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Expand Player To Theater Mode**: Switches the player to theater mode (the wide, centred layout) while recommended videos are hidden; the playlist and chat move below the player
 - **Hide Translate Comment Button**: Hides 'Translate to Language' button under comments
 - **Hide Video Duration**: Hides the duration overlay on video thumbnails
+- **Hide Watched Videos**: Hides already-watched videos in feeds and watch-page recommendations. Optionally hides videos shown many times without a click.
+- **Exclude Music Videos**: Never hides videos whose category is Music, however often you watch or are shown them. Music videos are replayed by design
 - **When To Hide**: Choose whether to always hide the chat or only hide it in fullscreen
   - Options: Always hide, Only hide in fullscreen
+- **Minimum Watched Percent**: Hides videos whose progress bar reaches at least this percent. 95 hides only finished videos; 1 hides any video with a progress bar
+- **Hide Videos Shown Repeatedly**: Hides videos shown at least this many times without being clicked. 0 turns this off (default). Clicking a video or starting to watch it clears its count. Warning: a very low value (1-2) hides videos almost as soon as they appear, which can make the feed jump around while scrolling.
 </details>
 
 <details>
@@ -285,15 +289,6 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Remove You Tube /redirect URLs**: Replaces YouTube redirect URLs with actual URLs, skipping the redirect warning dialogue
 - **Restore Fullscreen Scrolling**: Restores scrolling in fullscreen mode
 - **Shorten You Tube Video Share Link**: Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it
-</details>
-
-<details>
-<summary>Hide Watched Videos</summary>
-<!-- setting-parents: {"Minimum Watched Percent":"Hide Watched Videos","Hide Videos Shown Repeatedly":"Hide Watched Videos"} -->
-
-- **Hide Watched Videos**: Hides videos you have already watched, based on the red progress bar on their thumbnails, on feed pages and in watch-page recommendations, and videos shown many times without being clicked when that option is on
-- **Minimum Watched Percent**: Hides videos whose progress bar reaches at least this percent. 95 hides only finished videos; 1 hides any video with a progress bar
-- **Hide Videos Shown Repeatedly**: Hides videos shown at least this many times without being clicked. 0 turns this off (default). Clicking a video or starting to watch it clears its count
 </details>
 
 <details>

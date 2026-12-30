@@ -48,6 +48,7 @@ import { hideShorts } from "./hideShorts";
 import { hideSidebarRecommendedVideos } from "./hideSidebarRecommendedVideos";
 import { hideTranslateComment } from "./hideTranslateComment";
 import { hideVideoDuration } from "./hideVideoDuration";
+import { hideWatchedVideos } from "./hideWatchedVideos";
 import { keepScrubPreviewsVisible } from "./keepScrubPreviewsVisible";
 import { keywordBlocklist } from "./keywordBlocklist";
 import { loopButton } from "./loopButton";
@@ -199,6 +200,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	hideNextButton,
 	hideTranslateComment,
 	hideVideoDuration,
+	hideWatchedVideos,
 	hidePosts,
 	hideArtificialIntelligence,
 	hideLiveStreamChat,

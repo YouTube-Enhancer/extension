@@ -18,6 +18,21 @@ export const settingActionHandlers: Record<
 	SettingActionId,
 	(context: SettingActionContext) => Promise<void>
 > = {
+	clearShownCounts: async ({ addNotification, t }) => {
+		const confirmed = window.confirm(
+			t((translations) => translations.pages.options.extras.clearShownCounts.confirmAlert)
+		);
+		if (!confirmed) return;
+		// Removing the key (rather than writing an empty record) is what makes storageForwarding
+		// broadcast `stateReset`, so an open YouTube tab drops its in-memory shown counts instead
+		// of writing the just-cleared entries back. Videos hidden by the shown-times rule become
+		// visible again on the next scan.
+		await browser.storage.local.remove("state:hideWatchedVideos");
+		addNotification(
+			"success",
+			(translations) => translations.pages.options.extras.clearShownCounts.success
+		);
+	},
 	clearVideoHistory: async ({ addNotification, t }) => {
 		const confirmed = window.confirm(
 			t((translations) => translations.pages.options.extras.clearWatchHistory.confirmAlert)

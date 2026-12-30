@@ -302,6 +302,44 @@ test.describe("Options", () => {
 				videoHistory: { enabled: true, resumeType: "automatic" }
 			});
 	});
+	test("should clear shown-video counts from the hide watched videos settings", async ({
+		page
+	}) => {
+		await page.evaluate(async () => {
+			await chrome.storage.local.set({
+				"state:hideWatchedVideos": { shownCounts: { seededVideoId1: 7 } }
+			});
+		});
+		const alerts: string[] = [];
+		page.on("dialog", (dialog) => {
+			alerts.push(dialog.message());
+			void (async () => {
+				await dialog.accept();
+			})();
+		});
+		const reset = page.locator("#clearShownCounts_button");
+		await expect(reset).toBeAttached();
+		await expect(reset).toHaveValue(
+			localeText("settings.sections.hideWatchedVideos.settings.resetShownCounts.label")
+		);
+		await reset.click();
+		await expect
+			.poll(() => alerts[0])
+			.toBe(localeText("pages.options.extras.clearShownCounts.confirmAlert"));
+		await expect(
+			page
+				.locator("#notifications > div")
+				.getByText(localeText("pages.options.extras.clearShownCounts.success"))
+		).toBeAttached();
+		await expect
+			.poll(async () =>
+				page.evaluate(async () => {
+					const stored = await chrome.storage.local.get("state:hideWatchedVideos");
+					return stored["state:hideWatchedVideos"];
+				})
+			)
+			.toBeUndefined();
+	});
 	test("should restore the reset button when the reset notification is dismissed", async ({
 		page
 	}) => {
