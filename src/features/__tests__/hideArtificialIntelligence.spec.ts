@@ -44,14 +44,28 @@ const chatControlId = "yte-test-live-chat-control";
  * import the feature module (which touches browser only globals) into the Node side of the test. */
 const chatStyleId = "yte-hide-ai-chat";
 const aiControlSelector = `#${aiHostId} .yte-test-ai-control`;
+/** The Shorts "More actions" trailing button shares the Ask button's container class, so it proves the icon scoping. */
+const shortsMoreActionsSelector = `#${aiHostId} .yte-test-shorts-more-actions`;
+/** History/trending suggestions share the dropdown with the Ask section and must survive its hiding. */
+const suggestionHistorySelector = `#${aiHostId} .yte-test-suggestion-history`;
 const menuMarginHostId = "yte-test-menu-margin-host";
 const menuMarginSelector = `#${menuMarginHostId} ytd-menu-renderer[has-items] yt-button-shape.ytd-menu-renderer`;
 /** Every feature selector scoped to the injected host, so no assertion can accidentally observe YouTube's own markup. */
 const injectedSelectors = selectors.map((selector) => `#${aiHostId} ${selector}`);
-/** Taken from the generated selector so the synthetic button carries exactly the glyph the feature CSS looks for. */
+/**
+ * Taken from the generated selector so the synthetic button carries exactly the glyph the feature CSS looks for.
+ * The search glyph is matched by prefix (`d^=`): YouTube serves path variants whose tails diverge per browser
+ * cohort (probed 2026-12-29: exact-string match hit in Chromium, missed in Firefox; a 120-char prefix hits both).
+ */
 const [, aiButtonGlyph = ""] =
-	/path\[d="([^"]+)"\]/.exec(
+	/path\[d\^?="([^"]+)"\]/.exec(
 		selectors.find((selector) => selector.startsWith("button-view-model")) ?? ""
+	) ?? [];
+/** Shorts Ask glyph, extracted the same way from its trailing-button selector. */
+const [, shortsAiButtonGlyph = ""] =
+	/path\[d\^?="([^"]+)"\]/.exec(
+		selectors.find((selector) => selector.startsWith(".ytdShortsPlayerControlsTrailingButton")) ??
+			""
 	) ?? [];
 
 /**
@@ -72,7 +86,7 @@ async function getSelectorDisplays(page: Page): Promise<string[]> {
 	);
 }
 /**
- * None of the 13 declared AI selectors reliably matches a real watch page, so one synthetic element per selector is
+ * None of the 16 declared AI selectors reliably matches a real watch page, so one synthetic element per selector is
  * injected. The trailing control element matches none of them and proves the rule stays scoped.
  *
  * YouTube runs Polymer with ShadyDOM, so every `ytd-*` custom element stamps its own template into its light DOM the
@@ -83,7 +97,7 @@ async function getSelectorDisplays(page: Page): Promise<string[]> {
 async function injectAiMarkup(page: Page): Promise<void> {
 	await installFixtureHTML(page);
 	await page.evaluate(
-		({ glyph, hostId }) => {
+		({ glyph, hostId, shortsGlyph }) => {
 			const addChild = (
 				parent: Element,
 				tag: string,
@@ -109,6 +123,9 @@ async function injectAiMarkup(page: Page): Promise<void> {
 					<div id="video-summary"><span has-video-summary></span></div>
 					<span class="ytSearchboxComponentReportButton"></span>
 					<span class="ytSearchboxComponentAiSuggestionsContainer"></span>
+					<div class="ytdShortsPlayerControlsTrailingButton"><svg><path d="${shortsGlyph}"></path></svg></div>
+					<div class="ytdShortsPlayerControlsTrailingButton yte-test-shorts-more-actions"><svg><path d="M12 4a2 2 0 100 4 2 2 0 000-4Zm0 6a2 2 0 100 4 2 2 0 000-4Zm0 6a2 2 0 100 4 2 2 0 000-4Z"></path></svg></div>
+					<div class="ytSearchboxComponentSuggestionsContainer"><div><div class="yte-test-suggestion-history">history</div><div><h2 class="ytSearchboxComponentSuggestionsHeader">Ask YouTube</h2><div><div class="ytSuggestionComponentSuggestion"><svg><path d="${glyph}"></path></svg></div></div></div></div></div>
 					<span class="yte-test-ai-control"></span>
 				`
 			);
@@ -136,7 +153,7 @@ async function injectAiMarkup(page: Page): Promise<void> {
 				["target-id", "PAyouchat"]
 			]);
 		},
-		{ glyph: aiButtonGlyph, hostId: aiHostId }
+		{ glyph: aiButtonGlyph, hostId: aiHostId, shortsGlyph: shortsAiButtonGlyph }
 	);
 }
 /**
@@ -250,6 +267,10 @@ test.describe("hideArtificialIntelligence", () => {
 		await expectElementsHidden(page, injectedSelectors);
 		// A sibling matching none of the selectors must keep its display, so the rule cannot be hiding the whole subtree.
 		await expectElementsNotHidden(page, [aiControlSelector], { requireMatch: true });
+		// The Shorts "More actions" trailing button shares the Ask container class and must survive the icon-scoped rule.
+		await expectElementsNotHidden(page, [shortsMoreActionsSelector], { requireMatch: true });
+		// History suggestions share the dropdown with the Ask section and must survive its hiding.
+		await expectElementsNotHidden(page, [suggestionHistorySelector], { requireMatch: true });
 	});
 	test("preserves menu button spacing when enabled on watch", async ({ page }) => {
 		await navigateToPageType(page, watch);
