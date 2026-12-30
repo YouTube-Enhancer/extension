@@ -31,6 +31,16 @@ async function expectToast(
 	});
 }
 
+/** Hovers the actions-row button with the real pointer so the icon swap reads on camera. */
+async function hoverActionsRowButton(
+	page: Parameters<typeof settleActionsRowIcon>[0]
+): Promise<void> {
+	const button = page.locator(BUTTON).first();
+	const box = await button.boundingBox();
+	if (!box) throw new Error("Watch Later actions-row button has no bounding box");
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+}
+
 /**
  * Save to Watch Later: click the feature's
  * actions-row button twice and land back where the account started —
@@ -59,11 +69,19 @@ export const saveToWatchLater: DemoScenario = {
 		const startingIcon = await settleActionsRowIcon(page);
 		const startWithSave = startingIcon !== WATCH_LATER_SAVED_ICON;
 
+		// Caption off before the pointer works the actions row.
+		await hideCaption(page);
+		await hoverActionsRowButton(page);
 		await page.locator(BUTTON).first().click();
 		await expectToast(page, startWithSave ? SAVED_TOAST_TEXT : REMOVED_TOAST_TEXT);
+		// Dwell on the toast so it reads before the next click supersedes it.
+		await page.waitForTimeout(2000);
 
+		await hoverActionsRowButton(page);
 		await page.locator(BUTTON).first().click();
 		await expectToast(page, startWithSave ? REMOVED_TOAST_TEXT : SAVED_TOAST_TEXT);
+		// Dwell on the second toast too, instead of racing to the icon gate.
+		await page.waitForTimeout(2000);
 
 		// Round-trip proof: the icon is back where it started.
 		await expect.poll(() => readActionsRowIcon(page), { timeout: 15_000 }).toBe(startingIcon);

@@ -99,11 +99,12 @@ export const videoHistory: FeatureDemo<"videoHistory"> = {
 	featureId: "videoHistory",
 	settings: {
 		/**
-		 * Resume type "automatic": stage a stored entry by seeking a quarter
-		 * in (the spec's trick — far from the natural start), switch the type
-		 * away from the default prompt, reload, and the playhead must silently
-		 * jump to the saved position with NO `#resume-prompt` card — the
-		 * contrast the prompt half of the videoHistory demo never showed.
+		 * Resume type "automatic": stage a stored entry by seeking halfway
+		 * in (far from the natural start, so the restore reads against the
+		 * opening frame), switch the type away from the default prompt,
+		 * reload, and the playhead must silently jump to the saved position
+		 * with NO `#resume-prompt` card — the contrast the prompt half of
+		 * the videoHistory demo never showed.
 		 */
 		"videoHistory.resumeType": {
 			caption: "Resume automatically",
@@ -119,8 +120,9 @@ export const videoHistory: FeatureDemo<"videoHistory"> = {
 				await page.waitForTimeout(2000);
 				await expect(page.locator("div#movie_player video")).toBeAttached();
 
-				// Stage the stored entry: seek a quarter in and wait for the feature
-				// to persist it (spec's waitForStoredTimestamp).
+				// Stage the stored entry: seek halfway in (a distinctive late
+				// position) and wait for the feature to persist it
+				// (spec's waitForStoredTimestamp).
 				const seekTarget = await page.evaluate(async () => {
 					const player = document.querySelector<
 						HTMLDivElement & {
@@ -131,7 +133,7 @@ export const videoHistory: FeatureDemo<"videoHistory"> = {
 					if (!player?.getDuration || !player.seekTo) return null;
 					const duration = player.getDuration();
 					if (!duration || duration < 30) return null;
-					const target = Math.floor(duration * 0.25);
+					const target = Math.floor(duration * 0.5);
 					await player.seekTo(target, true);
 					return target;
 				});
@@ -165,13 +167,14 @@ export const videoHistory: FeatureDemo<"videoHistory"> = {
 				await page.waitForTimeout(2000);
 				// Caption off: the subject now is the seek bar at the bottom.
 				await hideCaption(page);
-				// The seek bar sits at the stored quarter on camera.
-				const bar = page.locator(".ytp-chrome-bottom");
+				// Hover the progress bar and park in the bottom strip so the
+				// time display stays awake while the restored position reads.
+				const bar = page.locator(".ytp-progress-bar");
 				const box = await bar.boundingBox().catch(() => null);
 				if (box && box.height > 0) {
 					await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
 				}
-				await page.waitForTimeout(2400);
+				await page.waitForTimeout(3000);
 			},
 			siteKey: "resume-type"
 		}

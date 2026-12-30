@@ -66,8 +66,14 @@ export const hideTranslateComment: DemoScenario = {
 		if (!found) throw new Error("no visible translate button in the first comment rows");
 		const button = target.locator(".translate-button");
 		await expect(button).toBeVisible({ timeout: 5_000 });
-		// Pointer rests on the row so the hover state (and button) persist.
-		await target.hover();
+		// Bring the button itself into the viewport, then park the real
+		// pointer on the button (not the row center) so the hover state
+		// persists and the button's exit happens under the cursor.
+		await button.scrollIntoViewIfNeeded().catch(() => undefined);
+		await expect(button).toBeVisible({ timeout: 5_000 });
+		const box = await button.boundingBox();
+		if (!box) throw new Error("translate button has no bounding box");
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
 		await page.waitForTimeout(2000);
 
 		// The enable is the visible change; narration rides through it.
@@ -78,7 +84,8 @@ export const hideTranslateComment: DemoScenario = {
 		await enableFeature(page, "hideTranslateComment.enabled");
 		await expectBodyWithClass(page, bodyClass, { timeout: 15_000 });
 		await expectElementsHidden(page, selectors, { requireMatch: true });
-		await target.hover().catch(() => undefined);
+		// The pointer stays where the button was (hovering the row again
+		// would pull the cursor off the spot the viewer should watch).
 		// The payoff beat: the row without its button.
 		await showCaption(page, "The comment row shows no translate button");
 		await page.waitForTimeout(2400);

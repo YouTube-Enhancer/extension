@@ -106,6 +106,9 @@ export const showFullChapterTitleOnHover: FeatureDemo<"showFullChapterTitleOnHov
 			// wrapped title afterwards is the feature, not a tooltip that never appeared.
 			await hoverUntilChapterRow(page);
 			await expectElementsNotHidden(page, [controlRow], { mode: "any", requireMatch: true });
+			// Rendered-height baseline: the single-line row before the enable.
+			const controlBox = await page.locator(controlRow).first().boundingBox();
+			const controlHeight = controlBox?.height ?? 0;
 
 			await enableFeature(page, "showFullChapterTitleOnHover.enabled");
 			await expectBodyWithClass(page, bodyClass, { timeout: 15000 });
@@ -117,6 +120,14 @@ export const showFullChapterTitleOnHover: FeatureDemo<"showFullChapterTitleOnHov
 			await expect(page.locator(controlRow).first()).toHaveCSS("white-space", "normal", {
 				timeout: 5_000
 			});
+			// Rendered-height proof: wrapping onto multiple lines makes the row
+			// taller than the single-line control. Fails loudly by design when
+			// the fixture title cannot wrap (heights come back equal).
+			const wrappedBox = await page.locator(controlRow).first().boundingBox();
+			const wrappedHeight = wrappedBox?.height ?? 0;
+			expect(wrappedHeight, "wrapped chapter title must render taller").toBeGreaterThan(
+				controlHeight
+			);
 
 			// Trailing beat: hold the wrapped title on camera.
 			await page.waitForTimeout(2000);

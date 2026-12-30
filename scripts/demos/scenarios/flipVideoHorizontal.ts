@@ -62,6 +62,30 @@ export const flipVideoHorizontal: DemoScenario = {
 			.toBe("scale(-1, 1)");
 
 		await page.waitForTimeout(2200);
+		// Caption off before the pointer works the control bar again.
+		await hideCaption(page);
+
+		// Flip-back beat: the same click un-flips, proving the toggle both ways.
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+		await page.waitForTimeout(900);
+		await page.mouse.down();
+		await page.waitForTimeout(140);
+		await page.mouse.up();
+
+		await showCaption(page, "Clicking again flips it back");
+		await expect
+			.poll(
+				() =>
+					page.evaluate(
+						() =>
+							document.querySelector<HTMLVideoElement>("#movie_player video.html5-main-video")
+								?.style.transform ?? null
+					),
+				{ timeout: 5_000 }
+			)
+			.not.toBe("scale(-1, 1)");
+
+		await page.waitForTimeout(2000);
 		await hideCaption(page);
 	},
 	siteKey: "flip-video-horizontally-button"

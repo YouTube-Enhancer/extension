@@ -6,11 +6,11 @@ import {
 } from "@/src/utils/_tests/assertions";
 import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
 import { ensureNewBadgeSubject } from "@/src/utils/_tests/newBadge";
+import { expect } from "@/tests/harness";
 
 import type { DemoScenario } from "../types";
 
 import { hideCaption, showCaption } from "../captions";
-import { moveToViewportCenter } from "../viewport";
 
 const {
 	hideNewBadge: { bodyClass, selectors }
@@ -35,8 +35,34 @@ export const hideNewBadge: DemoScenario = {
 		await ensureNewBadgeSubject(page);
 		// Control gate: a badge really is on screen now, so the hide means something.
 		await expectElementsNotHidden(page, selectors, { mode: "any", requireMatch: true });
+		// Bring that first badge on camera and prove its rect sits in the viewport.
+		const badge = page.locator(selectors.join(", ")).first();
+		await badge.scrollIntoViewIfNeeded();
+		await expect
+			.poll(
+				() =>
+					badge.evaluate((el) => {
+						const rect = el.getBoundingClientRect();
+						return (
+							rect.width > 0 &&
+							rect.height > 0 &&
+							rect.top >= 0 &&
+							rect.left >= 0 &&
+							rect.bottom <= window.innerHeight &&
+							rect.right <= window.innerWidth
+						);
+					}),
+				{ timeout: 5_000 }
+			)
+			.toBe(true);
+		// Park the real pointer on the badge so both captions frame the same spot.
+		const badgeBox = await badge.boundingBox();
+		if (badgeBox) {
+			await page.mouse.move(badgeBox.x + badgeBox.width / 2, badgeBox.y + badgeBox.height / 2, {
+				steps: 8
+			});
+		}
 		await showCaption(page, "A New badge marks this recommended video");
-		await moveToViewportCenter(page);
 		await page.waitForTimeout(2000);
 
 		// The enable is the visible change; narration rides through it.

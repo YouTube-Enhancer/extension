@@ -51,8 +51,13 @@ export const copyTimestampUrlButton: DemoScenario = {
 			.poll(() => page.evaluate(() => navigator.clipboard.readText()), { timeout: 5_000 })
 			.toMatch(/[?&]t=\d+/);
 
-		// Trailing beat: pad past the 4 s floor (the gates resolve fast).
-		await page.waitForTimeout(2600);
+		// Let the first tooltip fade, then click again so the closing frames
+		// catch the tooltip alive instead of trailing on an empty bar.
+		await page.waitForTimeout(1600);
+		await page.mouse.down();
+		await page.waitForTimeout(140);
+		await page.mouse.up();
+		await page.waitForTimeout(900);
 		await hideCaption(page);
 	},
 	siteKey: "copy-video-url-with-timestamp-button"

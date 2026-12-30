@@ -27,6 +27,12 @@ type HideFeatureOptions = {
 	featureId: keyof typeof hideFeatureSelectors;
 	id: string;
 	pageType: DemoScenario["pageType"];
+	/**
+	 * Park the real pointer on the subject itself (first selector's first
+	 * visible match) before the enable and hold it there after, instead of
+	 * resting on the bar, so a small subject vanishes under the cursor.
+	 */
+	parkOnSubject?: boolean;
 	siteKey: string;
 };
 
@@ -53,16 +59,20 @@ export function hideFeatureVideo(options: HideFeatureOptions): FeatureDemoClip {
 			if (options.controls) await showControls(page);
 			// Non-vacuity: the subject is on screen BEFORE the enable.
 			await expectElementsNotHidden(page, selectors);
+			if (options.parkOnSubject) await parkOnFirstSelector(page, selectors);
 			await page.waitForTimeout(1400);
 
 			await enableFeature(page, options.configKey);
 			await expectBodyWithClass(page, bodyClass, { timeout: 15_000 });
 			await expectElementsHidden(page, selectors);
 
-			if (options.controls) {
+			if (options.controls && !options.parkOnSubject) {
 				// Keep the bar up through the beat (a resting pointer can age out).
 				await showControls(page);
 			}
+			// With parkOnSubject the pointer already sits where the subject
+			// was; moving it to the bar center would pull the cursor off the
+			// spot the viewer should be watching, so it stays put.
 			await page.waitForTimeout(3200);
 		},
 		siteKey: options.siteKey
@@ -88,4 +98,20 @@ export async function showControls(page: Page): Promise<void> {
 			});
 		}
 	}
+}
+
+/** Parks the real pointer on the center of the first visible subject match. */
+async function parkOnFirstSelector(page: Page, selectors: readonly string[]): Promise<void> {
+	for (const selector of selectors) {
+		const box = await page
+			.locator(selector)
+			.first()
+			.boundingBox()
+			.catch(() => null);
+		if (box && box.width > 0 && box.height > 0) {
+			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+			return;
+		}
+	}
+	throw new Error(`no visible subject to park on: ${selectors.join(", ")}`);
 }

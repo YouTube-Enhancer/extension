@@ -83,6 +83,10 @@ export const showExactUploadDate: DemoScenario = {
 		// Dwell so the opening narration can be read while the info line settles.
 		await page.waitForTimeout(2000);
 
+		// Frame the info line once, before either state, so both beats share
+		// the same framing (no scrolling between them).
+		await page.locator("ytd-watch-info-text").scrollIntoViewIfNeeded();
+
 		// Control: YouTube's own relative date is the thing being replaced.
 		await expect
 			.poll(() => readInfoLineDate(page), { timeout: 20_000 })

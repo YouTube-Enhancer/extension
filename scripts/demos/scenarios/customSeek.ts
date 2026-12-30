@@ -27,6 +27,15 @@ export const customSeek: DemoScenario = {
 
 		const start = await freezeAndGetTime(page, "watch");
 		if (start === null || start <= 0) throw new Error("player never settled a video time");
+		// Wake the chrome on camera before the press: park the pointer in the
+		// player's bottom strip so the time readout is awake for the jump.
+		const playerBox = await page.locator("#movie_player").boundingBox();
+		if (!playerBox) throw new Error("player has no bounding box");
+		await page.mouse.move(playerBox.x + playerBox.width / 2, playerBox.y + playerBox.height - 24, {
+			steps: 8
+		});
+		// Control gate: the readout really is on camera before we press.
+		await expect(page.locator(".ytp-time-current")).toBeVisible({ timeout: 5_000 });
 		// Narrate the configured jump; the caption rides through the press.
 		await showCaption(page, "The right arrow seeks 10 seconds");
 		await page.waitForTimeout(2200);

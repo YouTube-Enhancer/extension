@@ -146,7 +146,11 @@ export const volumeBoost: FeatureDemo<"volumeBoost"> = {
 
 				// Pre: no boost, no button.
 				await expectFeatureButtonToBeFalsy(page, BUTTON_ID);
-				await page.waitForTimeout(1200);
+				await page.waitForTimeout(2100);
+
+				// Caption off: everything below parks the pointer on the control bar.
+				await hideCaption(page);
+				await restOnChrome(page);
 
 				// Global mode: the gain applies immediately and needs no button.
 				await enableFeature(page, "volumeBoost.enabled");
@@ -154,12 +158,32 @@ export const volumeBoost: FeatureDemo<"volumeBoost"> = {
 					.poll(() => readBoostGain(page), { timeout: 10_000 })
 					.toBeCloseTo(dbToLinear(AMOUNT_DB), 5);
 				await expectFeatureButtonToBeFalsy(page, BUTTON_ID);
+				// No wheel/OSD beat here: the boost wheel listener lives on the
+				// toggle button, which does not render in global mode (probed at
+				// record time: a player-center wheel raised no OSD). The parked
+				// chrome plus the gain gate above are this half's proof.
 				await page.waitForTimeout(1400);
 
 				// Per-video mode: the toggle appears (mode = the visible switch).
 				await showCaption(page, "Per-video mode, so the toggle button appears");
+				await page.waitForTimeout(2000);
+
+				// Caption off: everything below parks the pointer on the control bar.
+				await hideCaption(page);
+				await restOnChrome(page);
 				await setOption(page, "volumeBoost.mode", "per_video");
-				await expect(page.locator(`#${BUTTON_ID}`)).toBeVisible({ timeout: 10_000 });
+				const button = page.locator(`#${BUTTON_ID}`);
+				await expect(button).toBeVisible({ timeout: 10_000 });
+				const buttonBox = await button.boundingBox();
+				if (buttonBox) {
+					await page.mouse.move(
+						buttonBox.x + buttonBox.width / 2,
+						buttonBox.y + buttonBox.height / 2,
+						{ steps: 6 }
+					);
+				}
+				// Pre-state on camera: unchecked, bar up.
+				await page.waitForTimeout(900);
 
 				await page.waitForTimeout(2400);
 				await hideCaption(page);

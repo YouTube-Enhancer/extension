@@ -92,6 +92,13 @@ async function openSettingsMenu(page: Page): Promise<void> {
 	await expect(page.locator(SETTINGS_MENU)).toBeVisible({ timeout: 5_000 });
 }
 
+/** Parks the real pointer on the Stable Volume row, so the tick change happens under the cursor. */
+async function parkOnStableVolumeRow(page: Page): Promise<void> {
+	const box = await stableVolumeRow(page).boundingBox();
+	if (!box) throw new Error("Stable Volume row has no bounding box");
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+}
+
 /** The player's DRC (Stable Volume) preference as 0 (off) or 1 (on); null when no player can answer. */
 async function readPreference(page: Page): Promise<null | number> {
 	return page.evaluate(() => {
@@ -176,6 +183,7 @@ export const stableVolume: FeatureDemo<"stableVolume"> = {
 			const row = stableVolumeRow(page);
 			await expect(row).toBeVisible({ timeout: 10_000 });
 			await expect.poll(() => readStableVolumeRow(page), { timeout: 5_000 }).toBe(true);
+			await parkOnStableVolumeRow(page);
 			await showCaption(page, "Stable Volume reads on in the player settings menu");
 			await page.waitForTimeout(2200);
 			await hideCaption(page);
@@ -191,6 +199,7 @@ export const stableVolume: FeatureDemo<"stableVolume"> = {
 			await openSettingsMenu(page);
 			await expect(row).toBeVisible({ timeout: 10_000 });
 			await expect.poll(() => readStableVolumeRow(page), { timeout: 5_000 }).toBe(false);
+			await parkOnStableVolumeRow(page);
 			await page.waitForTimeout(800);
 			await hideCaption(page);
 
@@ -198,7 +207,7 @@ export const stableVolume: FeatureDemo<"stableVolume"> = {
 			await page.waitForTimeout(2200);
 			await hideCaption(page);
 			// Closing frame: the open menu itself reads the end state (the pointer
-			// rests on the gear, so the bar and menu stay up).
+			// rests on the row, so the bar and menu stay up).
 			await page.waitForTimeout(600);
 		},
 		siteKey: "automatically-set-stable-volume"
@@ -234,6 +243,7 @@ export const stableVolume: FeatureDemo<"stableVolume"> = {
 				const row = stableVolumeRow(page);
 				await expect(row).toBeVisible({ timeout: 10_000 });
 				await expect.poll(() => readStableVolumeRow(page), { timeout: 5_000 }).toBe(false);
+				await parkOnStableVolumeRow(page);
 				await showCaption(page, "Stable Volume reads off while the mode is off");
 				await page.waitForTimeout(2200);
 				await hideCaption(page);
@@ -250,6 +260,7 @@ export const stableVolume: FeatureDemo<"stableVolume"> = {
 				await openSettingsMenu(page);
 				await expect(row).toBeVisible({ timeout: 10_000 });
 				await expect.poll(() => readStableVolumeRow(page), { timeout: 5_000 }).toBe(true);
+				await parkOnStableVolumeRow(page);
 				await page.waitForTimeout(800);
 				await hideCaption(page);
 
