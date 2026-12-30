@@ -163,6 +163,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 <summary>Hide • 28 features (1 settings)</summary>
 <!-- setting-parents: {"When To Hide":"Hide Live Stream Chat"} -->
 
+- **Disable Double-click Fullscreen**: Prevents double-clicking the player from entering fullscreen. The fullscreen button and double-click to exit fullscreen still work
 - **Disable Video Previews**: Disables the muted video preview that plays when you hover over a video thumbnail
 - **Hide AI**: Hides AI-powered features, such as video summaries and Ask AI
 - **Hide Autoplay Button**: Hides the autoplay toggle button from the player controls

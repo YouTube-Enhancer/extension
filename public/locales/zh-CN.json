@@ -713,6 +713,12 @@
 							"title": "从播放器控制中隐藏全屏按钮"
 						}
 					},
+					"disableDoubleClickFullscreen": {
+						"enable": {
+							"label": "Disable double-click fullscreen",
+							"title": "Prevents double-clicking the player from entering fullscreen. The fullscreen button and double-click to exit fullscreen still work"
+						}
+					},
 					"hideNextButton": {
 						"enable": {
 							"label": "隐藏下一个按钮",

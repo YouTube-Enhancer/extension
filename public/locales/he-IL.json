@@ -713,6 +713,12 @@
 							"title": "Hides the fullscreen button from the player controls"
 						}
 					},
+					"disableDoubleClickFullscreen": {
+						"enable": {
+							"label": "Disable double-click fullscreen",
+							"title": "Prevents double-clicking the player from entering fullscreen. The fullscreen button and double-click to exit fullscreen still work"
+						}
+					},
 					"hideNextButton": {
 						"enable": {
 							"label": "Hide next button",

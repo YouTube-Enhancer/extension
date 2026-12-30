@@ -137,6 +137,7 @@ export type configuration = {
 	deepDarkCSS: { colors: DeepDarkCustomThemeColors; enabled: boolean; preset: DeepDarkPreset };
 	defaultSubtitleSize: { enabled: boolean; size: DefaultSubtitleSize };
 	defaultToOriginalAudioTrack: { enabled: boolean };
+	disableDoubleClickFullscreen: { enabled: boolean };
 	disableGuideDragOverPlayerControls: { enabled: boolean };
 	disableVideoPreviews: { enabled: boolean };
 	doubleClickLikeShorts: { enabled: boolean };
