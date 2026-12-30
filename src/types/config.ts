@@ -201,6 +201,7 @@ export type configuration = {
 	hideSidebarRecommendedVideos: { enabled: boolean; expandPlayer: boolean };
 	hideTranslateComment: { enabled: boolean };
 	hideVideoDuration: { enabled: boolean };
+	keepScrubPreviewsVisible: { enabled: boolean };
 	keywordBlocklist: { enabled: boolean; keywords: string };
 	language: AvailableLocales;
 	loopButton: {

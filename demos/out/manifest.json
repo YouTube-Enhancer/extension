@@ -1657,6 +1657,25 @@
       "audio": false,
       "audioFile": null,
       "audioStartMs": null,
+      "caption": "Keep scrub previews visible after seeking",
+      "featureId": "keepScrubPreviewsVisible",
+      "id": "keepScrubPreviewsVisible",
+      "kind": "video",
+      "pageType": "watch",
+      "recordedAt": "2026-12-30T00:22:10.465Z",
+      "recordSize": {
+        "height": 1080,
+        "width": 1920
+      },
+      "scenarioHash": "9d2a74c02f275ac03725d5af035412cb7b221196cbc92da2c67f498e40e4c042",
+      "siteKey": "keep-scrub-previews-visible-after-seeking",
+      "startOffsetMs": 4661,
+      "video": "raw/keepScrubPreviewsVisible.video.webm"
+    },
+    {
+      "audio": false,
+      "audioFile": null,
+      "audioStartMs": null,
       "caption": "Keyword blocklist",
       "featureId": "keywordBlocklist",
       "id": "keywordBlocklist",

@@ -793,6 +793,12 @@
 							"title": "댓글 아래에 표시되는 번역 버튼을 숨깁니다."
 						}
 					},
+					"keepScrubPreviewsVisible": {
+						"enable": {
+							"label": "Keep scrub previews visible after seeking",
+							"title": "Keeps the progress bar preview thumbnail on screen after a seek loads, while your pointer is still over the progress bar"
+						}
+					},
 					"loopButton": {
 						"enable": {
 							"label": "연속 재생 버튼",

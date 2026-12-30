@@ -793,6 +793,12 @@
 							"title": "隱藏留言下的翻譯按鈕"
 						}
 					},
+					"keepScrubPreviewsVisible": {
+						"enable": {
+							"label": "Keep scrub previews visible after seeking",
+							"title": "Keeps the progress bar preview thumbnail on screen after a seek loads, while your pointer is still over the progress bar"
+						}
+					},
 					"loopButton": {
 						"enable": {
 							"label": "循環按鈕",

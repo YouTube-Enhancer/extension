@@ -45,6 +45,7 @@ import { hideShorts } from "./hideShorts";
 import { hideSidebarRecommendedVideos } from "./hideSidebarRecommendedVideos";
 import { hideTranslateComment } from "./hideTranslateComment";
 import { hideVideoDuration } from "./hideVideoDuration";
+import { keepScrubPreviewsVisible } from "./keepScrubPreviewsVisible";
 import { keywordBlocklist } from "./keywordBlocklist";
 import { loopButton } from "./loopButton";
 import { markUnwatched } from "./markUnwatched";
@@ -148,6 +149,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	flipVideoHorizontal,
 	playerSpeed,
 	forwardRewindButtons,
+	keepScrubPreviewsVisible,
 	keywordBlocklist,
 	maximizePlayerButton,
 	playlistLength,
