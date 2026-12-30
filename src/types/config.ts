@@ -254,6 +254,7 @@ export type configuration = {
 	openYouTubeSettingsOnHover: { enabled: boolean };
 	pauseBackgroundPlayers: { enabled: boolean };
 	pauseUntilClick: { enabled: boolean };
+	playbackHoldSpeed: { enabled: boolean; holdSpeed: number };
 	playbackSpeedBoostGesture: {
 		enabled: boolean;
 		speed: number;

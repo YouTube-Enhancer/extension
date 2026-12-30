@@ -54,6 +54,7 @@ import { monoToStereoButton } from "./monoToStereo";
 import { openTranscript } from "./openTranscript";
 import { pauseBackgroundPlayers } from "./pauseBackgroundPlayers";
 import { pauseUntilClick } from "./pauseUntilClick";
+import { playbackHoldSpeed } from "./playbackHoldSpeed";
 import { playbackSpeedBoostGesture } from "./playbackSpeedBoostGesture";
 import { playbackSpeedButtons } from "./playbackSpeedButtons";
 import { playerQuality } from "./playerQuality";
@@ -183,6 +184,7 @@ export const scenarios: DemoScenario[] = flattenFeatureDemos([
 	audioOriginal,
 	monoToStereoButton,
 	preferredAudioLanguage,
+	playbackHoldSpeed,
 	playbackSpeedBoostGesture,
 	// Hide features (subject present → enable → vanish on camera)
 	hideAutoplayButton,

@@ -75,7 +75,14 @@ export const featureLightManifest = {
 			enabled: false,
 			preset: "Deep-Dark"
 		},
+		defaultSubtitleSize: {
+			enabled: false,
+			size: "100%"
+		},
 		defaultToOriginalAudioTrack: {
+			enabled: false
+		},
+		disableDoubleClickFullscreen: {
 			enabled: false
 		},
 		disableGuideDragOverPlayerControls: {
@@ -157,6 +164,9 @@ export const featureLightManifest = {
 		hidePlayables: {
 			enabled: false
 		},
+		hidePlayButtonTooltip: {
+			enabled: false
+		},
 		hidePlaylistRecommendations: {
 			enabled: false
 		},
@@ -197,6 +207,9 @@ export const featureLightManifest = {
 			enabled: false
 		},
 		hideVideoDuration: {
+			enabled: false
+		},
+		keepScrubPreviewsVisible: {
 			enabled: false
 		},
 		keywordBlocklist: {
@@ -252,6 +265,10 @@ export const featureLightManifest = {
 		},
 		pauseUntilClick: {
 			enabled: false
+		},
+		playbackHoldSpeed: {
+			enabled: false,
+			holdSpeed: 2
 		},
 		playbackSpeedBoostGesture: {
 			enabled: false,
@@ -419,7 +436,9 @@ export const featureLightManifest = {
 		"customFontFamily",
 		"customSeekDuration",
 		"deepDarkCSS",
+		"defaultSubtitleSize",
 		"defaultToOriginalAudioTrack",
+		"disableDoubleClickFullscreen",
 		"disableGuideDragOverPlayerControls",
 		"disableVideoPreviews",
 		"doubleClickLikeShorts",
@@ -438,6 +457,7 @@ export const featureLightManifest = {
 		"hideNextButton",
 		"hideOfficialArtistVideosFromHomePage",
 		"hidePaidPromotionBanner",
+		"hidePlayButtonTooltip",
 		"hidePlayables",
 		"hidePlaylistRecommendations",
 		"hidePlaylistRecommendationsFromHomePage",
@@ -447,6 +467,7 @@ export const featureLightManifest = {
 		"hideSidebarRecommendedVideos",
 		"hideTranslateComment",
 		"hideVideoDuration",
+		"keepScrubPreviewsVisible",
 		"keywordBlocklist",
 		"loopButton",
 		"maximizePlayerButton",
@@ -457,6 +478,7 @@ export const featureLightManifest = {
 		"openYouTubeSettingsOnHover",
 		"pauseBackgroundPlayers",
 		"pauseUntilClick",
+		"playbackHoldSpeed",
 		"playbackSpeedBoostGesture",
 		"playbackSpeedButtons",
 		"playerQuality",

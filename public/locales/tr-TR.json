@@ -1084,6 +1084,16 @@
 						},
 						"title": "Mouse-Drag to temporarily boost playback speed"
 					},
+					"playbackHoldSpeed": {
+						"enable": {
+							"label": "Custom press-and-hold speed",
+							"title": "Press and hold the video to play at your chosen speed instead of YouTube's 2x"
+						},
+						"holdSpeed": {
+							"label": "Hold speed",
+							"title": "Speed to play at while pressing and holding the player"
+						}
+					},
 					"speed": {
 						"select": {
 							"label": "Oynatma hızı",
