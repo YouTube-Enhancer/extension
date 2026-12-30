@@ -69,7 +69,7 @@ export function getPlacementRoot(placement: ButtonPlacement) {
 	// the mutation-bus deferral in addButton, not by waiting inline.
 	switch (placement) {
 		case "below_player":
-			return document.getElementById(buttonContainerId) as HTMLDivElement | null;
+			return document.getElementById(buttonContainerId) as Nullable<HTMLDivElement>;
 		case "feature_menu":
 			return document.querySelector<HTMLDivElement>("#yte-feature-menu");
 		case "player_controls_left":

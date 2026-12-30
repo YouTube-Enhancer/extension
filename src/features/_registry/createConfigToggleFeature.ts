@@ -1,5 +1,5 @@
 import type { FeatureBase, FeatureKeys, FeatureMetadata } from "@/src/features/_registry/types";
-import type { configuration, MaybePromise } from "@/src/types";
+import type { configuration, MaybePromise, Nullable } from "@/src/types";
 
 /**
  * Factory for features whose whole lifecycle is one operation: apply the feature's config to the
@@ -17,7 +17,7 @@ import type { configuration, MaybePromise } from "@/src/types";
  */
 export function createConfigToggleFeature<K extends FeatureKeys>(
 	metadata: FeatureMetadata<K>,
-	apply: (config: configuration[K] | null) => MaybePromise<void>
+	apply: (config: Nullable<configuration[K]>) => MaybePromise<void>
 ): FeatureBase<K> {
 	return {
 		...metadata,
