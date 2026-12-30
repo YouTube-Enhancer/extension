@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { useEffect, useState } from "react";
 import browser from "webextension-polyfill";
 
+import type { Nullable } from "@/src/types";
 import type { PendingCustomCssApply } from "@/src/utils/customCssApply";
 
 import { CSSEditor } from "@/src/components/Inputs/CSSEditor";
@@ -23,7 +24,7 @@ import {
 export default function PendingCustomCssBanner() {
 	const { i18nInstance, setValueOption } = useSettings();
 	const { t } = i18nInstance;
-	const [pending, setPending] = useState<null | PendingCustomCssApply>(null);
+	const [pending, setPending] = useState<Nullable<PendingCustomCssApply>>(null);
 	useEffect(() => {
 		let cancelled = false;
 		void (async () => {

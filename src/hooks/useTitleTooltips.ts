@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import type { Nullable } from "@/src/types";
+
 /**
  * The options and popup pages keep their hover copy in `title` attributes, which the OS
  * renders outside the page: slow to appear, unthemeable, and invisible to screenshots.
@@ -76,8 +78,8 @@ export default function useTitleTooltips(): void {
 		// The anchor the bubble was last shown for. Chromium does not reliably fire mouseout for
 		// a node that gets removed, so an unmounted anchor (gated row, filtered list, section
 		// change) is the one hide trigger no mouse event reports.
-		let anchor: HTMLElement | null = null;
-		let anchorWatcher: MutationObserver | null = null;
+		let anchor: Nullable<HTMLElement> = null;
+		let anchorWatcher: Nullable<MutationObserver> = null;
 		const stopWatchingAnchor = (): void => {
 			anchorWatcher?.disconnect();
 			anchorWatcher = null;
@@ -143,7 +145,7 @@ export default function useTitleTooltips(): void {
 			watchAnchor(element);
 		};
 
-		const titled = (event: Event): HTMLElement | null => {
+		const titled = (event: Event): Nullable<HTMLElement> => {
 			const { target } = event;
 			if (!(target instanceof Element)) return null;
 			const element = target.closest<HTMLElement>("[title], [data-yte-tooltip]");

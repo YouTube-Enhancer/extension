@@ -401,7 +401,7 @@ chrome.runtime.onMessage.addListener(
 					data: { locale }
 				} = typedMessage;
 				void (async () => {
-					let translations: EnUS | null = null;
+					let translations: Nullable<EnUS> = null;
 					/** The requester picks the path segment, so only a known locale may reach getURL. */
 					if (availableLocales.includes(locale)) {
 						try {

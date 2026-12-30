@@ -5,6 +5,8 @@
  * transient visual state.
  */
 
+import type { Nullable } from "@/src/types";
+
 import { findInObjectTree } from "@/src/utils/misc";
 
 export type ButtonViewModelVariant = {
@@ -65,7 +67,7 @@ const FALLBACK_VARIANT: ButtonViewModelVariant = {
  * Returns null when the href cannot be parsed or says nothing conclusive, so the caller can
  * re-evaluate later instead of guessing.
  */
-export function classifyLockupHref(href: string, origin: string): "playlist" | "video" | null {
+export function classifyLockupHref(href: string, origin: string): Nullable<"playlist" | "video"> {
 	let url: URL;
 	try {
 		url = new URL(href, origin);
@@ -154,7 +156,7 @@ export function isNativeButtonComponentAvailable(): boolean {
  * lockup renders: the `content-id-<id>` class on its host div and the thumbnail link. Returns null while neither is
  * readable, since the lockup can hydrate on a later pass.
  */
-export function readLockupData(lockup: Element): LockupData | null {
+export function readLockupData(lockup: Element): Nullable<LockupData> {
 	const { rawProps } = lockup as YtLockupViewModelElement;
 	if (typeof rawProps?.data === "function") return rawProps.data();
 	return readLockupDataFromDom(lockup);
@@ -235,7 +237,7 @@ function pickVariant(source: Partial<ButtonViewModelVariant>): Partial<ButtonVie
 	);
 }
 
-function readLockupDataFromDom(lockup: Element): LockupData | null {
+function readLockupDataFromDom(lockup: Element): Nullable<LockupData> {
 	const host = lockup.querySelector(LOCKUP_HOST_SELECTOR);
 	const contentId = [...(host?.classList ?? [])]
 		.find((name) => name.startsWith(LOCKUP_CONTENT_ID_CLASS_PREFIX))
