@@ -1200,6 +1200,32 @@ test.describe("Options", () => {
 			.poll(async () => readOnScreenDisplay(page), { timeout: 10000 })
 			.toMatchObject({ opacity: defaults.onScreenDisplay.opacity });
 	});
+	test("should type a decimal number past a trailing decimal point", async ({ page }) => {
+		await setCheckbox(page, localeText("settings.sections.playerSpeed.enable.label"), true);
+		const input = page.getByLabel(
+			localeText("settings.sections.playerSpeed.settings.musicSpeed.select.label"),
+			{ exact: true }
+		);
+		await input.click();
+		await page.keyboard.press("ControlOrMeta+A");
+		await page.keyboard.type("0.");
+		// Pause past the input's change debounce: the intermediate "0." must survive
+		// until the next keystroke instead of being sanitized to "0" or "".
+		await page.waitForTimeout(600);
+		await page.keyboard.type("75");
+		await expect
+			.poll(
+				async () =>
+					page.evaluate(async () => {
+						const { playerSpeed } = await chrome.storage.local.get<{
+							playerSpeed: { musicSpeed: number };
+						}>("playerSpeed");
+						return playerSpeed?.musicSpeed;
+					}),
+				{ timeout: 10000 }
+			)
+			.toBe(0.75);
+	});
 	test("should pick a select option with the keyboard", async ({ page }) => {
 		await setCheckbox(page, localeText("settings.sections.playerQuality.enable.label"), true);
 		await page

@@ -209,6 +209,11 @@ export const featureLightManifest = {
 		hideVideoDuration: {
 			enabled: false
 		},
+		hideWatchedVideos: {
+			enabled: false,
+			minWatchedPercent: 95,
+			shownThreshold: 0
+		},
 		keepScrubPreviewsVisible: {
 			enabled: false
 		},
@@ -295,6 +300,8 @@ export const featureLightManifest = {
 		playerSpeed: {
 			channelSpeeds: "",
 			enabled: false,
+			musicSpeed: 0,
+			shortsSpeed: 0,
 			speed: 1
 		},
 		playlistLength: {
@@ -468,6 +475,7 @@ export const featureLightManifest = {
 		"hideSidebarRecommendedVideos",
 		"hideTranslateComment",
 		"hideVideoDuration",
+		"hideWatchedVideos",
 		"keepScrubPreviewsVisible",
 		"keywordBlocklist",
 		"loopButton",
@@ -513,6 +521,7 @@ export const featureLightManifest = {
 		"volumeBoost"
 	],
 	stateFeatureIds: [
+		"hideWatchedVideos",
 		"maximizePlayerButton",
 		"miniPlayer",
 		"playerSpeed",

@@ -36,7 +36,7 @@ import {
 	uninstallUserInputTracking,
 	wasUserInputRecent
 } from "./manualOverride";
-import { parseChannelSpeeds } from "./utils";
+import { type KindSpeeds, resolveEffectiveSpeed, type VideoKinds } from "./utils";
 
 const speedValueRegex = /(\d+(?:\.\d+)?)/;
 const { defaults: playbackSpeedButtonsDefaults } = playbackSpeedButtonsMetadata;
@@ -60,9 +60,38 @@ export async function setPlayerSpeed(speed: number) {
 	if (video) video.playbackRate = speed;
 }
 
+/**
+ * Which video kinds the player is currently showing, for the per-kind speed overrides. Music comes from
+ * `getPlayerResponse().microformat.playerMicroformatRenderer.category` (the same response
+ * `getCurrentChannelId` reads `videoDetails.channelId` from, so it tracks SPA navigations); Shorts is the
+ * URL page check. There is deliberately no Live kind: YouTube ignores playback-rate changes on live
+ * streams, so a live override could only pretend to work.
+ */
+function detectVideoKinds(playerContainer: Nullable<YouTubePlayerDiv>): VideoKinds {
+	let isMusic = false;
+	if (playerContainer) {
+		try {
+			const playerResponse = playerContainer.getPlayerResponse?.() as
+				| undefined
+				| { microformat?: { playerMicroformatRenderer?: { category?: string } } };
+			isMusic = playerResponse?.microformat?.playerMicroformatRenderer?.category === "Music";
+		} catch {
+			// fall through: music detection is best-effort, the global speed still applies
+		}
+	}
+	return { isMusic, isShorts: isShortsPage() };
+}
+function getCurrentPlayerContainer(): Nullable<YouTubePlayerDiv> {
+	return isWatchPage()
+		? document.querySelector<YouTubePlayerDiv>("div#movie_player")
+		: isShortsPage()
+			? document.querySelector<YouTubePlayerDiv>("div#shorts-player")
+			: null;
+}
 function getPlaybackSpeedPerClick() {
 	return getConfigOr("playbackSpeedButtons", playbackSpeedButtonsDefaults).speed;
 }
+
 /**
  * Returns the video id of the video that the current URL points to, or null when not on watch/shorts.
  */
@@ -71,16 +100,15 @@ function getUrlVideoId(): Nullable<string> {
 	if (isShortsPage()) return window.location.pathname.match(/\/shorts\/([\w-]+)/)?.[1] ?? null;
 	return null;
 }
-function makePlayerSpeedTask(speed: number, channelSpeeds?: string): () => Promise<boolean> {
+function makePlayerSpeedTask(
+	speed: number,
+	channelSpeeds?: string,
+	kindSpeeds?: KindSpeeds
+): () => Promise<boolean> {
 	return async (): Promise<boolean> => {
-		const playerContainer = isWatchPage()
-			? document.querySelector<YouTubePlayerDiv>("div#movie_player")
-			: isShortsPage()
-				? document.querySelector<YouTubePlayerDiv>("div#shorts-player")
-				: null;
+		const playerContainer = getCurrentPlayerContainer();
 		if (!playerContainer || !playerContainer.setPlaybackRate) return false;
 		const playerVideoData = await playerContainer.getVideoData();
-		if (playerVideoData.isLive) return true;
 		/**
 		 * After an SPA navigation the player briefly reports the previous video's data. Retry until it has switched
 		 * to the video the URL points to, instead of writing a possibly stale speed onto the previous video.
@@ -90,7 +118,17 @@ function makePlayerSpeedTask(speed: number, channelSpeeds?: string): () => Promi
 		// A manual adjustment on this video wins over enforcement until navigation.
 		if (isManualOverrideActive(urlVideoId)) return true;
 		const channelId = await getCurrentChannelId();
-		const effectiveSpeed = resolveEffectiveSpeed(speed, channelSpeeds, channelId);
+		const kinds = detectVideoKinds(playerContainer);
+		const effectiveSpeed = resolveEffectiveSpeed(
+			speed,
+			channelSpeeds,
+			channelId,
+			kindSpeeds,
+			kinds
+		);
+		// Live streams are hands-off: YouTube ignores playback-rate changes on them, so applying
+		// any speed (global, channel, or kind) there would only fight the player's own state.
+		if (playerVideoData.isLive) return true;
 		const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
 		if (!video) return false;
 		markExtensionAppliedRate(effectiveSpeed);
@@ -99,19 +137,10 @@ function makePlayerSpeedTask(speed: number, channelSpeeds?: string): () => Promi
 		return true;
 	};
 }
-function resolveEffectiveSpeed(
-	speed: number,
-	channelSpeeds: string | undefined,
-	channelId: Nullable<string>
-): number {
-	if (!channelId) return speed;
-	const entry = parseChannelSpeeds(channelSpeeds).get(channelId);
-	if (entry === undefined) return speed;
-	return Number.isFinite(entry) ? entry : speed;
-}
 let lastRecordedSpeed: Nullable<number> = null;
 /** The speed configuration in force while the feature is enabled, for putting the rate back after YouTube resets it. */
-let enforcedConfig: Nullable<{ channelSpeeds?: string; speed: number }> = null;
+let enforcedConfig: Nullable<{ channelSpeeds?: string; kindSpeeds?: KindSpeeds; speed: number }> =
+	null;
 let observedSettingsMenu: Nullable<Element> = null;
 /** YouTube resets the rate a few times per video at most; anything past this is a fight not worth having. */
 const MAX_AUTOMATIC_REAPPLIES = 5;
@@ -154,10 +183,10 @@ function reapplyEnforcedSpeed(urlVideoId: Nullable<string>) {
 		automaticReapplies = { count: 0, videoId: urlVideoId };
 	if (automaticReapplies.count >= MAX_AUTOMATIC_REAPPLIES) return;
 	automaticReapplies.count++;
-	const { channelSpeeds, speed } = enforcedConfig;
+	const { channelSpeeds, kindSpeeds, speed } = enforcedConfig;
 	void registry.playerRetry(
 		metadata.id,
-		[makePlayerSpeedTask(speed, channelSpeeds)],
+		[makePlayerSpeedTask(speed, channelSpeeds, kindSpeeds)],
 		["reapplySpeed"],
 		{
 			maxAttempts: 30,
@@ -335,9 +364,16 @@ function teardownMenuObservers() {
 	displaySpanObserver?.disconnect();
 	displaySpanObserver = null;
 }
-async function updateEffectivePlaybackSpeedButtons(speed: number, channelSpeeds?: string) {
+async function updateEffectivePlaybackSpeedButtons(
+	speed: number,
+	channelSpeeds?: string,
+	kindSpeeds?: KindSpeeds
+) {
 	const channelId = await getCurrentChannelId();
-	updatePlaybackSpeedButtons(resolveEffectiveSpeed(speed, channelSpeeds, channelId));
+	const kinds = detectVideoKinds(getCurrentPlayerContainer());
+	updatePlaybackSpeedButtons(
+		resolveEffectiveSpeed(speed, channelSpeeds, channelId, kindSpeeds, kinds)
+	);
 }
 function updatePlaybackSpeedButtons(currentSpeed: number) {
 	const playbackSpeedPerClick = getPlaybackSpeedPerClick();
@@ -353,13 +389,14 @@ export default createFeature({
 			playbackSpeed: Number(speed)
 		};
 	},
-	onConfigChange: ({ channelSpeeds, enabled, speed }) => {
+	onConfigChange: ({ channelSpeeds, enabled, musicSpeed, shortsSpeed, speed }) => {
 		if (!enabled) return;
-		enforcedConfig = { channelSpeeds, speed };
+		const kindSpeeds: KindSpeeds = { musicSpeed, shortsSpeed };
+		enforcedConfig = { channelSpeeds, kindSpeeds, speed };
 		clearSessionSpeed();
 		void registry.playerRetry(
 			metadata.id,
-			[makePlayerSpeedTask(speed, channelSpeeds)],
+			[makePlayerSpeedTask(speed, channelSpeeds, kindSpeeds)],
 			["setSpeed"],
 			{
 				maxAttempts: 30,
@@ -369,7 +406,7 @@ export default createFeature({
 				waitForLoaded: true
 			}
 		);
-		void updateEffectivePlaybackSpeedButtons(speed, channelSpeeds);
+		void updateEffectivePlaybackSpeedButtons(speed, channelSpeeds, kindSpeeds);
 	},
 	onDisable: () => {
 		enforcedConfig = null;
@@ -391,10 +428,11 @@ export default createFeature({
 		});
 		void updatePlaybackSpeedButtons(speed);
 	},
-	onEnable: ({ channelSpeeds, speed }) => {
+	onEnable: ({ channelSpeeds, musicSpeed, shortsSpeed, speed }) => {
+		const kindSpeeds: KindSpeeds = { musicSpeed, shortsSpeed };
 		browserColorLog(`Setting player speed to ${speed}`, "FgMagenta");
 		installUserInputTracking();
-		enforcedConfig = { channelSpeeds, speed };
+		enforcedConfig = { channelSpeeds, kindSpeeds, speed };
 		// onInit only runs in the registry's single post-registration enable pass, and only for a feature
 		// that was not already enabled when that pass reached it (its page gate flipped during startup).
 		// A feature enabled at page load - or later through the settings - never gets onInit, so manual
@@ -406,7 +444,7 @@ export default createFeature({
 		resetRecordedSpeed();
 		void registry.playerRetry(
 			metadata.id,
-			[makePlayerSpeedTask(speed, channelSpeeds)],
+			[makePlayerSpeedTask(speed, channelSpeeds, kindSpeeds)],
 			["setSpeed"],
 			{
 				maxAttempts: 30,
@@ -416,17 +454,18 @@ export default createFeature({
 				waitForLoaded: true
 			}
 		);
-		void updateEffectivePlaybackSpeedButtons(speed, channelSpeeds);
+		void updateEffectivePlaybackSpeedButtons(speed, channelSpeeds, kindSpeeds);
 	},
 	onInit: setupPlaybackSpeedChangeListener,
-	onNavigate: ({ channelSpeeds, speed }) => {
+	onNavigate: ({ channelSpeeds, musicSpeed, shortsSpeed, speed }) => {
+		const kindSpeeds: KindSpeeds = { musicSpeed, shortsSpeed };
 		const sessionSpeed = getSessionSpeed();
 		const effectiveSpeed = sessionSpeed ?? speed;
 		browserColorLog(
 			`Setting player speed to ${effectiveSpeed} (navigation${sessionSpeed !== null ? ", session override" : ""})`,
 			"FgMagenta"
 		);
-		enforcedConfig = { channelSpeeds, speed: effectiveSpeed };
+		enforcedConfig = { channelSpeeds, kindSpeeds, speed: effectiveSpeed };
 		void setupRateChangeListener();
 		// The once-subscription from init was consumed by the previous page's menu, which navigation took
 		// out of the document; re-arm so manual speed changes keep being recorded after in-page navigation.
@@ -435,7 +474,7 @@ export default createFeature({
 		resetRecordedSpeed();
 		void registry.playerRetry(
 			metadata.id,
-			[makePlayerSpeedTask(effectiveSpeed, channelSpeeds)],
+			[makePlayerSpeedTask(effectiveSpeed, channelSpeeds, kindSpeeds)],
 			["setSpeed"],
 			{
 				maxAttempts: 30,
@@ -445,7 +484,7 @@ export default createFeature({
 				waitForLoaded: true
 			}
 		);
-		void updateEffectivePlaybackSpeedButtons(effectiveSpeed, channelSpeeds);
+		void updateEffectivePlaybackSpeedButtons(effectiveSpeed, channelSpeeds, kindSpeeds);
 	},
 	persistState: true,
 	state: {

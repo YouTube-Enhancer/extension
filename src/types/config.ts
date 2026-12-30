@@ -203,6 +203,7 @@ export type configuration = {
 	hideSidebarRecommendedVideos: { enabled: boolean; expandPlayer: boolean };
 	hideTranslateComment: { enabled: boolean };
 	hideVideoDuration: { enabled: boolean };
+	hideWatchedVideos: { enabled: boolean; minWatchedPercent: number; shownThreshold: number };
 	keepScrubPreviewsVisible: { enabled: boolean };
 	keywordBlocklist: { enabled: boolean; keywords: string };
 	language: AvailableLocales;
@@ -283,6 +284,8 @@ export type configuration = {
 	playerSpeed: {
 		channelSpeeds: string;
 		enabled: boolean;
+		musicSpeed: number;
+		shortsSpeed: number;
 		speed: number;
 	};
 	playlistLength: {

@@ -35,11 +35,11 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 [YouTube Enhancer](https://yt-enhancer.dev) is a browser extension that aims to improve your YouTube experience by providing a set of customizable features and enhancements. Whether you want to fine-tune your video settings, improve navigation, or simplify common tasks, this extension has you covered.
 <!-- YOUTUBE-ENHANCER-FEATURES-LIST:START - Do not remove or modify this section -->
 
-## 🎛️ Features • 106 features
+## 🎛️ Features • 107 features
 
 <details>
-<summary>Playback • 18 features (13 settings)</summary>
-<!-- setting-parents: {"Seek Duration":"Custom Seek Duration","Forward/rewind Time":"Forward/rewind Buttons","Hold Speed":"Custom Press-and-hold Speed","Gesture Speed Increment":"Playback Speed Boost Gesture","Playback Buttons Speed":"Playback Speed Buttons","Player Speed":"Forced Playback Speed","Speed Change Per Scroll Over Buttons":"Scroll Wheel Over Speed Buttons","Speed Change Per Scroll":"Scroll Wheel Speed Control","Player Quality":"Automatic Quality Adjustment","Quality Fallback Strategy":"Automatic Quality Adjustment","Frame Rate Preference":"Automatic Quality Adjustment","Speed Modifier Key":"Scroll Wheel Speed Control","Per-channel Playback Speed":"Forced Playback Speed"} -->
+<summary>Playback • 18 features (15 settings)</summary>
+<!-- setting-parents: {"Seek Duration":"Custom Seek Duration","Forward/rewind Time":"Forward/rewind Buttons","Hold Speed":"Custom Press-and-hold Speed","Gesture Speed Increment":"Playback Speed Boost Gesture","Playback Buttons Speed":"Playback Speed Buttons","Player Speed":"Forced Playback Speed","Music Video Speed":"Forced Playback Speed","Shorts Speed":"Forced Playback Speed","Speed Change Per Scroll Over Buttons":"Scroll Wheel Over Speed Buttons","Speed Change Per Scroll":"Scroll Wheel Speed Control","Player Quality":"Automatic Quality Adjustment","Quality Fallback Strategy":"Automatic Quality Adjustment","Frame Rate Preference":"Automatic Quality Adjustment","Speed Modifier Key":"Scroll Wheel Speed Control","Per-channel Playback Speed":"Forced Playback Speed"} -->
 
 - **Block Number Key Seeking**: Prevents pressing 0-9 from jumping to a percentage of the video
 - **Custom Seek Duration**: Customize the video seek duration
@@ -65,6 +65,8 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Gesture Speed Increment**: Amount of speed to change for each horizontal drag segment
 - **Playback Buttons Speed**: Amount of speed to be changed per click
 - **Player Speed**: The speed to set the video to
+- **Music Video Speed**: The speed to set music videos to.
+- **Shorts Speed**: The speed to set Shorts to.
 - **Speed Change Per Scroll Over Buttons**: How much one scroll notch over a speed button changes the playback speed (default 0.25)
 - **Speed Change Per Scroll**: Adjust the speed change per scroll
 - **Player Quality**: The quality to set the video to
@@ -283,6 +285,15 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Remove You Tube /redirect URLs**: Replaces YouTube redirect URLs with actual URLs, skipping the redirect warning dialogue
 - **Restore Fullscreen Scrolling**: Restores scrolling in fullscreen mode
 - **Shorten You Tube Video Share Link**: Shortens YouTube video share link (youtu.be) by stripping si/feature parameters from it
+</details>
+
+<details>
+<summary>Hide Watched Videos</summary>
+<!-- setting-parents: {"Minimum Watched Percent":"Hide Watched Videos","Hide Videos Shown Repeatedly":"Hide Watched Videos"} -->
+
+- **Hide Watched Videos**: Hides videos you have already watched, based on the red progress bar on their thumbnails, on feed pages and in watch-page recommendations, and videos shown many times without being clicked when that option is on
+- **Minimum Watched Percent**: Hides videos whose progress bar reaches at least this percent. 95 hides only finished videos; 1 hides any video with a progress bar
+- **Hide Videos Shown Repeatedly**: Hides videos shown at least this many times without being clicked. 0 turns this off (default). Clicking a video or starting to watch it clears its count
 </details>
 
 <details>

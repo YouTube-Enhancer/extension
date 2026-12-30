@@ -92,6 +92,39 @@ export const playerSpeed: FeatureDemo<"playerSpeed"> = {
 			siteKey: "per-channel-playback-speed"
 		},
 		/**
+		 * Per-kind playback speed: on a real Music-category video (the
+		 * `musicCategory` fixture, probed category "Music" on dQw4w9WgXcQ) a
+		 * music speed of 1x overrides the 2x default the moment the feature
+		 * enables; clearing the override (the 0 sentinel) puts the default
+		 * back. The rate gate is the player's own reported speed.
+		 */
+		"playerSpeed.musicSpeed": {
+			audio: true,
+			caption: "Music videos get their own speed",
+			id: "musicSpeedOverride",
+			pageType: "watch",
+			requirements: ["musicCategory"],
+			run: async (page) => {
+				await showCaption(page, "This is a music video, so the music speed applies");
+				await setOption(page, "playerSpeed.speed", 2);
+				await setOption(page, "playerSpeed.musicSpeed", 1);
+				await enableFeature(page, "playerSpeed.enabled");
+
+				// The music override wins over the 2x default on this video.
+				await expect.poll(() => readRate(page), { timeout: 10_000 }).toBeCloseTo(1, 2);
+				await page.waitForTimeout(2200);
+
+				// Control: clearing the override (0 = off) restores the default 2x.
+				await showCaption(page, "Clear the music speed and the default 2x returns");
+				await setOption(page, "playerSpeed.musicSpeed", 0);
+				await expect.poll(() => readRate(page), { timeout: 10_000 }).toBeCloseTo(2, 2);
+
+				await page.waitForTimeout(3200);
+				await hideCaption(page);
+			},
+			siteKey: "music-playback-speed"
+		},
+		/**
 		 * Player speed setting: the configured rate (0.5 — half speed) lands
 		 * on the player the moment the feature enables — the crawl on camera
 		 * plus the exact `playbackRate` gate is the proof the setting drives

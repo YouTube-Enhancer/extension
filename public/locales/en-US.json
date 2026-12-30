@@ -264,6 +264,10 @@
 					"confirmAlert": "This will permanently delete all saved video history for this extension. Continue?",
 					"success": "Watch history cleared."
 				},
+				"clearShownCounts": {
+					"confirmAlert": "This will permanently delete the shown-video counts for this extension. Videos hidden for being shown repeatedly will become visible again. Continue?",
+					"success": "Shown-video counts cleared."
+				},
 				"featureMenu": {
 					"openType": {
 						"select": {
@@ -991,6 +995,27 @@
 					}
 				}
 			},
+			"hideWatchedVideos": {
+				"enable": {
+					"label": "Hide watched videos",
+					"title": "Hides videos you have already watched, based on the red progress bar on their thumbnails, on feed pages and in watch-page recommendations, and videos shown many times without being clicked when that option is on"
+				},
+				"settings": {
+					"minWatchedPercent": {
+						"label": "Minimum watched percent",
+						"title": "Hides videos whose progress bar reaches at least this percent. 95 hides only finished videos; 1 hides any video with a progress bar"
+					},
+					"shownThreshold": {
+						"label": "Hide videos shown repeatedly",
+						"title": "Hides videos shown at least this many times without being clicked. 0 turns this off (default). Clicking a video or starting to watch it clears its count"
+					},
+					"resetShownCounts": {
+						"label": "Reset shown-video counts",
+						"title": "Forgets every video's shown count, bringing back videos hidden only for being shown repeatedly"
+					}
+				},
+				"title": "Hide watched videos settings"
+			},
 			"keywordBlocklist": {
 				"enable": {
 					"label": "Enable keyword blocklist",
@@ -1144,6 +1169,21 @@
 						"select": {
 							"label": "Player speed",
 							"title": "The speed to set the video to"
+						}
+					},
+					"kindSpeeds": {
+						"title": "Speed overrides for specific video types. A per-channel speed still wins over these, and they win over the default speed. Set a kind to 0 to not override it."
+					},
+					"musicSpeed": {
+						"select": {
+							"label": "Music video speed",
+							"title": "The speed to set music videos to."
+						}
+					},
+					"shortsSpeed": {
+						"select": {
+							"label": "Shorts speed",
+							"title": "The speed to set Shorts to."
 						}
 					},
 					"channelSpeeds": {

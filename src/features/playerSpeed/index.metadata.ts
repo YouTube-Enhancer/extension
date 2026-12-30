@@ -8,6 +8,11 @@ export const metadata = createFeatureMetadata({
 	config: {
 		channelSpeeds: field(z.string(), ""),
 		enabled: field(z.boolean(), false),
+		// Per-kind overrides use 0 as the off sentinel, so 1 stays expressible as an active override
+		// (e.g. Music back to 1x while the default speed is 2x). No Live override: YouTube ignores
+		// playback-rate changes on live streams.
+		musicSpeed: field(z.number(), 0),
+		shortsSpeed: field(z.number(), 0),
 		speed: field(z.number(), 1)
 	},
 	dependencies: { includePages: ["watch", "shorts"] },
@@ -36,6 +41,41 @@ export const metadata = createFeatureMetadata({
 					},
 					step: youtubePlayerSpeedStep,
 					title: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.speed.select.title)
+				},
+				{
+					content: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.kindSpeeds.title),
+					type: "text"
+				},
+				{
+					component: "number",
+					disabledWhen: [{ equals: false, setting: "playerSpeed.enabled" }],
+					id: "playerSpeed.musicSpeed",
+					label: (t) =>
+						t((tr) => tr.settings.sections.playerSpeed.settings.musicSpeed.select.label),
+					max: youtubePlayerMaxSpeed,
+					min: 0,
+					parentSetting: {
+						type: "singular",
+						value: (tr) => tr.settings.sections.playerSpeed.enable.label
+					},
+					step: youtubePlayerSpeedStep,
+					title: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.musicSpeed.select.title)
+				},
+				{
+					component: "number",
+					disabledWhen: [{ equals: false, setting: "playerSpeed.enabled" }],
+					id: "playerSpeed.shortsSpeed",
+					label: (t) =>
+						t((tr) => tr.settings.sections.playerSpeed.settings.shortsSpeed.select.label),
+					max: youtubePlayerMaxSpeed,
+					min: 0,
+					parentSetting: {
+						type: "singular",
+						value: (tr) => tr.settings.sections.playerSpeed.enable.label
+					},
+					step: youtubePlayerSpeedStep,
+					title: (t) =>
+						t((tr) => tr.settings.sections.playerSpeed.settings.shortsSpeed.select.title)
 				},
 				{
 					addLabel: (t) => t((tr) => tr.settings.sections.playerSpeed.settings.channelSpeeds.add),

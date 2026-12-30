@@ -40,30 +40,41 @@ const NumberInput: React.FC<NumberInputProps> = ({
 		i18nInstance: { t }
 	} = useSettings();
 	const [localValue, setLocalValue] = useState<string>(() => value.toString());
+	const [focused, setFocused] = useState(false);
+	// While focused the input owns its text: syncing the committed prop over it would eat
+	// intermediate states like "0." (a trailing decimal point is not a valid number value,
+	// so type="text" sanitizes it away entirely). The prop syncs back on blur.
 	useEffect(() => {
-		setLocalValue(value.toString());
-	}, [value]);
+		if (!focused) setLocalValue(value.toString());
+	}, [value, focused]);
 	const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
 		setLocalValue(e.currentTarget.value);
 		debouncedChange(e.currentTarget.value);
 	};
+	const clamp = (parsed: number): number => {
+		let next = parsed;
+		if (min !== undefined && next < min) next = min;
+		if (max !== undefined && next > max) next = max;
+		return next;
+	};
 	const updateNumber = (action: "down" | "up") => {
-		if (!inputElement.current) return;
-		if (action === "up") inputElement.current.stepUp();
-		if (action === "down") inputElement.current.stepDown();
-		const {
-			current: { value }
-		} = inputElement;
-		setLocalValue(value);
-		debouncedChange(value);
+		const base = parseFloat(localValue);
+		const next = clamp((Number.isNaN(base) ? value : base) + (action === "up" ? step : -step));
+		setLocalValue(next.toString());
+		debouncedChange(next.toString());
 	};
 	const handleChange = (value: string) => {
-		if (min && parseFloat(value) < min) value = min + "";
-		if (max && parseFloat(value) > max) value = max + "";
-		if (!isNaN(parseFloat(value))) {
-			setLocalValue(value);
-			onChange({ currentTarget: { value } } as ChangeEvent<HTMLInputElement>);
-		}
+		const parsed = parseFloat(value);
+		if (Number.isNaN(parsed)) return;
+		onChange({
+			currentTarget: { value: clamp(parsed).toString() }
+		} as ChangeEvent<HTMLInputElement>);
+	};
+	const handleBlur = () => {
+		setFocused(false);
+		handleChange(localValue);
+		const parsed = parseFloat(localValue);
+		setLocalValue(Number.isNaN(parsed) ? value.toString() : clamp(parsed).toString());
 	};
 	const debouncedChange = useDebounceFn(handleChange, 300);
 	const disabledButtonClasses = {
@@ -91,11 +102,11 @@ const NumberInput: React.FC<NumberInputProps> = ({
 						)}
 						disabled={disabled}
 						id={id}
-						max={max}
-						min={min}
+						inputMode="decimal"
+						onBlur={handleBlur}
 						onChange={onInputChange}
+						onFocus={() => setFocused(true)}
 						ref={inputElement}
-						step={step}
 						style={{
 							borderBottomLeftRadius: "0.375rem",
 							borderTopLeftRadius: "0.375rem"

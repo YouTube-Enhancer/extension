@@ -43,7 +43,9 @@ export const fixtureCapabilities = [
 	"translateComments",
 	"videoHistory",
 	"monoAudio",
-	"multiLanguageAudio"
+	"multiLanguageAudio",
+	// A video whose player-response microformat category is "Music" (probed: dQw4w9WgXcQ).
+	"musicCategory"
 ] as const;
 
 export type FixtureCapabilities = (typeof fixtureCapabilities)[number];
@@ -354,6 +356,34 @@ const capabilityChecks: Record<FixtureCapabilities, CapabilityCheck> = {
 			return (await readOffer()) === "no-api"
 				? "the player exposes no audio track API"
 				: "the video offers no non-auto-dubbed es-419 track alongside its original";
+		}
+	},
+	// The player-response microformat category the playerSpeed music override keys on
+	// (`microformat.playerMicroformatRenderer.category`); polled because the response lands
+	// after player-ready on a cold load.
+	musicCategory: async (page) => {
+		const readCategory = () =>
+			page.evaluate(() => {
+				// tsx (esbuild keepNames) injects `__name(...)` around the named helper below; specs
+				// never see this (Playwright's transform doesn't keep names) but the tsx-run demo
+				// driver does — the identity shim is a no-op wherever __name already resolves.
+				(window as unknown as { __name?: (fn: unknown) => unknown }).__name ??= (fn) => fn;
+				const player = document.querySelector<
+					HTMLDivElement & {
+						getPlayerResponse?: () => {
+							microformat?: { playerMicroformatRenderer?: { category?: string } };
+						};
+					}
+				>("div#movie_player");
+				return (
+					player?.getPlayerResponse?.().microformat?.playerMicroformatRenderer?.category ?? null
+				);
+			});
+		try {
+			await expect.poll(() => readCategory(), { intervals: [1000], timeout: 15_000 }).toBe("Music");
+			return null;
+		} catch {
+			return `the video's player-response category is not "Music" (read ${JSON.stringify(await readCategory())})`;
 		}
 	},
 	// The designated paid-promotion video: the disclosure chip only shows

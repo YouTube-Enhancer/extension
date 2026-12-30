@@ -108,7 +108,9 @@ export const pageFixtures: Record<PageType, VideoFixture[]> = {
 	],
 	watch: [
 		{
-			capabilities: ["ambientMode", "captions", "playlistLength"],
+			// "musicCategory" is probed on the bare video (microformat category "Music"); the list
+			// param does not change the category the player response reports.
+			capabilities: ["ambientMode", "captions", "musicCategory", "playlistLength"],
 			url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=UUuAXFkgsw1L7xaCfnd5JJOw"
 		},
 		{
