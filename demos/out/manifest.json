@@ -256,14 +256,14 @@
       "id": "customFontFamily",
       "kind": "video",
       "pageType": "home",
-      "recordedAt": "2026-12-30T00:20:03.543Z",
+      "recordedAt": "2026-12-30T08:23:51.977Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
-      "scenarioHash": "7b0cd3186564c808e5276b57c890d93717fd9968d72bcb453cf79bd8ca091afc",
+      "scenarioHash": "2d73bc2268925af23914aedb9dbca2c419f7e6749407378a4a5805e36c869735",
       "siteKey": "custom-font-family",
-      "startOffsetMs": 5303,
+      "startOffsetMs": 4586,
       "video": "raw/customFontFamily.video.webm"
     },
     {
