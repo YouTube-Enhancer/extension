@@ -186,6 +186,7 @@ export type configuration = {
 	hideOfficialArtistVideosFromHomePage: { enabled: boolean };
 	hidePaidPromotionBanner: { enabled: boolean };
 	hidePlayables: { enabled: boolean };
+	hidePlayButtonTooltip: { enabled: boolean };
 	hidePlaylistRecommendations: { enabled: boolean };
 	hidePlaylistRecommendationsFromHomePage: { enabled: boolean };
 	hidePosts: { enabled: boolean };

@@ -1,0 +1,24 @@
+/*
+ * Issue #1323: hovering the play button, then blurring the window (Super key) and refocusing
+ * leaves the tooltip on screen after #movie_player gains ytp-autohide. Autohide drops
+ * pointer-events on the chrome, so :hover ends without a real pointer-leave for YouTube's
+ * tooltip to react to, and the tooltip element stays visible.
+ *
+ * Probe (Playwright, watch page, hovering .ytp-play-button): YouTube keeps a single shared
+ * .ytp-tooltip element as a direct child of #movie_player (not a descendant of the button),
+ * swapping its classes/text/inline position per control - observed "PauseK" with classes
+ * `ytp-tooltip ytp-bottom`, inline `top/left/max-width`, computed display block / opacity 1,
+ * unchanged after forcing #movie_player.ytp-autohide. Because the element is shared, CSS
+ * cannot single out the play-button instance; scoping to the autohide state hides whichever
+ * control tooltip is stuck, exactly when the controls themselves are gone.
+ *
+ * The two exclusions are other features' tooltips that reuse .ytp-tooltip: our own button
+ * tooltips (.yte-button-tooltip, src/utils/dom/tooltip.ts) and the chapter/progress-bar
+ * tooltip (.ytp-tooltip-progress-bar-style). A bare .ytp-tooltip rule would hide those too.
+ */
+body.yte-hide-play-button-tooltip {
+	#movie_player.ytp-autohide
+		.ytp-tooltip:not(.yte-button-tooltip):not(.ytp-tooltip-progress-bar-style) {
+		display: none !important;
+	}
+}

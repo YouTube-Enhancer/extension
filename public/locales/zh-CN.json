@@ -759,6 +759,12 @@
 							"title": "隐藏所有可播放内容"
 						}
 					},
+					"hidePlayButtonTooltip": {
+						"enable": {
+							"label": "Hide play button tooltip",
+							"title": "Hides the play button tooltip when the player controls auto-hide, so it does not stay on screen after the controls fade away"
+						}
+					},
 					"hidePlaylistRecommendationsFromHomePage": {
 						"enable": {
 							"label": "从主页隐藏播放列表",

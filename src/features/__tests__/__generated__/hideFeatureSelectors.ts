@@ -79,6 +79,12 @@ export const hideFeatureSelectors = {
 		bodyClass: "yte-hide-playables",
 		selectors: ['ytd-rich-section-renderer:has(a[href="/playables"])']
 	},
+	hidePlayButtonTooltip: {
+		bodyClass: "yte-hide-play-button-tooltip",
+		selectors: [
+			"#movie_player.ytp-autohide .ytp-tooltip:not(.yte-button-tooltip):not(.ytp-tooltip-progress-bar-style)"
+		]
+	},
 	hidePlaylistRecommendations: {
 		bodyClass: "yte-hide-playlist-recommendations",
 		selectors: [
