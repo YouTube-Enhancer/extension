@@ -1,5 +1,5 @@
 import type { FeatureKeys } from "@/src/features/_registry/types";
-import type { ButtonPlacement, FullscreenPlacement } from "@/src/types";
+import type { ButtonPlacement, FullscreenPlacement, Nullable } from "@/src/types";
 
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 
@@ -17,7 +17,7 @@ export function resolveButtonConfig(
 	config: unknown,
 	featureId: FeatureKeys,
 	buttonName: string
-): ButtonConfigSlice | null {
+): Nullable<ButtonConfigSlice> {
 	if (!config || typeof config !== "object") return null;
 	const meta = metadataRegistry.get(featureId);
 	if (!meta?.button) return null;

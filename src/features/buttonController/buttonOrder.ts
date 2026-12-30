@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import { metadataRegistry } from "@/src/features/_registry/featureMetadataRegistry";
 
 /**
@@ -55,7 +57,7 @@ export function insertInButtonOrder(
 	buttonName: string
 ): boolean {
 	const key = getButtonOrderKey(buttonName);
-	let lastTagged: Element | null = null;
+	let lastTagged: Nullable<Element> = null;
 	for (const child of Array.from(container.children)) {
 		const siblingName = child.getAttribute(buttonOrderAttribute);
 		if (!siblingName) continue;
