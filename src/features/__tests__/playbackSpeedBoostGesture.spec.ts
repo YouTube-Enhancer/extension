@@ -145,6 +145,21 @@ test.describe("playbackSpeedBoostGesture", () => {
 			await expectHeldRate(page, x + 100, x + 400, y, boosted);
 			await page.mouse.up();
 			await expectRate(page, baseline);
+			// A late native session-end write (YouTube restoring the rate it snapshot mid-drag,
+			// landing after our restore) must not stick: the delayed re-assert puts the
+			// baseline back. Simulated twice: once immediately, and once after 2.5s (past the
+			// original 1800ms check - the real-Chrome recurrence landed that late).
+			await page.evaluate(() => {
+				const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
+				if (video) video.playbackRate = 2;
+			});
+			await expectRate(page, baseline);
+			await page.waitForTimeout(2500);
+			await page.evaluate(() => {
+				const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
+				if (video) video.playbackRate = 2;
+			});
+			await expectRate(page, baseline);
 		});
 		test(`dragging left decays toward the floor speed on ${pageType}`, async ({ page }) => {
 			await navigateToPageType(page, pageType);
@@ -411,6 +426,43 @@ test.describe("playbackSpeedBoostGesture", () => {
 		await page.mouse.up();
 		await expect.poll(() => readRate(page), { timeout: 2000 }).toBe(baseline);
 	});
+	// The native hold badge always announces YouTube's own 2x; while a drag drives the speed,
+	// the feature hides it from the press itself (no flash of the stale "2x" when the pill
+	// spawns) and the center OSD is the drag speed readout. Dec 2026 user direction: hide the
+	// pill aggressively rather than mimicking it with a synthetic one.
+	test(`hides the native hold badge while dragging on ${watch}`, async ({ page }) => {
+		await navigateToPageType(page, watch);
+		await enableFeature(page, "playbackSpeedBoostGesture.enabled");
+		await waitForYoutubePlayerReady(page, watch);
+
+		const baseline = await readRate(page);
+		const boosted = Number((baseline + 10 * DEFAULT_STEP).toFixed(2));
+		const { x, y } = await pressPointOnVideo(page);
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x + 100, y, { steps: 10 });
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.body.classList.contains("yte-playback-speed-boost-gesture-active")
+				)
+			)
+			.toBe(true);
+		await expect(page.locator(".ytp-unified-seek-wrapper")).toBeHidden();
+		await expectHeldRate(page, x + 100, x + 400, y, boosted);
+		// Well past the pill's spawn window the badge is still hidden (not just pre-spawn).
+		await expect(page.locator(".ytp-unified-seek-wrapper")).toBeHidden();
+		await page.mouse.up();
+		await expectRate(page, baseline);
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.body.classList.contains("yte-playback-speed-boost-gesture-active")
+				)
+			)
+			.toBe(false);
+	});
+
 	test(`keeps working after a visit to a non-target page on ${watch}`, async ({ page }) => {
 		await navigateToPageType(page, watch);
 		await enableFeature(page, "playbackSpeedBoostGesture.enabled");

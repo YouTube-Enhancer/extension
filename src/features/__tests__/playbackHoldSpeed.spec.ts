@@ -12,7 +12,6 @@ const { home, watch } = pageTypeRecord;
 const nonTargetPage = resolveNonTargetPage(metadata.dependencies) ?? home;
 
 const VIDEO_SELECTOR = "video.html5-main-video";
-const HOLDING_CLASS = "yte-playback-hold-speed-active";
 
 /** Starts playback explicitly rather than assuming the fixture autoplays (holds only apply while playing). */
 async function ensurePlaying(page: Page): Promise<void> {
@@ -113,13 +112,19 @@ test.describe("playbackHoldSpeed", () => {
 		await expect
 			.poll(async () => (await readOnScreenDisplayState(page))?.painted ?? 0)
 			.toBeGreaterThan(0);
-		// YouTube's native hold badge always announces its own 2x; while the custom speed is on
-		// screen the feature hides it (the OSD above is the truthful readout).
+		// YouTube's native hold badge always announces its own 2x; the feature overwrites its
+		// text with the configured speed instead of hiding it (probed: YouTube never rewrites
+		// the text during the session), so the pill itself reads the truth.
 		await expect
-			.poll(() => page.evaluate((cls) => document.body.classList.contains(cls), HOLDING_CLASS))
-			.toBe(true);
-		await expect(page.locator(".ytp-unified-seek-wrapper")).toBeHidden({ timeout: 10000 });
-		await expect(page.locator(".ytp-speedmaster-overlay")).toBeHidden({ timeout: 10000 });
+			.poll(
+				() =>
+					page.evaluate(
+						() => document.querySelector(".ytp-unified-seek-text")?.textContent?.trim() ?? null
+					),
+				{ timeout: 10000 }
+			)
+			.toBe("3.5x");
+		await expect(page.locator(".ytp-unified-seek-wrapper")).toBeVisible();
 		// The OSD readout must stay up for the whole hold, not fade out after the manager's hide
 		// time while the pointer sits still (Dec 2026 user report): wait past the fade, still
 		// holding, and require it painted again.
@@ -136,9 +141,20 @@ test.describe("playbackHoldSpeed", () => {
 		await expect.poll(() => readRate(page), { timeout: 10000 }).toBe(3.5);
 		await page.mouse.up();
 		await expect.poll(() => readRate(page), { timeout: 10000 }).toBe(baseline);
-		await expect
-			.poll(() => page.evaluate((cls) => document.body.classList.contains(cls), HOLDING_CLASS))
-			.toBe(false);
+		// Same late-write guard as the drag gesture: a native session-end write landing after
+		// our restore must not stick at 2x - simulated again after 2.5s (past the original
+		// 1800ms check) for the real-Chrome recurrence.
+		await page.evaluate(() => {
+			const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
+			if (video) video.playbackRate = 2;
+		});
+		await expect.poll(() => readRate(page), { timeout: 10000 }).toBe(baseline);
+		await page.waitForTimeout(2500);
+		await page.evaluate(() => {
+			const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
+			if (video) video.playbackRate = 2;
+		});
+		await expect.poll(() => readRate(page), { timeout: 10000 }).toBe(baseline);
 	});
 
 	test(`press-and-hold can slow playback below 1x on ${watch}`, async ({ page }) => {
@@ -194,6 +210,16 @@ test.describe("playbackHoldSpeed", () => {
 		await page.mouse.move(x + 15, y, { steps: 3 });
 		await page.waitForTimeout(1200);
 		expect(await readRate(page)).not.toBe(3.5);
+		// The cancelled hold hands the badge back to YouTube's native text.
+		await expect
+			.poll(
+				() =>
+					page.evaluate(
+						() => document.querySelector(".ytp-unified-seek-text")?.textContent?.trim() ?? null
+					),
+				{ timeout: 10000 }
+			)
+			.toBe("2x");
 		await page.mouse.up();
 		await expect.poll(() => readRate(page), { timeout: 10000 }).toBe(baseline);
 	});

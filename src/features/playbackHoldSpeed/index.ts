@@ -1,12 +1,9 @@
-import "./index.css";
-
 import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
 import { setPlayerSpeed } from "@/src/features/playerSpeed";
-import { modifyElementClassList } from "@/src/utils/dom/classList";
 import { getOSDConfig, showOSD } from "@/src/utils/osd";
 import { isShortsPage } from "@/src/utils/url";
 
@@ -34,17 +31,21 @@ const HOLD_DELAY_MS = 600;
 // delay, and cancelling on that made the custom hold silently never apply on real hardware while
 // passing every synthetic-mouse spec (Dec 2026 user report).
 const HOLD_MOVE_THRESHOLD_PX = 10;
-// Body class held while the custom hold speed is on screen; the stylesheet hides YouTube's native
-// "2x" hold badge under it (see index.css). At exactly the native speed the badge is accurate, so
-// the class is only applied when the configured hold speed differs from it.
-const HOLDING_CLASS = "yte-playback-hold-speed-active";
+// YouTube's native hold badge (`.ytp-unified-seek-text`, the pill at the scrubber, plus the
+// `.ytp-speedmaster-label` edu overlay) always announces the native 2x. Instead of hiding it,
+// the feature overwrites its text with the configured speed from the moment the press starts
+// (probed Dec 2026: YouTube writes the text once at session start and never rewrites it during
+// the session, so an overwrite sticks; the pill then collapses on its own after ~1s like stock).
+// At exactly the native speed the badge is already accurate, so no override runs then.
 const NATIVE_HOLD_SPEED = 2;
+const BADGE_TEXT_SELECTORS = [".ytp-unified-seek-text", ".ytp-speedmaster-label"];
 
 const {
 	defaults: { holdSpeed: defaultHoldSpeed }
 } = metadata;
 
 let activeHold: Nullable<ActiveHold> = null;
+let badgeObserver: Nullable<MutationObserver> = null;
 let holdGeneration = 0;
 let holdSpeed = defaultHoldSpeed;
 let holdTimer: Nullable<number> = null;
@@ -66,6 +67,16 @@ function addHoldListeners() {
 	eventManager.addEventListener(window, "blur", () => handleMouseUp(), metadata.id);
 }
 
+/** Writes the configured speed into YouTube's native hold badge text elements, if they differ. */
+function applyBadgeText() {
+	const formatted = `${holdSpeed}x`;
+	for (const selector of BADGE_TEXT_SELECTORS) {
+		for (const el of document.querySelectorAll<HTMLElement>(selector)) {
+			if (el.textContent?.trim() !== formatted) el.textContent = formatted;
+		}
+	}
+}
+
 /**
  * Applies the configured hold speed through the serialized queue and OSD. Only a playing video is
  * sped up: on a paused player the press is YouTube's click-to-play, not a hold (YouTube still runs
@@ -79,7 +90,7 @@ function applyHold(generation: number) {
 	activeHold.applied = true;
 	manageOSD(holdSpeed);
 	queueSpeedUpdate(holdSpeed, generation);
-	syncNativeHoldBadge();
+	applyBadgeText();
 	startHoldOsdRefresh();
 }
 
@@ -130,6 +141,7 @@ function handleMouseDown(event: MouseEvent) {
 		startY: event.clientY
 	};
 	scheduleHold(holdGeneration);
+	startBadgeOverride();
 }
 
 /**
@@ -143,9 +155,13 @@ function handleMouseMove(event: MouseEvent) {
 	const { startX, startY } = activeHold;
 	if (Math.hypot(event.clientX - startX, event.clientY - startY) <= HOLD_MOVE_THRESHOLD_PX) return;
 	clearHoldTimer();
-	if (activeHold.applied && activeHold.displayOwnsHold) {
+	if (!activeHold.applied) {
+		// Cancelled before applying: hand the badge back to YouTube's native text (the drag
+		// gesture, if enabled, overwrites it with the drag speed on its next write).
+		stopBadgeOverride(true);
+	} else if (activeHold.displayOwnsHold) {
 		activeHold.displayOwnsHold = false;
-		syncNativeHoldBadge();
+		stopBadgeOverride(true);
 		stopHoldOsdRefresh();
 	}
 }
@@ -158,10 +174,8 @@ function handleMouseMove(event: MouseEvent) {
 function handleMouseUp(event?: MouseEvent, showRevertOSD = true) {
 	clearHoldTimer();
 	stopHoldOsdRefresh();
-	if (!activeHold) {
-		setHoldingClass(false);
-		return;
-	}
+	stopBadgeOverride(false);
+	if (!activeHold) return;
 
 	const { applied, initialSpeed } = activeHold;
 	if (applied && Boolean(event && getPlayerTarget(event))) {
@@ -174,11 +188,11 @@ function handleMouseUp(event?: MouseEvent, showRevertOSD = true) {
 	}
 	activeHold = null;
 	holdGeneration++;
-	syncNativeHoldBadge();
 	if (applied) {
 		pendingRestorationSpeed = initialSpeed;
 		if (showRevertOSD) manageOSD(initialSpeed);
 		queueSpeedUpdate(initialSpeed, holdGeneration, true);
+		scheduleRestoreChecks(initialSpeed, holdGeneration);
 	}
 }
 
@@ -261,12 +275,42 @@ function scheduleHold(generation: number) {
 	}, HOLD_DELAY_MS);
 }
 
-/** Toggles the body class that hides YouTube's native hold badge (see index.css). */
-function setHoldingClass(active: boolean) {
-	modifyElementClassList(active ? "add" : "remove", {
-		className: HOLDING_CLASS,
-		element: document.body
+/**
+ * Silently re-asserts the pre-hold baseline shortly after release, for the same reason as the
+ * drag gesture's version: YouTube's native session end can write its snapshot rate after our
+ * restore (its snapshot is taken when its session initializes, which in some browsers is
+ * after our apply). Generation-guarded; see playbackSpeedBoostGesture's copy for details.
+ */
+function scheduleRestoreChecks(initialSpeed: number, generation: number) {
+	// Window extended to 6s for the same late native session-end write as the drag gesture's
+	// version (Dec 2026 recurrence in real Chrome past the old 1800ms check).
+	for (const delay of [700, 1800, 3500, 6000]) {
+		window.setTimeout(() => {
+			if (generation !== holdGeneration || activeHold) return;
+			const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
+			if (video && video.playbackRate !== initialSpeed) {
+				queueSpeedUpdate(initialSpeed, generation, true);
+			}
+		}, delay);
+	}
+}
+
+/**
+ * Watches the player for YouTube's native hold badge spawning and overwrites its speed text
+ * with the configured hold speed from the first frame it exists, so the pill never flashes
+ * the native "2x" (Dec 2026 user report). Started on mousedown, before the native session
+ * begins; at the native speed itself there is nothing to override.
+ */
+function startBadgeOverride() {
+	stopBadgeOverride(false);
+	if (holdSpeed === NATIVE_HOLD_SPEED) return;
+	const player = document.querySelector("#movie_player");
+	if (!player) return;
+	applyBadgeText();
+	badgeObserver = new MutationObserver(() => {
+		applyBadgeText();
 	});
+	badgeObserver.observe(player, { characterData: true, childList: true, subtree: true });
 }
 
 /**
@@ -280,6 +324,7 @@ function startHoldOsdRefresh() {
 	holdOsdInterval = window.setInterval(() => {
 		if (!activeHold?.applied || !activeHold.displayOwnsHold) return;
 		manageOSD(holdSpeed);
+		applyBadgeText();
 		// Re-assert after a late native write: YouTube's own hold timer can land after ours in
 		// some browsers and snap the rate back to 2 mid-hold (Dec 2026 user report: rate and
 		// badge stuck at the native 2x despite the custom hold applying in Chromium probes).
@@ -288,6 +333,23 @@ function startHoldOsdRefresh() {
 			queueSpeedUpdate(holdSpeed, activeHold.generation);
 		}
 	}, 700);
+}
+
+/**
+ * Stops watching the badge. With `restore`, any text we overwrote is put back to the native
+ * "2x" (used when a drag takes over mid-hold and YouTube's session continues at native speed);
+ * on press end the session ends anyway, so no restore is needed.
+ */
+function stopBadgeOverride(restore: boolean) {
+	badgeObserver?.disconnect();
+	badgeObserver = null;
+	if (!restore) return;
+	const formatted = `${holdSpeed}x`;
+	for (const selector of BADGE_TEXT_SELECTORS) {
+		for (const el of document.querySelectorAll<HTMLElement>(selector)) {
+			if (el.textContent?.trim() === formatted) el.textContent = `${NATIVE_HOLD_SPEED}x`;
+		}
+	}
 }
 
 /**
@@ -317,17 +379,6 @@ function stopHoldOsdRefresh() {
 	}
 }
 
-/**
- * Keeps the native-badge body class in step with the applied hold: present only while the custom
- * hold owns the display at a speed other than YouTube's own 2x, so the badge never contradicts the
- * OSD (and returns the moment the hold ends, the setting returns to 2 mid-hold, or a drag takes over).
- */
-function syncNativeHoldBadge() {
-	setHoldingClass(
-		Boolean(activeHold?.applied && activeHold.displayOwnsHold) && holdSpeed !== NATIVE_HOLD_SPEED
-	);
-}
-
 export default createFeature({
 	...metadata,
 	onConfigChange: ({ holdSpeed: nextHoldSpeed }) => {
@@ -336,7 +387,8 @@ export default createFeature({
 		if (activeHold?.applied) {
 			manageOSD(holdSpeed);
 			queueSpeedUpdate(holdSpeed, activeHold.generation);
-			syncNativeHoldBadge();
+			applyBadgeText();
+			startBadgeOverride();
 			startHoldOsdRefresh();
 		}
 	},

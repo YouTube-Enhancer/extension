@@ -1,9 +1,12 @@
+import "./index.css";
+
 import type { YouTubePlayerDiv } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
 import { setPlayerSpeed } from "@/src/features/playerSpeed";
+import { modifyElementClassList } from "@/src/utils/dom/classList";
 import { clamp, round } from "@/src/utils/math";
 import { getOSDConfig, showOSD } from "@/src/utils/osd";
 import { getMinSpeed } from "@/src/utils/speed";
@@ -21,6 +24,12 @@ interface ActiveGesture {
 
 const DISPLACEMENT_INTERVAL = 10;
 const MAX_SPEED = 16;
+// Body class held while a drag gesture is in progress, from mousedown: the stylesheet
+// hides YouTube's native hold badge under it (see index.css), so the pill never flashes
+// its stale "2x" over a drag-boosted rate - the center OSD is the drag speed readout
+// (the original plan; a synthetic pill mimicking the native one was tried and scrapped
+// Dec 2026 as fiddly against the player's own session styling).
+const GESTURE_ACTIVE_CLASS = "yte-playback-speed-boost-gesture-active";
 
 const {
 	defaults: { speed: defaultGestureSpeed }
@@ -83,6 +92,9 @@ function handleMouseDown(event: MouseEvent) {
 		lastAppliedSpeed: currentSpeed,
 		startX: event.clientX
 	};
+	// Hide the native badge from the press itself: it spawns ~200-500ms in, and applying the
+	// class only on first drag write would flash its stale "2x" first.
+	setGestureActiveClass(true);
 }
 
 /**
@@ -116,6 +128,7 @@ function handleMouseMove(event: MouseEvent) {
  * the pointer actually moved, and queues a revert to the pre-gesture speed.
  */
 function handleMouseUp(event?: MouseEvent, showRevertOSD = true) {
+	setGestureActiveClass(false);
 	if (!activeGesture) return;
 
 	const { hasMoved, initialSpeed } = activeGesture;
@@ -133,6 +146,7 @@ function handleMouseUp(event?: MouseEvent, showRevertOSD = true) {
 		pendingRestorationSpeed = initialSpeed;
 		if (showRevertOSD) manageOSD(initialSpeed);
 		queueSpeedUpdate(initialSpeed, gestureGeneration, true);
+		scheduleRestoreChecks(initialSpeed, gestureGeneration);
 	}
 }
 
@@ -201,6 +215,37 @@ function resetGestureState() {
 		osdAnimationFrame = null;
 	}
 	pendingOSDSpeed = null;
+}
+
+/**
+ * Silently re-asserts the pre-drag baseline shortly after release. YouTube's own unified-seek
+ * session snapshots the rate partway into a slow drag (whenever its session initializes) and
+ * restores THAT value at session end - after our immediate restore write - so a slow drag
+ * through 2x leaves playback (and the persisted speed setting) stuck at 2x while the OSD
+ * already showed the correct revert (Dec 2026 user recording, frame-by-frame). The checks
+ * are generation-guarded: a new press supersedes them, and a user speed change made through
+ * YouTube's own menu in between would also win only if it lands after the last check.
+ */
+function scheduleRestoreChecks(initialSpeed: number, generation: number) {
+	// The window extends to 6s: in a real Chrome session the native session-end write can
+	// land well past 2s (Dec 2026 recurrence after the 700/1800ms checks were in place).
+	for (const delay of [700, 1800, 3500, 6000]) {
+		window.setTimeout(() => {
+			if (generation !== gestureGeneration || activeGesture) return;
+			const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
+			if (video && video.playbackRate !== initialSpeed) {
+				queueSpeedUpdate(initialSpeed, generation, true);
+			}
+		}, delay);
+	}
+}
+
+/** Toggles the body class that hides YouTube's native hold badge during a drag (see index.css). */
+function setGestureActiveClass(active: boolean) {
+	modifyElementClassList(active ? "add" : "remove", {
+		className: GESTURE_ACTIVE_CLASS,
+		element: document.body
+	});
 }
 
 /**
