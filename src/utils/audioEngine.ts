@@ -1,5 +1,7 @@
 import type { Nullable } from "@/src/types";
 
+import { browserColorLog } from "@/src/utils/logging";
+
 export interface AudioEngine {
 	context: AudioContext;
 	input: AudioNode;
@@ -29,7 +31,22 @@ export function getAudioEngine(video?: HTMLMediaElement): Nullable<AudioEngine> 
 	// If engine exists but the video changed, destroy the old one
 	if (engine) destroyAudioEngine();
 	const context = createAudioContext();
-	const source = context.createMediaElementSource(player);
+	let source: MediaElementAudioSourceNode;
+	try {
+		source = context.createMediaElementSource(player);
+	} catch {
+		// An element can only ever carry one MediaElementSourceNode: if anything
+		// connected it first (the demo audio tap, a competing audio extension, or
+		// an engine this page already destroyed), creating another throws
+		// InvalidStateError. Degrade to no engine (callers null-check) instead of
+		// throwing uncaught into feature code.
+		void context.close();
+		browserColorLog(
+			"Audio engine unavailable: media element already connected to an audio source",
+			"FgRed"
+		);
+		return null;
+	}
 	const volumeGain = context.createGain();
 	volumeGain.gain.value = 1;
 	source.connect(volumeGain);
