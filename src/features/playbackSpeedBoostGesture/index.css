@@ -1,0 +1,13 @@
+/*
+ * While a speed drag gesture is in progress (body class from mousedown), hide YouTube's
+ * native hold badge (`.ytp-unified-seek-wrapper`, the pill at the scrubber, plus the
+ * `.ytp-speedmaster-overlay` education overlay). The badge always announces the native
+ * 2x, which contradicts the drag-boosted rate; the center OSD is the drag speed readout.
+ * Applying the class from the press itself (not the first drag write) means the pill
+ * never flashes its stale "2x" before being hidden - it spawns ~200-500ms into a press
+ * (probed Dec 2026), by which time this rule already covers it.
+ */
+body.yte-playback-speed-boost-gesture-active .ytp-unified-seek-wrapper,
+body.yte-playback-speed-boost-gesture-active .ytp-speedmaster-overlay {
+	display: none !important;
+}

@@ -2631,14 +2631,14 @@
       "id": "speedBoostGesture",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-30T01:27:22.294Z",
+      "recordedAt": "2026-12-30T05:37:15.159Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
-      "scenarioHash": "0f46262875c6b841b29bda1b63676d565998e522648e6f68a317ccbae7b4e420",
+      "scenarioHash": "bb6147d72a1a5a556c3f483feb112c81b4cfda89e6833df7b2679c0aa2841f0c",
       "siteKey": "playback-speed-boost-gesture",
-      "startOffsetMs": 7033,
+      "startOffsetMs": 4182,
       "video": "raw/speedBoostGesture.video.webm"
     },
     {
