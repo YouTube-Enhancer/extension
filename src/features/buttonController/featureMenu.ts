@@ -266,6 +266,9 @@ export function setupFeatureMenuEventListeners(
 	const showFeatureMenu = () => {
 		if (menuVisible) return;
 		menuVisible = true;
+		// Re-measure at open: a position taken while the button was hidden or the controls were
+		// mid-re-render otherwise sticks until the next resize.
+		updateFeatureMenuPosition();
 		adjustAdsContainerStyles(true);
 		bottomControls.style.opacity = "1";
 		featureMenu.style.visibility = "visible";
@@ -412,37 +415,27 @@ async function createFeatureMenuButton(): Promise<boolean> {
 	if (!playerContainer) return false;
 	playerContainer.insertAdjacentElement("afterbegin", featureMenu);
 
-	const updateMenuPosition = () => {
-		const buttonRect = featureMenuButton.getBoundingClientRect();
-		const playerRect = playerContainer.getBoundingClientRect();
-		const { offsetWidth: menuWidth } = featureMenu;
-		const buttonCenterX = buttonRect.x - playerRect.x + buttonRect.width / 2;
-		const anchorRatio = 0.6556;
-		const anchorOffset = menuWidth * anchorRatio;
-		const left = buttonCenterX - anchorOffset;
-		featureMenu.style.left = `${left}px`;
-	};
-	updateMenuPosition();
+	updateFeatureMenuPosition();
 	const resizeObserver = new ResizeObserver(() => {
-		requestAnimationFrame(updateMenuPosition);
+		requestAnimationFrame(updateFeatureMenuPosition);
 	});
 	resizeObserver.observe(playerContainer);
-	window.addEventListener("resize", updateMenuPosition);
-	window.addEventListener("yte-feature-menu-resized", updateMenuPosition);
+	window.addEventListener("resize", updateFeatureMenuPosition);
+	window.addEventListener("yte-feature-menu-resized", updateFeatureMenuPosition);
 
 	const featureMenuConfig = getFeatureMenuConfig();
 	const openType = featureMenuConfig?.openType ?? "click";
 	void waitForAllElements([menuId, menuButtonId]).then(() => {
 		cleanupFeatureMenuListeners = () => {
-			window.removeEventListener("resize", updateMenuPosition);
-			window.removeEventListener("yte-feature-menu-resized", updateMenuPosition);
+			window.removeEventListener("resize", updateFeatureMenuPosition);
+			window.removeEventListener("yte-feature-menu-resized", updateFeatureMenuPosition);
 			resizeObserver.disconnect();
 		};
 		const listenersCleanup = bindFeatureMenuEventListeners(openType);
 		const origCleanup = cleanupFeatureMenuListeners;
 		cleanupFeatureMenuListeners = () => {
-			window.removeEventListener("resize", updateMenuPosition);
-			window.removeEventListener("yte-feature-menu-resized", updateMenuPosition);
+			window.removeEventListener("resize", updateFeatureMenuPosition);
+			window.removeEventListener("yte-feature-menu-resized", updateFeatureMenuPosition);
 			resizeObserver.disconnect();
 			listenersCleanup();
 			origCleanup?.();
@@ -520,6 +513,26 @@ function makeFeatureMenuIcon() {
 function setMenuItemChecked(item: HTMLDivElement, value: boolean) {
 	item.setAttribute("aria-checked", String(value));
 	item.classList.toggle("ytp-menuitem-checked", value);
+}
+
+function updateFeatureMenuPosition() {
+	// Query fresh elements: YouTube re-renders the controls (and with them the button and
+	// player nodes) without recreating this module, so a captured node can be detached.
+	const featureMenuButton = document.querySelector<HTMLButtonElement>(menuButtonId);
+	const playerContainer = document.querySelector<HTMLDivElement>("#movie_player");
+	const featureMenu = getMenu();
+	if (!featureMenuButton || !playerContainer || !featureMenu) return;
+	const buttonRect = featureMenuButton.getBoundingClientRect();
+	const playerRect = playerContainer.getBoundingClientRect();
+	// A display:none button (before the first menu item, or mid-controls-re-render) collapses
+	// to a zero rect at the origin; anchoring to it parks the menu at the player's left edge.
+	if (!buttonRect.width || !playerRect.width) return;
+	const { offsetWidth: menuWidth } = featureMenu;
+	const buttonCenterX = buttonRect.x - playerRect.x + buttonRect.width / 2;
+	const anchorRatio = 0.6556;
+	const anchorOffset = menuWidth * anchorRatio;
+	const left = buttonCenterX - anchorOffset;
+	featureMenu.style.left = `${left}px`;
 }
 
 function updateMenuSize(menu: HTMLDivElement, panel: HTMLDivElement) {

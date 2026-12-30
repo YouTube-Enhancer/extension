@@ -74,6 +74,44 @@ test.describe("buttonController", () => {
 			const featureMenu = page.locator("#yte-feature-menu");
 			await expect(featureMenu).toBeVisible();
 		});
+		test("feature menu should reposition over its button when reopened after its left went stale", async ({
+			page
+		}) => {
+			await navigateToPageType(page, watch);
+			await enableFeature(page, "screenshotButton.button.enabled");
+			await setOption(page, "screenshotButton.button.placement", "feature_menu");
+			const featureMenuButton = page.locator("#yte-feature-menu-button");
+			const featureMenu = page.locator("#yte-feature-menu");
+			await expect(featureMenuButton).toBeVisible();
+			await featureMenuButton.click();
+			await expect(featureMenu).toBeVisible();
+			// Simulate the reported stale measurement: the menu anchored at the player left edge
+			// instead of over its button. Closing and reopening must re-measure, not reuse it.
+			await page.evaluate(() => {
+				const menu = document.querySelector<HTMLDivElement>("#yte-feature-menu");
+				if (menu) menu.style.left = "0px";
+			});
+			await page.mouse.move(0, 0);
+			await page.waitForTimeout(200);
+			await featureMenuButton.click();
+			await expect(featureMenu).not.toBeVisible();
+			await featureMenuButton.click();
+			await expect(featureMenu).toBeVisible();
+			// The anchor puts the button center inside the menu's horizontal span (right third);
+			// a stale left at the player edge leaves the button far right of the menu.
+			await expect
+				.poll(
+					async () => {
+						const buttonBox = await featureMenuButton.boundingBox();
+						const menuBox = await featureMenu.boundingBox();
+						if (!buttonBox || !menuBox) return false;
+						const buttonCenterX = buttonBox.x + buttonBox.width / 2;
+						return buttonCenterX >= menuBox.x && buttonCenterX <= menuBox.x + menuBox.width;
+					},
+					{ timeout: 10_000 }
+				)
+				.toBe(true);
+		});
 		test("feature menu item should be added when feature enabled and removed when disabled", async ({
 			page
 		}) => {
