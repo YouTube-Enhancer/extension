@@ -28,14 +28,14 @@
       "id": "autoAmbient",
       "kind": "video",
       "pageType": "watch",
-      "recordedAt": "2026-12-24T03:08:51.687Z",
+      "recordedAt": "2026-12-30T08:20:57.120Z",
       "recordSize": {
         "height": 1080,
         "width": 1920
       },
-      "scenarioHash": "dfe7453316aa23df4b618555cf8d67713ac0cbc31705294b0be0d6c2cc2a6d60",
+      "scenarioHash": "29ad7372542f71397160a23a302d1f062a6c30da2aa7dd4a0538c47db230a57b",
       "siteKey": "automatically-disable-ambient-mode",
-      "startOffsetMs": 3741,
+      "startOffsetMs": 7030,
       "video": "raw/autoAmbient.video.webm"
     },
     {

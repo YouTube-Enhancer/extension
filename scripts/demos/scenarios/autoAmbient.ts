@@ -54,6 +54,42 @@ async function applyAmbientState(page: Page, desired: boolean): Promise<boolean>
 	);
 }
 
+/**
+ * Freezes the playing video on its mid frame, so the enable below clears
+ * the glow from the *identical* frame instead of a moving picture (the
+ * previous cut compared two different frames seconds apart).
+ */
+async function freezeMidFrame(page: Page): Promise<void> {
+	await expect
+		.poll(
+			async () =>
+				page.evaluate(() => {
+					const video = document.querySelector<HTMLVideoElement>("#movie_player video");
+					return video && Number.isFinite(video.duration) ? video.duration : 0;
+				}),
+			{ timeout: 15_000 }
+		)
+		.toBeGreaterThan(3);
+	const duration = await page.evaluate(
+		() => document.querySelector<HTMLVideoElement>("#movie_player video")?.duration ?? 0
+	);
+	await page.evaluate((target) => {
+		const video = document.querySelector<HTMLVideoElement>("#movie_player video");
+		if (!video) return;
+		video.pause();
+		video.currentTime = target;
+	}, duration * 0.5);
+	await expect
+		.poll(
+			async () =>
+				page.evaluate(
+					() => document.querySelector<HTMLVideoElement>("#movie_player video")?.paused ?? null
+				),
+			{ timeout: 5_000 }
+		)
+		.toBe(true);
+}
+
 /** Ambient mode's state: the cinematics attribute the spec reads. */
 async function getAmbientState(page: Page): Promise<boolean | null> {
 	return page.evaluate(() => {
@@ -99,6 +135,9 @@ export const autoAmbient: DemoScenario = {
 	pageType: "watch",
 	requirements: ["ambientMode"],
 	run: async (page) => {
+		// Freeze first: the glow must be read (and held) on the exact frame the
+		// disable below clears it from, or the before/after compare different frames.
+		await freezeMidFrame(page);
 		// Non-vacuity the attribute alone could not give (the earlier
 		// finding was challenged): the glow LAYER itself must be engaged —
 		// the fade canvas above0.3 opacity — and held on camera for a
@@ -111,6 +150,7 @@ export const autoAmbient: DemoScenario = {
 		await showCaption(page, "Switch it on and the glow clears");
 		await enableFeature(page, "automaticallyDisableAmbientMode.enabled");
 		await expect.poll(() => getAmbientState(page), { timeout: 10_000 }).toBe(false);
+		await expect.poll(() => glowOpacity(page), { timeout: 10_000 }).toBeLessThan(0.05);
 		await page.waitForTimeout(2600);
 		await hideCaption(page);
 	},
