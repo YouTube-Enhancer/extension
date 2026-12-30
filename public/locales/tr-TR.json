@@ -793,6 +793,12 @@
 							"title": "Yorumlar altındaki 'Dile Çevir' düğmesini gizler"
 						}
 					},
+					"keepScrubPreviewsVisible": {
+						"enable": {
+							"label": "Keep scrub previews visible after seeking",
+							"title": "Keeps the progress bar preview thumbnail on screen after a seek loads, while your pointer is still over the progress bar"
+						}
+					},
 					"loopButton": {
 						"enable": {
 							"label": "Tekrarlama düğmesi",

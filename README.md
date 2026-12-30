@@ -45,6 +45,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Custom Seek Duration**: Customize the video seek duration
 - **Scrub From The Timeline Start**: Lets you drag the timeline from the very start without opening the guide menu; swiping from the left edge anywhere else still opens the guide
 - **Forward/rewind Buttons**: Adds forward and rewind buttons to the video player
+- **Keep Scrub Previews Visible After Seeking**: Keeps the progress bar preview thumbnail on screen after a seek loads, while your pointer is still over the progress bar
 - **Custom Press-and-hold Speed**: Press and hold the video to play at your chosen speed instead of YouTube's 2x
 - **Playback Speed Boost Gesture**: Mouse-Drag to temporarily boost playback speed
 - **Playback Speed Buttons**: Adds buttons to increase or decrease the playback speed of the video you're watching

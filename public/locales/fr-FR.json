@@ -793,6 +793,12 @@
 							"title": "Masque le bouton 'Traduire en Langue' dans les commentaires"
 						}
 					},
+					"keepScrubPreviewsVisible": {
+						"enable": {
+							"label": "Keep scrub previews visible after seeking",
+							"title": "Keeps the progress bar preview thumbnail on screen after a seek loads, while your pointer is still over the progress bar"
+						}
+					},
 					"loopButton": {
 						"enable": {
 							"label": "Bouton de boucle",
