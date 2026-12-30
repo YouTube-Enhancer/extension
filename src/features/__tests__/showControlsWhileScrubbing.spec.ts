@@ -4,7 +4,7 @@ import { metadata } from "@/src/features/showControlsWhileScrubbing/index.metada
 import { expectBodyWithClass, expectBodyWithoutClass } from "@/src/utils/_tests/assertions";
 import { hasAuthState } from "@/src/utils/_tests/auth";
 import { pageTypeRecord } from "@/src/utils/_tests/constants";
-import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
+import { disableFeature, enableFeature, setFeatureValue } from "@/src/utils/_tests/features";
 import { spaNavigateBack, spaNavigateToHome } from "@/src/utils/_tests/navigation";
 import {
 	loginRequiredPages,
@@ -350,10 +350,170 @@ test.describe("showControlsWhileScrubbing", () => {
 			const { chromeOpacity, controlsOpacity } = await readScrubState(page);
 			expect(chromeOpacity).toBe("1");
 			expect(controlsOpacity).toBe("1");
+			// Past YouTube's autohide point (~2.5s into the hold): the container gets inline
+			// `display: none` while computed opacity still reads 1 under the opacity rule, so
+			// only a visibility (not opacity) assertion catches the chrome actually vanishing
+			// (Dec 2026 user report, hold-speed feature off).
+			await page.waitForTimeout(3000);
+			await expect(page.locator(".ytp-chrome-bottom")).toBeVisible();
+			await expect(page.locator(".ytp-chrome-controls")).toBeVisible();
 		} finally {
 			await page.mouse.up();
 		}
 		await expect.poll(readRate, { timeout: 10000 }).toBe(1);
+	});
+
+	// Coexistence with the custom press-and-hold feature: while its hold is on screen the chrome
+	// stays up even if YouTube drops its unified-seek classes mid-hold (browser-dependent), keyed
+	// on the hold feature's body class instead. The class strip below simulates that drop; the
+	// only rule left matching is the coexistence one.
+	test(`keeps the control row visible during a custom hold even without unified-seek classes on ${watch}`, async ({
+		page
+	}) => {
+		await enterPage(page, watch);
+		await enableFeature(page, "showControlsWhileScrubbing.enabled");
+		await enableFeature(page, "playbackHoldSpeed.enabled");
+		await setFeatureValue(page, "playbackHoldSpeed.holdSpeed", 3.5);
+		await expect(page.locator("#movie_player.ad-showing")).toHaveCount(0, { timeout: 60_000 });
+		const readPaused = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.paused ?? null
+			);
+		if (await readPaused()) await page.keyboard.press("k");
+		await expect.poll(readPaused, { timeout: 10000 }).toBe(false);
+		const readRate = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.playbackRate ?? null
+			);
+		const box = await page.locator("#movie_player").boundingBox();
+		if (!box) throw new Error("the player has no box to hold");
+		await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.45, { steps: 3 });
+		await page.mouse.down();
+		try {
+			await expect.poll(readRate, { timeout: 10000 }).toBe(3.5);
+			const { chromeOpacity, controlsOpacity } = await readScrubState(page);
+			expect(chromeOpacity).toBe("1");
+			expect(controlsOpacity).toBe("1");
+			// Simulate YouTube dropping its unified-seek session mid-hold (and autohide engaging):
+			// strip the session classes every poll and require the chrome still up after a fade
+			// window with none of them back - only the coexistence rule (keyed on the hold
+			// feature's body class) can satisfy that.
+			await expect
+				.poll(
+					async () => {
+						await page.evaluate(() => {
+							const player = document.getElementById("movie_player");
+							player?.classList.remove(
+								"ytp-unified-seek-active",
+								"ytp-unified-seek-hide-controls",
+								"ytp-unified-seek-growing",
+								"ytp-unified-seek-revealed",
+								"seeking-mode",
+								"ytp-progress-bar-hover"
+							);
+							player?.classList.add("ytp-autohide");
+						});
+						await page.waitForTimeout(400);
+						const now = await page.evaluate(() => {
+							const player = document.getElementById("movie_player");
+							const chrome = document.querySelector(".ytp-chrome-bottom");
+							const controls = document.querySelector(".ytp-chrome-controls");
+							return {
+								chromeOpacity: chrome ? getComputedStyle(chrome).opacity : null,
+								controlsOpacity: controls ? getComputedStyle(controls).opacity : null,
+								hasUnified: player?.classList.contains("ytp-unified-seek-hide-controls") ?? false,
+								seekingMode: player?.classList.contains("seeking-mode") ?? false
+							};
+						});
+						return !now.hasUnified &&
+							!now.seekingMode &&
+							now.chromeOpacity === "1" &&
+							now.controlsOpacity === "1"
+							? "1"
+							: "0";
+					},
+					{ timeout: 10000 }
+				)
+				.toBe("1");
+		} finally {
+			await page.mouse.up();
+		}
+		await expect.poll(readRate, { timeout: 10000 }).toBe(1);
+		await disableFeature(page, "playbackHoldSpeed.enabled");
+	});
+
+	// Same guarantee for the speed drag gesture: a press-and-drag on the video surface (the
+	// gesture feature's interaction) keeps the chrome up even with YouTube's session classes
+	// stripped - the pointer-session class is what holds it.
+	test(`keeps the control row visible during a speed-gesture drag even without unified-seek classes on ${watch}`, async ({
+		page
+	}) => {
+		await enterPage(page, watch);
+		await enableFeature(page, "showControlsWhileScrubbing.enabled");
+		await enableFeature(page, "playbackSpeedBoostGesture.enabled");
+		await expect(page.locator("#movie_player.ad-showing")).toHaveCount(0, { timeout: 60_000 });
+		const readPaused = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.paused ?? null
+			);
+		if (await readPaused()) await page.keyboard.press("k");
+		await expect.poll(readPaused, { timeout: 10000 }).toBe(false);
+		const readRate = () =>
+			page.evaluate(
+				() => document.querySelector<HTMLVideoElement>("#movie_player video")?.playbackRate ?? null
+			);
+		const baseline = await readRate();
+		const box = await page.locator("#movie_player").boundingBox();
+		if (!box) throw new Error("the player has no box to drag on");
+		const startX = box.x + box.width * 0.4;
+		const y = box.y + box.height * 0.45;
+		await page.mouse.move(startX, y, { steps: 3 });
+		await page.mouse.down();
+		try {
+			await page.mouse.move(startX + 120, y, { steps: 10 });
+			await expect.poll(readRate, { timeout: 10000 }).toBeGreaterThan(baseline ?? 1);
+			await expect
+				.poll(
+					async () => {
+						await page.evaluate(() => {
+							const player = document.getElementById("movie_player");
+							player?.classList.remove(
+								"ytp-unified-seek-active",
+								"ytp-unified-seek-hide-controls",
+								"ytp-unified-seek-growing",
+								"ytp-unified-seek-revealed",
+								"seeking-mode",
+								"ytp-progress-bar-hover"
+							);
+							player?.classList.add("ytp-autohide");
+						});
+						await page.waitForTimeout(400);
+						const now = await page.evaluate(() => {
+							const player = document.getElementById("movie_player");
+							const chrome = document.querySelector(".ytp-chrome-bottom");
+							const controls = document.querySelector(".ytp-chrome-controls");
+							return {
+								chromeOpacity: chrome ? getComputedStyle(chrome).opacity : null,
+								controlsOpacity: controls ? getComputedStyle(controls).opacity : null,
+								hasUnified: player?.classList.contains("ytp-unified-seek-hide-controls") ?? false,
+								seekingMode: player?.classList.contains("seeking-mode") ?? false
+							};
+						});
+						return !now.hasUnified &&
+							!now.seekingMode &&
+							now.chromeOpacity === "1" &&
+							now.controlsOpacity === "1"
+							? "1"
+							: "0";
+					},
+					{ timeout: 10000 }
+				)
+				.toBe("1");
+		} finally {
+			await page.mouse.up();
+		}
+		await expect.poll(readRate, { timeout: 10000 }).toBe(baseline);
+		await disableFeature(page, "playbackSpeedBoostGesture.enabled");
 	});
 
 	// The includePages gate re-evaluates on yt-navigate hooks: leaving watch drops the class,
