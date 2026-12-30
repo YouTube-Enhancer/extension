@@ -1,4 +1,4 @@
-import type { YouTubePlayerDiv } from "@/src/types";
+import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { getInnertubeClient } from "@/src/utils/youtube";
@@ -82,7 +82,7 @@ export const setupDoubleClickLike = (
 	playerContainer: YouTubePlayerDiv,
 	video: HTMLVideoElement
 ) => {
-	let pendingToggle: null | ReturnType<typeof setTimeout> = null;
+	let pendingToggle: Nullable<ReturnType<typeof setTimeout>> = null;
 	let likeInFlight = false;
 
 	const isCurrentVideo = () =>

@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import "./index.css";
 
 import { createFeature } from "@/src/features/_registry/createFeature";
@@ -17,7 +19,7 @@ let expansionActive = false;
  * the first expansion on a page owns the value and a retry (which re-enters after the flip has
  * landed) never rewrites it to "theater" - that would make the restore click theater back on.
  */
-let theaterBeforeExpansion: boolean | null = null;
+let theaterBeforeExpansion: Nullable<boolean> = null;
 
 /**
  * Automatic theater mode owns the size button while it is enabled: expansion stays dormant

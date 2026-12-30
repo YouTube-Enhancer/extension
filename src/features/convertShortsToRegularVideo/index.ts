@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
@@ -36,8 +38,8 @@ function armClickLayer(): void {
 function claimShortsClick(event: MouseEvent | PointerEvent): void {
 	if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
 		return;
-	const target = event.target as Element | null;
-	const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+	const target = event.target as Nullable<Element>;
+	const anchor = target?.closest?.("a[href]") as Nullable<HTMLAnchorElement>;
 	if (!anchor) return;
 	let url: URL;
 	try {

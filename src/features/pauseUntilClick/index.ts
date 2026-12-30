@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
@@ -41,7 +43,7 @@ function approvePlayerGesture(event: Event): void {
 	if (isInsidePlayer(event.target)) approved = true;
 }
 
-function isInsidePlayer(target: EventTarget | null): boolean {
+function isInsidePlayer(target: Nullable<EventTarget>): boolean {
 	return target instanceof Element && target.closest("#movie_player") !== null;
 }
 

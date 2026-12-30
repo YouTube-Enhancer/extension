@@ -84,7 +84,7 @@ export function createWheelStepper(onSteps: (steps: number) => void): WheelStepp
 	};
 }
 
-let notchPixels: null | number = null;
+let notchPixels: Nullable<number> = null;
 
 export function resetWheelCalibration() {
 	notchPixels = null;

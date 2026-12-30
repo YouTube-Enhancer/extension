@@ -1,9 +1,11 @@
+import type { Nullable } from "@/src/types";
+
 import { createFeature } from "@/src/features/_registry/createFeature";
 
 import { metadata } from "./index.metadata";
 import { isValidFontFamilyList } from "./validateFontFamily";
 
-let styleElement: HTMLStyleElement | null = null;
+let styleElement: Nullable<HTMLStyleElement> = null;
 
 function applyFont(fontFamily: string) {
 	// The value is interpolated into a stylesheet, so only a well-formed family list is accepted:
