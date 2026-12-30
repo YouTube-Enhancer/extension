@@ -1,6 +1,6 @@
 import "./index.css";
 
-import type { YouTubePlayerDiv } from "@/src/types";
+import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
@@ -35,14 +35,14 @@ const {
 	defaults: { speed: defaultGestureSpeed }
 } = metadata;
 
-let activeGesture: ActiveGesture | null = null;
+let activeGesture: Nullable<ActiveGesture> = null;
 let gestureGeneration = 0;
 let gestureSpeed = defaultGestureSpeed;
 let preventNextClick = false;
-let preventNextClickTimeout: null | number = null;
-let pendingRestorationSpeed: null | number = null;
-let pendingOSDSpeed: null | number = null;
-let osdAnimationFrame: null | number = null;
+let preventNextClickTimeout: Nullable<number> = null;
+let pendingRestorationSpeed: Nullable<number> = null;
+let pendingOSDSpeed: Nullable<number> = null;
+let osdAnimationFrame: Nullable<number> = null;
 let speedUpdateQueue = Promise.resolve();
 
 /** Attaches the document and window listeners that drive the drag gesture, all scoped to this feature's id. */
@@ -59,7 +59,7 @@ function addGestureListeners() {
  * Returns the player element the event landed on, or null when the event is outside the player or over a
  * surface the gesture should not capture (controls chrome, end screens).
  */
-function getPlayerTarget(event: MouseEvent): Element | null {
+function getPlayerTarget(event: MouseEvent): Nullable<Element> {
 	const { target } = event;
 	if (!(target instanceof Element)) return null;
 	if (
@@ -175,7 +175,7 @@ function manageOSD(speed: number) {
 
 		const preferred = isShortsPage() ? videoParentDiv : playerContainer;
 		const fallback = isShortsPage() ? playerContainer : videoParentDiv;
-		const target = (preferred ?? fallback) as null | YouTubePlayerDiv;
+		const target = (preferred ?? fallback) as Nullable<YouTubePlayerDiv>;
 		if (target instanceof HTMLDivElement) {
 			showOSD(onScreenDisplay, target, displayValue, "text");
 		}
