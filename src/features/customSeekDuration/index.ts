@@ -19,9 +19,9 @@ function addKeyListener() {
 }
 
 let pendingOSDJump = 0;
-let pendingOSDVideo: HTMLVideoElement | null = null;
-let osdAnimationFrame: null | number = null;
-let osdAccumulationTimeout: null | number = null;
+let pendingOSDVideo: Nullable<HTMLVideoElement> = null;
+let osdAnimationFrame: Nullable<number> = null;
+let osdAccumulationTimeout: Nullable<number> = null;
 let lastDirection: Nullable<"backward" | "forward"> = null;
 
 const seekArrowKeys = ["ArrowLeft", "ArrowRight"];
@@ -127,7 +127,7 @@ function manageOSD(actualJump: number, video: HTMLVideoElement) {
 
 		const { parentElement: videoParentDiv } = seekedVideo;
 
-		const target = videoParentDiv as null | YouTubePlayerDiv;
+		const target = videoParentDiv as Nullable<YouTubePlayerDiv>;
 		if (target instanceof HTMLDivElement) {
 			showOSD(
 				onScreenDisplay,

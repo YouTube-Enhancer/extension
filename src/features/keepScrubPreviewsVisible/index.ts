@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
@@ -33,9 +35,9 @@ const progressBarPaddingSelector = ".ytp-progress-bar-padding";
 /** Past the probed ~200-260 ms delayed hide that follows `buffering-mode` clearing. */
 const BUFFERING_CLEAR_REDISPATCH_MS = 400;
 
-let lastHoverPosition: null | { clientX: number; clientY: number } = null;
-let seekedTimer: null | ReturnType<typeof setTimeout> = null;
-let bufferingObserver: MutationObserver | null = null;
+let lastHoverPosition: Nullable<{ clientX: number; clientY: number }> = null;
+let seekedTimer: Nullable<ReturnType<typeof setTimeout>> = null;
+let bufferingObserver: Nullable<MutationObserver> = null;
 
 function clearPendingRedispatch(): void {
 	if (seekedTimer !== null) {

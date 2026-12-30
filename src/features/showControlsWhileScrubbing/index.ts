@@ -1,3 +1,5 @@
+import type { Nullable } from "@/src/types";
+
 import "./index.css";
 
 import eventManager from "@/src/events/EventManager";
@@ -17,7 +19,7 @@ const pointerClass = "yte-show-controls-while-scrubbing-pointer";
  */
 const KEYBOARD_VISIBLE_MS = 3000;
 
-let keyboardTimer: null | ReturnType<typeof setTimeout> = null;
+let keyboardTimer: Nullable<ReturnType<typeof setTimeout>> = null;
 
 function clearKeyboardTimer(): void {
 	if (keyboardTimer !== null) {
