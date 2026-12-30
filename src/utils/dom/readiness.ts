@@ -93,7 +93,7 @@ export function invalidatePageReadiness(): void {
  * the expected video id and apply the result to their page-type cache.
  */
 export async function refineLiveFlagFromPlayer(options?: {
-	urlVideoId?: null | string;
+	urlVideoId?: Nullable<string>;
 }): Promise<boolean> {
 	try {
 		const player = await whenReady("moviePlayer");

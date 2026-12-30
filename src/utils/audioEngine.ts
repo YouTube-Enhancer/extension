@@ -10,7 +10,7 @@ export interface AudioEngine {
 	volumeGain: GainNode;
 }
 
-let visibilityHandler: (() => void) | null = null;
+let visibilityHandler: Nullable<() => void> = null;
 
 export function destroyAudioEngine(): void {
 	const { engine } = window;

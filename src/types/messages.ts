@@ -279,7 +279,7 @@ export type MessageMappings = Prettify<{
 		response: DataResponseMessage<
 			"translations",
 			/** `null` = the file could not be read; the page turns that into a throw. */
-			{ locale: AvailableLocales; translations: EnUS | null }
+			{ locale: AvailableLocales; translations: Nullable<EnUS> }
 		>;
 	};
 }>;

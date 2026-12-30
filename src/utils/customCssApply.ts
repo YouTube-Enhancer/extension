@@ -1,3 +1,4 @@
+import type { Nullable } from "@/src/types";
 export const APPLY_CUSTOM_CSS_MESSAGE_TYPE = "yt-enhancer:apply-custom-css";
 export const MAX_CUSTOM_CSS_APPLY_CODE_LENGTH = 100000;
 export const PENDING_CUSTOM_CSS_APPLY_KEY = "pendingCustomCssApply";
@@ -23,7 +24,7 @@ export type PendingCustomCssApply = {
  * Validates a message arriving through `onMessageExternal`. Only the exact type, version 1, and a
  * non-empty code within the length cap pass; no other fields are read.
  */
-export function parseApplyCustomCssMessage(message: unknown): null | string {
+export function parseApplyCustomCssMessage(message: unknown): Nullable<string> {
 	if (typeof message !== "object" || message === null) return null;
 	const { code, type, version } = message as Record<string, unknown>;
 	if (type !== APPLY_CUSTOM_CSS_MESSAGE_TYPE || version !== 1) return null;
@@ -31,7 +32,7 @@ export function parseApplyCustomCssMessage(message: unknown): null | string {
 }
 
 /** Validates a bare code value (the website-bridge message carries no type/version of its own). */
-export function parseCustomCssCode(value: unknown): null | string {
+export function parseCustomCssCode(value: unknown): Nullable<string> {
 	if (
 		typeof value !== "string" ||
 		value.length === 0 ||
@@ -49,7 +50,7 @@ export function parseCustomCssCode(value: unknown): null | string {
 export function parsePendingCustomCssApply(
 	value: unknown,
 	now: number
-): null | PendingCustomCssApply {
+): Nullable<PendingCustomCssApply> {
 	if (typeof value !== "object" || value === null) return null;
 	const { code, ts } = value as Record<string, unknown>;
 	if (

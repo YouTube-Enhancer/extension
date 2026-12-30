@@ -150,7 +150,7 @@ let historyBudgetWarned = false;
  * comes from a legacy `localStorage` migration) is dropped here instead of being re-added.
  */
 const mergeVideoHistoryUpdate = async (incomingState: unknown): Promise<void> => {
-	const incoming = (incomingState as null | { storage?: unknown })?.storage;
+	const incoming = (incomingState as Nullable<{ storage?: unknown }>)?.storage;
 	if (typeof incoming !== "object" || incoming === null || Array.isArray(incoming)) return;
 	const key = "state:videoHistory";
 	const { [key]: stored } = (await storage.local.get(key)) as Record<
@@ -185,7 +185,7 @@ const mergeVideoHistoryUpdate = async (incomingState: unknown): Promise<void> =>
 	const entryKeys = Object.keys(mergedStorage);
 	if (entryKeys.length > MAX_HISTORY_ENTRIES) {
 		const entryTimestamp = (entryKey: string): number => {
-			const entry = mergedStorage[entryKey] as null | { timestamp?: unknown };
+			const entry = mergedStorage[entryKey] as Nullable<{ timestamp?: unknown }>;
 			return typeof entry?.timestamp === "number" ? entry.timestamp : 0;
 		};
 		entryKeys
@@ -217,9 +217,9 @@ const mergeVideoHistoryUpdate = async (incomingState: unknown): Promise<void> =>
 /** Feature updates dispatched to the embedded script; lets the test config-write handler detect writes that produced nothing to reconcile. */
 let dispatchedFeatureUpdates = 0;
 /** The in-flight test write's acknowledgement nonce; rides the featureUpdate so the embedded script answers for that write. */
-export let pendingTestWriteNonce: null | string = null;
+export let pendingTestWriteNonce: Nullable<string> = null;
 /** Resolves the in-flight test_setConfigValue write once storage has settled. */
-export let testConfigWriteSettled: (() => void) | null = null;
+export let testConfigWriteSettled: Nullable<() => void> = null;
 
 /**
  * Cross-module writes: ESM forbids assigning to an imported binding, so the content script's
@@ -330,11 +330,11 @@ export const onWindowMessage = (event: MessageEvent) => {
 						const {
 							data: { locale }
 						} = message;
-						let translations: EnUS | null = null;
+						let translations: Nullable<EnUS> = null;
 						try {
 							const response = await browser.runtime.sendMessage<
 								ContentToBackgroundSendOnlyMessages,
-								undefined | { translations: EnUS | null }
+								undefined | { translations: Nullable<EnUS> }
 							>({
 								action: "request_action",
 								data: { locale },

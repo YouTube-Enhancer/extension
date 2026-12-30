@@ -5,6 +5,8 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { dirname, resolve } from "path";
 import { WebSocketServer } from "ws";
 
+import type { Nullable } from "@/src/types";
+
 import {
 	DEV_RELOAD_PORT,
 	DEV_RELOAD_PORT_FILE,
@@ -44,7 +46,7 @@ export function startHotReloadServer({
 	port?: number;
 	targetDir: string;
 }): HotReloadServer {
-	let server: null | WebSocketServer = null;
+	let server: Nullable<WebSocketServer> = null;
 	let buildId = "0";
 	/**
 	 * Written into the port file; the background worker only processes messages carrying it, so a

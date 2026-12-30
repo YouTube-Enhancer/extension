@@ -1,3 +1,4 @@
+import type { Nullable } from "@/src/types";
 export const THUMBNAIL_OVERLAY_SELECTORS = [
 	"ytd-thumbnail-overlay-resume-playback-renderer",
 	"ytw-thumbnail-overlay-resume-playback-renderer"
@@ -10,7 +11,7 @@ export const THUMBNAIL_PROGRESS_BAR_SELECTORS = [
 	".ytwThumbnailOverlayResumePlaybackRendererThumbnailOverlayResumePlaybackProgress"
 ] as const;
 
-export function getThumbnailOverlay(videoElement: Element): Element | null {
+export function getThumbnailOverlay(videoElement: Element): Nullable<Element> {
 	for (const selector of THUMBNAIL_OVERLAY_SELECTORS) {
 		const overlay = videoElement.querySelector(selector);
 		if (overlay) {
