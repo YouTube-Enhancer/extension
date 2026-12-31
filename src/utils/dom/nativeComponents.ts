@@ -247,8 +247,12 @@ function readLockupDataFromDom(lockup: Element): Nullable<LockupData> {
 	if (!href) return { contentId };
 	const kind = classifyLockupHref(href, location.origin);
 	if (kind === null) return { contentId };
-	return {
-		contentId,
-		contentType: kind === "video" ? "LOCKUP_CONTENT_TYPE_VIDEO" : "LOCKUP_CONTENT_TYPE_PLAYLIST"
-	};
+	// A playlist lockup's thumbnail links its first video (/watch?v=...&list=PL...), so the href alone
+	// reads as a video; the content-id gives it away (a playlist id, not an 11-char video id). Only a
+	// video-id content id may take the conclusive VIDEO verdict - playlist-resident videos carry one.
+	const contentType =
+		kind === "video" && /^[\w-]{11}$/.test(contentId)
+			? "LOCKUP_CONTENT_TYPE_VIDEO"
+			: "LOCKUP_CONTENT_TYPE_PLAYLIST";
+	return { contentId, contentType };
 }
