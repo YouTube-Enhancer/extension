@@ -147,10 +147,10 @@ You don't need all of it on day one. The core battery (1–5) is the minimum for
 
 Some tests are quarantined or on a watch list, and the conventions for both are:
 
-**Solo lane.** `playlistManagementButtons.spec.ts:420` (the save-to-Watch-Later test) times out inside the suite because sibling specs rewrite the same account's Watch Later playlist while it polls. It skips itself unless `YTE_SOLO_LANE` is set, so it runs solo after the suite:
+**Solo lane.** `playlistManagementButtons.spec.ts:434` (the save-to-Watch-Later test) times out inside the suite because sibling specs rewrite the same account's Watch Later playlist while it polls. It skips itself unless `YTE_SOLO_LANE` is set, so it runs solo after the suite:
 
 ```
-YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/playlistManagementButtons.spec.ts:420 --project=chromium
+YTE_SOLO_LANE=1 pnpm exec playwright test src/features/__tests__/playlistManagementButtons.spec.ts:434 --project=chromium
 ```
 
 The server-writing `saveToWatchLaterButton.spec.ts` tests (the actions-row toggle, the fallback-client round trip, the already-in-Watch-Later membership read and the home-feed card save) carry the same guard for the same reason — parallel same-account writes starve their icon and membership polls. The guarded tests write the same list to each other as well, so the solo run serializes the file through the config's `PLAYWRIGHT_WORKERS` knob instead of letting the four writers race across workers. After the suite:
@@ -180,7 +180,7 @@ Solo means alone in the invocation: batching it with other specs that write the 
 - `pauseBackgroundPlayers.spec.ts:60`, the live pause test: `expectPlayerState` timeouts on live pages under load; failed once solo as flaky and once in the full suite
 - `playbackSpeedBoostGesture.spec.ts:123`, "dragging right boosts the speed and releasing reverts it": load flake at the 10-30 coverage run (3/3 targeted reruns)
 - `playerQuality.spec.ts:252`, "restores quality setting after disable on watch": 10-15 flaky band; green with its own guard since the 10-27 retry-seam fix
-- `playlistManagementButtons.spec.ts:349`, "remove all watched videos button removes the fully watched videos from Watch Later": known non-churn (Innertube history propagation delay), not actionable
+- `playlistManagementButtons.spec.ts:372`, "remove all watched videos button removes the fully watched videos from Watch Later": known non-churn (Innertube history propagation delay), not actionable
 - `saveToWatchLaterButton.spec.ts:391`, "save button should be removed when navigating in-page to a non-target page": one-retry survivor
 - `saveToWatchLaterButton.spec.ts:561`, "actions row button shows the saved state for a video already in Watch Later": one-retry survivor; membership poll starved by same-account writes (solo-lane guarded)
 - `saveToWatchLaterButton.spec.ts:709`, "card save button is placed in the lockup menu wrapper and keeps that wrapper visible": 10-15 flaky band, one-retry survivor (its anchor read :546 at that date)

@@ -240,6 +240,29 @@ async function scrollUntilMoreItems(page: Page, itemsBefore: number): Promise<bo
 	}
 }
 
+/**
+ * Polls until the fixture row shows 100% watched. A rendered row below 100 reloads to re-read the
+ * server-side progress; a missing row (null) means Watch Later's virtualized list has not rendered
+ * it yet, and reloading would only re-render the same first chunk, so scroll to load more rows.
+ */
+async function waitForFixtureRowWatched(page: Page): Promise<void> {
+	await expect
+		.poll(
+			async () => {
+				const progress = await readRowProgress(page, WATCH_LATER_SHORT_VIDEO);
+				if (progress === 100) return progress;
+				if (progress === null) {
+					await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+				} else {
+					await reloadPage(page, playlist);
+				}
+				return progress;
+			},
+			{ intervals: [3000], timeout: 90_000 }
+		)
+		.toBe(100);
+}
+
 test.describe("playlistManagementButtons", () => {
 	// Every test here edits the same account's playlists around shared fixture videos: four of them
 	// watch the same Watch Later short to the end, and with fullyParallel a sibling's watchToTheEnd
@@ -360,16 +383,7 @@ test.describe("playlistManagementButtons", () => {
 			await navigateToPageType(page, playlist, ["playlistChipBar"]);
 			expect((await readRemoveAllState(page)).hasHeader).toBe(true);
 			// YouTube records the position on its own schedule; the row is re-read after reloads until it shows the end.
-			await expect
-				.poll(
-					async () => {
-						const progress = await readRowProgress(page, WATCH_LATER_SHORT_VIDEO);
-						if (progress !== 100) await reloadPage(page, playlist);
-						return progress;
-					},
-					{ intervals: [3000], timeout: 90_000 }
-				)
-				.toBe(100);
+			await waitForFixtureRowWatched(page);
 			expect((await readRemoveAllState(page)).fullyWatched).toBeGreaterThanOrEqual(1);
 			await enableFeature(page, "playlistManagementButtons.removeAllButton.enabled");
 			const removeAllButton = page.locator(REMOVE_ALL_BUTTON_SELECTOR);
@@ -425,7 +439,7 @@ test.describe("playlistManagementButtons", () => {
 			// the full suite, because sibling specs write this same account's Watch Later while the poll
 			// runs - no budget can out-wait an active writer. The standard suite therefore skips it and
 			// the solo lane runs it afterwards:
-			//   YTE_SOLO_LANE=1 pnpm exec playwright test playlistManagementButtons.spec.ts:420 --project=chromium
+			//   YTE_SOLO_LANE=1 pnpm exec playwright test playlistManagementButtons.spec.ts:434 --project=chromium
 			test.skip(
 				!process.env.YTE_SOLO_LANE,
 				"solo lane: cross-file Watch Later interference (run with YTE_SOLO_LANE=1 after the suite)"
@@ -436,16 +450,7 @@ test.describe("playlistManagementButtons", () => {
 			await ensureInWatchLater(page, WATCH_LATER_SHORT_VIDEO);
 			await watchToTheEnd(page, WATCH_LATER_SHORT_VIDEO);
 			await navigateToPageType(page, playlist, ["playlistChipBar"]);
-			await expect
-				.poll(
-					async () => {
-						const progress = await readRowProgress(page, WATCH_LATER_SHORT_VIDEO);
-						if (progress !== 100) await reloadPage(page, playlist);
-						return progress;
-					},
-					{ intervals: [3000], timeout: 90_000 }
-				)
-				.toBe(100);
+			await waitForFixtureRowWatched(page);
 			await enableFeature(page, "playlistManagementButtons.removeButton.enabled");
 			await enableFeature(page, "playlistManagementButtons.resetButton.enabled");
 			await enableFeature(page, "playlistManagementButtons.removeAllButton.enabled");
@@ -503,16 +508,7 @@ test.describe("playlistManagementButtons", () => {
 		await ensureInWatchLater(page, WATCH_LATER_SHORT_VIDEO);
 		await watchToTheEnd(page, WATCH_LATER_SHORT_VIDEO);
 		await navigateToPageType(page, playlist, ["playlistChipBar"]);
-		await expect
-			.poll(
-				async () => {
-					const progress = await readRowProgress(page, WATCH_LATER_SHORT_VIDEO);
-					if (progress !== 100) await reloadPage(page, playlist);
-					return progress;
-				},
-				{ intervals: [3000], timeout: 90_000 }
-			)
-			.toBe(100);
+		await waitForFixtureRowWatched(page);
 		await enableFeature(page, "playlistManagementButtons.resetButton.enabled");
 		const row = page
 			.locator(PLAYLIST_ITEM_SELECTOR)
@@ -540,16 +536,7 @@ test.describe("playlistManagementButtons", () => {
 		await ensureInWatchLater(page, WATCH_LATER_SHORT_VIDEO);
 		await watchToTheEnd(page, WATCH_LATER_SHORT_VIDEO);
 		await navigateToPageType(page, playlist, ["playlistChipBar"]);
-		await expect
-			.poll(
-				async () => {
-					const progress = await readRowProgress(page, WATCH_LATER_SHORT_VIDEO);
-					if (progress !== 100) await reloadPage(page, playlist);
-					return progress;
-				},
-				{ intervals: [3000], timeout: 90_000 }
-			)
-			.toBe(100);
+		await waitForFixtureRowWatched(page);
 		await enableFeature(page, "playlistManagementButtons.removeAllButton.enabled");
 		const removeAllButton = page.locator(REMOVE_ALL_BUTTON_SELECTOR);
 		await expect(removeAllButton).toBeAttached({ timeout: 15000 });
