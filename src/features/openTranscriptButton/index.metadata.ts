@@ -19,7 +19,9 @@ export const metadata = createFeatureMetadata({
 				t((tr) => tr.settings.sections.miscellaneous.settings.openTranscriptButton.enable.title)
 		}
 	],
-	// `shouldRender` waits on YouTube's transcript section: page DOM decides the gate, so it can
-	// flip at any time and both the landed and never-landed case keep the deferred 3s recheck.
-	shouldRenderGateKind: "environment"
+	// `shouldRender` waits on YouTube's transcript section: page DOM decides the gate, but the
+	// wait itself is definitive for the pass (absent after it means this page has no transcript),
+	// so a gated-out button bails terminal instead of riding the deferred 3s recheck forever.
+	// The next placement pass (navigation, config change, controls rebind) re-evaluates.
+	shouldRenderGateKind: "page"
 });

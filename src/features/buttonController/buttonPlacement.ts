@@ -272,12 +272,13 @@ class ButtonPlacementManager extends FeatureManagerBase {
 	/**
 	 * How this feature's `shouldRender` gate resolves, declared in its feature metadata
 	 * (`shouldRenderGateKind`): `config` when only a config write can flip the gate
-	 * (volumeBoost.mode), `environment` when page/DOM state can flip it at any time
-	 * (openTranscriptButton's transcript section).
+	 * (volumeBoost.mode), `environment` when page/DOM state can flip it at any time, `page`
+	 * when page/DOM state decides it but the gate checks definitively within one pass
+	 * (openTranscriptButton's bounded wait for the transcript section).
 	 *
 	 * Defaults to `environment` - the safe direction for an undeclared gate: a wrong environment
-	 * kind costs a bounded 3s retry, while a wrong config kind silently strands a button that
-	 * could have appeared (the transcript section renders after the placement pass).
+	 * kind costs a bounded 3s retry, while a wrong config or page kind silently strands a button
+	 * that could have appeared (the transcript section renders after the placement pass).
 	 */
 	private gateKindFor<K extends FeatureKeys>(featureId: K): ShouldRenderGateKind {
 		return metadataRegistry.get(featureId)?.shouldRenderGateKind ?? "environment";
@@ -319,6 +320,11 @@ class ButtonPlacementManager extends FeatureManagerBase {
 			//   is terminal "removed" (the settings toggle flipped the gate off); never-landed is
 			//   terminal "inactive" (volumeBoost's shipped default: mode global, button never
 			//   wanted). Deferring either would re-derive the same answer every 3s forever.
+			// - page gate (DOM-driven but definitive per pass): the gate's own bounded wait
+			//   already settled this pass (openTranscriptButton: no transcript section after the
+			//   wait means this page has no transcript), so it is terminal like a config gate -
+			//   "inactive" never-landed, "removed" was-landed - and the next placement pass
+			//   re-evaluates it. Deferring would re-derive the same answer every 3s forever.
 			// A disabled feature or button config stays terminal "removed".
 			const wanted = canEnable && (nextBtnCfg?.enabled ?? true);
 			if (wanted && this.gateKindFor(featureId) === "environment") {
