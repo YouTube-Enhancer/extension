@@ -553,6 +553,12 @@
 						"enable": {
 							"label": "Desactivar automáticamente la reproducción automática",
 							"title": "Deshabilita automáticamente la reproducción automática al cargar un vídeo"
+						},
+						"settings": {
+							"disableStreamAutoplay": {
+								"label": "Disable autoplay at stream end",
+								"title": "When a live stream ends, stay on the stream instead of advancing to the next video. The autoplay toggle alone does not stop this"
+							}
 						}
 					},
 					"automaticallyDisableClosedCaptions": {

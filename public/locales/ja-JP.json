@@ -553,6 +553,12 @@
 						"enable": {
 							"label": "自動再生を無効にする",
 							"title": "動画の読み込み時に自動再生を無効にする"
+						},
+						"settings": {
+							"disableStreamAutoplay": {
+								"label": "Disable autoplay at stream end",
+								"title": "When a live stream ends, stay on the stream instead of advancing to the next video. The autoplay toggle alone does not stop this"
+							}
 						}
 					},
 					"automaticallyDisableClosedCaptions": {

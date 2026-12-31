@@ -115,7 +115,7 @@ export const buttonNameToSettingName = {
 } satisfies Record<AllButtonNames, configurationKeys>;
 export type configuration = {
 	automaticallyDisableAmbientMode: { enabled: boolean };
-	automaticallyDisableAutoPlay: { enabled: boolean };
+	automaticallyDisableAutoPlay: { disableStreamAutoplay: boolean; enabled: boolean };
 	automaticallyDisableClosedCaptions: { enabled: boolean };
 	automaticallyEnableClosedCaptions: { enabled: boolean };
 	automaticallyMaximizePlayer: { enabled: boolean };

@@ -17,6 +17,7 @@ export const featureLightManifest = {
 			enabled: false
 		},
 		automaticallyDisableAutoPlay: {
+			disableStreamAutoplay: true,
 			enabled: false
 		},
 		automaticallyDisableClosedCaptions: {

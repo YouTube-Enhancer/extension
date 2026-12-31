@@ -65,6 +65,26 @@ export const autoDisableAutoplay: DemoScenario = {
 		// ("Autoplay is off") is readable on camera in the new state.
 		await parkOnAutoplayToggle(page);
 		await page.waitForTimeout(2400);
+
+		// Stream-end stage: a finishing live stream ignores the toggle and would advance to
+		// the next video (#1552), so the guard holds the last frame instead. A real stream
+		// ending cannot be recorded on cue, so the ended event a finishing stream delivers
+		// is dispatched on the playing video; the gate is the guard's paused hold.
+		await showCaption(page, "Streams no longer roll into the next video either");
+		await page.evaluate(() => {
+			document.querySelector("video.html5-main-video")?.dispatchEvent(new Event("ended"));
+		});
+		await expect
+			.poll(
+				() =>
+					page.evaluate(
+						() =>
+							document.querySelector<HTMLVideoElement>("video.html5-main-video")?.paused ?? false
+					),
+				{ timeout: 10_000 }
+			)
+			.toBe(true);
+		await page.waitForTimeout(2000);
 		await hideCaption(page);
 	},
 	siteKey: "automatically-disable-autoplay"

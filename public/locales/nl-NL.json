@@ -553,6 +553,12 @@
 						"enable": {
 							"label": "Automatisch afspelen uitschakelen",
 							"title": "Automatisch automatisch uitschakelen van automatisch afspelen wanneer je een video laadt"
+						},
+						"settings": {
+							"disableStreamAutoplay": {
+								"label": "Disable autoplay at stream end",
+								"title": "When a live stream ends, stay on the stream instead of advancing to the next video. The autoplay toggle alone does not stop this"
+							}
 						}
 					},
 					"automaticallyDisableClosedCaptions": {

@@ -1,10 +1,13 @@
-import type { Nullable } from "@/src/types";
+import type { Nullable, YouTubePlayerDiv } from "@/src/types";
 
+import eventManager from "@/src/events/EventManager";
 import { createFeature } from "@/src/features/_registry/createFeature";
 import { registry } from "@/src/features/_registry/featureRegistry";
+import { subscribeToDomMutations } from "@/src/utils/dom/observers/domMutationBus";
 import { isWatchPage } from "@/src/utils/url";
 
 import { metadata } from "./index.metadata";
+import { isStreamEndCrossing } from "./utils";
 
 /** The autoplay state before the first override, restored when the feature is switched off. */
 let previousAutoPlayState: Nullable<boolean> = null;
@@ -34,6 +37,75 @@ let userChoseAutoPlay = false;
 let watchedToggle: Nullable<{ element: HTMLButtonElement; handler: (event: MouseEvent) => void }> =
 	null;
 
+/**
+ * Stream-end guard state. YouTube's live-end advance ignores the autoplay toggle this feature
+ * forces off (the #1552 report), so when a live player's broadcast ends the guard holds the last
+ * frame paused instead of letting the up-next advance fire. The toggle above and this guard are
+ * the same user intent ("do not roll into the next video") through two different mechanisms.
+ */
+let streamGuardEnabled = true;
+let boundVideo: Nullable<HTMLVideoElement> = null;
+let boundContainer: Nullable<YouTubePlayerDiv> = null;
+let unsubscribePlayerBus: Nullable<() => void> = null;
+let stoppedAtStreamEnd = false;
+let liveFlagCache: Nullable<{ at: number; isLive: boolean }> = null;
+let liveFlagInFlight = false;
+const LIVE_FLAG_CACHE_MS = 1000;
+
+/**
+ * YouTube can replace the player around a navigation, so binding only at the navigate event risks
+ * attaching to the outgoing player. Re-arm whenever a new #movie_player shows up; the bind itself
+ * skips a video already bound.
+ */
+function armStreamGuardBus() {
+	unsubscribePlayerBus?.();
+	unsubscribePlayerBus = subscribeToDomMutations("#movie_player", () => {
+		if (streamGuardEnabled) bindStreamGuard();
+	});
+}
+function bindStreamGuard() {
+	const container = document.querySelector<YouTubePlayerDiv>("#movie_player");
+	if (!container) return;
+	const video = container.querySelector<HTMLVideoElement>("video");
+	if (!video || (video === boundVideo && container === boundContainer)) return;
+	// A replaced player keeps the outgoing video mounted briefly; drop its listeners before binding
+	// the incoming one so a stale closure cannot stop the wrong stream.
+	eventManager.removeEventListeners(metadata.id);
+	boundVideo = video;
+	boundContainer = container;
+	stoppedAtStreamEnd = false;
+	liveFlagCache = null;
+	const onTimeUpdate = () => {
+		void (async () => {
+			if (!video.isConnected || document.querySelector("#movie_player") !== container) return;
+			const { currentTime: current, duration } = video;
+			if (stoppedAtStreamEnd) {
+				// The seek in stopAtStreamEnd re-triggers timeupdate while paused at the end; only a
+				// scrub away from the end re-arms the guard for this stream.
+				if (Number.isFinite(duration) && current < duration - 0.5) stoppedAtStreamEnd = false;
+				return;
+			}
+			if (!Number.isFinite(duration)) return;
+			const isLive = await refreshIsLive(container);
+			if (video.isConnected && isStreamEndCrossing(current, duration, isLive)) {
+				stopAtStreamEnd(video);
+			}
+		})();
+	};
+	const onEnded = () => {
+		// The ended event only fires at a true stream end (never at the live edge), so it stops
+		// unconditionally - the crossing path above handles streams YouTube ends without one.
+		if (video.isConnected) stopAtStreamEnd(video);
+	};
+	const onPlay = () => {
+		// The user pressed play after a stop; the next end crossing stops again.
+		stoppedAtStreamEnd = false;
+		liveFlagCache = null;
+	};
+	eventManager.addEventListener(video, "timeupdate", onTimeUpdate, metadata.id);
+	eventManager.addEventListener(video, "ended", onEnded, metadata.id);
+	eventManager.addEventListener(video, "play", onPlay, metadata.id);
+}
 /**
  * YouTube's newer control bar sometimes folds the toggle away at load with an inline `display: none`, and while
  * it is folded the button is inert: a click, real or scripted, changes nothing. Removing the inline display makes
@@ -103,6 +175,7 @@ function makeEnableTask(): () => boolean {
 		return true;
 	};
 }
+
 function makeNavigateTask(): () => boolean {
 	/**
 	 * Every video is re-checked: YouTube re-initializes the toggle from the account setting shortly after a
@@ -123,11 +196,34 @@ function readAutoPlayState(): Nullable<boolean> {
 	return toggle ? toggle.getAttribute("aria-checked") === "true" : null;
 }
 
+/**
+ * Whether the player still reports the current video as live, cached briefly: the crossing check
+ * runs on every timeupdate, and getVideoData is an async player round-trip. While a refresh is in
+ * flight the last known value is assumed, so an unknown state never stops a live stream.
+ */
+async function refreshIsLive(container: YouTubePlayerDiv): Promise<boolean> {
+	if (liveFlagCache && Date.now() - liveFlagCache.at < LIVE_FLAG_CACHE_MS) {
+		return liveFlagCache.isLive;
+	}
+	if (liveFlagInFlight) return liveFlagCache?.isLive ?? true;
+	liveFlagInFlight = true;
+	try {
+		const data = await container.getVideoData();
+		liveFlagCache = { at: Date.now(), isLive: data?.isLive === true };
+		return liveFlagCache.isLive;
+	} catch {
+		return liveFlagCache?.isLive ?? true;
+	} finally {
+		liveFlagInFlight = false;
+	}
+}
+
 function resetToggleClicks(): void {
 	toggleClickAttempts = 0;
 	stableOffReads = 0;
 	userChoseAutoPlay = false;
 }
+
 /**
  * Clicks the toggle to reach the wanted state. A folded toggle is made visible by removing its inline display
  * and left for the caller's next retry to click; a toggle already in the wanted state is not clicked.
@@ -140,6 +236,23 @@ function setAutoPlay(toggle: HTMLButtonElement, enabled: boolean): boolean {
 	}
 	toggle.click();
 	return true;
+}
+
+/** Holds the last frame paused and steps back from the boundary so the ended advance never fires. */
+function stopAtStreamEnd(video: HTMLVideoElement) {
+	if (stoppedAtStreamEnd) return;
+	stoppedAtStreamEnd = true;
+	video.pause();
+	const { currentTime, duration } = video;
+	if (Number.isFinite(duration) && duration > 0) {
+		try {
+			// Step back from where playback actually is, never to duration-1: on a still-live DVR
+			// window that is the live edge, and seeking there just resumes the broadcast.
+			video.currentTime = Math.max(0, Math.min(currentTime, duration - 1));
+		} catch {
+			// A live element that has fully unloaded may refuse the seek; staying paused is the stop.
+		}
+	}
 }
 
 /**
@@ -176,6 +289,14 @@ function turnAutoPlayOff(toggle: HTMLButtonElement): boolean {
 	return false;
 }
 
+function unbindStreamGuard() {
+	unsubscribePlayerBus?.();
+	unsubscribePlayerBus = null;
+	eventManager.removeEventListeners(metadata.id);
+	boundVideo = null;
+	boundContainer = null;
+}
+
 function unwatchToggle(): void {
 	if (!watchedToggle) return;
 	watchedToggle.element.removeEventListener("click", watchedToggle.handler, { capture: true });
@@ -195,6 +316,7 @@ function watchToggleForUserClicks(toggle: HTMLButtonElement): void {
 export default createFeature({
 	...metadata,
 	onConfigChange: (config) => {
+		streamGuardEnabled = config.disableStreamAutoplay;
 		/**
 		 * Switching the feature off lets it override again when it is re-enabled. This also covers a switch made off
 		 * a watch page, where onDisable never runs.
@@ -202,9 +324,18 @@ export default createFeature({
 		if (!config.enabled) {
 			hasOverriddenDefault = false;
 			resetToggleClicks();
+			unbindStreamGuard();
+			return;
+		}
+		if (streamGuardEnabled) {
+			bindStreamGuard();
+			armStreamGuardBus();
+		} else {
+			unbindStreamGuard();
 		}
 	},
 	onDisable: () => {
+		unbindStreamGuard();
 		void registry.playerRetry(metadata.id, [makeDisableTask()], ["disableAutoPlay"], {
 			interval: 300,
 			maxAttempts: 24,
@@ -212,14 +343,22 @@ export default createFeature({
 			waitForLoaded: true
 		});
 	},
-	onEnable: () => {
-		registry.on(metadata.id, "events", () => unwatchToggle());
+	onEnable: (config) => {
+		streamGuardEnabled = config.disableStreamAutoplay;
+		registry.on(metadata.id, "events", () => {
+			unwatchToggle();
+			eventManager.removeEventListeners(metadata.id);
+		});
 		void registry.playerRetry(metadata.id, [makeEnableTask()], ["enableAutoPlay"], {
 			interval: 300,
 			maxAttempts: 30,
 			minIntervalBetweenAttempts: TOGGLE_CLICK_INTERVAL,
 			waitForLoaded: true
 		});
+		if (streamGuardEnabled) {
+			bindStreamGuard();
+			armStreamGuardBus();
+		}
 	},
 	onNavigate: () => {
 		// Each video gets its own click budget, stability count and user-choice latch; all three otherwise
@@ -233,5 +372,11 @@ export default createFeature({
 			minIntervalBetweenAttempts: TOGGLE_CLICK_INTERVAL,
 			waitForLoaded: true
 		});
+		if (streamGuardEnabled) {
+			boundVideo = null;
+			boundContainer = null;
+			bindStreamGuard();
+			armStreamGuardBus();
+		}
 	}
 });

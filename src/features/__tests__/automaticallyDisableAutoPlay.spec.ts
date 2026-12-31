@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { metadata } from "@/src/features/automaticallyDisableAutoPlay/index.metadata";
 import { expectToStay } from "@/src/utils/_tests/assertions";
 import { pageTypeRecord } from "@/src/utils/_tests/constants";
-import { disableFeature, enableFeature } from "@/src/utils/_tests/features";
+import { disableFeature, enableFeature, setFeatureValue } from "@/src/utils/_tests/features";
 import {
 	navigateToPageType,
 	reloadPage,
@@ -15,13 +15,39 @@ import { resolvePageTypes } from "@/src/utils/_tests/utils";
 import { expect, test } from "@/tests/harness";
 
 const testPages = resolvePageTypes(metadata.dependencies?.includePages);
-const { channel_videos: channelVideosPage, watch } = pageTypeRecord;
+const { channel_videos: channelVideosPage, live, watch } = pageTypeRecord;
+
+/** Fires the media ended event the way a finishing stream delivers it to listeners. */
+async function dispatchEnded(page: Page): Promise<void> {
+	await page.evaluate(() => {
+		document.querySelector("video.html5-main-video")?.dispatchEvent(new Event("ended"));
+	});
+}
 
 async function getAutoPlayState(page: Page) {
 	const toggle = page.locator(".ytp-autonav-toggle-button");
 	await expect(toggle).toHaveAttribute("aria-checked", /^(true|false)$/);
 	const value = await toggle.getAttribute("aria-checked");
 	return value === "true";
+}
+
+/**
+ * Starts playback and waits until it is actually playing, so a later paused assertion proves the
+ * stream-end guard paused it rather than the video never having started.
+ */
+async function playMainVideo(page: Page): Promise<void> {
+	await page.evaluate(async () => {
+		const video = document.querySelector<HTMLVideoElement>("video.html5-main-video");
+		await video?.play().catch(() => undefined);
+	});
+	await expect.poll(() => readPaused(page), { timeout: 10000 }).toBe(false);
+}
+
+/** Whether the main player video is paused right now. */
+async function readPaused(page: Page): Promise<boolean> {
+	return page.evaluate(
+		() => document.querySelector<HTMLVideoElement>("video.html5-main-video")?.paused ?? true
+	);
 }
 
 /**
@@ -171,5 +197,26 @@ test.describe("automaticallyDisableAutoPlay", () => {
 		// The single-page navigation is what makes the dependencies met, so onEnable and onNavigate both run from it.
 		await spaNavigateToFirstVideo(page);
 		await expect.poll(() => getAutoPlayState(page), { timeout: 15000 }).toBe(false);
+	});
+
+	test(`holds a finished live stream paused instead of advancing on ${live}`, async ({ page }) => {
+		await navigateToPageType(page, live);
+		await enableFeature(page, "automaticallyDisableAutoPlay.enabled");
+		await playMainVideo(page);
+		// A real stream ending cannot be staged in automation, so the ended event a finishing
+		// stream delivers is dispatched directly; the guard must pause and hold the frame.
+		await dispatchEnded(page);
+		await expect.poll(() => readPaused(page), { timeout: 10000 }).toBe(true);
+	});
+
+	test(`leaves a finished live stream to YouTube when the stream guard is off on ${live}`, async ({
+		page
+	}) => {
+		await navigateToPageType(page, live);
+		await setFeatureValue(page, "automaticallyDisableAutoPlay.disableStreamAutoplay", false);
+		await enableFeature(page, "automaticallyDisableAutoPlay.enabled");
+		await playMainVideo(page);
+		await dispatchEnded(page);
+		await expectToStay(() => readPaused(page), false, { durationMs: 2000, page });
 	});
 });

@@ -553,6 +553,12 @@
 						"enable": {
 							"label": "Désactiver automatiquement la lecture automatique",
 							"title": "Désactive automatiquement la lecture automatique lors du chargement d'une vidéo"
+						},
+						"settings": {
+							"disableStreamAutoplay": {
+								"label": "Disable autoplay at stream end",
+								"title": "When a live stream ends, stay on the stream instead of advancing to the next video. The autoplay toggle alone does not stop this"
+							}
 						}
 					},
 					"automaticallyDisableClosedCaptions": {
