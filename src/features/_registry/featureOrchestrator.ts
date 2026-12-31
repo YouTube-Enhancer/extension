@@ -48,6 +48,15 @@ type PendingOps = {
 	}[];
 };
 
+/**
+ * Cap on consecutive outcome-driven placement rechecks per feature. A deferred button whose
+ * condition never becomes true (openTranscriptButton on a video with no transcript section)
+ * would otherwise re-run its placement pass, `shouldRender` wait included, every 3s for the
+ * whole page session. Ten rechecks (~30s) cover the late-render case the deferral exists for;
+ * anything later re-arms via a fresh pass (navigation, config change, controls rebind).
+ */
+const MAX_PLACEMENT_RECHECKS = 10;
+
 type PhaseOneTransition = {
 	canEnable: boolean;
 	config: configuration[FeatureKeys];
@@ -87,6 +96,8 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 	 * the hooks for these so enable/disable is not executed twice.
 	 */
 	private phaseOneTransitions = new Map<FeatureKeys, PhaseOneTransition>();
+	/** Consecutive deferred rechecks scheduled per feature; the chain stops at MAX_PLACEMENT_RECHECKS. */
+	private placementRecheckAttempts = new Map<FeatureKeys, number>();
 	/** One deferred placement recheck timer per feature; replaced on re-schedule, cleared on disable/nav. */
 	private placementRechecks = new Map<FeatureKeys, ReturnType<typeof setTimeout>>();
 	private sortedFeaturesCache: Nullable<AnyFeatureBase[]> = null;
@@ -110,6 +121,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			clearTimeout(timer);
 		}
 		this.placementRechecks.clear();
+		this.placementRecheckAttempts.clear();
 	}
 
 	async disableAll() {
@@ -341,9 +353,15 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		)
 			.then((outcomes) => outcomes ?? [])
 			.then((outcomes) => {
-				// Outcome-driven recheck: only deferred buttons get a 3s pass.
-				// Semantics live on buttonPlacement; this module only schedules.
-				if (!canEnable || !placementNeedsRecheck(outcomes)) {
+				// Outcome-driven recheck: only deferred buttons get a 3s pass, and only
+				// MAX_PLACEMENT_RECHECKS times in a row; cancelPlacementRecheck resets the
+				// count on every terminal outcome. Semantics live on buttonPlacement;
+				// this module only schedules.
+				if (
+					!canEnable ||
+					!placementNeedsRecheck(outcomes) ||
+					(this.placementRecheckAttempts.get(id) ?? 0) >= MAX_PLACEMENT_RECHECKS
+				) {
 					this.cancelPlacementRecheck(id);
 				} else {
 					this.schedulePlacementRecheck(feature, id, config);
@@ -358,6 +376,7 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 			clearTimeout(timer);
 			this.placementRechecks.delete(id);
 		}
+		this.placementRecheckAttempts.delete(id);
 	}
 
 	/**
@@ -595,7 +614,11 @@ export class FeatureOrchestrator extends FeatureManagerBase {
 		id: K,
 		_config: configuration[K]
 	) {
+		// Count before cancelling: cancel resets the attempts map, and the incremented
+		// count is restored right after so the chain cap in applyButtonPlacement sees it.
+		const attempts = (this.placementRecheckAttempts.get(id) ?? 0) + 1;
 		this.cancelPlacementRecheck(id);
+		this.placementRecheckAttempts.set(id, attempts);
 		const timer = setTimeout(() => {
 			this.placementRechecks.delete(id);
 			if (this.featureEnabledState.get(id) !== true) return;
