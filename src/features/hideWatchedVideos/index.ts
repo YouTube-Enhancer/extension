@@ -30,8 +30,11 @@ type HideWatchedVideosConfiguration = configuration["hideWatchedVideos"];
 
 /**
  * The feed cards that can carry a thumbnail progress bar: rich items on home and subscriptions,
- * video renderers in search, grid renderers on channel video tabs, compact renderers in compact
- * lists, and lockups where YouTube renders them without a rich-item wrapper. A lockup nested in a
+ * compact renderers in watch-page recommendation lists, and lockups where YouTube renders them
+ * without a rich-item wrapper. Search and channel pages are deliberately not in the feature's
+ * page dependencies: someone searching, or browsing a channel, must still be able to find a
+ * video they already watched. The video/grid renderer selectors stay listed harmlessly for
+ * card shapes the included pages can still render (e.g. grid views). A lockup nested in a
  * rich item is read through its outer card by the full sweep; marking both is harmless because
  * the restore sweep removes every mark.
  */

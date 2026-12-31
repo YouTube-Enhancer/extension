@@ -1004,7 +1004,7 @@
 			"hideWatchedVideos": {
 				"enable": {
 					"label": "Hide watched videos",
-					"title": "Hides already-watched videos in feeds and watch-page recommendations. Optionally hides videos shown many times without a click."
+					"title": "Hides already-watched videos in feeds and watch-page recommendations, but not on Search or channel pages, so watched videos stay findable there. Optionally hides videos shown many times without a click."
 				},
 				"settings": {
 					"minWatchedPercent": {

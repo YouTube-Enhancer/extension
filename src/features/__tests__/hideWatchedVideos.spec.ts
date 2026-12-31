@@ -13,13 +13,15 @@ import { expect, test } from "@/tests/harness";
 const { channel_videos, search, watch } = pageTypeRecord;
 
 /**
- * One fixture per markup family the feature targets: search result cards and the channel videos
- * grid. Home and subscriptions need a signed-in session in automation, so they are covered by
- * the same rich-item container the channel grid's cards share a progress bar with, not staged here.
+ * One fixture per markup family the feature targets, both staged on the watch page: home and
+ * subscriptions need a signed-in session in automation, so their rich-item and lockup cards are
+ * injected into the watch fixture instead. Search and channel pages are deliberately excluded
+ * from the feature (watched videos must stay findable there) and covered by the exclusion
+ * tests at the end of the staging loop.
  */
 const stagingPages: readonly { pageType: PageType; tag: string }[] = [
-	{ pageType: search, tag: "ytd-video-renderer" },
-	{ pageType: channel_videos, tag: "ytd-grid-video-renderer" }
+	{ pageType: watch, tag: "ytd-rich-item-renderer" },
+	{ pageType: watch, tag: "yt-lockup-view-model" }
 ];
 
 type CardOptions = {
@@ -125,7 +127,7 @@ async function setCardPercent(page: Page, id: string, percent: number): Promise<
 
 test.describe("hideWatchedVideos", () => {
 	for (const { pageType, tag } of stagingPages) {
-		test(`hides cards at or above the default threshold and leaves the rest visible on ${pageType}`, async ({
+		test(`hides cards at or above the default threshold and leaves the rest visible on ${pageType} (${tag})`, async ({
 			page
 		}) => {
 			await navigateToPageType(page, pageType);
@@ -155,7 +157,7 @@ test.describe("hideWatchedVideos", () => {
 			await expectCardState(page, "yte-test-watched-unwatched", false);
 		});
 
-		test(`follows the threshold while enabled on ${pageType}`, async ({ page }) => {
+		test(`follows the threshold while enabled on ${pageType} (${tag})`, async ({ page }) => {
 			await navigateToPageType(page, pageType);
 			await injectCard(page, {
 				id: "yte-test-threshold-high",
@@ -184,7 +186,7 @@ test.describe("hideWatchedVideos", () => {
 			await expectCardState(page, "yte-test-threshold-low", false);
 		});
 
-		test(`leaves cards alone while disabled and restores them on disable on ${pageType}`, async ({
+		test(`leaves cards alone while disabled and restores them on disable on ${pageType} (${tag})`, async ({
 			page
 		}) => {
 			await navigateToPageType(page, pageType);
@@ -212,7 +214,7 @@ test.describe("hideWatchedVideos", () => {
 			await expectCardState(page, "yte-test-disabled-card", true);
 		});
 
-		test(`hides a card rendered after enabling and one whose bar fills in late on ${pageType}`, async ({
+		test(`hides a card rendered after enabling and one whose bar fills in late on ${pageType} (${tag})`, async ({
 			page
 		}) => {
 			await navigateToPageType(page, pageType);
@@ -240,6 +242,29 @@ test.describe("hideWatchedVideos", () => {
 		});
 	}
 
+	for (const pageType of [search, channel_videos]) {
+		test(`does not run on ${pageType}: watched cards stay findable there`, async ({ page }) => {
+			await navigateToPageType(page, pageType);
+			await injectCard(page, {
+				id: "yte-test-excluded-card",
+				percent: 100,
+				tag: "ytd-video-renderer",
+				title: "Finished card on an excluded page"
+			});
+			await enableFeature(page, "hideWatchedVideos.enabled");
+			// Search and channel pages are deliberately excluded so a watched video can still
+			// be found there; even a fully watched card is left untouched.
+			await expectToStay(
+				() => readCard(page, "yte-test-excluded-card"),
+				{
+					display: expect.any(String),
+					hidden: false
+				},
+				{ durationMs: 2000, page }
+			);
+		});
+	}
+
 	test(`hides watched videos in the ${watch} sidebar recommendations`, async ({ page }) => {
 		await navigateToPageType(page, watch);
 		await injectCard(page, {
@@ -261,8 +286,8 @@ test.describe("hideWatchedVideos", () => {
 		await expectCardState(page, "yte-test-sidebar-partial", false);
 	});
 
-	test("hides lockup-markup cards by their segment width on search", async ({ page }) => {
-		await navigateToPageType(page, search);
+	test("hides lockup-markup cards by their segment width", async ({ page }) => {
+		await navigateToPageType(page, watch);
 		// Home/subscriptions render yt-lockup-view-model cards whose watched bar is the
 		// view-model segment div, not the legacy renderer's #progress (probed Dec 2026).
 		await injectCard(page, {
@@ -285,14 +310,14 @@ test.describe("hideWatchedVideos", () => {
 	});
 
 	test("hides a video after it has been shown the threshold number of times", async ({ page }) => {
-		await navigateToPageType(page, search);
+		await navigateToPageType(page, watch);
 		await setFeatureValue(page, "hideWatchedVideos.shownThreshold", 2);
 		await enableFeature(page, "hideWatchedVideos.enabled");
 		const videoId = "shownTestVideo1";
 		await injectCard(page, {
 			id: "yte-test-shown-first",
 			percent: null,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Shown once",
 			videoId
 		});
@@ -306,7 +331,7 @@ test.describe("hideWatchedVideos", () => {
 		await injectCard(page, {
 			id: "yte-test-shown-second",
 			percent: null,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Shown twice",
 			videoId
 		});
@@ -316,7 +341,7 @@ test.describe("hideWatchedVideos", () => {
 	test("does not let the shown-times rule hide a video the user started watching", async ({
 		page
 	}) => {
-		await navigateToPageType(page, search);
+		await navigateToPageType(page, watch);
 		const videoId = "shownTestVideo2";
 		// Threshold 1: a single shown impression is enough to hide — for a video with no
 		// progress bar. Engagement (any progress bar) must still win over the shown rule.
@@ -325,7 +350,7 @@ test.describe("hideWatchedVideos", () => {
 		await injectCard(page, {
 			id: "yte-test-shown-barless",
 			percent: null,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Never started",
 			videoId
 		});
@@ -335,7 +360,7 @@ test.describe("hideWatchedVideos", () => {
 		await injectCard(page, {
 			id: "yte-test-shown-engaged",
 			percent: 10,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Started but barely watched",
 			videoId
 		});
@@ -348,7 +373,7 @@ test.describe("hideWatchedVideos", () => {
 	test("excludes music videos from hiding by default but hides them when exclusion is off", async ({
 		page
 	}) => {
-		await navigateToPageType(page, search);
+		await navigateToPageType(page, watch);
 		await setFeatureValue(page, "hideWatchedVideos.minWatchedPercent", 75);
 		await enableFeature(page, "hideWatchedVideos.enabled");
 		// dQw4w9WgXcQ is category Music; epUk3T2Kfno is Pets & Animals (probed player
@@ -356,14 +381,14 @@ test.describe("hideWatchedVideos", () => {
 		await injectCard(page, {
 			id: "yte-test-music-card",
 			percent: 97,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Music video card",
 			videoId: "dQw4w9WgXcQ"
 		});
 		await injectCard(page, {
 			id: "yte-test-nonmusic-card",
 			percent: 97,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Non-music video card",
 			videoId: "epUk3T2Kfno"
 		});
@@ -379,14 +404,14 @@ test.describe("hideWatchedVideos", () => {
 	});
 
 	test("keeps shown counts across a page reload", async ({ page }) => {
-		await navigateToPageType(page, search);
+		await navigateToPageType(page, watch);
 		await setFeatureValue(page, "hideWatchedVideos.shownThreshold", 2);
 		await enableFeature(page, "hideWatchedVideos.enabled");
 		const videoId = "shownPersist1";
 		await injectCard(page, {
 			id: "yte-test-persist-first",
 			percent: null,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Shown before reload",
 			videoId
 		});
@@ -398,7 +423,7 @@ test.describe("hideWatchedVideos", () => {
 		await injectCard(page, {
 			id: "yte-test-persist-second",
 			percent: null,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Shown after reload",
 			videoId
 		});
@@ -407,7 +432,7 @@ test.describe("hideWatchedVideos", () => {
 	});
 
 	test("forgets the shown count when the card is clicked", async ({ page }) => {
-		await navigateToPageType(page, search);
+		await navigateToPageType(page, watch);
 		await setFeatureValue(page, "hideWatchedVideos.shownThreshold", 3);
 		await enableFeature(page, "hideWatchedVideos.enabled");
 		const videoId = "shownClick01";
@@ -415,7 +440,7 @@ test.describe("hideWatchedVideos", () => {
 			await injectCard(page, {
 				id,
 				percent: null,
-				tag: "ytd-video-renderer",
+				tag: "ytd-rich-item-renderer",
 				title: "Shown card",
 				videoId
 			});
@@ -432,7 +457,7 @@ test.describe("hideWatchedVideos", () => {
 			document.querySelector<HTMLAnchorElement>("#yte-test-click-second a")?.click()
 		);
 		await page.waitForURL(/\/watch\?v=shownClick01/, { timeout: 15_000 });
-		await navigateToPageType(page, search);
+		await navigateToPageType(page, watch);
 		// One showing after the click: had the count survived, this third showing would hide
 		// the card; pruned, it takes three fresh showings.
 		await showOnce("yte-test-click-third");
@@ -446,13 +471,13 @@ test.describe("hideWatchedVideos", () => {
 	});
 
 	test("does not let the shown-times rule hide a music video", async ({ page }) => {
-		await navigateToPageType(page, search);
+		await navigateToPageType(page, watch);
 		await setFeatureValue(page, "hideWatchedVideos.shownThreshold", 1);
 		await enableFeature(page, "hideWatchedVideos.enabled");
 		await injectCard(page, {
 			id: "yte-test-shown-music",
 			percent: null,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Music video shown once",
 			videoId: "dQw4w9WgXcQ"
 		});
@@ -466,7 +491,7 @@ test.describe("hideWatchedVideos", () => {
 		await injectCard(page, {
 			id: "yte-test-shown-nonmusic",
 			percent: null,
-			tag: "ytd-video-renderer",
+			tag: "ytd-rich-item-renderer",
 			title: "Non-music video shown once",
 			videoId: "epUk3T2Kfno"
 		});

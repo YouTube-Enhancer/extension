@@ -14,7 +14,7 @@ export const metadata = createFeatureMetadata({
 		shownThreshold: field(z.number(), DEFAULT_SHOWN_THRESHOLD)
 	},
 	dependencies: {
-		includePages: ["home", "subscriptions", "search", "channel_videos", "watch"]
+		includePages: ["home", "subscriptions", "watch"]
 	},
 	id: "hideWatchedVideos",
 	loadPhase: 0,

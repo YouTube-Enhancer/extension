@@ -195,7 +195,7 @@ The YouTube Enhancer Extension is a powerful browser extension designed to enhan
 - **Expand Player To Theater Mode**: Switches the player to theater mode (the wide, centred layout) while recommended videos are hidden; the playlist and chat move below the player
 - **Hide Translate Comment Button**: Hides 'Translate to Language' button under comments
 - **Hide Video Duration**: Hides the duration overlay on video thumbnails
-- **Hide Watched Videos**: Hides already-watched videos in feeds and watch-page recommendations. Optionally hides videos shown many times without a click.
+- **Hide Watched Videos**: Hides already-watched videos in feeds and watch-page recommendations, but not on Search or channel pages, so watched videos stay findable there. Optionally hides videos shown many times without a click.
 - **Exclude Music Videos**: Never hides videos whose category is Music, however often you watch or are shown them. Music videos are replayed by design
 - **When To Hide**: Choose whether to always hide the chat or only hide it in fullscreen
   - Options: Always hide, Only hide in fullscreen
