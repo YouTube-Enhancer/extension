@@ -1107,6 +1107,8 @@ test.describe("Options", () => {
 		// Every checkbox the page renders, in page order, so each parent setting is switched before its children
 		// become enabled and every disabled reason, conflict note and child wrapper is rendered at least once.
 		const checkboxes = page.getByRole("checkbox");
+		// count() does not auto-wait: under load the page can still be rendering zero checkboxes here.
+		await expect.poll(async () => checkboxes.count(), { timeout: 15000 }).toBeGreaterThan(50);
 		const count = await checkboxes.count();
 		expect(count).toBeGreaterThan(50);
 		for (let index = 0; index < count; index++) {
