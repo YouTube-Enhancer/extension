@@ -530,33 +530,29 @@ chrome.runtime.onMessage.addListener(
 					sendResponse({ ok: false });
 					return false;
 				}
-				chrome.scripting.executeScript(
-					{
-						files: [EMBEDDED_SCRIPT_FILE],
-						injectImmediately: true,
-						target: { tabId },
-						world: "MAIN"
-					},
-					() => {
-						/**
-						 * `lastError` must be read inside the callback: an unread error makes
-						 * Chrome log "Unchecked runtime.lastError" on its own.
-						 */
-						/**
-						 * Deliberately the same shape as the pauseBackgroundPlayers callback
-						 * below: read `chrome.runtime.lastError` in place, never store it.
-						 */
-						if (chrome.runtime.lastError) {
-							console.error(
-								`[yte] Could not inject ${EMBEDDED_SCRIPT_FILE} into tab ${tabId}: ${chrome.runtime.lastError.message}`
-							);
-							sendResponse({ ok: false });
-							return;
-						}
-						sendResponse({ ok: true });
+				/**
+				 * Promise form, like the sweep above: acking from a callback-style call loses
+				 * the reply if this worker is terminated before the callback fires, which
+				 * the content script then reports as a closed message channel.
+				 */
+				void (async () => {
+					try {
+						await chrome.scripting.executeScript({
+							files: [EMBEDDED_SCRIPT_FILE],
+							injectImmediately: true,
+							target: { tabId },
+							world: "MAIN"
+						});
+					} catch (error) {
+						console.error(
+							`[yte] Could not inject ${EMBEDDED_SCRIPT_FILE} into tab ${tabId}: ${error instanceof Error ? error.message : String(error)}`
+						);
+						sendResponse({ ok: false });
+						return;
 					}
-				);
-				/** Keeps the message channel open until the executeScript callback answers. */
+					sendResponse({ ok: true });
+				})();
+				/** Keeps the message channel open until the injection settles. */
 				return true;
 			}
 			/**
@@ -577,31 +573,26 @@ chrome.runtime.onMessage.addListener(
 					return false;
 				}
 				innertubeInjectedTabs.add(tabId);
-				chrome.scripting.executeScript(
-					{
-						files: [INNERTUBE_SCRIPT_FILE],
-						injectImmediately: true,
-						target: { tabId },
-						world: "MAIN"
-					},
-					() => {
-						/**
-						 * `lastError` must be read inside the callback: an unread error makes
-						 * Chrome log "Unchecked runtime.lastError" on its own.
-						 */
-						if (chrome.runtime.lastError) {
-							// Failed injection must not wedge the tab: drop it so the next ask retries.
-							innertubeInjectedTabs.delete(tabId);
-							console.error(
-								`[yte] Could not inject ${INNERTUBE_SCRIPT_FILE} into tab ${tabId}: ${chrome.runtime.lastError.message}`
-							);
-							sendResponse({ ok: false });
-							return;
-						}
-						sendResponse({ ok: true });
+				void (async () => {
+					try {
+						await chrome.scripting.executeScript({
+							files: [INNERTUBE_SCRIPT_FILE],
+							injectImmediately: true,
+							target: { tabId },
+							world: "MAIN"
+						});
+					} catch (error) {
+						// Failed injection must not wedge the tab: drop it so the next ask retries.
+						innertubeInjectedTabs.delete(tabId);
+						console.error(
+							`[yte] Could not inject ${INNERTUBE_SCRIPT_FILE} into tab ${tabId}: ${error instanceof Error ? error.message : String(error)}`
+						);
+						sendResponse({ ok: false });
+						return;
 					}
-				);
-				/** Keeps the message channel open until the executeScript callback answers. */
+					sendResponse({ ok: true });
+				})();
+				/** Keeps the message channel open until the injection settles. */
 				return true;
 			}
 			case "pauseBackgroundPlayers": {

@@ -75,9 +75,23 @@ const injectEmbeddedScript = (force = false): void => {
 			type: "injectEmbedded"
 		} satisfies ContentToBackgroundSendOnlyMessages)
 		.catch((error: unknown) => {
+			const message = error instanceof Error ? error.message : String(error);
 			/**
-			 * A rejected send means the background never answered, so nothing was injected.
-			 * Drop the latch so a later request (dev swap, a retry) can still try.
+			 * A lost reply is not proof the injection failed: the worker dispatches
+			 * `executeScript` before it can answer, so it may have injected and then
+			 * died (or this document was replaced) before the reply crossed. Keep the
+			 * latch; if the bundle never runs, the readiness wait below reports it.
+			 */
+			if (/channel closed|port closed/i.test(message)) {
+				console.warn(
+					"[yte] Embedded-script injection reply lost (message channel closed); assuming the injection was dispatched:",
+					error
+				);
+				return;
+			}
+			/**
+			 * Any other rejection means the background never answered, so nothing was
+			 * injected. Drop the latch so a later request (dev swap, a retry) can try.
 			 */
 			embeddedScriptInjected = false;
 			console.error("[yte] Embedded-script injection request failed:", error);
